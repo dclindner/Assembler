@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => 'Application',
+    'name' => 'Assembler',
 
     /*
     |--------------------------------------------------------------------------
@@ -56,5 +56,9 @@ return [
     'providers' => [
         App\Providers\AppServiceProvider::class,
     ],
+
+    'working' => [
+        'path' => "C:\\Users\\dclind\\Documents\\testing\\assembler",
+    ]
 
 ];
