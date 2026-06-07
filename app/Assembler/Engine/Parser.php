@@ -175,11 +175,10 @@ class Parser implements ParserCommands
 
             if (method_exists($this, $handlerMethod)) {
                 $this->$handlerMethod($opcode, $tokens);
-                return;
             } else {
                 echo "Error: Handler method {$handlerMethod} not implemented for instruction {$opcode->mnemonic}\n";
-                return;
             }
+            return;
         }   
 
         $this->results->instructions[] = new Instruction($opcode, []);
@@ -207,9 +206,8 @@ class Parser implements ParserCommands
 
     private function handleJmp(OpCode $opcode, array $tokens): void
     {
-        echo "Handling JMP instruction with tokens: " . implode(', ', $tokens) . "\n";
         if (count($tokens) != 2) {
-            echo "Error: JMP instruction requires exactly one operand.\n";
+            echo "Error: JMP instructions requires exactly one operand.\n";
             return;
         }
 
@@ -219,7 +217,7 @@ class Parser implements ParserCommands
             if ($operand->type === OperandType::Text) {
                 echo "Warning: JMP instruction operand '{$operand->value}' is not yet a defined label.\n";
             } else {
-                echo "Error: JMP instruction requires an immediate value or label as operand.\n";
+                echo "Error: JMP instructions requires an immediate value or label as operand.\n";
                 return;
             }
         }
