@@ -10,12 +10,12 @@ class Operand
 
     public function __construct(OperandType $type, string|int $value)
     {
-        $this->value = $value;
         $this->type = $type;
+        $this->value = $value;
     }
 
     public function __toString()
     {
-        return "Operand(value: {$this->value}, type: {$this->type->name})";
+        return "Operand(type: {$this->type->name}, value: {$this->value})";
     }
 }

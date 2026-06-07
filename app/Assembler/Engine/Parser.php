@@ -3,7 +3,11 @@
 namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
+use App\Assembler\Types\Directives;
+use App\Assembler\Types\Instruction;
+use App\Assembler\Types\OpCode;
 use App\Assembler\Types\Operand;
+use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
 class Parser implements ParserCommands
@@ -11,8 +15,6 @@ class Parser implements ParserCommands
     private string $currentToken;
 
     private int $currentLine;
-
-    private int $currentColumn;
 
     private array $lines;
 
@@ -24,7 +26,6 @@ class Parser implements ParserCommands
     {
         $this->currentToken = '';
         $this->currentLine = 1;
-        $this->currentColumn = 1;
         $this->lines = [];
         $this->lineCount = 0;
         $this->results = new ParseResults();
@@ -75,10 +76,13 @@ class Parser implements ParserCommands
             // Handle Labels
             echo "Label found: {$this->lines[$this->currentLine - 1]}\n";
             $label = rtrim($this->lines[$this->currentLine - 1], ':');
+
             if (!empty($label)) {
-                $this->currentToken = new Instruction();
+                $this->currentToken = new Instruction(new OpCode(Directives::LABEL->value), [new Operand(OperandType::Label, $label)]);
+                $this->results->instructions[] = $this->currentToken;
+
+                $this->results->labels[] = $label;
             }
-            $this->results->labels[] = $label;
 
             $this->currentLine++;
             return true;
@@ -90,8 +94,23 @@ class Parser implements ParserCommands
     private function processDirectives(): bool
     {
         if (str_starts_with($this->lines[$this->currentLine - 1], '.')) {
+
             // Handle Directives
+            
+            $directive = Directives::tryFrom(explode(' ', $this->lines[$this->currentLine - 1])[0]);
+
+            if (!$directive) {
+                echo "Error: Unknown directive found: {$this->lines[$this->currentLine - 1]}\n";
+                $this->currentLine++;
+                return true;
+            }
+
             echo "Directive found: {$this->lines[$this->currentLine - 1]}\n";
+
+            $operands = array_slice(explode(' ', $this->lines[$this->currentLine - 1]), 1);
+
+            $this->results->instructions[] = new Instruction(new OpCode($directive->value), array_map([$this, 'parseImmediateValue'], $operands));
+
             $this->results->directives[] = $this->lines[$this->currentLine - 1];
             $this->currentLine++;
             return true;
@@ -142,17 +161,36 @@ class Parser implements ParserCommands
     private function parseInstruction(string $line): void
     {
         echo "Parsing instruction: {$line}\n";
-        $this->results->instructions[] = $line;
+
+        $tokens = explode(' ', $line);
+
+        $opcode = OpCode::fromMnemonic($tokens[0]);
+
+        if (!$opcode) {
+            echo "Error: Unknown instruction found: {$tokens[0]}\n";
+            return;
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, []);
     }
 
     private function parseImmediateValue(string $token): Operand
     {
-        // if (str_starts_with($token, '0x')) {
-        //     return new Operand();
-        // } elseif (str_starts_with($token, '0b')) {
-        //     return bindec($token);
-        // } else {
-        //     return intval($token);
-        // }
+        if (str_starts_with($token, '0x')) {
+            return new Operand(OperandType::Immediate, hexdec($token));
+        } elseif (str_starts_with($token, '0b')) {
+            return new Operand(OperandType::Immediate, bindec($token));
+        } elseif (is_numeric($token)) {
+            return new Operand(OperandType::Immediate, $token);
+        } elseif (is_string($token)) {
+            if (in_array($token, $this->results->labels)) {
+                return new Operand(OperandType::Label, $token);
+            }
+
+            return new Operand(OperandType::Text, $token);
+        }
+        
+        echo "Error: Invalid immediate value: {$token}\n";
+        return new Operand(OperandType::Immediate, 0);
     }
 }

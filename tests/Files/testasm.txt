@@ -20,14 +20,14 @@ start:  // This is a label
 	load Ax, #0x8000	// Immediate
 	load Bx, Ax		// Register to Register
 	load Cx, [Ax]		// Indirect Addressing
-	loadb Al, 0x8001	// Load byte value in the lower eight bits of Ax.
+	load Al, 0x8001		// Load byte value in the lower eight bits of Ax.
 
 	store Cx, #8002
 
 	load Dx, #0
 
 loop:
-	incr Dx
+	inc Dx
 	jc finish
 	jmp loop
 

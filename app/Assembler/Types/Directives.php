@@ -12,4 +12,5 @@ enum Directives: string
     case INCLUDE = '.include';
     case CODE = '.code';
     case END = '.end';
+    case LABEL = '.label';
 }
