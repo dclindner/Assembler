@@ -19,11 +19,14 @@ class Resolver
         $this->currentInstruction = 1;
     }
 
-    public function resolver(): void
+    public function resolver(): ParseResults
     {
         $this->fillInAddresses();
         $this->updateLabelOperands();
+        $this->encodeInstructions();
+
         echo $this->parseResults;
+        return $this->parseResults;
     }
 
     private function debugLog(string $message): void
@@ -137,6 +140,80 @@ class Resolver
                 return;
             }
         }
+    }
+
+    private function encodeInstructions(): void
+    {
+        foreach($this->parseResults->instructions as $instruction ) {
+            $this->debugLog("Encoding Instruction: {$instruction}\n");
+
+            if ($instruction->type  === InstructionType::INSTRUCTION) {
+                // Process an Instruction
+                $dreg = 0;
+                $sreg = 0;
+                $secondOperand = null;
+
+                $opcode = $instruction->opcode->code << 8;
+
+                if (\array_key_exists(0, $instruction->operands)) {
+                    if ($instruction->operands[0]->type === OperandType::Register) {
+                        $dreg = $this->getRegisterBits($instruction->operands[0]->value);
+                        $opcode |= $dreg;
+                    }
+                }
+
+                // Second Operand
+
+                if (\array_key_exists(1, $instruction->operands)) {
+                    if ($instruction->operands[1]->type === OperandType::Register) {
+                        $sreg = $this->getRegisterBits($instruction->operands[1]->value);
+                        $opcode |= $sreg << 4;
+                    }
+
+                    if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
+                        $sreg = $this->getRegisterBits($instruction->operands[1]->value);
+                        $opcode |= 0b0010 << 14;
+                        $opcode |= $sreg << 4;
+                    }
+
+                    if ($instruction->operands[1]->type === OperandType::MemoryIndirect) {
+                        $secondOperand = $instruction->operands[1]->value;
+                        $opcode |= 0b0011 << 14;
+                        $opcode |= $dreg << 4;
+                    }
+                    
+                    if ($instruction->operands[1]->type === OperandType::Immediate) {
+                        $secondOperand = $instruction->operands[1]->value;
+                        $opcode |= 0b0001 << 14;
+                        $opcode |= $dreg << 4;
+                    }
+
+                }
+                $instruction->encoding[] = $opcode;
+                if ($secondOperand) {
+                    $instruction->encoding[] = $secondOperand;
+                }
+                continue;
+            }
+
+        }
+
+    }
+
+    private function getRegisterBits(string $register): int
+    {
+        $registers = [
+            'Ax' => 0,
+            'Bx' => 1,
+            'Cx' => 2,
+            'Dx' => 3,
+            'SW' => 4,
+            'Ix' => 5,
+            'Dh' => 11,
+            'Dl' => 7,
+        ];
+
+        return $registers[$register];
     }
 
 }

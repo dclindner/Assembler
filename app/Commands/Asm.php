@@ -5,6 +5,7 @@ namespace App\Commands;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
 use App\Assembler\Engine\Parser;
+use App\Assembler\Engine\Printer;
 use App\Assembler\Engine\Resolver;
 
 class Asm extends Command implements PromptsForMissingInput
@@ -59,7 +60,12 @@ class Asm extends Command implements PromptsForMissingInput
         // 
         
         $loader = new Resolver('tests\\Files\\asm.o', $results, debug: $this->option('debug'));
-        $loader->resolver();
+        $results = $loader->resolver();
+
+        //
+
+        $printer = new Printer($results, debug: $this->option('debug'));
+        $printer->print();
 
         $this->info('Assembly process completed.');
         return 0;

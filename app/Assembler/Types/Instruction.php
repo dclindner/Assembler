@@ -11,7 +11,8 @@ class Instruction
     public array $operands = [];
 
     public int|null $address;
-    public int $encoding;
+    /** @var array<int> */
+    public array $encoding;
     public int $size;
 
     public function __construct(OpCode $opcode, InstructionType $type, array $operands = [], int $size = 0)
@@ -21,11 +22,12 @@ class Instruction
         $this->operands = $operands;
         $this->address = null;
         $this->size = $size;
+        $this->encoding = [];
     }
 
     public function __toString()
     {
         $operandsStr = implode(', ', array_map(fn($op) => (string)$op, $this->operands));
-        return "Instruction(type: {$this->type->name}, {$this->opcode},  operands: [{$operandsStr}], address: 0x" . dechex($this->address) . ", size: {$this->size})";
+        return "Instruction(type: {$this->type->name}, {$this->opcode},  operands: [{$operandsStr}], address: 0x" . dechex($this->address) . ", size: {$this->size}, encoding: " . \implode(" ", array_map(fn($value) => sprintf("%04x", $value), $this->encoding)) . ")";
     }
 }
