@@ -11,6 +11,6 @@ class Label
 
     public function __toString()
     {
-        return "Label(value: {$this->value}, address: {$this->address} ";
+        return "Label(value: {$this->value}, address: 0x" . dechex($this->address) . " ";
     }
 }

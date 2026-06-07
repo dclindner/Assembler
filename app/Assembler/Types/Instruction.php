@@ -26,6 +26,6 @@ class Instruction
     public function __toString()
     {
         $operandsStr = implode(', ', array_map(fn($op) => (string)$op, $this->operands));
-        return "Instruction(type: {$this->type->name}, {$this->opcode},  operands: [{$operandsStr}], address: {$this->address}, size: {$this->size})";
+        return "Instruction(type: {$this->type->name}, {$this->opcode},  operands: [{$operandsStr}], address: 0x" . dechex($this->address) . ", size: {$this->size})";
     }
 }

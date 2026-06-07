@@ -6,9 +6,10 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
-class Loader
+class Resolver
 {
     private int $currentAddress = 0x0000;
+    private int $currentDataAddress = 0x0000;
     private bool $error;
     private int $currentInstruction;
 
@@ -18,10 +19,11 @@ class Loader
         $this->currentInstruction = 1;
     }
 
-    public function Loader(): void
+    public function resolver(): void
     {
         $this->fillInAddresses();
         $this->updateLabelOperands();
+        echo $this->parseResults;
     }
 
     private function debugLog(string $message): void

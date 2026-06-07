@@ -16,6 +16,6 @@ class Operand
 
     public function __toString()
     {
-        return "Operand(type: {$this->type->name}, value: {$this->value})";
+        return "Operand(type: {$this->type->name}, value: " . (is_string($this->value) ? $this->value : "0x" . dechex($this->value)) . ")";
     }
 }

@@ -246,7 +246,7 @@ class Parser implements ParserCommands
         }
         
         if (is_numeric($token)) {
-            return new Operand(OperandType::Immediate, $token);
+            return new Operand(OperandType::Immediate, (int) $token);
         }
 
         // Skip Registers here.
