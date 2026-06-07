@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use App\Assembler\Engine\Loader;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
 use App\Assembler\Engine\Parser;
@@ -51,10 +52,14 @@ class Asm extends Command implements PromptsForMissingInput
         $fileContents = file_get_contents($this->argument('filename'));
 
         // Instantiate and Run the Parser
-        $parser = new Parser($this->option('debug'), $this->option('printout'), $this->option('hexdump'));
+        $parser = new Parser($this->option('debug'), $this->option('printout'));
         $results = $parser->parse($fileContents);
-        $this->info('Parsing process completed.');
-        $this->info('Loading process starting...');
+        $this->info('Parsing process completed. ' . ($results->errors > 0 ? 'With Errors.' : ''));
+
+        // 
+        
+        $loader = new Loader('tests\\Files\\asm.o', $results, debug: $this->option('debug'));
+        $loader->loader();
 
         $this->info('Assembly process completed.');
         return 0;

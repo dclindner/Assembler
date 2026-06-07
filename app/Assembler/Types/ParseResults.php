@@ -4,17 +4,25 @@ namespace App\Assembler\Types;
 
 class ParseResults
 {
+    /** @var array<Label> */
     public array $labels;
 
+    /** @var array<Instruction> */
     public array $instructions;
 
     public array $directives;
+
+    public int $errors;
+
+    public ParseStatus $status;
 
     public function __construct()
     {
         $this->directives = [];
         $this->labels = [];
         $this->instructions = [];
+        $this->errors = 0;
+        $this->status = ParseStatus::NoErrors;
     }
 
     public function __toString()
