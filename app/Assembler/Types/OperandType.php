@@ -11,4 +11,5 @@ enum OperandType: int
     case Label = 4;
     case Data = 5;
     case Text = 6;
+    case Unknown = 7;
 }

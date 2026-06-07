@@ -19,10 +19,16 @@ start:  // This is a label
 
 	load Ax, #0x8000	// Immediate
 	load Bx, Ax		// Register to Register
-	load Cx, [Ax]		// Indirect Addressing
-	load Al, 0x8001		// Load byte value in the lower eight bits of Ax.
+	load Cx, [Ax]		// Indirect Register Addressing
+	load Dl, [0x8001]	// Indirect Memory Addressing.
+	load Dx, [my-array]
+	loadi Bx, [Ax + Ix]
 
-	store Cx, #8002
+// Let's inject a few error conditions
+	load PC, #0x9000
+	load Ax Dx
+
+	store [0x8002], Cx
 
 	load Dx, #0
 

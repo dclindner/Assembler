@@ -6,7 +6,7 @@ class OpCode
 {
     public string $mnemonic;
     public int $code;
-    public AddressModes $dreg;
+    public array $dreg;
     public array $sreg;
     public ?string $handler;
 
@@ -17,8 +17,8 @@ class OpCode
         $this->handler = null;
         
         // Initialize register modes
-        $this->dreg = AddressModes::NotApplicable;
-        $this->sreg[] = AddressModes::NotApplicable;
+        $this->dreg = [AddressModes::NotApplicable];
+        $this->sreg = [AddressModes::NotApplicable];
 
         // The code is the numeric representation of the instruction, which will be used in the machine code output.
         $this->code = 0; // This should be set based on the actual instruction set architecture.
@@ -26,8 +26,9 @@ class OpCode
 
     public function __toString()
     {
-        $modes = implode(', ', array_map(fn($mode) => $mode->name, $this->sreg));
-        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: {$this->dreg->name}, sreg: {$modes})";
+        $srcModes = implode(', ', array_map(fn($mode) => $mode->name, $this->sreg));
+        $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dreg));
+        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: {$destModes}, sreg: {$srcModes})";
     }
 
     public static function fromMnemonic(string $mnemonic): ?self
@@ -35,49 +36,58 @@ class OpCode
         $mapping = [
             'jmp' => [
                 'code' => 0x00,
-                'dreg' => AddressModes::NotApplicable,
+                'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'handler' => 'handleJmp'
             ],
             'jc' => [
                 'code' => 0x06,
-                'dreg' => AddressModes::NotApplicable,
+                'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'handler' => 'handleJmp'
             ],
             'load' => [
                 'code' => 0x08,
-                'dreg' => AddressModes::Register,
-                'sreg' => [AddressModes::Register, AddressModes::Immediate, AddressModes::MemoryIndirect, AddressModes::RegisterIndirect]
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::Register, AddressModes::Immediate, AddressModes::MemoryIndirect, AddressModes::RegisterIndirect],
+                'handler' => 'handleLoad'
+            ],
+            'loadi' => [
+                'code' => 0x09,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::RegisterIndirect],
+                'handler' => 'handleLoadIndexed'
             ],
             'store' => [
                 'code' => 0x0d,
-                'dreg' => AddressModes::NotApplicable,
-                'sreg' => [AddressModes::MemoryIndirect]
+                'dreg' => [AddressModes::MemoryIndirect],
+                'sreg' => [AddressModes::Register],
+                'handler' => 'handleStore'
             ],
             'add' => [
                 'code' => 0x0d,
-                'dreg' => AddressModes::Register,
+                'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate]
             ],
             'sub' => [
                 'code' => 0x0e,
-                'dreg' => AddressModes::Register,
+                'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate]
             ],
             'inc' => [
                 'code' => 0x0e,
-                'dreg' => AddressModes::Register,
-                'sreg' => [AddressModes::NotApplicable]
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleInc'
             ],
             'nop' => [
                 'code' => 0x3e,
-                'dreg' => AddressModes::NotApplicable,
+                'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::NotApplicable]
             ],
             'halt' => [
                 'code' => 0x3f,
-                'dreg' => AddressModes::NotApplicable,
+                'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::NotApplicable]
             ],
         ];

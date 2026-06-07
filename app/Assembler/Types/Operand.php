@@ -4,7 +4,7 @@ namespace App\Assembler\Types;
 
 class Operand
 {
-    public string|int $value;
+    public array|string|int $value;
 
     public OperandType $type;
 
