@@ -12,7 +12,7 @@ class OpCode
 
     public function __construct(string $mnemonic)
     {
-        // The mnemonic is the human-readable name of the instruction, e.g., "MOV", "ADD", etc.
+        // The mnemonic is the human-readable name of the instruction, e.g., "load", "add", etc.
         $this->mnemonic = $mnemonic;
         $this->handler = null;
         
@@ -21,7 +21,7 @@ class OpCode
         $this->sreg = [AddressModes::NotApplicable];
 
         // The code is the numeric representation of the instruction, which will be used in the machine code output.
-        $this->code = 0; // This should be set based on the actual instruction set architecture.
+        $this->code = 0;
     }
 
     public function __toString()
@@ -67,12 +67,14 @@ class OpCode
             'add' => [
                 'code' => 0x0d,
                 'dreg' => [AddressModes::Register],
-                'sreg' => [AddressModes::Register, AddressModes::Immediate]
+                'sreg' => [AddressModes::Register, AddressModes::Immediate],
+                'handler' => 'handleAdd'
             ],
             'sub' => [
                 'code' => 0x0e,
                 'dreg' => [AddressModes::Register],
-                'sreg' => [AddressModes::Register, AddressModes::Immediate]
+                'sreg' => [AddressModes::Register, AddressModes::Immediate],
+                'handler' => 'handleSub'
             ],
             'inc' => [
                 'code' => 0x0e,
@@ -83,12 +85,14 @@ class OpCode
             'nop' => [
                 'code' => 0x3e,
                 'dreg' => [AddressModes::NotApplicable],
-                'sreg' => [AddressModes::NotApplicable]
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleNop'
             ],
             'halt' => [
                 'code' => 0x3f,
                 'dreg' => [AddressModes::NotApplicable],
-                'sreg' => [AddressModes::NotApplicable]
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleHalt'
             ],
         ];
 
@@ -98,6 +102,7 @@ class OpCode
             $opcode->dreg = $mapping[$mnemonic]['dreg'];
             $opcode->sreg = $mapping[$mnemonic]['sreg'];
             $opcode->handler = $mapping[$mnemonic]['handler'] ?? null;
+
             return $opcode;
         }
 
