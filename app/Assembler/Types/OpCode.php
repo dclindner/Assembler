@@ -8,11 +8,13 @@ class OpCode
     public int $code;
     public AddressModes $dreg;
     public array $sreg;
+    public ?string $handler;
 
     public function __construct(string $mnemonic)
     {
         // The mnemonic is the human-readable name of the instruction, e.g., "MOV", "ADD", etc.
         $this->mnemonic = $mnemonic;
+        $this->handler = null;
         
         // Initialize register modes
         $this->dreg = AddressModes::NotApplicable;
@@ -32,49 +34,50 @@ class OpCode
     {
         $mapping = [
             'jmp' => [
-                'code' => 0x00, 
-                'dreg' => AddressModes::NotApplicable, 
+                'code' => 0x00,
+                'dreg' => AddressModes::NotApplicable,
                 'sreg' => [AddressModes::Immediate],
                 'handler' => 'handleJmp'
             ],
             'jc' => [
-                'code' => 0x06, 
-                'dreg' => AddressModes::NotApplicable, 
-                'sreg' => [AddressModes::Immediate]
+                'code' => 0x06,
+                'dreg' => AddressModes::NotApplicable,
+                'sreg' => [AddressModes::Immediate],
+                'handler' => 'handleJmp'
             ],
             'load' => [
-                'code' => 0x08, 
-                'dreg' => AddressModes::Register, 
+                'code' => 0x08,
+                'dreg' => AddressModes::Register,
                 'sreg' => [AddressModes::Register, AddressModes::Immediate, AddressModes::MemoryIndirect, AddressModes::RegisterIndirect]
             ],
             'store' => [
-                'code' => 0x0d, 
-                'dreg' => AddressModes::NotApplicable, 
+                'code' => 0x0d,
+                'dreg' => AddressModes::NotApplicable,
                 'sreg' => [AddressModes::MemoryIndirect]
             ],
             'add' => [
-                'code' => 0x0d, 
+                'code' => 0x0d,
                 'dreg' => AddressModes::Register,
                 'sreg' => [AddressModes::Register, AddressModes::Immediate]
             ],
             'sub' => [
-                'code' => 0x0e, 
+                'code' => 0x0e,
                 'dreg' => AddressModes::Register,
                 'sreg' => [AddressModes::Register, AddressModes::Immediate]
             ],
             'inc' => [
-                'code' => 0x0e, 
+                'code' => 0x0e,
                 'dreg' => AddressModes::Register,
                 'sreg' => [AddressModes::NotApplicable]
             ],
             'nop' => [
-                'code' => 0x3e, 
+                'code' => 0x3e,
                 'dreg' => AddressModes::NotApplicable,
                 'sreg' => [AddressModes::NotApplicable]
             ],
             'halt' => [
-                'code' => 0x3f, 
-                'dreg' => AddressModes::NotApplicable, 
+                'code' => 0x3f,
+                'dreg' => AddressModes::NotApplicable,
                 'sreg' => [AddressModes::NotApplicable]
             ],
         ];
@@ -84,6 +87,7 @@ class OpCode
             $opcode->code = $mapping[$mnemonic]['code'];
             $opcode->dreg = $mapping[$mnemonic]['dreg'];
             $opcode->sreg = $mapping[$mnemonic]['sreg'];
+            $opcode->handler = $mapping[$mnemonic]['handler'] ?? null;
             return $opcode;
         }
 

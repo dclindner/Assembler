@@ -34,7 +34,6 @@ class Parser implements ParserCommands
     public function parse(string $fileContents): void
     {
         echo "Processing file:\n";
-        // echo $fileContents;
 
         $this->getLines($fileContents);
 
@@ -171,6 +170,18 @@ class Parser implements ParserCommands
             return;
         }
 
+        if ($opcode->handler) {
+            $handlerMethod = $opcode->handler;
+
+            if (method_exists($this, $handlerMethod)) {
+                $this->$handlerMethod($opcode, $tokens);
+                return;
+            } else {
+                echo "Error: Handler method {$handlerMethod} not implemented for instruction {$opcode->mnemonic}\n";
+                return;
+            }
+        }   
+
         $this->results->instructions[] = new Instruction($opcode, []);
     }
 
@@ -193,4 +204,26 @@ class Parser implements ParserCommands
         echo "Error: Invalid immediate value: {$token}\n";
         return new Operand(OperandType::Immediate, 0);
     }
+
+    private function handleJmp(OpCode $opcode, array $tokens): void
+    {
+        echo "Handling JMP instruction with tokens: " . implode(', ', $tokens) . "\n";
+        if (count($tokens) != 2) {
+            echo "Error: JMP instruction requires exactly one operand.\n";
+            return;
+        }
+
+        $operand = $this->parseImmediateValue($tokens[1]);
+
+        if ($operand->type !== OperandType::Immediate && $operand->type !== OperandType::Label) {
+            if ($operand->type === OperandType::Text) {
+                echo "Warning: JMP instruction operand '{$operand->value}' is not yet a defined label.\n";
+            } else {
+                echo "Error: JMP instruction requires an immediate value or label as operand.\n";
+                return;
+            }
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, [$operand]);
+    }   
 }
