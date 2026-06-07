@@ -23,14 +23,22 @@ start:  // This is a label
 	load Dl, [0x8001]	// Indirect Memory Addressing.
 	load Dx, [my-array]
 	loadi Bx, [Ax + Ix]
+addIt:
+	add Ax, #3
+	add Ix, Ax
+	jeq addIt
+subIt:
+	sub Dx, #2
+	sub Bx, #0b010
+	sub Ix, Bx
+	jneg subIt
+	dec SW
+	store [0x8002], Cx
+	load Dx, #0
 
 // Let's inject a few error conditions
 	load PC, #0x9000
 	load Ax Dx
-
-	store [0x8002], Cx
-
-	load Dx, #0
 
 loop:
 	inc Dx

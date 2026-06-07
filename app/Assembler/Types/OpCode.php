@@ -10,6 +10,9 @@ class OpCode
     public array $sreg;
     public ?string $handler;
 
+    const OPCODE_SIZE_ONE = 1;
+    const OPCODE_SIZE_TWO = 2;
+
     public function __construct(string $mnemonic)
     {
         // The mnemonic is the human-readable name of the instruction, e.g., "load", "add", etc.
@@ -36,6 +39,36 @@ class OpCode
         $mapping = [
             'jmp' => [
                 'code' => 0x00,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Immediate],
+                'handler' => 'handleJmp'
+            ],
+            'jeq' => [
+                'code' => 0x01,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Immediate],
+                'handler' => 'handleJmp'
+            ],
+            'jlt' => [
+                'code' => 0x02,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Immediate],
+                'handler' => 'handleJmp'
+            ],
+            'jge' => [
+                'code' => 0x03,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Immediate],
+                'handler' => 'handleJmp'
+            ],
+            'jneg' => [
+                'code' => 0x04,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Immediate],
+                'handler' => 'handleJmp'
+            ],
+            'jovf' => [
+                'code' => 0x05,
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'handler' => 'handleJmp'
@@ -77,10 +110,105 @@ class OpCode
                 'handler' => 'handleSub'
             ],
             'inc' => [
-                'code' => 0x0e,
+                'code' => 0x11,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'handler' => 'handleInc'
+            ],
+            'dec' => [
+                'code' => 0x12,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleDec'
+            ],
+            'and' => [
+                'code' => 0x13,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::Register, AddressModes::Immediate],
+                'handler' => 'handleAnd'
+            ],
+            'or' => [
+                'code' => 0x14,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::Register, AddressModes::Immediate],
+                'handler' => 'handleOr'
+            ],
+            'xor' => [
+                'code' => 0x15,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::Register, AddressModes::Immediate],
+                'handler' => 'handleXor'
+            ],
+            'not' => [
+                'code' => 0x16,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleNot'
+            ],
+            'rol' => [
+                'code' => 0x17,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleRol'
+            ],
+            'ror' => [
+                'code' => 0x18,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleRor'
+            ],
+            'shl' => [
+                'code' => 0x19,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleShl'
+            ],
+            'shr' => [
+                'code' => 0x1a,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleShr'
+            ],
+            'cmp' => [
+                'code' => 0x1b,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::Register],
+                'handler' => 'handleCmp'
+            ],
+            'clc' => [
+                'code' => 0x1c,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleClc'
+            ],
+            'stc' => [
+                'code' => 0x1d,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleStc'
+            ],
+            'push' => [
+                'code' => 0x1e,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Register, AddressModes::Immediate],
+                'handler' => 'handlePush'
+            ],
+            'pop' => [
+                'code' => 0x1f,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handlePop'
+            ],'jsr' => [
+                'code' => 0x20,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Immediate],
+                'handler' => 'handleJsr'
+            ],
+            'rsr' => [
+                'code' => 0x21,
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::NotApplicable],
+                'handler' => 'handleRsr'
             ],
             'nop' => [
                 'code' => 0x3e,

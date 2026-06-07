@@ -13,7 +13,7 @@ class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'asm {filename} {--O|output=} {--P|printout} {--D|hexdump}';
+    protected $signature = 'asm {filename} {--O|output=} {--P|printout} {--H|hexdump} {--D|debug}';
 
     /**
      * The console command description.
@@ -39,17 +39,22 @@ class Asm extends Command implements PromptsForMissingInput
 
         if ($this->option('printout')) {
             $this->info('Printout option enabled.');
-            $this->printout = true;}
+            $this->printout = true;
+        }
+
+        if ($this->option('hexdump')) {
+            $this->info('Hexdump option enabled.');
+            $this->printout = true;
+        }
 
         // Open the file and read its contents.
         $fileContents = file_get_contents($this->argument('filename'));
 
-        // Output the file contents to the console for demonstration purposes.
-        // $this->line($fileContents);
-
         // Instantiate and Run the Parser
-        $parser = new Parser();
-        $parser->parse($fileContents);
+        $parser = new Parser($this->option('debug'), $this->option('printout'), $this->option('hexdump'));
+        $results = $parser->parse($fileContents);
+        $this->info('Parsing process completed.');
+        $this->info('Loading process starting...');
 
         $this->info('Assembly process completed.');
         return 0;

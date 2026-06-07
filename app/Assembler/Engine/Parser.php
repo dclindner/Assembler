@@ -19,6 +19,11 @@ use App\Assembler\Types\ParseResults;
  */
 class Parser implements ParserCommands
 {
+    private bool $debug;
+    private bool $error;
+    private bool $printout;
+    private bool $hexdump;
+
     private string $currentToken;
 
     private int $currentLine;
@@ -29,19 +34,42 @@ class Parser implements ParserCommands
 
     public ParseResults $results;
 
-    public function __construct()
+    public function __construct(bool $debug = false, bool $printout = false, bool $hexdump = false)
     {
         $this->currentToken = '';
         $this->currentLine = 1;
         $this->lines = [];
         $this->lineCount = 0;
         $this->results = new ParseResults();
+        $this->debug = $debug;
+        $this->error = true;
+        $this->hexdump = $hexdump;
+        $this->printout = $printout;
+    }
+
+    private function debugLog(string $message): void
+    {
+        if ($this->debug) {
+            echo 'DEBUG: Line: ' . $this->currentLine . ': ' . $message;
+        }
+    }
+
+    private function errorLog(string $message): void
+    {
+        if ($this->error) {
+            echo 'ERROR: Line: ' . $this->currentLine . ': ' . $message;
+        }
+    }
+
+    private function printLog(string $message): void
+    {
+        if ($this->printout) {
+            echo $message;
+        }
     }
 
     public function parse(string $fileContents): ParseResults
     {
-        echo "Processing file:\n";
-
         $this->getLines($fileContents);
 
         while ($this->currentLine < $this->lineCount + 1) {
@@ -60,15 +88,15 @@ class Parser implements ParserCommands
                 continue;
             }
                         
-            echo "Line {$this->currentLine}: {$this->lines[$this->currentLine - 1]}\n";
+            $this->debugLog("Line {$this->currentLine}: {$this->lines[$this->currentLine - 1]}\n");
 
             $this->parseInstruction($this->lines[$this->currentLine - 1]);
             $this->currentLine++;
         }
 
-        echo "Parsing complete.\n";
-        echo "Total Valid Instructions Processed: " . count($this->results->instructions) . "\n";
-        echo $this->results;
+        $this->debugLog("Parsing complete.\n");
+        $this->debugLog("Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
+        $this->debugLog($this->results);
 
         return $this->results;
     }
@@ -83,7 +111,7 @@ class Parser implements ParserCommands
     {
         if (str_ends_with($this->lines[$this->currentLine - 1], ':')) {
             // Handle Labels
-            echo "Label found: {$this->lines[$this->currentLine - 1]}\n";
+            $this->debugLog("Label found: {$this->lines[$this->currentLine - 1]}\n");
             $label = rtrim($this->lines[$this->currentLine - 1], ':');
 
             if (!empty($label)) {
@@ -109,12 +137,12 @@ class Parser implements ParserCommands
             $directive = Directives::tryFrom(explode(' ', $this->lines[$this->currentLine - 1])[0]);
 
             if (!$directive) {
-                echo "Error: Unknown directive found: {$this->lines[$this->currentLine - 1]}\n";
+                $this->errorLog("Unknown directive found: {$this->lines[$this->currentLine - 1]}\n");
                 $this->currentLine++;
                 return true;
             }
 
-            echo "Directive found: {$this->lines[$this->currentLine - 1]}\n";
+            $this->debugLog("Directive found: {$this->lines[$this->currentLine - 1]}\n");
             
             $operands = array_slice(explode(' ', $this->lines[$this->currentLine - 1]), 1);
 
@@ -124,7 +152,7 @@ class Parser implements ParserCommands
                 if (method_exists($this, $handlerMethod)) {
                     $this->$handlerMethod($directive, $operands);
                 } else {
-                    echo "Error: Handler method {$handlerMethod} not implemented for directive {$directive->value}\n";
+                    $this->errorLog("Handler method {$handlerMethod} not implemented for directive {$directive->value}\n");
                 }
             }
 
@@ -164,7 +192,7 @@ class Parser implements ParserCommands
         if (str_starts_with($this->lines[$this->currentLine - 1], '/*')) {
             while (!str_contains($this->lines[$this->currentLine - 1], '*/')) {
                 if ($this->currentLine > $this->lineCount) {
-                    echo "Error: Unclosed multiline comment.\n";
+                    $this->debugLog("Unclosed multiline comment.\n");
                     return true;
                 }
                 $this->currentLine++;
@@ -178,14 +206,14 @@ class Parser implements ParserCommands
 
     private function parseInstruction(string $line): void
     {
-        echo "Parsing instruction: {$line}\n";
+        $this->debugLog("Parsing instruction: {$line}\n");
 
         $tokens = explode(' ', $line);
 
         $opcode = OpCode::fromMnemonic($tokens[0]);
 
         if (!$opcode) {
-            echo "Error: Unknown instruction found: {$tokens[0]}\n";
+            $this->errorLog("Unknown instruction found: {$tokens[0]}\n");
             return;
         }
 
@@ -195,7 +223,7 @@ class Parser implements ParserCommands
             if (method_exists($this, $handlerMethod)) {
                 $this->$handlerMethod($opcode, $tokens);
             } else {
-                echo "Error: Handler method {$handlerMethod} not implemented for instruction {$opcode->mnemonic}\n";
+                $this->errorLog("Handler method {$handlerMethod} not implemented for instruction {$opcode->mnemonic}\n");
             }
             return;
         }   
@@ -231,7 +259,7 @@ class Parser implements ParserCommands
             return new Operand(OperandType::Text, $token);
         }
         
-        echo "Error: Invalid immediate value: {$token}\n";
+        $this->errorLog("Invalid immediate value: {$token}\n");
         return new Operand(OperandType::Unknown, 0);
     }
 
@@ -240,7 +268,7 @@ class Parser implements ParserCommands
         $validRegisters = ['Ax', 'Bx', 'Cx', 'Dx', 'SW', 'Ix', 'Dh', 'Dl'];
         $specialRegisters = ['PC', 'SP', 'SR'];
 
-        echo "Parsing register: '{$token}'\n";
+        $this->debugLog("Parsing register: '{$token}'\n");
 
         if (in_array($token, $validRegisters)) {
             return new Operand(OperandType::Register, $token);
@@ -250,13 +278,13 @@ class Parser implements ParserCommands
             return new Operand(OperandType::Register, $token);
         }
 
-        echo "Error: Invalid register name: {$token}\n";
+        $this->errorLog("Invalid register name: {$token}\n");
         return new Operand(OperandType::Unknown, 0);
     }
 
     private function parseDestinationOperand(string $token, array $validAddressModes): Operand
     {
-        echo "Parsing destination operand: '{$token}'\n";
+        $this->debugLog("Parsing destination operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [0x8000] or [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
@@ -269,7 +297,7 @@ class Parser implements ParserCommands
             return $registerOperand;
         }
 
-        echo "Error: Invalid destination operand: {$token}\n";
+        $this->errorLog("Invalid destination operand: {$token}\n");
         return new Operand(OperandType::Unknown, 0);
     }
 
@@ -287,13 +315,13 @@ class Parser implements ParserCommands
                 return $immediateOperand;
             }
 
-            echo "Error: Invalid indirect operand: {$token}\n";
+            $this->errorLog("Invalid indirect operand: {$token}\n");
             return new Operand(OperandType::Unknown, 0);
     }
 
     private function parseSourceOperand(string $token, array $validAddressModes): Operand
     {
-        echo "Parsing source operand: '{$token}'\n";
+        $this->debugLog("Parsing source operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
@@ -305,14 +333,14 @@ class Parser implements ParserCommands
             $token = substr($token, 1);
             $immediateOperand = $this->parseImmediateValue($token);
 
-            echo "Parsed immediate operand: {$immediateOperand}\n";
-            echo "Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validAddressModes)) . "\n";
+            $this->debugLog("Parsed immediate operand: {$immediateOperand}\n");
+            $this->debugLog("Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validAddressModes)) . "\n");
 
             if ($immediateOperand->type !== OperandType::Unknown && in_array(OperandType::Immediate->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
                 return new Operand(OperandType::Immediate, $immediateOperand->value);
             }
 
-            echo "Error: Invalid immediate operand: {$token}\n";
+            $this->errorLog("Invalid immediate operand: {$token}\n");
             return new Operand(OperandType::Unknown, 0);
         }
 
@@ -329,19 +357,24 @@ class Parser implements ParserCommands
         // Check for indexed register addressing (e.g., [Ax + Ix])
         if (str_starts_with($token, '[') && str_contains($token, '+') && str_ends_with($token, ']')) {
             $innerToken = trim($token, '[]');
+
             [$regPart, $offsetPart] = array_map('trim', explode('+', $innerToken));
+
             $registerOperand = $this->parseRegister($regPart);
             $offsetOperand = $this->validateIndexRegisterOperand($offsetPart);
 
             if ($registerOperand->type === OperandType::Register && $offsetOperand->type === OperandType::Register) {
-                return [new Operand(OperandType::RegisterIndirect, $regPart), new Operand(OperandType::Register, $offsetPart)];
+                return [
+                    new Operand(OperandType::RegisterIndirect, $regPart), 
+                    new Operand(OperandType::Register, $offsetPart)
+                ];
             }
 
-            echo "Error: Invalid indexed register operand: {$token}\n";
+            $this->errorLog("Invalid indexed register operand: {$token}\n");
             return new Operand(OperandType::Unknown, 0);
         }
 
-        echo "Error: Invalid indexed register operand format: {$token}\n";
+        $this->errorLog("Invalid indexed register operand format: {$token}\n");
         return new Operand(OperandType::Unknown, 0);
     }
 
@@ -351,7 +384,7 @@ class Parser implements ParserCommands
             return new Operand(OperandType::Register, $token);
         }
 
-        echo "Error: Invalid index register operand: {$token}\n";
+        $this->errorLog("Invalid index register operand: {$token}\n");
         return new Operand(OperandType::Unknown, 0);
     }
 
@@ -360,7 +393,7 @@ class Parser implements ParserCommands
     private function handleJmp(OpCode $opcode, array $tokens): void
     {
         if (count($tokens) != 2) {
-            echo "Error: JMP instructions requires exactly one operand.\n";
+            $this->errorLog("JMP instructions requires exactly one operand.\n");
             return;
         }
 
@@ -368,25 +401,25 @@ class Parser implements ParserCommands
 
         if ($operand->type !== OperandType::Immediate && $operand->type !== OperandType::Label) {
             if ($operand->type === OperandType::Text) {
-                echo "Warning: The JMP instruction operand '{$operand->value}' is not yet a defined label.\n";
+                $this->errorLog("Warning: The JMP instruction operand '{$operand->value}' is not yet a defined label.\n");
             } else {
-                echo "Error: JMP instructions require an immediate value or resolvable label as the operand.\n";
+                $this->errorLog("JMP instructions require an immediate value or resolvable label as the operand.\n");
                 return;
             }
         }
 
-        $this->results->instructions[] = new Instruction($opcode, [$operand]);
+        $this->results->instructions[] = new Instruction($opcode, [$operand], OpCode::OPCODE_SIZE_TWO);
     }
 
     private function handleLoad(OpCode $opcode, array $tokens): void
     {
         if (count($tokens) != 3) {
-            echo "Error: LOAD instructions require exactly two operands.\n";
+            $this->errorLog("LOAD instructions require exactly two operands.\n");
             return;
         }
 
         if (!str_ends_with($tokens[1], ',')) {
-            echo "Error: A comma must follow the destination operand '{$tokens[1]}'.\n";
+            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
             return;
         }
 
@@ -396,7 +429,7 @@ class Parser implements ParserCommands
         $destOperand = $this->parseDestinationOperand($token, $opcode->sreg);
 
         if ($destOperand->type !== OperandType::Register) {
-            echo "Error: LOAD instruction destination operand must be a register.\n";
+            $this->errorLog("LOAD instruction destination operand must be a register.\n");
             return;
         }
 
@@ -404,24 +437,24 @@ class Parser implements ParserCommands
         $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
 
         if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryIndirect, OperandType::RegisterIndirect])) {
-            echo "Error: LOAD instruction source operand must be a register, immediate value, or memory reference.\n";
+            $this->errorLog("LOAD instruction source operand must be a register, immediate value, or memory reference.\n");
             return;
         }
 
-        $this->results->instructions[] = new Instruction($opcode, [$destOperand, $srcOperand]);
+        $this->results->instructions[] = new Instruction($opcode, [$destOperand, $srcOperand], \in_array($srcOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
     }
 
     private function handleLoadIndexed(OpCode $opcode, array $tokens): void
     {
-        echo "Handling LOADI instruction with tokens: " . implode(' ', $tokens) . "\n";
+        $this->debugLog("Handling LOADI instruction with tokens: " . implode(' ', $tokens) . "\n");
 
         if (count($tokens) < 3) {
-            echo "Error: LOADI instructions require at least three operands. " . count($tokens) . " provided.\n";
+            $this->errorLog("LOADI instructions require at least three operands. " . count($tokens) . " provided.\n");
             return;
         }
 
         if (!str_ends_with($tokens[1], ',')) {
-            echo "Error: A comma must follow the destination operand '{$tokens[1]}'.\n";
+            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
             return;
         }
 
@@ -431,7 +464,7 @@ class Parser implements ParserCommands
         $destOperand = $this->parseRegister($token);
 
         if ($destOperand->type !== OperandType::Register) {
-            echo "Error: LOADI instruction destination operand must be a register.\n";
+            $this->errorLog("LOADI instruction destination operand must be a register.\n");
             return;
         }
 
@@ -440,9 +473,9 @@ class Parser implements ParserCommands
         $srcOperand = $this->parseIndexedRegisterOperand(implode(' ', array_slice($tokens, 2))); // Pass the original token with comma for accurate error messages
 
         if (is_array($srcOperand)) {
-            $this->results->instructions[] = new Instruction($opcode, [$destOperand, ...$srcOperand]);
+            $this->results->instructions[] = new Instruction($opcode, [$destOperand, ...$srcOperand], OpCode::OPCODE_SIZE_ONE);
         } else {
-            echo "Error: LOADI instruction source operand must be an indexed register operand.\n";
+            $this->errorLog("LOADI instruction source operand must be an indexed register operand.\n");
             return;
         }
     }
@@ -450,12 +483,12 @@ class Parser implements ParserCommands
     private function handleStore(OpCode $opcode, array $tokens): void
     {
         if (count($tokens) != 3) {
-            echo "Error: STORE instructions require exactly two operands.\n";
+            $this->errorLog("STORE instructions require exactly two operands.\n");
             return;
         }
 
         if (!str_ends_with($tokens[1], ',')) {
-            echo "Error: A comma must follow the destination operand '{$tokens[1]}'.\n";
+            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
             return;
         }
 
@@ -465,7 +498,7 @@ class Parser implements ParserCommands
         $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
 
         if ($destOperand->type !== OperandType::MemoryIndirect) {
-            echo "Error: STORE instruction destination operand must be a memory reference.\n";
+            $this->errorLog("STORE instruction destination operand must be a memory reference.\n");
             return;
         }
 
@@ -473,17 +506,17 @@ class Parser implements ParserCommands
         $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
 
         if (!in_array($srcOperand->type, [OperandType::Register])) {
-            echo "Error: STORE instruction source operand must be a register.\n";
+            $this->errorLog("STORE instruction source operand must be a register.\n");
             return;
         }
 
-        $this->results->instructions[] = new Instruction($opcode, [$destOperand, $srcOperand]);
+        $this->results->instructions[] = new Instruction($opcode, [$destOperand, $srcOperand], OpCode::OPCODE_SIZE_TWO);
     }
 
     private function handleInc(OpCode $opcode, array $tokens): void
     {
         if (count($tokens) != 2) {
-            echo "Error: INC instructions require exactly one operand.\n";
+            $this->errorLog("INC instructions require exactly one operand.\n");
             return;
         }
 
@@ -491,10 +524,86 @@ class Parser implements ParserCommands
         $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dreg);
 
         if ($destOperand->type !== OperandType::Register) {
-            echo "Error: INC instruction destination operand must be a register.\n";
+            $this->errorLog("INC instruction destination operand must be a register.\n");
             return;
         }
 
-        $this->results->instructions[] = new Instruction($opcode, [$destOperand]);
+        $this->results->instructions[] = new Instruction($opcode, [$destOperand], OpCode::OPCODE_SIZE_ONE);
+    }
+
+    private function handleAdd(OpCode $opcode, array $tokens): void
+    {
+        if (count($tokens) != 3) {
+            $this->errorLog("ADD instructions require exactly two operands.\n");
+            return;
+        }
+
+        if (!str_ends_with($tokens[1], ',')) {
+            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
+            return;
+        }
+
+        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
+
+        // Parse the destination operand (must be a register)
+        $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
+
+        if ($destOperand->type !== OperandType::Register) {
+            $this->errorLog("ADD instruction destination operand must be a register.\n");
+            return;
+        }
+
+        // Parse the source operand (can be a register or immediate value)
+        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
+
+        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate])) {
+            $this->errorLog("ADD instruction source operand must be a register or immediate value.\n");
+            return;
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, [$destOperand, $srcOperand], $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
+    }
+
+    private function handleSub(OpCode $opcode, array $tokens): void
+    {
+        if (count($tokens) != 3) {
+            $this->errorLog("SUB instructions require exactly two operands.\n");
+            return;
+        }
+
+        if (!str_ends_with($tokens[1], ',')) {
+            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
+            return;
+        }
+
+        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
+
+        // Parse the destination operand (must be a register)
+        $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
+
+        if ($destOperand->type !== OperandType::Register) {
+            $this->errorLog("SUB instruction destination operand must be a register.\n");
+            return;
+        }
+
+        // Parse the source operand (can be a register or immediate value)
+        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
+
+        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate])) {
+            $this->errorLog("SUB instruction source operand must be a register or immediate value.\n");
+            return;
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, [$destOperand, $srcOperand], $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
+    }
+
+    private function handleHalt(OpCode $opcode, array $tokens): void
+    {
+        if (count($tokens) != 1) {
+            $this->errorLog("HALT instructions require no operands.\n");
+            return;
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, [], OpCode::OPCODE_SIZE_ONE);
     }
 }
