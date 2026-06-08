@@ -37,9 +37,8 @@ subIt:
 	store [0x8002], Cx
 	load Dx, #0
 .code 0x0300
-// Let's inject a few error conditions
-	load PC, #0x9000
-	load Ax Dx
+	load Cx, #0x9000
+	swap Ax, Dx
 
 loop:
 	inc Dx

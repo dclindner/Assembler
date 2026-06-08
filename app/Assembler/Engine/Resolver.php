@@ -31,6 +31,7 @@ class Resolver
     {
         $this->error = true;
         $this->currentInstruction = 1;
+        $this->parseResults->state = "Resolving";
     }
 
     public function resolver(): ParseResults
@@ -143,27 +144,43 @@ class Resolver
             foreach($instruction->operands as $operand) {
                 if ($operand->type === OperandType::Label) {
                     $operand->type = OperandType::Immediate;
-                    $operand->value = $this->getAddressForLabel($operand->value);
-                    $this->debugLog("Updating Instruction Operand Immediate Address: {$instruction}\n");
-                    continue;
+                    $address = $this->getAddressForLabel($operand->value);
+                    
+                    if($address) {
+                        $operand->value = $address;
+
+                        $this->debugLog("Updating Instruction Operand Immediate Address: {$instruction}\n");
+                        continue;
+                    }
+                    $this->errorLog("A label reference for an Immediate Address cannot be resolved.\n");
                 }
                 if ($operand->type === OperandType::LabelIndirect) {
                     $operand->type = OperandType::MemoryIndirect;
-                    $operand->value = $this->getAddressForLabel($operand->value);
-                    $this->debugLog("Updating Instruction Operand MemoryIndirect Address: {$instruction}\n");
-                    continue;
+                    $address = $this->getAddressForLabel($operand->value);
+                    
+                    if($address) {
+                        $operand->value = $address;
+                        $this->debugLog("Updating Instruction Operand MemoryIndirect Address: {$instruction}\n");
+                        continue;
+                    }
+                    $this->errorLog("A label reference for a MemoryIndirect Address cannot be resolved.\n");
                 }
                 if ($operand->type === OperandType::Text) {
                     $operand->type = OperandType::Immediate;
-                    $operand->value = $this->getAddressForLabel($operand->value);
-                    $this->debugLog("Updating Instruction Forward Reference Operand Immediate Address: {$instruction}\n");
-                    continue;
+                    $address = $this->getAddressForLabel($operand->value);
+                    
+                    if($address) {
+                        $operand->value = $address;
+                        $this->debugLog("Updating Instruction Forward Reference Operand Immediate Address: {$instruction}\n");
+                        continue;
+                    }
+                    $this->errorLog("A label reference cannot be resolved.\n");
                 }
             }
         }
     }
 
-    private function getAddressForLabel(string $value): int
+    private function getAddressForLabel(string $value): int|null
     {
         foreach($this->parseResults->labels as $label) {
             if ($label->value === $value) {
@@ -171,7 +188,7 @@ class Resolver
             }
         }
 
-        return 0;
+        return null;
     }
 
     private function updateLabel(string $value, int $address): void

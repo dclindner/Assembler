@@ -39,6 +39,7 @@ class Parser implements ParserCommands
         $this->lines = [];
         $this->lineCount = 0;
         $this->results = new ParseResults();
+        $this->results->state = "Parsing";
         $this->debug = $debug;
         $this->error = true;
         $this->printout = $printout;
@@ -169,7 +170,7 @@ class Parser implements ParserCommands
         
         $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands );
 
-        return false;
+        return true;
     }
 
     private function processDirectives(): bool
@@ -490,9 +491,8 @@ class Parser implements ParserCommands
         $operand = $this->parseImmediateValue($tokens[1]);
 
         if ($operand->type !== OperandType::Immediate && $operand->type !== OperandType::Label) {
-            if ($operand->type === OperandType::Text) {
-                $this->errorLog("Warning: The JMP instruction operand '{$operand->value}' is not yet a defined label.\n");
-            } else {
+            if ($operand->type !== OperandType::Text) {
+                // $this->errorLog("Warning: The JMP instruction operand '{$operand->value}' is not yet a defined label.\n");
                 $this->errorLog("JMP instructions require an immediate value or resolvable label as the operand.\n");
                 return;
             }
@@ -604,6 +604,40 @@ class Parser implements ParserCommands
         }
 
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], OpCode::OPCODE_SIZE_TWO);
+    }
+
+    private function handleSwap(OpCode $opcode, array $tokens): void
+    {
+        if (count($tokens) != 3) {
+            $this->errorLog("SWAP instructions require exactly two operands.\n");
+            return;
+        }
+
+        if (!str_ends_with($tokens[1], ',')) {
+            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
+            return;
+        }
+
+        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
+
+
+        // Parse the destination operand (must be a memory reference)
+        $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
+
+        if ($destOperand->type !== OperandType::Register) {
+            $this->errorLog("SWAP instruction destination operand must be a register.\n");
+            return;
+        }
+
+        // Parse the source operand (must be a register)
+        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
+
+        if (!in_array($srcOperand->type, [OperandType::Register])) {
+            $this->errorLog("SWAP instruction source operand must be a register.\n");
+            return;
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], OpCode::OPCODE_SIZE_ONE);
     }
 
     private function handleInc(OpCode $opcode, array $tokens): void

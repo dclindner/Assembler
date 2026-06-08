@@ -10,6 +10,7 @@ class Printer
 {
     public function __construct(private ParseResults $results, private bool $debug)
     {
+        $this->results->state = "Printing";
     }
 
     public function print(): void
@@ -97,17 +98,29 @@ class Printer
 
                 echo "\n";
             }
+
+            if ($instruction->type === InstructionType::DATA) {
+                echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
+                echo "{$instruction->operands[0]->value}:\n";
+
+                $data = array_slice($instruction->operands, 1);
+                echo "0x" . sprintf('%04x', $instruction->address) . ":     ";
+                foreach($data as $value) {
+                    echo " 0x" . sprintf("%04x", $value->value);
+                }
+                echo "\n";
+            }
         }
 
         // Insert Data
-        foreach($this->results->data as $instruction) {
-            if ($instruction->type === InstructionType::DIRECTIVE) {
-                if ($instruction->opcode->mnemonic === '.data') {
-                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                    echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
-                    continue;
-                }
-            }
-        }
+        // foreach($this->results->data as $instruction) {
+        //     if ($instruction->type === InstructionType::DIRECTIVE) {
+        //         if ($instruction->opcode->mnemonic === '.data') {
+        //             echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
+        //             echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+        //             continue;
+        //         }
+        //     }
+        // }
     }
 }

@@ -4,6 +4,8 @@ namespace App\Assembler\Types;
 
 class ParseResults
 {
+    public string $state;
+
     /** @var array<Label> */
     public array $labels;
 
@@ -21,6 +23,7 @@ class ParseResults
 
     public function __construct()
     {
+        $this->state = "";
         $this->directives = [];
         $this->labels = [];
         $this->instructions = [];
@@ -31,7 +34,8 @@ class ParseResults
 
     public function __toString()
     {
-        $output = "Parse Results:\n";
+        $output = "Assembler Results\n";
+        $output .= "State: {$this->state}\n";
         $output .= "Directives:\n";
 
         foreach ($this->directives as $directive) {
@@ -48,6 +52,6 @@ class ParseResults
             $output .= "- " . $instruction . "\n";
         }
 
-        return $output;    
+        return $output;
     }
 }

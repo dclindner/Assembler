@@ -104,11 +104,18 @@ class OpCode
                 'handler' => 'handleLoadIndexed'
             ],
             'store' => [
-                'code' => 0x0d,
+                'code' => 0x0a,
                 'dreg' => [AddressModes::MemoryIndirect],
                 'sreg' => [AddressModes::Register],
                 'swap' => false,
                 'handler' => 'handleStore'
+            ],
+            'swap' => [
+                'code' => 0x0c,
+                'dreg' => [AddressModes::Register],
+                'sreg' => [AddressModes::Register],
+                'swap' => false,
+                'handler' => 'handleSwap'
             ],
             'add' => [
                 'code' => 0x0d,
@@ -227,7 +234,8 @@ class OpCode
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
                 'handler' => 'handlePop'
-            ],'jsr' => [
+            ],
+            'jsr' => [
                 'code' => 0x20,
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
