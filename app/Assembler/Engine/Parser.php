@@ -657,7 +657,11 @@ class Parser implements ParserCommands
             return;
         }
 
-        $this->results->data[] = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
+
+        $instruction->address = $instruction->operands[0]->value;
+
+        $this->results->data[] = $instruction;
         $this->results->directives[] = $this->lines[$this->currentLine - 1];
 
 
