@@ -30,6 +30,8 @@ class Parser implements ParserCommands
     private int $lineCount;
     public ParseResults $results;
 
+    private bool $dataState;
+
 
     public function __construct(bool $debug = false, bool $printout = false)
     {
@@ -40,6 +42,7 @@ class Parser implements ParserCommands
         $this->debug = $debug;
         $this->error = true;
         $this->printout = $printout;
+        $this->dataState = false;
     }
 
     private function debugLog(string $message): void
@@ -71,6 +74,7 @@ class Parser implements ParserCommands
         while ($this->currentLine < $this->lineCount + 1) {
 
             if ($this->skip()) {
+                $this->currentLine++;
                 continue;
             }
 
@@ -82,7 +86,15 @@ class Parser implements ParserCommands
 
             // Check for Labels
             if ($this->processLabels()) {
+                $this->currentLine++;
                 continue;
+            }
+
+            if ($this->dataState) {
+                if ($this->processData()) {
+                    $this->currentLine++;
+                    continue;
+                }
             }
                         
             $this->debugLog("Line {$this->currentLine}: {$this->lines[$this->currentLine - 1]}\n");
@@ -116,9 +128,46 @@ class Parser implements ParserCommands
                 $this->results->labels[] = new Label($label, 0);
             }
 
-            $this->currentLine++;
             return true;
         }
+
+        return false;
+    }
+
+    private function processData(): bool
+    {
+        $tokens = explode(" ", $this->lines[$this->currentLine - 1]);
+
+        if (!\preg_match("/^[a-zA-Z0-9_-]+$/", $tokens[0])) {
+            $this->errorLog("The text label for this .data segment contains invalid characters.\n");
+            return true;
+        }
+
+        $variableName = trim($tokens[0]);
+        $this->results->labels[] = new Label($variableName, 0);
+        
+        if (!\in_array($tokens[1], ["DW", "DB"])) {
+            $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
+            return true;
+        }
+
+        $dataType = trim($tokens[1]);
+
+        $dataFields = \array_slice($tokens, 2);
+
+        $values = [];
+
+        foreach($dataFields as $data) {
+            if (!preg_match('/^0x[0-9a-fA-F]+$/', trim($data, ','))) {
+                $this->errorLog("Invalid hexadecimal data value.\n");
+                return true;
+            }
+            $values[] = trim($data, ",");
+        }
+
+        $operands = \array_merge([new Operand(OperandType::DataLabel, $variableName)], array_map([$this, 'parseDataValue'], $values));
+        
+        $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands );
 
         return false;
     }
@@ -133,13 +182,14 @@ class Parser implements ParserCommands
 
             if (!$directive) {
                 $this->errorLog("Unknown directive found: {$this->lines[$this->currentLine - 1]}\n");
-                $this->currentLine++;
                 return true;
             }
 
             $this->debugLog("Directive found: {$this->lines[$this->currentLine - 1]}\n");
             
             $operands = array_slice(explode(' ', $this->lines[$this->currentLine - 1]), 1);
+
+            $this->dataState = false;
 
             if ($directive->handler()) {
                 $handlerMethod = $directive->handler();
@@ -168,13 +218,13 @@ class Parser implements ParserCommands
 
         // Skip Empty Lines
         if (empty($this->lines[$this->currentLine - 1])) {
-            $this->currentLine++;
+            // $this->currentLine++;
             return true;
         }
 
         // Skip Comments
         if (str_starts_with($this->lines[$this->currentLine - 1], '//')) {
-            $this->currentLine++;
+            // $this->currentLine++;
             return true;
         }
 
@@ -192,7 +242,6 @@ class Parser implements ParserCommands
                 }
                 $this->currentLine++;
             }
-            $this->currentLine++;
             return true;
         }
 
@@ -265,6 +314,16 @@ class Parser implements ParserCommands
         return new Operand(OperandType::Unknown, 0);
     }
 
+    private function parseDataValue(string $token): Operand
+    {
+        if (str_starts_with($token, '0x')) {
+            return new Operand(OperandType::Data, hexdec($token));
+        }
+        
+        $this->errorLog("Invalid data value: {$token}\n");
+        return new Operand(OperandType::Unknown, 0);
+    }
+
     private function validRegister(string $token): bool
     {
         $validRegisters = ['Ax', 'Bx', 'Cx', 'Dx', 'SW', 'Ix', 'Dh', 'Dl'];
@@ -325,13 +384,28 @@ class Parser implements ParserCommands
                 return $immediateOperand;
             }
 
-            $registerOperand = $this->parseRegister($innerToken);
-            
-            if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
-                return new Operand(OperandType::RegisterIndirect, $registerOperand->value);
+            if ($this->validRegister($innerToken)) {
+                $registerOperand = $this->parseRegister($innerToken);
+                
+                if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
+                    return new Operand(OperandType::RegisterIndirect, $registerOperand->value);
+
+                }
             }
 
-            $this->errorLog("Invalid indirect operand: {$token}\n");
+            if (is_string($innerToken)) {
+                // Check if the token is a defined label
+                if (array_find($this->results->labels, function ($label) use ($innerToken) {
+                    return $label->value === $innerToken;
+                })) {
+                    return new Operand(OperandType::LabelIndirect, $innerToken);
+                }
+
+                // If it's not a defined label, treat it as text for now (could be a forward reference)
+                return new Operand(OperandType::Text, $token);
+            }
+
+            $this->errorLog("Invalid indirect operand: {$innerToken}\n");
             return new Operand(OperandType::Unknown, 0);
     }
 
@@ -453,8 +527,11 @@ class Parser implements ParserCommands
         $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
 
         if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryIndirect, OperandType::RegisterIndirect])) {
-            $this->errorLog("LOAD instruction source operand must be a register, immediate value, or memory reference.\n");
-            return;
+            if (!$srcOperand->type === OperandType::Label) {
+                // Special case: Referencing a Label.
+                $this->errorLog("LOAD instruction source operand must be a register, immediate value, or memory reference.\n");
+                return;
+            }
         }
 
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
@@ -709,9 +786,9 @@ class Parser implements ParserCommands
 
         $instruction->address = $instruction->operands[0]->value;
 
-        $this->results->data[] = $instruction;
+        $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->lines[$this->currentLine - 1];
 
-
+        $this->dataState = true;
     }
 }

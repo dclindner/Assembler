@@ -10,7 +10,9 @@ enum OperandType: int
     case RegisterIndirect = 3;
     case Swap = 4;
     case Label = 5;
-    case Data = 6;
-    case Text = 7;
-    case Unknown = 8;
+    case LabelIndirect = 6;
+    case Data = 7;
+    case Text = 8;
+    case DataLabel = 9;
+    case Unknown = 10;
 }

@@ -6,6 +6,8 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
+use function PHPSTORM_META\type;
+
 class Resolver
 {
     public const MODE = 14;
@@ -120,6 +122,16 @@ class Resolver
                 continue;
             }
 
+            if ($instruction->type === InstructionType::DATA) {
+                $instruction->address = $this->currentDataAddress;
+                $this->debugLog('Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
+                $this->updateLabel($instruction->operands[0]->value, $this->currentDataAddress);
+
+                $this->currentDataAddress += count($instruction->operands) - 1;
+                $this->currentInstruction++;
+                continue;
+            }
+
         }
     }
 
@@ -133,6 +145,12 @@ class Resolver
                     $operand->type = OperandType::Immediate;
                     $operand->value = $this->getAddressForLabel($operand->value);
                     $this->debugLog("Updating Instruction Operand Immediate Address: {$instruction}\n");
+                    continue;
+                }
+                if ($operand->type === OperandType::LabelIndirect) {
+                    $operand->type = OperandType::MemoryIndirect;
+                    $operand->value = $this->getAddressForLabel($operand->value);
+                    $this->debugLog("Updating Instruction Operand MemoryIndirect Address: {$instruction}\n");
                     continue;
                 }
                 if ($operand->type === OperandType::Text) {
