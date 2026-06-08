@@ -1,8 +1,8 @@
-.origin 0x8100
+.origin 0x0000
 
 .include <filename>
 
-.data 0x8400
+.data 0x0100
 // static data DB, DW
 my-array DW 0x0001, 0x0002, 0x000f
 
@@ -13,7 +13,7 @@ my-array DW 0x0001, 0x0002, 0x000f
 	Register format, capital <register>x. I.e. Ax - Register A - 16-bit format.
 */
 
-.code
+.code 0x0200
 // Code segment
 start:  // This is a label
 
@@ -35,7 +35,7 @@ subIt:
 	dec SW
 	store [0x8002], Cx
 	load Dx, #0
-
+.code 0x0300
 // Let's inject a few error conditions
 	load PC, #0x9000
 	load Ax Dx

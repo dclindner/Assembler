@@ -641,6 +641,54 @@ class Parser implements ParserCommands
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE);
     }
 
+    private function handleIncludeDirective(Directives $directive, array $operands): void
+    {
+        // Insert file.
+    }
+
+    private function handleOriginDirective(Directives $directive, array $operands): void
+    {
+        if (count($operands) != 1) {
+            $this->errorLog("The .origin directive requires one operand.");
+            return;
+        }
+
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
+
+        $instruction->address = $instruction->operands[0]->value;
+
+        $this->results->instructions[] = $instruction;
+        $this->results->directives[] = $this->lines[$this->currentLine - 1];
+    }
+
+    private function handleCodeDirective(Directives $directive, array $operands): void
+    {
+        if (count($operands) != 1) {
+            $this->errorLog("The .code directive requires one operand.");
+            return;
+        }
+
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
+
+        $instruction->address = $instruction->operands[0]->value;
+
+        $this->results->instructions[] = $instruction;
+        $this->results->directives[] = $this->lines[$this->currentLine - 1];
+    }
+
+    private function handleEndDirective(Directives $directive, array $operands): void
+    {
+        if (count($operands) > 0) {
+            $this->errorLog("The .end directive stands alone without operands.");
+            return;
+        }
+
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
+
+        $this->results->instructions[] = $instruction;
+        $this->results->directives[] = $this->lines[$this->currentLine - 1];
+    }
+
     private function handleDataDirective(Directives $directive, array $operands): void
     {
         // Consume additional lines until the .code directive is reached.

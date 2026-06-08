@@ -8,8 +8,20 @@ use App\Assembler\Types\ParseResults;
 
 class Resolver
 {
+    public const MODE = 14;
+    public const OPCODE = 8;
+    public const SREG = 4;
+    public const DREG = 0;
+
+    public const MODE_REGISTER2REGISTER = 0b00;
+    public const MODE_IMMEDIATE = 0b01;
+    public const MODE_REGISTERINDIRECT = 0b10;
+    public const MODE_MEMORYINDIRECT = 0b11;
+
     private int $currentAddress = 0x0000;
     private int $currentDataAddress = 0x0000;
+    private int $currentBaseAddress = 0x0000;
+    
     private bool $error;
     private int $currentInstruction;
 
@@ -81,8 +93,12 @@ class Resolver
                 }
 
                 if($instruction->opcode->mnemonic === '.code') {
-                    $instruction->address = $this->currentAddress;
+                    if ($this->currentAddress > $instruction->address) {
+                        $this->errorLog('.code directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
+                        return;
+                    }
                     $this->debugLog("Updating .code Segment: {$instruction}\n");
+                    $this->currentAddress = $instruction->address;
                     $this->currentInstruction++;
                     continue;
                 }
@@ -162,15 +178,24 @@ class Resolver
                 $sreg = 0;
                 $secondOperand = null;
 
-                $opcode = $instruction->opcode->code << 8;
+                //
+                // Format:
+                //   MM CCCCCC SSSS DDDD
+                //      - 2 bits Address Mode
+                //      - 6 bits OpCode
+                //      - 4 bits SREG
+                //      - 4 bits DREG
+                //
+                $opcode = $instruction->opcode->code << self::OPCODE;
 
                 if (\array_key_exists(0, $instruction->operands)) {
                     if ($instruction->operands[0]->type === OperandType::Register) {
                         $dreg = $this->getRegisterBits($instruction->operands[0]->value);
                         $opcode |= $dreg;
 
+                        // Copy DREG to SREG
                         if(count($instruction->operands) === 1) {
-                            $opcode |= $dreg << 4;
+                            $opcode |= $dreg << self::SREG;
                         }
                     }
 
@@ -184,29 +209,29 @@ class Resolver
                 if (\array_key_exists(1, $instruction->operands)) {
                     if ($instruction->operands[1]->type === OperandType::Register) {
                         $sreg = $this->getRegisterBits($instruction->operands[1]->value);
-                        $opcode |= $sreg << 4;
+                        $opcode |= $sreg << self::SREG;
                     }
 
                     if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
                         $sreg = $this->getRegisterBits($instruction->operands[1]->value);
-                        $opcode |= 0b0010 << 14;
-                        $opcode |= $sreg << 4;
+                        $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
+                        $opcode |= $sreg << self::SREG;
                     }
 
                     if ($instruction->operands[1]->type === OperandType::MemoryIndirect) {
                         $secondOperand = $instruction->operands[1]->value;
-                        $opcode |= 0b0011 << 14;
-                        $opcode |= $dreg << 4;
+                        $opcode |= self::MODE_MEMORYINDIRECT << self::MODE;
+                        $opcode |= $dreg << self::SREG;
                     }
                     
                     if ($instruction->operands[1]->type === OperandType::Immediate) {
                         if ($instruction->opcode->swap) {
-                            $opcode |= 4 << 4;
+                            $opcode |= $this->getRegisterBits('SW') << self::SREG;
                         } else {
-                            $opcode |= $dreg << 4;
+                            $opcode |= $dreg << self::SREG;
                         }
                         $secondOperand = $instruction->operands[1]->value;
-                        $opcode |= 0b0001 << 14;
+                        $opcode |= self::MODE_IMMEDIATE << self::MODE;
                     }
 
                 }
@@ -231,8 +256,8 @@ class Resolver
             'Dx' => 3,
             'SW' => 4,
             'Ix' => 5,
-            'Dh' => 11,
             'Dl' => 7,
+            'Dh' => 11,
         ];
 
         return $registers[$register];

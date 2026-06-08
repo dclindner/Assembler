@@ -80,7 +80,14 @@ class Printer
                     }
 
                     if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
-                        echo ", [" . $instruction->operands[1]->value . "]";
+                        echo ", [" . $instruction->operands[1]->value;
+
+                        if (array_key_exists(2, $instruction->operands)) {
+                            // Indexed Indirect
+                            echo " + " . $instruction->operands[2]->value . "]";
+                        } else {
+                            echo "]";
+                        }
                     }
 
                     if ($instruction->operands[1]->type === OperandType::Immediate) {
