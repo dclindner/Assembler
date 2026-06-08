@@ -36,10 +36,10 @@ subIt:
 	dec SW
 	store [0x8002], Cx
 	load Dx, #0
+	load Bx, [test-data]
 .code 0x0300
 	load Cx, #0x9000
 	swap Ax, Dx
-
 loop:
 	inc Dx
 	jc finish

@@ -291,6 +291,7 @@ class Resolver
             'Dx' => 3,
             'SW' => 4,
             'Ix' => 5,
+            'SP' => 6,
             'Dl' => 7,
             'Dh' => 11,
         ];
