@@ -552,6 +552,24 @@ class Parser implements ParserCommands
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand], OpCode::OPCODE_SIZE_ONE);
     }
 
+    private function handleDec(OpCode $opcode, array $tokens): void
+    {
+        if (count($tokens) != 2) {
+            $this->errorLog("DEC instructions require exactly one operand.\n");
+            return;
+        }
+
+        // Parse the destination operand (must be a register)
+        $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dreg);
+
+        if ($destOperand->type !== OperandType::Register) {
+            $this->errorLog("DEC instruction destination operand must be a register.\n");
+            return;
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand], OpCode::OPCODE_SIZE_ONE);
+    }
+
     private function handleAdd(OpCode $opcode, array $tokens): void
     {
         if (count($tokens) != 3) {

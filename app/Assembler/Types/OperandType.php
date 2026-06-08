@@ -8,8 +8,9 @@ enum OperandType: int
     case Immediate = 1;
     case MemoryIndirect = 2;
     case RegisterIndirect = 3;
-    case Label = 4;
-    case Data = 5;
-    case Text = 6;
-    case Unknown = 7;
+    case Swap = 4;
+    case Label = 5;
+    case Data = 6;
+    case Text = 7;
+    case Unknown = 8;
 }

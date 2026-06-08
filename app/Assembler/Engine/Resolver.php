@@ -56,7 +56,8 @@ class Resolver
                         $this->errorLog('.origin directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
                         return;
                     }
-                    $this->currentAddress =  $orgAddress;
+                    $this->currentAddress = $orgAddress;
+                    $instruction->address = $orgAddress;
                     $this->debugLog('Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
                     $this->currentInstruction++;
                     continue;
@@ -159,6 +160,14 @@ class Resolver
                     if ($instruction->operands[0]->type === OperandType::Register) {
                         $dreg = $this->getRegisterBits($instruction->operands[0]->value);
                         $opcode |= $dreg;
+                        
+                        if(count($instruction->operands) === 1) {
+                            $opcode |= $dreg << 4;
+                        }
+                    }
+
+                    if ($instruction->operands[0]->type === OperandType::Immediate) {
+                        $secondOperand = $instruction->operands[0]->value;
                     }
                 }
 
@@ -183,12 +192,17 @@ class Resolver
                     }
                     
                     if ($instruction->operands[1]->type === OperandType::Immediate) {
+                        if ($instruction->opcode->swap) {
+                            $opcode |= 4 << 4;
+                        } else {
+                            $opcode |= $dreg << 4;
+                        }
                         $secondOperand = $instruction->operands[1]->value;
                         $opcode |= 0b0001 << 14;
-                        $opcode |= $dreg << 4;
                     }
 
                 }
+
                 $instruction->encoding[] = $opcode;
                 if ($secondOperand) {
                     $instruction->encoding[] = $secondOperand;
