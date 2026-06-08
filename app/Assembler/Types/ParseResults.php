@@ -10,6 +10,9 @@ class ParseResults
     /** @var array<Instruction> */
     public array $instructions;
 
+    /** @var array<Instruction> */
+    public array $data;
+
     public array $directives;
 
     public int $errors;
@@ -21,6 +24,7 @@ class ParseResults
         $this->directives = [];
         $this->labels = [];
         $this->instructions = [];
+        $this->data = [];
         $this->errors = 0;
         $this->status = ParseStatus::NoErrors;
     }

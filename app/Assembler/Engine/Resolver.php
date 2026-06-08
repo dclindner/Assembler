@@ -63,6 +63,15 @@ class Resolver
                     continue;
                 }
 
+                if ($instruction->opcode->mnemonic === '.data') {
+                    $dataAddress = $instruction->operands[0]->value;
+                    $this->currentDataAddress = $dataAddress;
+                    $instruction->address = $dataAddress;
+                    $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                    $this->currentInstruction++;
+                    continue;
+                }
+
                 if($instruction->opcode->mnemonic === '.label') {
                     $instruction->address = $this->currentAddress;
                     $this->debugLog("Updating Instruction Address: {$instruction}\n");
@@ -118,7 +127,6 @@ class Resolver
                 }
             }
         }
-
     }
 
     private function getAddressForLabel(string $value): int
@@ -160,7 +168,7 @@ class Resolver
                     if ($instruction->operands[0]->type === OperandType::Register) {
                         $dreg = $this->getRegisterBits($instruction->operands[0]->value);
                         $opcode |= $dreg;
-                        
+
                         if(count($instruction->operands) === 1) {
                             $opcode |= $dreg << 4;
                         }

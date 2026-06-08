@@ -1,8 +1,8 @@
-.origin 0x8000
+.origin 0x8100
 
 .include <filename>
 
-.data
+.data 0x8400
 // static data DB, DW
 my-array DW 0x0001, 0x0002, 0x000f
 

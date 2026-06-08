@@ -22,6 +22,12 @@ class Printer
                     echo ".origin 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
                     continue;
                 }
+                
+                if ($instruction->opcode->mnemonic === '.data') {
+                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
+                    echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+                    continue;
+                }
 
                 if($instruction->opcode->mnemonic === '.label') {
                     echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
@@ -43,46 +49,57 @@ class Printer
             }
 
             if ($instruction->type === InstructionType::INSTRUCTION) {
-                    echo "0x" . sprintf('%04x', $instruction->address) . ":      ";
-                    
-                    echo '0x' . sprintf("%04x", $instruction->encoding[0]);
-                    if (array_key_exists(1, $instruction->encoding)) {
-                        echo ' 0x' . sprintf("%04x", $instruction->encoding[1]);
-                    } else {
-                        echo '       ';
+                echo "0x" . sprintf('%04x', $instruction->address) . ":      ";
+                
+                echo '0x' . sprintf("%04x", $instruction->encoding[0]);
+                if (array_key_exists(1, $instruction->encoding)) {
+                    echo ' 0x' . sprintf("%04x", $instruction->encoding[1]);
+                } else {
+                    echo '       ';
+                }
+
+                echo "    {$instruction->opcode->mnemonic} ";
+
+                if (array_key_exists(0, $instruction->operands)) {
+                    if ($instruction->operands[0]->type === OperandType::Register) {
+                        echo $instruction->operands[0]->value;
+                    } elseif ($instruction->operands[0]->type === OperandType::Immediate) {
+                        echo "#0x" . sprintf('%04x', $instruction->operands[0]->value);
+                    } elseif ($instruction->operands[0]->type === OperandType::MemoryIndirect) {
+                        echo "[0x" . sprintf('%04x', $instruction->operands[0]->value) ."]";
+                    }
+                }
+
+                if (array_key_exists(1, $instruction->operands)) {
+                    if ($instruction->operands[1]->type === OperandType::Register) {
+                        echo ", " . $instruction->operands[1]->value;
                     }
 
-                    echo "    {$instruction->opcode->mnemonic} ";
-
-                    if (array_key_exists(0, $instruction->operands)) {
-                        if ($instruction->operands[0]->type === OperandType::Register) {
-                            echo $instruction->operands[0]->value;
-                        } elseif ($instruction->operands[0]->type === OperandType::Immediate) {
-                            echo "#0x" . sprintf('%04x', $instruction->operands[0]->value);
-                        } elseif ($instruction->operands[0]->type === OperandType::MemoryIndirect) {
-                            echo "[0x" . sprintf('%04x', $instruction->operands[0]->value) ."]";
-                        }
+                    if ($instruction->operands[1]->type === OperandType::MemoryIndirect) {
+                        echo ", [0x" . sprintf("%04x", $instruction->operands[1]->value) . "]";
                     }
 
-                    if (array_key_exists(1, $instruction->operands)) {
-                        if ($instruction->operands[1]->type === OperandType::Register) {
-                            echo ", " . $instruction->operands[1]->value;
-                        }
-
-                        if ($instruction->operands[1]->type === OperandType::MemoryIndirect) {
-                            echo ", [0x" . sprintf("%04x", $instruction->operands[1]->value) . "]";
-                        }
-
-                        if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
-                            echo ", [" . $instruction->operands[1]->value . "]";
-                        }
-
-                        if ($instruction->operands[1]->type === OperandType::Immediate) {
-                            echo ", #0x" . sprintf("%04x", $instruction->operands[1]->value);
-                        }
+                    if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
+                        echo ", [" . $instruction->operands[1]->value . "]";
                     }
 
-                    echo "\n";
+                    if ($instruction->operands[1]->type === OperandType::Immediate) {
+                        echo ", #0x" . sprintf("%04x", $instruction->operands[1]->value);
+                    }
+                }
+
+                echo "\n";
+            }
+        }
+
+        // Insert Data
+        foreach($this->results->data as $instruction) {
+            if ($instruction->type === InstructionType::DIRECTIVE) {
+                if ($instruction->opcode->mnemonic === '.data') {
+                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
+                    echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+                    continue;
+                }
             }
         }
     }

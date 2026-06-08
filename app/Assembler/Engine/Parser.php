@@ -25,20 +25,14 @@ class Parser implements ParserCommands
     private bool $error;
 
     private bool $printout;
-
-    private string $currentToken;
-
     private int $currentLine;
-
     private array $lines;
-
     private int $lineCount;
-
     public ParseResults $results;
+
 
     public function __construct(bool $debug = false, bool $printout = false)
     {
-        $this->currentToken = '';
         $this->currentLine = 1;
         $this->lines = [];
         $this->lineCount = 0;
@@ -82,6 +76,7 @@ class Parser implements ParserCommands
 
             // Check for Directives
             if ($this->processDirectives()) {
+                $this->currentLine++;
                 continue;
             }
 
@@ -98,7 +93,7 @@ class Parser implements ParserCommands
 
         $this->debugLog("Parsing complete.\n");
         $this->debugLog("Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
-        $this->printLog($this->results);
+        $this->debugLog($this->results);
 
         return $this->results;
     }
@@ -151,6 +146,7 @@ class Parser implements ParserCommands
 
                 if (method_exists($this, $handlerMethod)) {
                     $this->$handlerMethod($directive, $operands);
+                    return true;
                 } else {
                     $this->errorLog("Handler method {$handlerMethod} not implemented for directive {$directive->value}\n");
                 }
@@ -159,7 +155,6 @@ class Parser implements ParserCommands
             $this->results->instructions[] = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
 
             $this->results->directives[] = $this->lines[$this->currentLine - 1];
-            $this->currentLine++;
             return true;
         }
 
@@ -644,5 +639,27 @@ class Parser implements ParserCommands
         }
 
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE);
+    }
+
+    private function handleDataDirective(Directives $directive, array $operands): void
+    {
+        // Consume additional lines until the .code directive is reached.
+        // These lines are for static data defined and stored in a block of contiguous memory outside of the code segment.
+
+        // The format is as follows:
+        //      - Label
+        //      - Size (i.e. DW, DB)
+        //      - Multiple data elements.
+        // This pattern can repeat.
+
+        if (count($operands) != 1) {
+            $this->errorLog("The .data directive requires one operand.");
+            return;
+        }
+
+        $this->results->data[] = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
+        $this->results->directives[] = $this->lines[$this->currentLine - 1];
+
+
     }
 }
