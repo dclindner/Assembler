@@ -602,140 +602,47 @@ class Parser implements ParserCommands
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], OpCode::OPCODE_SIZE_TWO);
     }
 
-    private function handleSwap(OpCode $opcode, array $tokens): void
+    private function handleGeneric(OpCode $opcode, array $tokens): void
     {
-        if (count($tokens) != 3) {
-            $this->errorLog("SWAP instructions require exactly two operands.\n");
+        $ocName = \strtoupper($opcode->mnemonic);
+
+        if (count($tokens) != ($opcode->requiredOperands + 1)) {
+            $this->errorLog("{$ocName} instructions require exactly {$opcode->requiredOperands} operands.\n");
             return;
         }
 
-        if (!str_ends_with($tokens[1], ',')) {
-            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
-            return;
+        $token = $tokens[1];
+
+        if ($opcode->requiredOperands > 1) {
+            if (!str_ends_with($token, ',')) {
+                $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
+                return;
+            }
+
+            $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
         }
 
-        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
-
-
-        // Parse the destination operand (must be a memory reference)
+        // Parse the destination operand
         $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
 
         if ($destOperand->type !== OperandType::Register) {
-            $this->errorLog("SWAP instruction destination operand must be a register.\n");
+            $this->errorLog("{$opcode->mnemonic} instruction destination operand must be a register.\n");
             return;
         }
 
-        // Parse the source operand (must be a register)
-        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
+        if (!in_array(AddressModes::NotApplicable, $opcode->sreg)) {
+            // Parse the source operand (can be a register or immediate value)
+            $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
 
-        if (!in_array($srcOperand->type, [OperandType::Register])) {
-            $this->errorLog("SWAP instruction source operand must be a register.\n");
-            return;
-        }
-
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], OpCode::OPCODE_SIZE_ONE);
-    }
-
-    private function handleInc(OpCode $opcode, array $tokens): void
-    {
-        if (count($tokens) != 2) {
-            $this->errorLog("INC instructions require exactly one operand.\n");
-            return;
-        }
-
-        // Parse the destination operand (must be a register)
-        $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dreg);
-
-        if ($destOperand->type !== OperandType::Register) {
-            $this->errorLog("INC instruction destination operand must be a register.\n");
+            if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate])) {
+                $this->errorLog("{$opcode->mnemonic} instruction source operand must be a register or immediate value.\n");
+                return;
+            }
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
             return;
         }
 
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand], OpCode::OPCODE_SIZE_ONE);
-    }
-
-    private function handleDec(OpCode $opcode, array $tokens): void
-    {
-        if (count($tokens) != 2) {
-            $this->errorLog("DEC instructions require exactly one operand.\n");
-            return;
-        }
-
-        // Parse the destination operand (must be a register)
-        $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dreg);
-
-        if ($destOperand->type !== OperandType::Register) {
-            $this->errorLog("DEC instruction destination operand must be a register.\n");
-            return;
-        }
-
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand], OpCode::OPCODE_SIZE_ONE);
-    }
-
-    private function handleAdd(OpCode $opcode, array $tokens): void
-    {
-        if (count($tokens) != 3) {
-            $this->errorLog("ADD instructions require exactly two operands.\n");
-            return;
-        }
-
-        if (!str_ends_with($tokens[1], ',')) {
-            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
-            return;
-        }
-
-        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
-
-        // Parse the destination operand (must be a register)
-        $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
-
-        if ($destOperand->type !== OperandType::Register) {
-            $this->errorLog("ADD instruction destination operand must be a register.\n");
-            return;
-        }
-
-        // Parse the source operand (can be a register or immediate value)
-        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
-
-        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate])) {
-            $this->errorLog("ADD instruction source operand must be a register or immediate value.\n");
-            return;
-        }
-
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
-    }
-
-    private function handleSub(OpCode $opcode, array $tokens): void
-    {
-        if (count($tokens) != 3) {
-            $this->errorLog("SUB instructions require exactly two operands.\n");
-            return;
-        }
-
-        if (!str_ends_with($tokens[1], ',')) {
-            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
-            return;
-        }
-
-        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
-
-        // Parse the destination operand (must be a register)
-        $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
-
-        if ($destOperand->type !== OperandType::Register) {
-            $this->errorLog("SUB instruction destination operand must be a register.\n");
-            return;
-        }
-
-        // Parse the source operand (can be a register or immediate value)
-        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
-
-        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate])) {
-            $this->errorLog("SUB instruction source operand must be a register or immediate value.\n");
-            return;
-        }
-
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
     }
 
     private function handleHalt(OpCode $opcode, array $tokens): void

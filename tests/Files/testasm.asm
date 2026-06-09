@@ -40,8 +40,17 @@ subIt:
 	load Dx, #0
 	load Bx, [test-data]
 .code 0x0300
+	and Ax, Bx
+	or Dx, #0x8000
+	xor Ax, Dx
 	load Cx, #0x9000
 	swap Ax, Dx
+	not Cx
+	rol SW
+	ror Ax
+	shl SW
+	shr Bx
+	cmp Cx, Ax
 loop:
 	inc Dx
 	jc finish

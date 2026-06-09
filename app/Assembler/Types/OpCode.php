@@ -9,6 +9,8 @@ class OpCode
     public array $dreg;
     public array $sreg;
     public bool $swap;
+    public ?int $requiredOperands;
+    
     public ?string $handler;
 
     const OPCODE_SIZE_ONE = 1;
@@ -115,97 +117,112 @@ class OpCode
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register],
                 'swap' => false,
-                'handler' => 'handleSwap'
+                'requiredOperands' => 2,
+                'handler' => 'handleGeneric'
             ],
             'add' => [
                 'code' => 0x0d,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate],
                 'swap' => true,
-                'handler' => 'handleAdd'
+                'requiredOperands' => 2,
+                'handler' => 'handleGeneric'
             ],
             'sub' => [
                 'code' => 0x0e,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate],
                 'swap' => true,
-                'handler' => 'handleSub'
+                'requiredOperands' => 2,
+                'handler' => 'handleGeneric'
             ],
             'inc' => [
                 'code' => 0x11,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleInc'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'dec' => [
                 'code' => 0x12,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleDec'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'and' => [
                 'code' => 0x13,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate],
                 'swap' => false,
-                'handler' => 'handleAnd'
+                'requiredOperands' => 2,
+                'handler' => 'handleGeneric'
             ],
             'or' => [
                 'code' => 0x14,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate],
-                'handler' => 'handleOr'
+                'swap' => false,
+                'requiredOperands' => 2,
+                'handler' => 'handleGeneric'
             ],
             'xor' => [
                 'code' => 0x15,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate],
                 'swap' => false,
-                'handler' => 'handleXor'
+                'requiredOperands' => 2,
+                'handler' => 'handleGeneric'
             ],
             'not' => [
                 'code' => 0x16,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleNot'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'rol' => [
                 'code' => 0x17,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleRol'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'ror' => [
                 'code' => 0x18,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleRor'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'shl' => [
                 'code' => 0x19,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleShl'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'shr' => [
                 'code' => 0x1a,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleShr'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'cmp' => [
                 'code' => 0x1b,
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register],
                 'swap' => false,
-                'handler' => 'handleCmp'
+                'requiredOperands' => 2,
+                'handler' => 'handleGeneric'
             ],
             'clc' => [
                 'code' => 0x1c,
@@ -271,6 +288,7 @@ class OpCode
             $opcode->dreg = $mapping[$mnemonic]['dreg'];
             $opcode->sreg = $mapping[$mnemonic]['sreg'];
             $opcode->swap = $mapping[$mnemonic]['swap'];
+            $opcode->requiredOperands = $mapping[$mnemonic]['requiredOperands'] ?? 0;
             $opcode->handler = $mapping[$mnemonic]['handler'] ?? null;
 
             return $opcode;
