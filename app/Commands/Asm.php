@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use App\Assembler\Engine\Output;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
 use App\Assembler\Engine\Parser;
@@ -15,7 +16,7 @@ class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'asm {filename} {--O|output=} {--P|printout} {--H|hexdump} {--D|debug} {--R|print_results}';
+    protected $signature = 'asm {filename} {--O|output=} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}';
 
     /**
      * The console command description.
@@ -65,6 +66,11 @@ class Asm extends Command implements PromptsForMissingInput
         if ($this->option('printout')) {
             $printer = new Printer($results, debug: $this->option('debug'));
             $printer->print();
+        }
+
+        if ($this->option("hexdump")) {
+            $output = new Output($results, $this->option("output"), $this->option('debug'), $this->option("raw"));
+            $output->output();
         }
 
         $this->info('Assembly process completed.');

@@ -1,7 +1,7 @@
 /******
 *    Fibonacci Sequence
 */
-.code
+.code 0x0200
     load Ax, #0
     load Bx, #1
 continue_fib:

@@ -17,8 +17,9 @@ class ParseResults
 
     public array $directives;
 
-    public int $errors;
+    public array $hexout;
 
+    public int $errors;
     public ParseStatus $status;
 
     public function __construct()
@@ -30,6 +31,7 @@ class ParseResults
         $this->data = [];
         $this->errors = 0;
         $this->status = ParseStatus::NoErrors;
+        $this->hexout = [];
     }
 
     public function __toString()
