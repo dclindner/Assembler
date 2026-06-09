@@ -8,7 +8,7 @@ use App\Assembler\Types\ParseResults;
 class Output
 {
 
-    public function __construct(private ParseResults $results, private string $outputFilename, private bool $debug, private bool $raw = false)
+    public function __construct(private ParseResults $results, private string|null $outputFilename = "", private bool $debug = false, private bool $raw = false)
     {
         $this->results->state = "Outputting";
     }
