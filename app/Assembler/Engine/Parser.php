@@ -24,16 +24,16 @@ class Parser implements ParserCommands
     private bool $debug;
     private bool $error;
 
-    private bool $printout;
     private int $currentLine;
     private array $lines;
     private int $lineCount;
     public ParseResults $results;
 
     private bool $dataState;
+    private bool $print_results;
 
 
-    public function __construct(bool $debug = false, bool $printout = false)
+    public function __construct(bool $debug = false, bool $print_results = false)
     {
         $this->currentLine = 1;
         $this->lines = [];
@@ -42,8 +42,8 @@ class Parser implements ParserCommands
         $this->results->state = "Parsing";
         $this->debug = $debug;
         $this->error = true;
-        $this->printout = $printout;
         $this->dataState = false;
+        $this->print_results = $print_results;
     }
 
     private function debugLog(string $message): void
@@ -58,13 +58,6 @@ class Parser implements ParserCommands
         if ($this->error) {
             $this->results->errors++;
             echo 'ERROR: Line: ' . $this->currentLine . ': ' . $message;
-        }
-    }
-
-    private function printLog(string $message): void
-    {
-        if ($this->printout) {
-            echo $message;
         }
     }
 
@@ -106,7 +99,10 @@ class Parser implements ParserCommands
 
         $this->debugLog("Parsing complete.\n");
         $this->debugLog("Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
-        $this->debugLog($this->results);
+
+        if ($this->print_results) {
+            echo $this->results;
+        }
 
         return $this->results;
     }
@@ -754,7 +750,37 @@ class Parser implements ParserCommands
 
     private function handleIncludeDirective(Directives $directive, array $operands): void
     {
-        // Insert file.
+        if (count($operands) != 1) {
+            $this->errorLog(".include directives require one operand.\n");
+            return;
+        }
+        
+        if (!file_exists($operands[0])) {
+            $this->errorLog("File not found.\n");
+            return;
+        }
+
+        $filename = $operands[0];
+
+        $this->debugLog("Include file ({$filename}) located.\n");
+
+        $fileContents = file_get_contents($filename);
+
+        if (!$fileContents) {
+            $this->errorLog("Unable to retrieve file contents for .include directive.\n");
+            return;
+        }
+        
+        $lines = explode("\n", $fileContents);
+        $lineCount = count($lines);
+        $this->debugLog("Merging included file of length {$lineCount} into program at line #{$this->currentLine}.\n");
+
+        \array_splice($this->lines, $this->currentLine + 1, 0, $lines);
+
+        $this->debugLog("Imported file ({$filename}) into program at line #{$this->currentLine}.\n");
+
+        $this->lineCount += $lineCount;
+
     }
 
     private function handleOriginDirective(Directives $directive, array $operands): void
@@ -774,14 +800,16 @@ class Parser implements ParserCommands
 
     private function handleCodeDirective(Directives $directive, array $operands): void
     {
-        if (count($operands) != 1) {
-            $this->errorLog("The .code directive requires one operand.");
+        if (count($operands) > 1) {
+            $this->errorLog("The .code directive cannot support more than one operand.");
             return;
         }
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
 
-        $instruction->address = $instruction->operands[0]->value;
+        if (\key_exists(0, $operands)) {
+            $instruction->address = $instruction->operands[0]->value;
+        }
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->lines[$this->currentLine - 1];

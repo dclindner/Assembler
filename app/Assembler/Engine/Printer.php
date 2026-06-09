@@ -15,6 +15,8 @@ class Printer
 
     public function print(): void
     {
+        echo "\nAssembler Output\n";
+        echo "----------------\n";
         foreach($this->results->instructions as $instruction) {
             if ($instruction->type === InstructionType::DIRECTIVE) {
                 
@@ -38,7 +40,12 @@ class Printer
 
                 if($instruction->opcode->mnemonic === '.code') {
                     echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                    echo ".code 0x" . sprintf('%04x', $instruction->address) . "\n";
+                    if (key_exists(0, $instruction->operands)) {
+                        echo ".code 0x" . sprintf('%04x', $instruction->address) . "\n";
+                        continue;
+                    }
+
+                    echo ".code\n";
                     continue;
                 }
 
@@ -111,16 +118,5 @@ class Printer
                 echo "\n";
             }
         }
-
-        // Insert Data
-        // foreach($this->results->data as $instruction) {
-        //     if ($instruction->type === InstructionType::DIRECTIVE) {
-        //         if ($instruction->opcode->mnemonic === '.data') {
-        //             echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-        //             echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
-        //             continue;
-        //         }
-        //     }
-        // }
     }
 }

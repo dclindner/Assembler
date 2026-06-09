@@ -6,8 +6,6 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
-use function PHPSTORM_META\type;
-
 class Resolver
 {
     public const MODE = 14;
@@ -27,7 +25,7 @@ class Resolver
     private bool $error;
     private int $currentInstruction;
 
-    public function __construct(private string $outputFileName, private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false)
+    public function __construct(private string $outputFileName, private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false, private bool $print_results = false)
     {
         $this->error = true;
         $this->currentInstruction = 1;
@@ -40,7 +38,10 @@ class Resolver
         $this->updateLabelOperands();
         $this->encodeInstructions();
 
-        echo $this->parseResults;
+        if ($this->print_results) {
+            echo $this->parseResults;
+        }
+        
         return $this->parseResults;
     }
 
@@ -96,12 +97,17 @@ class Resolver
                 }
 
                 if($instruction->opcode->mnemonic === '.code') {
-                    if ($this->currentAddress > $instruction->address) {
-                        $this->errorLog('.code directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
-                        return;
+                    if (\key_exists(0, $instruction->operands)) {
+                        if ($this->currentAddress > $instruction->address) {
+                            $this->errorLog('.code directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
+                            return;
+                        }
+                        $this->debugLog("Updating .code Segment: {$instruction}\n");
+                        $this->currentAddress = $instruction->address;
+                    } else {
+                        // The address of this directive should be the current address.
+                        $instruction->address = $this->currentAddress;
                     }
-                    $this->debugLog("Updating .code Segment: {$instruction}\n");
-                    $this->currentAddress = $instruction->address;
                     $this->currentInstruction++;
                     continue;
                 }
@@ -272,7 +278,8 @@ class Resolver
                 }
 
                 $instruction->encoding[] = $opcode;
-                if ($secondOperand) {
+
+                if (!is_null($secondOperand)) {
                     $instruction->encoding[] = $secondOperand;
                 }
                 continue;

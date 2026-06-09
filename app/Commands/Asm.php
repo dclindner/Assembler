@@ -15,7 +15,7 @@ class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'asm {filename} {--O|output=} {--P|printout} {--H|hexdump} {--D|debug}';
+    protected $signature = 'asm {filename} {--O|output=} {--P|printout} {--H|hexdump} {--D|debug} {--R|print_results}';
 
     /**
      * The console command description.
@@ -53,19 +53,19 @@ class Asm extends Command implements PromptsForMissingInput
         $fileContents = file_get_contents($this->argument('filename'));
 
         // Instantiate and Run the Parser
-        $parser = new Parser($this->option('debug'), $this->option('printout'));
+        $parser = new Parser($this->option('debug'), $this->option('print_results'));
         $results = $parser->parse($fileContents);
         $this->info('Parsing process completed. ' . ($results->errors > 0 ? 'With Errors.' : ''));
 
         // 
         
-        $loader = new Resolver('tests\\Files\\asm.o', $results, debug: $this->option('debug'));
+        $loader = new Resolver('tests\\Files\\asm.o', $results, debug: $this->option('debug'), print_results: $this->option('print_results'));
         $results = $loader->resolver();
 
-        //
-
-        $printer = new Printer($results, debug: $this->option('debug'));
-        $printer->print();
+        if ($this->option('printout')) {
+            $printer = new Printer($results, debug: $this->option('debug'));
+            $printer->print();
+        }
 
         $this->info('Assembly process completed.');
         return 0;
