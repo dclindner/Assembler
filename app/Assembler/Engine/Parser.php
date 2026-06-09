@@ -650,16 +650,6 @@ class Parser implements ParserCommands
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand], OpCode::OPCODE_SIZE_ONE);
     }
 
-    private function handleHalt(OpCode $opcode, array $tokens): void
-    {
-        if (count($tokens) != 1) {
-            $this->errorLog("HALT instructions require no operands.\n");
-            return;
-        }
-
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE);
-    }
-
     private function handleIncludeDirective(Directives $directive, array $operands): void
     {
         if (count($operands) != 1) {

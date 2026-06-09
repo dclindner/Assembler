@@ -58,6 +58,7 @@ loop:
 	jc finish
 	jmp loop
 	pop Dx
+	nop
 
 finish:
 	halt

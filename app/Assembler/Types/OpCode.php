@@ -274,14 +274,16 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleNop'
+                'requiredOperands' => 0,
+                'handler' => 'handleGeneric'
             ],
             'halt' => [
                 'code' => 0x3f,
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleHalt'
+                'requiredOperands' => 0,
+                'handler' => 'handleGeneric'
             ],
         ];
 
