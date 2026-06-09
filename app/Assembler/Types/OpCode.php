@@ -267,7 +267,8 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleRsr'
+                'requiredOperands' => 0,
+                'handler' => 'handleGeneric'
             ],
             'nop' => [
                 'code' => 0x3e,
