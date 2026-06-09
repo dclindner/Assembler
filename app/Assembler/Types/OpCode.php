@@ -229,14 +229,16 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleClc'
+                'requiredOperands' => 0,
+                'handler' => 'handleGeneric'
             ],
             'stc' => [
                 'code' => 0x1d,
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handleStc'
+                'requiredOperands' => 0,
+                'handler' => 'handleGeneric'
             ],
             'push' => [
                 'code' => 0x1e,
@@ -250,7 +252,8 @@ class OpCode
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::NotApplicable],
                 'swap' => false,
-                'handler' => 'handlePop'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'jsr' => [
                 'code' => 0x20,

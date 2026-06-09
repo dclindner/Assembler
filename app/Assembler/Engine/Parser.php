@@ -611,6 +611,11 @@ class Parser implements ParserCommands
             return;
         }
 
+        if ($opcode->requiredOperands === 0) {
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE);
+            return;
+        }
+
         $token = $tokens[1];
 
         if ($opcode->requiredOperands > 1) {

@@ -51,10 +51,13 @@ subIt:
 	shl SW
 	shr Bx
 	cmp Cx, Ax
+	clc
+	stc
 loop:
 	inc Dx
 	jc finish
 	jmp loop
+	pop Dx
 
 finish:
 	halt
