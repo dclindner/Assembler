@@ -15,6 +15,10 @@ class Output
 
     public function output(): void
     {
+        echo "\n----------------\n";
+        echo "Hex Dump Output:\n";
+        echo "----------------\n";
+
         foreach($this->results->instructions as $instruction) {
 
             if ($instruction->type === InstructionType::INSTRUCTION) {
@@ -40,5 +44,8 @@ class Output
             }
             echo sprintf('%04x', $value) . "\n";
         }
+
+        echo "----------------\n";
+
     }
 }

@@ -15,8 +15,10 @@ class Printer
 
     public function print(): void
     {
-        echo "\nAssembler Output\n";
+        echo "\n----------------\n";
+        echo "Assembler Output\n";
         echo "----------------\n";
+
         foreach($this->results->instructions as $instruction) {
             if ($instruction->type === InstructionType::DIRECTIVE) {
                 
@@ -118,5 +120,7 @@ class Printer
                 echo "\n";
             }
         }
+
+        echo "----------------\n";
     }
 }
