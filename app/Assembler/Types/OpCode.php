@@ -2,6 +2,13 @@
 
 namespace App\Assembler\Types;
 
+/**
+ * OpCode Class
+ * This class defines all assembly instructions and their respective machine code.  
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class OpCode
 {
     public string $mnemonic;
@@ -28,6 +35,8 @@ class OpCode
 
         $this->swap = false;
 
+        $this->requiredOperands = 0;
+
         // The code is the numeric representation of the instruction, which will be used in the machine code output.
         $this->code = 0;
     }
@@ -36,7 +45,7 @@ class OpCode
     {
         $srcModes = implode(', ', array_map(fn($mode) => $mode->name, $this->sreg));
         $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dreg));
-        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: {$destModes}, sreg: {$srcModes})";
+        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: [{$destModes}], sreg: [{$srcModes}], requiredOperands: {$this->requiredOperands})";
     }
 
     public static function fromMnemonic(string $mnemonic): ?self
@@ -47,6 +56,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
             'jeq' => [
@@ -54,6 +64,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
             'jlt' => [
@@ -61,6 +72,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
             'jge' => [
@@ -68,6 +80,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
             'jneg' => [
@@ -75,6 +88,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
             'jovf' => [
@@ -82,6 +96,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
             'jc' => [
@@ -89,6 +104,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
             'load' => [
@@ -96,6 +112,7 @@ class OpCode
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate, AddressModes::MemoryIndirect, AddressModes::RegisterIndirect],
                 'swap' => false,
+                'requiredOperands' => 2,
                 'handler' => 'handleLoad'
             ],
             'loadi' => [
@@ -103,6 +120,7 @@ class OpCode
                 'dreg' => [AddressModes::Register],
                 'sreg' => [AddressModes::RegisterIndirect],
                 'swap' => false,
+                'requiredOperands' => 2,
                 'handler' => 'handleLoadIndexed'
             ],
             'store' => [
@@ -110,6 +128,7 @@ class OpCode
                 'dreg' => [AddressModes::MemoryIndirect],
                 'sreg' => [AddressModes::Register],
                 'swap' => false,
+                'requiredOperands' => 2,
                 'handler' => 'handleStore'
             ],
             'swap' => [
@@ -260,6 +279,7 @@ class OpCode
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Immediate],
                 'swap' => false,
+                'requiredOperands' => 1,
                 'handler' => 'handleJsr'
             ],
             'rsr' => [

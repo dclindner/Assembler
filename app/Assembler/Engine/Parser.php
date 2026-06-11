@@ -15,6 +15,7 @@ use App\Assembler\Types\ParseResults;
 
 /**
  * Parser Class
+ * This class is responsible for parsing the candidate file into Directives, Instructions (with their respective operands), and Labels.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -91,7 +92,7 @@ class Parser implements ParserCommands
                 }
             }
                         
-            $this->debugLog("Line {$this->currentLine}: {$this->lines[$this->currentLine - 1]}\n");
+            $this->debugLog("{$this->lines[$this->currentLine - 1]}\n");
 
             $this->parseInstruction($this->lines[$this->currentLine - 1]);
             $this->currentLine++;
@@ -102,6 +103,7 @@ class Parser implements ParserCommands
 
         if ($this->print_results) {
             echo $this->results;
+            echo "\n";
         }
 
         return $this->results;

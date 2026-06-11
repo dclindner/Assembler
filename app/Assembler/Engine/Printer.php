@@ -6,6 +6,13 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
+/**
+ * Printer Class
+ * This class will printout the resolved and encoded instructions to the standard output.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class Printer
 {
     public function __construct(private ParseResults $results, private bool $debug)

@@ -5,6 +5,13 @@ namespace App\Assembler\Engine;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\ParseResults;
 
+/**
+ * Output Class
+ * This class is responsible for creating the hex dump of the code created during the assembly process.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class Output
 {
 
