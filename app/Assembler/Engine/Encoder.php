@@ -24,7 +24,7 @@ class Encoder
     public const MODE_REGISTER2REGISTER = 0b00;
     public const MODE_IMMEDIATE = 0b01;
     public const MODE_REGISTERINDIRECT = 0b10;
-    public const MODE_MEMORYINDIRECT = 0b11;
+    public const MODE_MEMORYDIRECT = 0b11;
     
     private bool $error;
     private int $currentInstruction;
@@ -101,9 +101,9 @@ class Encoder
                         $opcode |= $sreg << self::SREG;
                     }
 
-                    if ($instruction->operands[1]->type === OperandType::MemoryIndirect) {
+                    if ($instruction->operands[1]->type === OperandType::MemoryDirect) {
                         $secondOperand = $instruction->operands[1]->value;
-                        $opcode |= self::MODE_MEMORYINDIRECT << self::MODE;
+                        $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                         $opcode |= $dreg << self::SREG;
                     }
                     

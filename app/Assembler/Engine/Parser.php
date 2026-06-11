@@ -379,7 +379,7 @@ class Parser implements ParserCommands
             $innerToken = trim($token, '[]');
 
             if (($immediateOperand = $this->parseImmediateValue($innerToken))->type === OperandType::Immediate) {
-                $immediateOperand->type = OperandType::MemoryIndirect; // Update type to ImmediateAddress for clarity
+                $immediateOperand->type = OperandType::MemoryDirect; // Update type to ImmediateAddress for clarity
                 return $immediateOperand;
             }
 
@@ -524,7 +524,7 @@ class Parser implements ParserCommands
         // Parse the source operand (can be a register, immediate value, or memory reference)
         $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
 
-        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryIndirect, OperandType::RegisterIndirect])) {
+        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
             if (!$srcOperand->type === OperandType::Label) {
                 // Special case: Referencing a Label.
                 $this->errorLog("LOAD instruction source operand must be a register, immediate value, or memory reference.\n");
@@ -588,7 +588,7 @@ class Parser implements ParserCommands
         // Parse the destination operand (must be a memory reference)
         $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
 
-        if ($destOperand->type !== OperandType::MemoryIndirect) {
+        if ($destOperand->type !== OperandType::MemoryDirect) {
             $this->errorLog("STORE instruction destination operand must be a memory reference.\n");
             return;
         }

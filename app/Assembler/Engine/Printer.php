@@ -82,7 +82,7 @@ class Printer
                         echo $instruction->operands[0]->value;
                     } elseif ($instruction->operands[0]->type === OperandType::Immediate) {
                         echo "#0x" . sprintf('%04x', $instruction->operands[0]->value);
-                    } elseif ($instruction->operands[0]->type === OperandType::MemoryIndirect) {
+                    } elseif ($instruction->operands[0]->type === OperandType::MemoryDirect) {
                         echo "[0x" . sprintf('%04x', $instruction->operands[0]->value) ."]";
                     }
                 }
@@ -92,7 +92,7 @@ class Printer
                         echo ", " . $instruction->operands[1]->value;
                     }
 
-                    if ($instruction->operands[1]->type === OperandType::MemoryIndirect) {
+                    if ($instruction->operands[1]->type === OperandType::MemoryDirect) {
                         echo ", [0x" . sprintf("%04x", $instruction->operands[1]->value) . "]";
                     }
 

@@ -110,7 +110,7 @@ class OpCode
             'load' => [
                 'code' => 0x08,
                 'dreg' => [AddressModes::Register],
-                'sreg' => [AddressModes::Register, AddressModes::Immediate, AddressModes::MemoryIndirect, AddressModes::RegisterIndirect],
+                'sreg' => [AddressModes::Register, AddressModes::Immediate, AddressModes::MemoryDirect, AddressModes::RegisterIndirect],
                 'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleLoad'
@@ -125,7 +125,7 @@ class OpCode
             ],
             'store' => [
                 'code' => 0x0a,
-                'dreg' => [AddressModes::MemoryIndirect],
+                'dreg' => [AddressModes::MemoryDirect],
                 'sreg' => [AddressModes::Register],
                 'swap' => false,
                 'requiredOperands' => 2,

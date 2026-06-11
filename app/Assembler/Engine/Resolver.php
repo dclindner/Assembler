@@ -159,15 +159,15 @@ class Resolver
                     $this->errorLog("A label reference for an Immediate Address cannot be resolved.\n");
                 }
                 if ($operand->type === OperandType::LabelIndirect) {
-                    $operand->type = OperandType::MemoryIndirect;
+                    $operand->type = OperandType::MemoryDirect;
                     $address = $this->getAddressForLabel($operand->value);
                     
                     if($address) {
                         $operand->value = $address;
-                        $this->debugLog("Updating Instruction Operand MemoryIndirect Address: {$instruction}\n");
+                        $this->debugLog("Updating Instruction Operand MemoryDirect Address: {$instruction}\n");
                         continue;
                     }
-                    $this->errorLog("A label reference for a MemoryIndirect Address cannot be resolved.\n");
+                    $this->errorLog("A label reference for a MemoryDirect Address cannot be resolved.\n");
                 }
                 if ($operand->type === OperandType::Text) {
                     $operand->type = OperandType::Immediate;
