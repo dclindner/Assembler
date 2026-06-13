@@ -21,7 +21,7 @@ class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'asm {filename} {--O|output=""} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}';
+    protected $signature = 'asm {filename} {--O|output=""} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results} {--L|listing}';
 
     /**
      * The console command description.
@@ -41,7 +41,7 @@ class Asm extends Command implements PromptsForMissingInput
             return 1;
         }
         // If the file exists, we can proceed with the assembly process.
-        $this->info("File found.\nStarting assembly process...");
+        $this->info("File found.\nStarting assembly:");
 
         if ($this->option('printout')) {
             $this->info('Printout option enabled.');
@@ -63,17 +63,21 @@ class Asm extends Command implements PromptsForMissingInput
             $this->info('Print Results option enabled.');
         }
 
+        if ($this->option('listing')) {
+            $this->info('Listing option enabled.');
+        }
+
         // Open the file and read its contents.
         $fileContents = file_get_contents($this->argument('filename'));
 
         if ($fileContents) {
-            $assembler = new Assembler($fileContents, $this->option("output"), $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"), $this->option("print_results"));
+            $assembler = new Assembler($fileContents, $this->option("output"), $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"), $this->option("print_results"), $this->option("listing"));
             $assembler->assemble();
         } else {
             $this->error("Unable to retrieve the contents of file {$this->option('filename')}.");
         }
 
-        $this->info('Assembly process completed.');
+        $this->info('Assembly completed.');
         return 0;
     }
     

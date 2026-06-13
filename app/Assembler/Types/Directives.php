@@ -10,6 +10,8 @@ enum Directives: string
     case GLOBAL = '.global';
     case ORIGIN = '.origin';
     case INCLUDE = '.include';
+    case INCLUDE_BEGIN = '.include_begin';
+    case INCLUDE_END = '.include_end';
     case CODE = '.code';
     case END = '.end';
     case LABEL = '.label';
@@ -23,6 +25,8 @@ enum Directives: string
             self::GLOBAL => 'handleGlobalDirective',
             self::ORIGIN => 'handleOriginDirective',
             self::INCLUDE => 'handleIncludeDirective',
+            self::INCLUDE_BEGIN => 'handleIncludeBeginDirective',
+            self::INCLUDE_END => 'handleIncludeEndDirective',
             self::CODE => 'handleCodeDirective',
             self::END => 'handleEndDirective',
             self::LABEL => 'handleLabelDirective',

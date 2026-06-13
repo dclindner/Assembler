@@ -4,6 +4,9 @@ namespace App\Assembler\Types;
 
 class ParseResults
 {
+    /** @var array<string> */
+    public array $listing;
+
     public string $state;
 
     /** @var array<Label> */
@@ -24,6 +27,7 @@ class ParseResults
 
     public function __construct()
     {
+        $this->listing = [];
         $this->state = "";
         $this->directives = [];
         $this->labels = [];

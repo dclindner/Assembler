@@ -20,12 +20,10 @@ class Resolver
     private int $currentDataAddress = 0x0000;
     private int $currentBaseAddress = 0x0000;
     
-    private bool $error;
     private int $currentInstruction;
 
     public function __construct(private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false, private bool $print_results = false)
     {
-        $this->error = true;
         $this->currentInstruction = 1;
         $this->parseResults->state = "Resolving";
     }
@@ -52,9 +50,8 @@ class Resolver
 
     private function errorLog(string $message): void
     {
-        if ($this->error) {
-            echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
-        }
+        $this->parseResults->errors++;
+        echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
     }
 
     private function fillInAddresses(): void
@@ -152,11 +149,10 @@ class Resolver
                     
                     if($address) {
                         $operand->value = $address;
-
                         $this->debugLog("Updating Instruction Operand Immediate Address: {$instruction}\n");
                         continue;
                     }
-                    $this->errorLog("A label reference for an Immediate Address cannot be resolved.\n");
+                    $this->errorLog("A label reference ({$operand->value}) for an Immediate Address cannot be resolved.\n");
                 }
                 if ($operand->type === OperandType::LabelIndirect) {
                     $operand->type = OperandType::MemoryDirect;
@@ -178,7 +174,7 @@ class Resolver
                         $this->debugLog("Updating Instruction Forward Reference Operand Immediate Address: {$instruction}\n");
                         continue;
                     }
-                    $this->errorLog("A label reference cannot be resolved.\n");
+                    $this->errorLog("A label reference ({$operand->value}) cannot be resolved.\n");
                 }
             }
         }

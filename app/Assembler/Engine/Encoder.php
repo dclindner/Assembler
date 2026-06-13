@@ -26,12 +26,10 @@ class Encoder
     public const MODE_REGISTERINDIRECT = 0b10;
     public const MODE_MEMORYDIRECT = 0b11;
     
-    private bool $error;
     private int $currentInstruction;
 
     public function __construct(private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false, private bool $print_results = false)
     {
-        $this->error = true;
         $this->currentInstruction = 1;
         $this->parseResults->state = "Encoding";
     }
@@ -45,9 +43,8 @@ class Encoder
 
     private function errorLog(string $message): void
     {
-        if ($this->error) {
-            echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
-        }
+        $this->parseResults->errors++;
+        echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
     }
 
     public function encode(): ParseResults
