@@ -18,6 +18,7 @@ class ParseResults
     /** @var array<Instruction> */
     public array $data;
 
+    /** @var array<string> */
     public array $directives;
 
     public array $hexout;
