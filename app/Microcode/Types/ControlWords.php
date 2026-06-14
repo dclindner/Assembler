@@ -23,7 +23,7 @@ class ControlWords
     public const STEP_7     = 0b111;
 
     // Control Word Assignments
-    public const OUTPUT_ALU_STAT        = 0b00000000000000000000000000000000;
+    public const OUTPUT_ALU_STAT        = 0b00000000000000000000000000000001;
     public const OUTPUT_ALU             = 0b00000000000000000000000000000010;
     public const OUTPUT_PC              = 0b00000000000000000000000000000100;
     public const OUTPUT_MEMORY          = 0b00000000000000000000000000001000;
