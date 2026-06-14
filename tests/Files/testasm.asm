@@ -39,6 +39,7 @@ subIt:
 	store [0x8002], Cx
 	load Dx, #0
 	load Bx, [test-data]
+	jsr printIt
 .code 0x0300
 	and Ax, Bx
 	or Dx, #0x8000
@@ -57,9 +58,15 @@ loop:
 	inc Dx
 	jc finish
 	jmp loop
+	push Ax
 	pop Dx
 	nop
 
 finish:
 	halt
+
+printIt:
+	load Bx, #0x4000
+	store [0x2000], Bx
+	rsr
 .end
