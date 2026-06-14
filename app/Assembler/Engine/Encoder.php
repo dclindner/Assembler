@@ -151,7 +151,7 @@ class Encoder
 
     }
 
-    private function getRegisterBits(string $register): int
+    public static function getRegisterBits(string $register): int
     {
         $registers = [
             'Ax' => 0,
