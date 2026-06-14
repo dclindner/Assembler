@@ -3,7 +3,6 @@
 namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
-use App\Assembler\Types\AddressModes;
 use App\Assembler\Types\Directives;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
@@ -12,8 +11,6 @@ use App\Assembler\Types\OpCode;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
-
-use function PHPUnit\Framework\isNull;
 
 /**
  * Parser Class
@@ -71,7 +68,7 @@ class Parser implements ParserCommands
     }
 
     /**
-     * Primary Parsing Method - Controlling Program Flow
+     * Primary Parsing Method - Controlling Parsing Flow
      *
      * @param string $fileContents
      * @return ParseResults
@@ -521,21 +518,21 @@ class Parser implements ParserCommands
      * Parse Destination Token, Validating Operand
      *
      * @param string $token
-     * @param array $validAddressModes
+     * @param array $validOperandTypes
      * @return Operand
      */
-    private function parseDestinationOperand(string $token, array $validAddressModes): Operand
+    private function parseDestinationOperand(string $token, array $validOperandTypes): Operand
     {
         $this->debugLog("Parsing destination operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [0x8000] or [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
-            return $this->extractIndirectOperand($token, $validAddressModes);
+            return $this->extractIndirectOperand($token, $validOperandTypes);
         }
 
         $registerOperand = $this->parseRegister($token);
 
-        if ($registerOperand->type === OperandType::Register && in_array(AddressModes::Register->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
+        if ($registerOperand->type === OperandType::Register && in_array(OperandType::Register->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
             return $registerOperand;
         }
 
@@ -547,10 +544,10 @@ class Parser implements ParserCommands
      * Extract an Indirect Operand from a Token
      *
      * @param string $token
-     * @param array $validAddressModes
+     * @param array $validOperandTypes
      * @return Operand
      */
-    private function extractIndirectOperand(string $token, array $validAddressModes): Operand
+    private function extractIndirectOperand(string $token, array $validOperandTypes): Operand
     {
             $innerToken = trim($token, '[]');
 
@@ -572,7 +569,7 @@ class Parser implements ParserCommands
             if ($this->validRegister($innerToken)) {
                 $registerOperand = $this->parseRegister($innerToken);
                 
-                if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
+                if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
                     return new Operand(OperandType::RegisterIndirect, $registerOperand->value);
 
                 }
@@ -586,16 +583,16 @@ class Parser implements ParserCommands
      * Parse the Source Token, Validating Operand
      *
      * @param string $token
-     * @param array $validAddressModes
+     * @param array $validOperandTypes
      * @return Operand
      */
-    private function parseSourceOperand(string $token, array $validAddressModes): Operand
+    private function parseSourceOperand(string $token, array $validOperandTypes): Operand
     {
         $this->debugLog("Parsing source operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
-            return $this->extractIndirectOperand($token, $validAddressModes);
+            return $this->extractIndirectOperand($token, $validOperandTypes);
         }
 
         // Check for an immediate ('#') operand
@@ -604,9 +601,9 @@ class Parser implements ParserCommands
             $immediateOperand = $this->parseImmediateValue($token);
 
             $this->debugLog("Parsed immediate operand: {$immediateOperand}\n");
-            $this->debugLog("Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validAddressModes)) . "\n");
+            $this->debugLog("Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
 
-            if ($immediateOperand->type !== OperandType::Unknown && in_array(OperandType::Immediate->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
+            if ($immediateOperand->type !== OperandType::Unknown && in_array(OperandType::Immediate->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
                 return new Operand(OperandType::Immediate, $immediateOperand->value);
             }
 
@@ -863,7 +860,7 @@ class Parser implements ParserCommands
             $token = str_replace(',', '', $token); // Remove any trailing commas from the token
         }
 
-        if (!in_array(AddressModes::NotApplicable, $opcode->dreg)) {
+        if (!in_array(OperandType::NotApplicable, $opcode->dreg)) {
             // Parse the destination operand
             $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
 
@@ -875,7 +872,7 @@ class Parser implements ParserCommands
             $operands[] = $destOperand;
         }
 
-        if (!in_array(AddressModes::NotApplicable, $opcode->sreg)) {
+        if (!in_array(OperandType::NotApplicable, $opcode->sreg)) {
             // Parse the source operand (can be a register or immediate value)
             $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
 
