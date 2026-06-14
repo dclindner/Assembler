@@ -14,7 +14,9 @@ class OpCode
     public string $mnemonic;
     public int $code;
     public array $dreg;
+    public ?int $dcode;
     public array $sreg;
+    public ?int $scode;
     public bool $swap;
     public ?int $requiredOperands;
     
@@ -263,13 +265,16 @@ class OpCode
                 'code' => 0x1e,
                 'dreg' => [AddressModes::NotApplicable],
                 'sreg' => [AddressModes::Register, AddressModes::Immediate],
+                'scode' => 6,
                 'swap' => false,
-                'handler' => 'handlePush'
+                'requiredOperands' => 1,
+                'handler' => 'handleGeneric'
             ],
             'pop' => [
                 'code' => 0x1f,
-                'dreg' => [AddressModes::Register],
-                'sreg' => [AddressModes::NotApplicable],
+                'dreg' => [AddressModes::NotApplicable],
+                'sreg' => [AddressModes::Register],
+                'scode' => 6,
                 'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
@@ -277,15 +282,19 @@ class OpCode
             'jsr' => [
                 'code' => 0x20,
                 'dreg' => [AddressModes::NotApplicable],
+                'dcode' => 6,
                 'sreg' => [AddressModes::Immediate],
+                'scode' => 15,
                 'swap' => false,
                 'requiredOperands' => 1,
-                'handler' => 'handleJsr'
+                'handler' => 'handleGeneric'
             ],
             'rsr' => [
                 'code' => 0x21,
                 'dreg' => [AddressModes::NotApplicable],
+                'dcode' => 15,
                 'sreg' => [AddressModes::NotApplicable],
+                'scode' => 6,
                 'swap' => false,
                 'requiredOperands' => 0,
                 'handler' => 'handleGeneric'
@@ -312,7 +321,9 @@ class OpCode
             $opcode = new self($mnemonic);
             $opcode->code = $mapping[$mnemonic]['code'];
             $opcode->dreg = $mapping[$mnemonic]['dreg'];
+            $opcode->dcode = $mapping[$mnemonic]['dcode'] ?? null;
             $opcode->sreg = $mapping[$mnemonic]['sreg'];
+            $opcode->scode = $mapping[$mnemonic]['scode'] ?? null;
             $opcode->swap = $mapping[$mnemonic]['swap'];
             $opcode->requiredOperands = $mapping[$mnemonic]['requiredOperands'] ?? 0;
             $opcode->handler = $mapping[$mnemonic]['handler'] ?? null;
