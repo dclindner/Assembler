@@ -74,14 +74,22 @@ class Encoder
                         $opcode |= $dreg;
 
                         // Copy DREG to SREG
-                        if(count($instruction->operands) === 1) {
+                        if(count($instruction->operands) === 1 && \is_null($instruction->opcode->scode)) {
                             $opcode |= $dreg << self::SREG;
                         }
                     }
 
-                    if ($instruction->operands[0]->type === OperandType::Immediate) {
+                    if (\in_array($instruction->operands[0]->type, [OperandType::Immediate, OperandType::MemoryDirect])) {
                         $secondOperand = $instruction->operands[0]->value;
                     }
+
+                    if ($instruction->operands[0]->type === OperandType::MemoryDirect) {
+                        $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
+                    }
+                }
+
+                if (!is_null($instruction->opcode->dcode)) {
+                    $opcode |= $instruction->opcode->dcode;
                 }
 
                 // Second Operand
@@ -108,12 +116,20 @@ class Encoder
                         if ($instruction->opcode->swap) {
                             $opcode |= $this->getRegisterBits('SW') << self::SREG;
                         } else {
-                            $opcode |= $dreg << self::SREG;
+                            if (is_null($instruction->opcode->scode)) {
+                                $opcode != $instruction->opcode->scode << self::SREG;
+                            } else {
+                                $opcode |= $dreg << self::SREG;
+                            }
                         }
+
                         $secondOperand = $instruction->operands[1]->value;
                         $opcode |= self::MODE_IMMEDIATE << self::MODE;
                     }
-
+                } else {
+                        if (!is_null($instruction->opcode->scode)) {
+                            $opcode |= $instruction->opcode->scode << self::SREG;
+                        }
                 }
 
                 $instruction->encoding[] = $opcode;
