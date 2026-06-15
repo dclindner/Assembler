@@ -2,7 +2,7 @@
 
 namespace App\Assembler\Types;
 
-enum Directives: string
+enum Directive: string
 {
     case DATA = '.data';
     case TEXT = '.text';

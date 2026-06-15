@@ -2,7 +2,7 @@
 
 namespace App\Assembler\Types;
 
-enum AddressModes: int
+enum AddressMode: int
 {
     case Register = 0;
     case Immediate = 1;

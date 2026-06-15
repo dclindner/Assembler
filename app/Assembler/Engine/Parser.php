@@ -3,7 +3,7 @@
 namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
-use App\Assembler\Types\Directives;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\Label;
@@ -14,7 +14,7 @@ use App\Assembler\Types\ParseResults;
 
 /**
  * Parser Class
- * This class is responsible for parsing the candidate file into Directives, Instructions (with their respective operands), and Labels.
+ * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -87,7 +87,7 @@ class Parser implements ParserCommands
                 continue;
             }
 
-            // Check for Directives
+            // Check for Directive
             if ($this->processDirective($this->currentLine)) {
                 $this->currentRow++;
                 continue;
@@ -158,7 +158,7 @@ class Parser implements ParserCommands
 
             if ($label) {
                 $new_label = $this->makeNewLabel($label, 0);
-                $this->results->instructions[] = new Instruction(new OpCode(Directives::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
+                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
                 $this->results->labels[] = $new_label;
             }
 
@@ -290,9 +290,9 @@ class Parser implements ParserCommands
             return false;
         }
 
-        // Handle Directives
+        // Handle Directive
         
-        $directive = Directives::tryFrom(explode(' ', $line)[0]);
+        $directive = Directive::tryFrom(explode(' ', $line)[0]);
 
         if (!$directive) {
             $this->errorLog("Unknown directive found: {$line}\n");
@@ -890,13 +890,13 @@ class Parser implements ParserCommands
     }
 
     /**
-     * Handle Include Directives
+     * Handle Include Directive
      *
-     * @param Directives $directive
+     * @param Directive $directive
      * @param array<string> $tokens
      * @return void
      */
-    private function handleIncludeDirective(Directives $directive, array $tokens): void
+    private function handleIncludeDirective(Directive $directive, array $tokens): void
     {
         if (count($tokens) != 1) {
             $this->errorLog(".include directives require one operand.\n");
@@ -940,11 +940,11 @@ class Parser implements ParserCommands
     /**
      * Handle Include Begin Directive
      *
-     * @param Directives $directive
+     * @param Directive $directive
      * @param array<string> $tokens
      * @return void
      */
-    private function handleIncludeBeginDirective(Directives $directive, array $tokens): void
+    private function handleIncludeBeginDirective(Directive $directive, array $tokens): void
     {
         $this->include_nest++;
 
@@ -957,11 +957,11 @@ class Parser implements ParserCommands
     /**
      * Handle Include End Directive
      *
-     * @param Directives $directive
+     * @param Directive $directive
      * @param array<string> $tokens
      * @return void
      */
-    private function handleIncludeEndDirective(Directives $directive, array $tokens): void
+    private function handleIncludeEndDirective(Directive $directive, array $tokens): void
     {
         $this->include_nest--;
 
@@ -974,11 +974,11 @@ class Parser implements ParserCommands
     /**
      * Handle Origin Directive
      *
-     * @param Directives $directive
+     * @param Directive $directive
      * @param array<string> $tokens
      * @return void
      */
-    private function handleOriginDirective(Directives $directive, array $tokens): void
+    private function handleOriginDirective(Directive $directive, array $tokens): void
     {
         if (count($tokens) != 1) {
             $this->errorLog("The .origin directive requires one operand.\n");
@@ -996,11 +996,11 @@ class Parser implements ParserCommands
     /**
      * Handle Code Directive
      *
-     * @param Directives $directive
+     * @param Directive $directive
      * @param array<string> $tokens
      * @return void
      */
-    private function handleCodeDirective(Directives $directive, array $tokens): void
+    private function handleCodeDirective(Directive $directive, array $tokens): void
     {
         if ($this->include_nest > 0) {
             $this->warningLog(".code directives are ignored in included files.\n");
@@ -1025,11 +1025,11 @@ class Parser implements ParserCommands
     /**
      * Handle End Directive
      *
-     * @param Directives $directive
+     * @param Directive $directive
      * @param array<string> $tokens
      * @return void
      */
-    private function handleEndDirective(Directives $directive, array $tokens): void
+    private function handleEndDirective(Directive $directive, array $tokens): void
     {
         if (count($tokens) > 0) {
             $this->errorLog("The .end directive stands alone without operands.\n");
@@ -1045,11 +1045,11 @@ class Parser implements ParserCommands
     /**
      * Handle Data Directive
      *
-     * @param Directives $directive
+     * @param Directive $directive
      * @param array<string> $tokens
      * @return void
      */
-    private function handleDataDirective(Directives $directive, array $tokens): void
+    private function handleDataDirective(Directive $directive, array $tokens): void
     {
         // Consume additional lines until the .code directive is reached by setting dataState to true.
         // These lines are for static data defined and stored in a block of contiguous memory outside of the code segment.

@@ -12,7 +12,7 @@ namespace App\Assembler\Types;
 class OpCode
 {
     public string $mnemonic;
-    /** @var array<AddressModes> $modes */
+    /** @var array<AddressMode> $modes */
     public array $modes;
     public int $code;
     /** @var array<OperandType> $dreg */
@@ -67,7 +67,7 @@ class OpCode
         $mapping = [
             'jmp' => [
                 'code' => self::JMP,
-                'modes' => [AddressModes::Immediate],
+                'modes' => [AddressMode::Immediate],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -76,7 +76,7 @@ class OpCode
             ],
             'jeq' => [
                 'code' => self::JEQ,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -85,7 +85,7 @@ class OpCode
             ],
             'jlt' => [
                 'code' => self::JLT,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -94,7 +94,7 @@ class OpCode
             ],
             'jge' => [
                 'code' => self::JGE,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -103,7 +103,7 @@ class OpCode
             ],
             'jneg' => [
                 'code' => self::JNEG,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -112,7 +112,7 @@ class OpCode
             ],
             'jovf' => [
                 'code' => self::JOVF,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -121,7 +121,7 @@ class OpCode
             ],
             'jc' => [
                 'code' => self::JC,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -130,7 +130,7 @@ class OpCode
             ],
             'load' => [
                 'code' => self::LOAD,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [
                             OperandType::Register, OperandType::Immediate,
@@ -143,7 +143,7 @@ class OpCode
             ],
             'loadi' => [
                 'code' => self::LOADI,
-                'modes' => [AddressModes::RegisterIndirect], 
+                'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::RegisterIndirect],
                 'swap' => false,
@@ -152,7 +152,7 @@ class OpCode
             ],
             'store' => [
                 'code' => self::STORE,
-                'modes' => [AddressModes::MemoryDirect, AddressModes::RegisterIndirect],
+                'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::MemoryDirect, OperandType::RegisterIndirect],
                 'sreg' => [OperandType::Register],
                 'swap' => false,
@@ -161,7 +161,7 @@ class OpCode
             ],
             'swap' => [
                 'code' => self::SWAP,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register],
                 'swap' => false,
@@ -170,7 +170,7 @@ class OpCode
             ],
             'add' => [
                 'code' => self::ADD,
-                'modes' => [AddressModes::Immediate, AddressModes::Register], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'swap' => true,
@@ -179,7 +179,7 @@ class OpCode
             ],
             'sub' => [
                 'code' => self::SUB,
-                'modes' => [AddressModes::Immediate, AddressModes::Register], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'swap' => true,
@@ -188,7 +188,7 @@ class OpCode
             ],
             'inc' => [
                 'code' => self::INC,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -197,7 +197,7 @@ class OpCode
             ],
             'dec' => [
                 'code' => self::DEC,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -206,7 +206,7 @@ class OpCode
             ],
             'and' => [
                 'code' => self::AND,
-                'modes' => [AddressModes::Immediate, AddressModes::Register], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'swap' => false,
@@ -215,7 +215,7 @@ class OpCode
             ],
             'or' => [
                 'code' => self::OR,
-                'modes' => [AddressModes::Immediate, AddressModes::Register], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'swap' => false,
@@ -224,7 +224,7 @@ class OpCode
             ],
             'xor' => [
                 'code' => self::XOR,
-                'modes' => [AddressModes::Immediate, AddressModes::Register], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'swap' => false,
@@ -233,7 +233,7 @@ class OpCode
             ],
             'not' => [
                 'code' => self::NOT,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -242,7 +242,7 @@ class OpCode
             ],
             'rol' => [
                 'code' => self::ROL,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -251,7 +251,7 @@ class OpCode
             ],
             'ror' => [
                 'code' => self::ROR,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -260,7 +260,7 @@ class OpCode
             ],
             'shl' => [
                 'code' => self::SHL,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -269,7 +269,7 @@ class OpCode
             ],
             'shr' => [
                 'code' => self::SHR,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -278,7 +278,7 @@ class OpCode
             ],
             'cmp' => [
                 'code' => self::CMP,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register],
                 'swap' => false,
@@ -287,7 +287,7 @@ class OpCode
             ],
             'clc' => [
                 'code' => self::CLC,
-                'modes' => [AddressModes::NotApplicable], 
+                'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -296,7 +296,7 @@ class OpCode
             ],
             'stc' => [
                 'code' => self::STC,
-                'modes' => [AddressModes::NotApplicable], 
+                'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -305,7 +305,7 @@ class OpCode
             ],
             'push' => [
                 'code' => self::PUSH,
-                'modes' => [AddressModes::Immediate, AddressModes::Register], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'scode' => 6,
@@ -315,7 +315,7 @@ class OpCode
             ],
             'pop' => [
                 'code' => self::POP,
-                'modes' => [AddressModes::Register], 
+                'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Register],
                 'scode' => 6,
@@ -325,7 +325,7 @@ class OpCode
             ],
             'jsr' => [
                 'code' => self::JSR,
-                'modes' => [AddressModes::Immediate], 
+                'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'dcode' => 6,
                 'sreg' => [OperandType::Immediate],
@@ -336,7 +336,7 @@ class OpCode
             ],
             'rsr' => [
                 'code' => self::RSR,
-                'modes' => [AddressModes::NotApplicable], 
+                'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'dcode' => 15,
                 'sreg' => [OperandType::NotApplicable],
@@ -347,7 +347,7 @@ class OpCode
             ],
             'nop' => [
                 'code' => self::NOP,
-                'modes' => [AddressModes::NotApplicable], 
+                'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,
@@ -356,7 +356,7 @@ class OpCode
             ],
             'halt' => [
                 'code' => self::HALT,
-                'modes' => [AddressModes::NotApplicable], 
+                'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'swap' => false,

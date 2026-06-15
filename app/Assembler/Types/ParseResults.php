@@ -43,7 +43,7 @@ class ParseResults
     {
         $output = "Assembler Results\n";
         $output .= "State: {$this->state}\n";
-        $output .= "Directives:\n";
+        $output .= "Directive:\n";
 
         foreach ($this->directives as $directive) {
             $output .= "- " . $directive . "\n";
