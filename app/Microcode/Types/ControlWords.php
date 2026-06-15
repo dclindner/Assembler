@@ -251,7 +251,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_SWAP | self::OUTPUT_REGISTER | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_SWAP | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::REGISTER_SWAP | self::STORE_REGISTER | self::OUTPUT_REGISTER,
                         self::STEP_4 => self::OUTPUT_SWAP | self::STORE_REGISTER | self::STEP_CLEAR,
                     ]
