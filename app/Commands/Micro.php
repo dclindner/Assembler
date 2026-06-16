@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use App\Microcode\Engine\ObjectGenerator;
 use App\Microcode\Types\ControlWords;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
@@ -21,21 +22,28 @@ class Micro extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'micro {--O|output=""} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug}';
+    protected $signature = 'micro {output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Initiate the microcode bui ld process';
+    protected $description = 'Initiate the microcode build process';
 
     /**
      * Execute the console command.
      */
     public function handle()
     {
-        // If the file exists, we can proceed with the assembly process.
+        if (!is_dir($this->argument("output"))) {
+            $this->error('The output directory does not exist.');
+            return 1;
+        }
+
+        $this->info("Directory located [{$this->argument('output')}]");
+
+        // If the output directory exists, we can proceed with the assembly process.
         $this->info("Starting microcode build:");
 
         if ($this->option('printout')) {
@@ -55,8 +63,9 @@ class Micro extends Command implements PromptsForMissingInput
         }
 
         // $micro = new Micro( $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"));
-        $cw = new ControlWords( $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"));
-        $cw->build();
+        // $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug")
+        $cw = new ObjectGenerator($this->argument('output'), $this->option('raw'), $this->option('debug'));
+        $cw->generate();
 
         $this->info('Build completed.');
         return 0;
@@ -70,7 +79,7 @@ class Micro extends Command implements PromptsForMissingInput
     protected function promptForMissingArgumentsUsing(): array
     {
         return [
-            'filename' => 'Specify the filename of the file to assemble.',
+            'output' => 'Specify the directory for the ROM file output.',
         ];
     }
 }
