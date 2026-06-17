@@ -3,7 +3,6 @@
 namespace App\Commands;
 
 use App\Microcode\Engine\ObjectGenerator;
-use App\Microcode\Types\ControlWords;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
 
@@ -22,7 +21,7 @@ class Micro extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'micro {output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug}';
+    protected $signature = 'micro {output} {romsize=256} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug}';
 
     /**
      * The console command description.
@@ -38,6 +37,11 @@ class Micro extends Command implements PromptsForMissingInput
     {
         if (!is_dir($this->argument("output"))) {
             $this->error('The output directory does not exist.');
+            return 1;
+        }
+
+        if (($this->argument('romsize') % 256) !== 0) {
+            $this->error("The ROM block size much be a multiple of 256.");
             return 1;
         }
 
@@ -64,7 +68,7 @@ class Micro extends Command implements PromptsForMissingInput
 
         // $micro = new Micro( $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"));
         // $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug")
-        $cw = new ObjectGenerator($this->argument('output'), $this->option('raw'), $this->option('debug'));
+        $cw = new ObjectGenerator($this->argument('output'), $this->argument('romsize'), $this->option('raw'), $this->option('debug'));
         $cw->generate();
 
         $this->info('Build completed.');

@@ -510,39 +510,4 @@ class ControlWords
             ]
         ],
     ];
-
-    /**
-     * Build the ROM Maps for the Microcode Instructions
-     *
-     * @return string
-     */
-    public function build(): string
-    {
-        $output = [];
-        foreach(self::$controlWords as $mnemonic => $opcode) {
-            foreach($opcode['modes'] as $mode => $steps) {
-                foreach($steps['steps'] as $step => $control) {
-                    $mc_address = ($opcode['opcode'] << 3) | ($mode << 9) | $step;
-                    $cw_high = ($control & 0xffff0000) >> 16;
-                    $cw_low = $control & 0xffff;
-
-                    // echo "OpCode: {$mnemonic} : Mode: {$mode} : Step: {$step} : Microcode Address: {$mc_address} : Control Word: (H) " . sprintf('%04x', (($control & 0xffff0000) >> 16)) . " (L) " . sprintf('%04x', $control & 0xffff ) . "\n";
-                    $output[$mc_address] = "OpCode: {$mnemonic} : Mode: {$mode} : Step: {$step} : Microcode Address: {$mc_address} : Control Word: (H) "
-                        . sprintf('%04x', $cw_high)
-                        . " (L) " . sprintf('%04x', $cw_low );
-                }
-            }
-        }
-
-        echo \implode("\n", $this->buildRom($output));
-        echo "\n";
-        return "";
-    }
-
-    private function buildRom(array $source): array
-    {
-        ksort($source);
-
-        return $source;
-    }
 }
