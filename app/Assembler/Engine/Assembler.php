@@ -13,7 +13,7 @@ class Assembler
 {
     public function __construct(
         private string $fileContents,
-        private string $outputFilename,
+        private string $outputFile,
         private bool $printout,
         private bool $hexdump,
         private bool $raw,
@@ -22,7 +22,7 @@ class Assembler
         private bool $listing
     )
     {
-        //{--O|output=} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}
+        //{--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}
     }
 
     public function assemble()
@@ -70,7 +70,7 @@ class Assembler
         // Dump the code to output.
         
         if ($this->hexdump) {
-            $output = new Output($results, $this->outputFilename, $this->debug, $this->raw);
+            $output = new Output($results, $this->outputFile, $this->debug, $this->raw);
             $output->output();
         }
     }

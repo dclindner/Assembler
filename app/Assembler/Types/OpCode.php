@@ -128,6 +128,15 @@ class OpCode
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
+            'jz' => [
+                'code' => self::JZ,
+                'modes' => [AddressMode::Immediate], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
             'load' => [
                 'code' => self::LOAD,
                 'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect], 
@@ -327,7 +336,7 @@ class OpCode
                 'code' => self::JSR,
                 'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
-                'dcode' => 6,
+                'dcode' => 14,
                 'sreg' => [OperandType::Immediate],
                 'scode' => 15,
                 'swap' => false,
@@ -340,7 +349,7 @@ class OpCode
                 'dreg' => [OperandType::NotApplicable],
                 'dcode' => 15,
                 'sreg' => [OperandType::NotApplicable],
-                'scode' => 6,
+                'scode' => 14,
                 'swap' => false,
                 'requiredOperands' => 0,
                 'handler' => 'handleGeneric'

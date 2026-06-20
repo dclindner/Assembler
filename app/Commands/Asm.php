@@ -21,7 +21,7 @@ class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'asm {filename} {--O|output=""} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results} {--L|listing}';
+    protected $signature = 'asm {filename} {--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results} {--L|listing}';
 
     /**
      * The console command description.
@@ -71,7 +71,14 @@ class Asm extends Command implements PromptsForMissingInput
         $fileContents = file_get_contents($this->argument('filename'));
 
         if ($fileContents) {
-            $assembler = new Assembler($fileContents, $this->option("output"), $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"), $this->option("print_results"), $this->option("listing"));
+            $outputFilename = "";
+
+            if ($this->option("output")) {
+                // extract source filename.
+                $outputFilename = pathinfo($this->argument('filename'), \PATHINFO_FILENAME);
+            }
+
+            $assembler = new Assembler($fileContents, $outputFilename, $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"), $this->option("print_results"), $this->option("listing"));
             $assembler->assemble();
         } else {
             $this->error("Unable to retrieve the contents of file {$this->option('filename')}.");

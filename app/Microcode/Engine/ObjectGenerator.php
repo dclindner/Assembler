@@ -170,8 +170,6 @@ class ObjectGenerator
                 }
 
                 fwrite($romFile, "{$address} - " . sprintf($romwidth === 16 ? "%04x" : "%08x", $code[$word]) . "\n" );
-
-                $nextAddress = $address + 1;
             } else {
                 // Check for address gaps
                 if ($address > $nextAddress) {
@@ -186,8 +184,9 @@ class ObjectGenerator
                 for($i = $numBytes - 1; $i >= 0; $i--) {
                     fwrite($romFile, $rawOutput[$i]);
                 }
-                $nextAddress = $address + 1;
             }
+
+            $nextAddress = $address + 1;
         }
     }
 }

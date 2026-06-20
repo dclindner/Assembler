@@ -5,3 +5,4 @@
 .phpunit.result.cache
 .env
 /tests/Files/roms
+/tests/Files/asm

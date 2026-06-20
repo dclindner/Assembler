@@ -332,6 +332,9 @@ class Parser implements ParserCommands
         // Strip Whitespace
         $this->currentLine = trim($this->currentLine);
 
+        // Replace any tabs with spaces.
+        $this->currentLine = str_replace("\t", "    ", $this->currentLine);
+
         // Skip Empty Lines
         if (empty($this->currentLine)) {
             return true;
