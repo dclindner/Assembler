@@ -10,7 +10,7 @@ class ObjectGenerator
     private array $rawOutput;
     private array $romMap;
 
-    public function __construct(private string $outputDirectory, private int $romSize, private bool $raw, private bool $debug = false)
+    public function __construct(private string $outputDirectory, private int $romSize, private int $romwidth, private bool $raw, private bool $debug = false)
     {
     }
 
@@ -26,7 +26,12 @@ class ObjectGenerator
 
         $this->generateRom();
 
-        $this->outputFiles();
+        if ($this->romwidth === 16) {
+            $this->outputFiles16();
+
+        } else {
+            $this->outputFiles32();
+        }
 
         return "";
     }
@@ -52,6 +57,7 @@ class ObjectGenerator
                         "mode" => $mode,
                         "step" => $step,
                         "address" => $mc_address,
+                        "raw" => $control,
                         "highWord" => $cw_high,
                         "lowWord" =>$cw_low,
                     ];
@@ -79,6 +85,7 @@ class ObjectGenerator
                 "mode" => $micro["mode"],
                 "step" => $micro["step"],
                 "address" => $micro["address"] % $this->romSize,
+                "raw" => $micro["raw"],
                 "highWord" => $micro["highWord"],
                 "lowWord" =>$micro["lowWord"],
             ];
@@ -90,7 +97,7 @@ class ObjectGenerator
      *
      * @return void
      */
-    private function outputFiles(): void
+    private function outputFiles16(): void
     {
         foreach($this->romMap as $rom => $map) {
             // Open ROM output file and truncate it.
@@ -102,7 +109,7 @@ class ObjectGenerator
 
             $word = "lowWord";
 
-            $this->outputRomFile($romFile, $word, $map);
+            $this->outputRomFile($romFile, $word, $map, 16);
 
             fclose($romFile);
 
@@ -116,35 +123,71 @@ class ObjectGenerator
 
             $word = "highWord";
 
-            $this->outputRomFile($romFile, $word, $map);
+            $this->outputRomFile($romFile, $word, $map, 16);
 
             fclose($romFile);
         }
     }
 
-    private function outputRomFile(mixed $romFile, string $word, array $map): void
+    /**
+     * Generates the Output ROM Files.
+     *
+     * @return void
+     */
+    private function outputFiles32(): void
+    {
+        foreach($this->romMap as $rom => $map) {
+            // Open ROM output file and truncate it.
+            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_32.o", "wb");
+
+            if (!$romFile) {
+                throw new Exception("File (rom_{$rom}_32.o) could not be created.");
+            }
+
+            $word = "raw";
+
+            $this->outputRomFile($romFile, $word, $map, 32);
+
+            fclose($romFile);
+
+        }
+    }
+
+
+    private function outputRomFile(mixed $romFile, string $word, array $map, int $romwidth): void
     {
         $nextAddress = 0;
+        $numBytes = $romwidth / 8;
 
         foreach($map as $address => $code) {
-            // Check for address gaps
-            if ($address > $nextAddress) {
-                // Fill with Zero's
-                for($i = $nextAddress; $i < $address; $i++) {
-                    if ($this->debug) {
-                        fwrite($romFile, "{$i} - 0000\n");
-                    } else {
-                        fwrite($romFile, "0000\n");
+            if ($this->debug) {
+                // Check for address gaps
+                if ($address > $nextAddress) {
+                    // Fill with Zero's
+                    for($i = $nextAddress; $i < $address; $i++) {
+                        fwrite($romFile, "{$i} - " . $romwidth === 16 ? "0000" : "00000000" . "\n");
                     }
                 }
-            }
 
-            if ($this->debug) {
-                fwrite($romFile, "{$address} - " . sprintf("%04x", $code[$word]) . "\n" );
+                fwrite($romFile, "{$address} - " . sprintf($romwidth === 16 ? "%04x" : "%08x", $code[$word]) . "\n" );
+
+                $nextAddress = $address + 1;
             } else {
-                fwrite($romFile, sprintf("%04x", $code[$word]) . "\n" );
+                // Check for address gaps
+                if ($address > $nextAddress) {
+                    // Fill with Zero's
+                    for($i = $nextAddress; $i < $address; $i++) {
+                        fwrite($romFile, hex2bin($romwidth === 16 ? "0000" : "00000000"));
+                    }
+                }
+
+                $rawOutput = hex2bin(sprintf("%08x", $code[$word]));
+
+                for($i = $numBytes - 1; $i >= 0; $i--) {
+                    fwrite($romFile, $rawOutput[$i]);
+                }
+                $nextAddress = $address + 1;
             }
-            $nextAddress = $address + 1;
         }
     }
 }

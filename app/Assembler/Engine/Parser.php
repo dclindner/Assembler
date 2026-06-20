@@ -422,7 +422,7 @@ class Parser implements ParserCommands
         }
 
         // Skip Registers here.
-        if ($this->validRegister($token)) {
+        if ($this->validWordRegisters($token)) {
             return new Operand(OperandType::Unknown, 0);
         }
         
@@ -465,16 +465,29 @@ class Parser implements ParserCommands
     }
 
     /**
-     * Validate Register
+     * Validate Word Register
      *
      * @param string $token
      * @return boolean
      */
-    private function validRegister(string $token): bool
+    private function validWordRegisters(string $token): bool
     {
-        $validRegisters = ['Ax', 'Bx', 'Cx', 'Dx', 'SW', 'Ix', 'Dh', 'Dl', 'SP'];
+        $validWordRegisters = ['Ax', 'Bx', 'Cx', 'Dx', 'SW', 'Ix', 'SP'];
 
-        return in_array($token, $validRegisters);
+        return in_array($token, $validWordRegisters);
+    }
+
+    /**
+     * Validate Byte Registers
+     *
+     * @param string $token
+     * @return boolean
+     */
+    private function validByteRegisters(string $token): bool
+    {
+        $validByteRegisters = ['Ah', 'Al', 'Bh', 'Bl', 'Ch', 'Cl', 'Dh', 'Dl'];
+
+        return in_array($token, $validByteRegisters);
     }
 
     /**
@@ -502,7 +515,7 @@ class Parser implements ParserCommands
     {
         $this->debugLog("Parsing register: '{$token}'\n");
 
-        if ($this->validRegister($token)) {
+        if ($this->validWordRegisters($token)) {
             return new Operand(OperandType::Register, $token);
         }
 
@@ -566,7 +579,7 @@ class Parser implements ParserCommands
                     return $immediateOperand;
             }
 
-            if ($this->validRegister($innerToken)) {
+            if ($this->validWordRegisters($innerToken)) {
                 $registerOperand = $this->parseRegister($innerToken);
                 
                 if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {

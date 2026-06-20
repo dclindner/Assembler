@@ -21,7 +21,7 @@ class Micro extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'micro {output} {romsize=256} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug}';
+    protected $signature = 'micro {output} {romsize=256} {romwidth=32} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug}';
 
     /**
      * The console command description.
@@ -41,7 +41,12 @@ class Micro extends Command implements PromptsForMissingInput
         }
 
         if (($this->argument('romsize') % 256) !== 0) {
-            $this->error("The ROM block size much be a multiple of 256.");
+            $this->error("The ROM block size must be a multiple of 256.");
+            return 1;
+        }
+
+        if (($this->argument('romwidth') !== "16") && ($this->argument('romwidth') !== "32")) {
+            $this->error("The ROM block width must be either 16 or 32. Found {$this->argument('romwidth')}");
             return 1;
         }
 
@@ -66,9 +71,7 @@ class Micro extends Command implements PromptsForMissingInput
             $this->info('Debug option enabled.');
         }
 
-        // $micro = new Micro( $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"));
-        // $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug")
-        $cw = new ObjectGenerator($this->argument('output'), $this->argument('romsize'), $this->option('raw'), $this->option('debug'));
+        $cw = new ObjectGenerator($this->argument('output'), $this->argument('romsize'), $this->argument('romwidth'), $this->option('raw'), $this->option('debug'));
         $cw->generate();
 
         $this->info('Build completed.');

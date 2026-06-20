@@ -23,7 +23,7 @@ start:  					// This is a label
 	load Ax, #0x8000		// Immediate
 	load Bx, Ax				// Register to Register
 	load Cx, [Ax]			// Indirect Register Addressing
-	load Dl, [0x8001]		// Indirect Memory Addressing.
+	load Ix, [0x8001]		// Indirect Memory Addressing.
 	load Dx, [my-array]		// Indirect Memory Addressing via label
 	loadi Bx, [Ax + Ix]		// Indexed Addressing
 addIt:

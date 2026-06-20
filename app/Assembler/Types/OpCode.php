@@ -25,8 +25,8 @@ class OpCode
     public ?int $requiredOperands;
     public ?string $handler;
 
-    const OPCODE_SIZE_ONE = 1;
-    const OPCODE_SIZE_TWO = 2;
+    const OPCODE_SIZE_ONE = 2;
+    const OPCODE_SIZE_TWO = 4;
 
     public function __construct(string $mnemonic)
     {

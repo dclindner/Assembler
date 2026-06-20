@@ -70,7 +70,7 @@ class Encoder
 
                 if (\array_key_exists(0, $instruction->operands)) {
                     if ($instruction->operands[0]->type === OperandType::Register) {
-                        $dreg = $this->getRegisterBits($instruction->operands[0]->value);
+                        $dreg = $this->getWordRegisterBits($instruction->operands[0]->value);
                         $opcode |= $dreg;
 
                         // Copy DREG to SREG
@@ -96,12 +96,12 @@ class Encoder
 
                 if (\array_key_exists(1, $instruction->operands)) {
                     if ($instruction->operands[1]->type === OperandType::Register) {
-                        $sreg = $this->getRegisterBits($instruction->operands[1]->value);
+                        $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
                         $opcode |= $sreg << self::SREG;
                     }
 
                     if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
-                        $sreg = $this->getRegisterBits($instruction->operands[1]->value);
+                        $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
                         $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
                         $opcode |= $sreg << self::SREG;
                     }
@@ -114,7 +114,7 @@ class Encoder
                     
                     if ($instruction->operands[1]->type === OperandType::Immediate) {
                         if ($instruction->opcode->swap) {
-                            $opcode |= $this->getRegisterBits('SW') << self::SREG;
+                            $opcode |= $this->getWordRegisterBits('SW') << self::SREG;
                         } else {
                             if (is_null($instruction->opcode->scode)) {
                                 $opcode != $instruction->opcode->scode << self::SREG;
@@ -151,18 +151,32 @@ class Encoder
 
     }
 
-    public static function getRegisterBits(string $register): int
+    public static function getWordRegisterBits(string $register): int
     {
         $registers = [
             'Ax' => 0,
             'Bx' => 1,
             'Cx' => 2,
             'Dx' => 3,
-            'SW' => 4,
-            'Ix' => 5,
-            'SP' => 6,
-            'Dl' => 7,
-            'Dh' => 11,
+            'Ix' => 12,
+            'SW' => 13,
+            'SP' => 14,
+        ];
+
+        return $registers[$register];
+    }
+
+    public static function getByteRegisterBits(string $register): int
+    {
+        $registers = [
+            'Ah' => 4,
+            'Al' => 5,
+            'Bh' => 6,
+            'Bl' => 7,
+            'Ch' => 8,
+            'Cl' => 9,
+            'Dh' => 10,
+            'Dl' => 11,
         ];
 
         return $registers[$register];

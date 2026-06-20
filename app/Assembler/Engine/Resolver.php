@@ -129,7 +129,9 @@ class Resolver
                 $this->debugLog('Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
                 $this->updateLabel($instruction->operands[0]->value, $this->currentDataAddress);
 
-                $this->currentDataAddress += count($instruction->operands) - 1;
+                // Assumes Word Alignment, allocating two bytes per data value.
+                // TODO: Handle both DW & DB values.
+                $this->currentDataAddress += (count($instruction->operands) - 1) << 1;
                 $this->currentInstruction++;
                 continue;
             }

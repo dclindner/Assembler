@@ -1,7 +1,7 @@
 /******
 * Fibonacci Sequence
 *******/
-.code 0x0300
+.code 0x0200
     load Ax, #0
     load Bx, #1
 continue:
