@@ -11,7 +11,8 @@ class ControlWords
     // JMP Decisions - Uses the Mode bits of Instruction.
     public const NO_JUMP = 0b00;
     public const JUMP = 0b01;
-    public const NOT_JUMP = 0b10;   // The negative condition of JUMP (i.e. JEQ and it's negative JNE)
+    public const NO_NOT_JUMP = 0b10;   // The negative condition of JUMP (i.e. JEQ and it's negative JNE)
+    public const NOT_JUMP = 0b11;   // The negative condition of JUMP (i.e. JEQ and it's negative JNE)
 
     // STEP STAGES
     public const STEP_FIELD = 0b111;
@@ -93,6 +94,11 @@ class ControlWords
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
                     ]
                 ],
+                self::NO_NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
                 self::NOT_JUMP => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
@@ -114,11 +120,22 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
                     ]
+                ],
+                self::NO_NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
+                    ]
                 ]
             ]
         ],
-        'jge' => [
-            'opcode' => OpCode::JGE,
+        'jgt' => [
+            'opcode' => OpCode::JGT,
             'modes' => [
                 self::NO_JUMP => [
                     'steps' => [
@@ -126,6 +143,17 @@ class ControlWords
                     ]
                 ],
                 self::JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NO_NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NOT_JUMP => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
@@ -146,6 +174,17 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
                     ]
+                ],
+                self::NO_NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
+                    ]
                 ]
             ]
         ],
@@ -158,6 +197,17 @@ class ControlWords
                     ]
                 ],
                 self::JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NO_NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NOT_JUMP => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
@@ -178,6 +228,17 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
                     ]
+                ],
+                self::NO_NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
+                    ]
                 ]
             ]
         ],
@@ -190,6 +251,17 @@ class ControlWords
                     ]
                 ],
                 self::JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NO_NOT_JUMP => [
+                    'steps' => [
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
+                self::NOT_JUMP => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,

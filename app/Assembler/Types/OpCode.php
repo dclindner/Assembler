@@ -88,7 +88,7 @@ class OpCode
                 'handler' => 'handleJmp'
             ],
             'jne' => [
-                'code' => self::JEQ | self::NOT_JUMP,
+                'code' => self::JEQ | (self::NOT_JUMP << 6),
                 'modes' => [AddressMode::RegisterIndirect],     // Creates a NOT condition for the JEQ test.
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
@@ -98,7 +98,7 @@ class OpCode
             ],
             'jlt' => [
                 'code' => self::JLT,
-                'modes' => [AddressMode::Immediate], 
+                'modes' => [AddressMode::Immediate],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -106,8 +106,26 @@ class OpCode
                 'handler' => 'handleJmp'
             ],
             'jge' => [
-                'code' => self::JGE,
-                'modes' => [AddressMode::Immediate], 
+                'code' => self::JLT | (self::NOT_JUMP << 6),
+                'modes' => [AddressMode::Immediate],
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jgt' => [
+                'code' => self::JGT,
+                'modes' => [AddressMode::RegisterIndirect], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jle' => [
+                'code' => self::JGT | (self::NOT_JUMP << 6),
+                'modes' => [AddressMode::Immediate],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -123,9 +141,18 @@ class OpCode
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
-            'jovf' => [
-                'code' => self::JOVF,
-                'modes' => [AddressMode::Immediate], 
+            'jpos' => [
+                'code' => self::JNEG | (self::NOT_JUMP << 6),
+                'modes' => [AddressMode::RegisterIndirect], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jno' => [
+                'code' => self::JOVF | (self::NOT_JUMP << 6),
+                'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -141,9 +168,27 @@ class OpCode
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
+            'jnc' => [
+                'code' => self::JC | (self::NOT_JUMP << 6),
+                'modes' => [AddressMode::Immediate], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
             'jz' => [
                 'code' => self::JZ,
                 'modes' => [AddressMode::Immediate], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jnz' => [
+                'code' => self::JZ | (self::NOT_JUMP << 6),
+                'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,
@@ -411,7 +456,7 @@ class OpCode
     public const JMP = 0x00;
     public const JEQ = 0x01;
     public const JLT = 0x02;
-    public const JGE = 0x03;
+    public const JGT = 0x03;
     public const JNEG = 0x04;
     public const JOVF = 0x05;
     public const JC = 0x06;

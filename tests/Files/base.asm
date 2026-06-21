@@ -177,9 +177,49 @@ testRor:
 	load Bx, #0x0202
 	ror Ax
 	cmp Ax, Bx
-	jeq finish
+	jeq testJmps
 	inc Dx
 	load Ix, testRor
+	jmp error
+
+testJmps:
+	load Ax, #0
+	load Bx, #1
+
+testJmpGT:
+	cmp Bx, Ax
+	jgt testJmpGE
+	inc Dx
+	load Ix, testJmpGT
+	jmp error
+
+testJmpGE:
+	cmp Bx, Ax
+	jge testJmpLT
+	inc Dx
+	load Ix, testJmpGE
+	jmp error
+
+testJmpLT:
+	cmp Ax, Bx
+	jlt testJmpLE
+	inc Dx
+	load Ix, testJmpLT
+	jmp error
+
+testJmpLE:
+	cmp Ax, Bx
+	jle testJmpLE2
+	inc Dx
+	load Ix, testJmpLE
+	jmp error
+
+testJmpLE2:
+	load Ax, #1
+	cmp Ax, Bx
+	jle finish
+	inc Dx
+	load Ix, testJmpLE2
 	jmp error
 
 // Subroutine to clear working registers.
@@ -191,7 +231,6 @@ clear_registers:
 	load SW, Dx
 	load Ix, SW
 	rsr
-.code 0x0400
 finish:
 	load Ix, #0x1111	// Life is good!
 
