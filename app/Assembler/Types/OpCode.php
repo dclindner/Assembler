@@ -28,6 +28,10 @@ class OpCode
     const OPCODE_SIZE_ONE = 2;
     const OPCODE_SIZE_TWO = 4;
 
+    public const NO_JUMP = 0b00;
+    public const JUMP = 0b01;
+    public const NOT_JUMP = 0b10;   // The negative condition of JUMP (i.e. JEQ and it's negative JNE)
+
     public function __construct(string $mnemonic)
     {
         // The mnemonic is the human-readable name of the instruction, e.g., "load", "add", etc.
@@ -77,6 +81,15 @@ class OpCode
             'jeq' => [
                 'code' => self::JEQ,
                 'modes' => [AddressMode::Immediate], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jne' => [
+                'code' => self::JEQ | self::NOT_JUMP,
+                'modes' => [AddressMode::RegisterIndirect],     // Creates a NOT condition for the JEQ test.
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'swap' => false,

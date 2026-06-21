@@ -79,7 +79,6 @@ class Output
                     // Fill with Zero's
                     for($i = $nextAddress; $i < $address; $i += 2) {
                         fwrite($hexfile, hex2bin("0000"));
-                        echo sprintf("%04x - %04x", $address, hex2bin("0000")) . "\n";
                     }
                 }
 
