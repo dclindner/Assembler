@@ -8,25 +8,20 @@ use Exception;
 
 /**
  * Output Class
- * This class is responsible for creating the hex dump of the code created during the assembly process.
+ * This class is responsible for creating an Intel Hex file for the code created during the assembly process.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 class Output
 {
-
-    public function __construct(private ParseResults $results, private string|null $outputFilename = "", private bool $debug = false, private bool $raw = false)
+    public function __construct(private ParseResults $results, private string|null $outputFilename = "", private bool $debug = false)
     {
         $this->results->state = "Outputting";
     }
 
-    public function output(): void
+    public function output(): ParseResults
     {
-        echo "\n----------------\n";
-        echo "Hex Dump Output:\n";
-        echo "----------------\n";
-
         foreach($this->results->instructions as $instruction) {
 
             if ($instruction->type === InstructionType::INSTRUCTION) {
@@ -43,14 +38,6 @@ class Output
                     $this->results->hexout[$instruction->address + $index] = $value->value;
                 }
             }
-        }
-
-        // Hex Dump
-        foreach($this->results->hexout as $index => $value) {
-            if (!$this->raw) {
-                echo sprintf('%04x', $index) . ": ";
-            }
-            echo sprintf('%04x', $value) . "\n";
         }
 
         // Open HEX output file and truncate it.
@@ -94,11 +81,11 @@ class Output
 
         fclose($hexfile);
 
-         $this->convertBinFileToIntelHex16("./tests/Files/asm/base_16.o", "./tests/Files/asm/base_16.hex");
+        $this->convertBinFileToIntelHex16("./tests/Files/asm/base_16.o", "./tests/Files/asm/base_16.hex");
 
-        echo "----------------\n";
-
+        return $this->results;
     }
+
     /**
      * Converts a raw binary file into a 16-bit Intel HEX file.
      *

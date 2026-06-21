@@ -219,8 +219,61 @@ testJmpLE2:
 	inc Dx
 	load Ax, #1
 	cmp Ax, Bx
-	jle finish
+	jle testJmpNeg
 	load Ix, testJmpLE2
+	jmp error
+
+testJmpNeg:
+	inc Dx
+	load Ax, #0x4000
+	load Bx, #0x4000
+	add Ax, Bx
+	jneg testJmpNeg2
+	load Ix, testJmpNeg
+	jmp error
+
+testJmpNeg2:
+	inc Dx
+	sub Ax, Bx
+	jpos testJmpCarry
+	load Ix, testJmpNeg2
+	jmp error
+
+testJmpCarry:
+	inc Dx
+	load Ax, #0xd000
+	add Ax, Bx
+	jc testJmpCarry2
+	load Ix, testJmpCarry
+	jmp error
+
+testJmpCarry2:
+	inc Dx
+	load Ax, #0xa000
+	sub Ax, Bx
+	jnc testSetCarry
+	load Ix, testJmpCarry2
+	jmp error
+
+testSetCarry:
+	inc Dx
+	jc clearCarryFirst
+	stc
+	jc testClearCarry
+	load Ix, testSetCarry
+	jmp error
+
+clearCarryFirst:
+	clc
+	jnc testSetCarry
+	load Ix, clearCarryFirst
+	jmp error
+
+testClearCarry:
+	inc Dx
+	clc
+	jnc finish
+	load Ix, testClearCarry
 	jmp error
 
 // Subroutine to clear working registers.
@@ -232,6 +285,7 @@ clear_registers:
 	load SW, Dx
 	load Ix, SW
 	rsr
+
 finish:
 	load Ix, #0x1111	// Life is good!
 

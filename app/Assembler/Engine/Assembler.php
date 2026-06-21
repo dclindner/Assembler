@@ -67,11 +67,16 @@ class Assembler
             $printer->print();
         }
 
+        if ($this->outputFile !== "") {
+            $output = new Output($results, $this->outputFile, $this->debug);
+            $results = $output->output();
+        }
+
         // Dump the code to output.
         
         if ($this->hexdump) {
-            $output = new Output($results, $this->outputFile, $this->debug, $this->raw);
-            $output->output();
+            $hexdump = new HexDump($results, $this->raw);
+            $hexdump->hexDump();
         }
     }
 

@@ -344,8 +344,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU |self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
@@ -362,8 +361,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
@@ -380,8 +378,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -391,8 +388,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -402,8 +398,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -413,8 +408,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -424,8 +418,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_2,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -435,8 +428,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_2,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -446,8 +438,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_3,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -457,8 +448,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_3,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -468,8 +458,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_3,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -479,8 +468,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_3,
-                        self::STEP_3 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -490,7 +478,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -500,7 +488,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::CLEAR_CARRY | self::STEP_CLEAR,
+                        self::STEP_2 => self::CLEAR_CARRY | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -510,7 +498,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::SET_CARRY | self::STEP_CLEAR,
+                        self::STEP_2 => self::SET_CARRY | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
