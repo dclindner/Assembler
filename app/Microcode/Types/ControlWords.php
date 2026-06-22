@@ -535,8 +535,8 @@ class ControlWords
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
                         self::STEP_2 => self::REGISTER_SWAP | self::STORE_ADDRESS | self::OUTPUT_REGISTER,
-                        self::STEP_3 => self::STORE_MEMORY | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
-                        self::STEP_4 => self::REGISTER_SWAP | self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
+                        self::STEP_3 => self::REGISTER_SWAP | self::STORE_MEMORY | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
+                        self::STEP_4 => self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
                         self::STEP_5 => self::OUTPUT_SWAP | self::STORE_REGISTER,
                         self::STEP_6 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_7 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR
@@ -549,7 +549,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,           
+                        self::STEP_2 => self::REGISTER_SWAP | self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,           
                         self::STEP_3 => self::REGISTER_SWAP | self::OUTPUT_SWAP | self::STORE_REGISTER,
                         self::STEP_4 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_5 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
