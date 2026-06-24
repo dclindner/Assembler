@@ -84,6 +84,8 @@ class Printer
                         echo "#0x" . sprintf('%04x', $instruction->operands[0]->value);
                     } elseif ($instruction->operands[0]->type === OperandType::MemoryDirect) {
                         echo "[0x" . sprintf('%04x', $instruction->operands[0]->value) ."]";
+                    } elseif ($instruction->operands[0]->type === OperandType::RegisterIndirect) {
+                        echo "[" . $instruction->operands[0]->value ."]";
                     }
                 }
 

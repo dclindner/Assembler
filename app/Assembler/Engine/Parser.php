@@ -826,8 +826,8 @@ class Parser implements ParserCommands
         // Parse the destination operand (must be a memory reference)
         $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
 
-        if ($destOperand->type !== OperandType::MemoryDirect) {
-            $this->errorLog("STORE instruction destination operand must be a memory reference.\n");
+        if ($destOperand->type !== OperandType::MemoryDirect && $destOperand->type !== OperandType::RegisterIndirect) {
+            $this->errorLog("STORE instruction destination operand must be either a memory reference or register.\n");
             return;
         }
 

@@ -72,14 +72,9 @@ class Encoder
             $opcode = $instruction->opcode->code << self::OPCODE;
 
             if (\array_key_exists(0, $instruction->operands)) {
-                if ($instruction->operands[0]->type === OperandType::Register) {
+                if ($instruction->operands[0]->type === OperandType::Register || $instruction->operands[0]->type === OperandType::RegisterIndirect) {
                     $dreg = $this->getWordRegisterBits($instruction->operands[0]->value);
                     $opcode |= $dreg;
-
-                    // Copy DREG to SREG
-                    // if(count($instruction->operands) === 1 && \is_null($instruction->opcode->scode)) {
-                    //     $opcode |= $dreg << self::SREG;
-                    // }
                 }
 
                 if (\in_array($instruction->operands[0]->type, [OperandType::Immediate, OperandType::MemoryDirect])) {
@@ -88,6 +83,10 @@ class Encoder
 
                 if ($instruction->operands[0]->type === OperandType::MemoryDirect) {
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
+                }
+
+                if ($instruction->operands[0]->type === OperandType::RegisterIndirect) {
+                    $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
                 }
             }
 
@@ -117,7 +116,7 @@ class Encoder
                 
                 if ($instruction->operands[1]->type === OperandType::Immediate) {
                     $opcode |= self::MODE_IMMEDIATE << self::MODE;
-                    
+
                     if (!is_null($instruction->opcode->scode)) {
                         $opcode |= $instruction->opcode->scode << self::SREG;
                     }

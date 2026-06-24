@@ -99,19 +99,32 @@ testDec:
 	dec Ax
 	dec Ax
 	dec Ax
-	jz testStore
+	jz testStoreMD
 	load Ix, testDec
 	jmp error
 
-// Test Store
-testStore:
+// Test Store MODE_MEMORYDIRECT
+testStoreMD:
 	inc Dx
 	load Ax, #0x0200
-	store [0x9100], Ax
-	load Bx, [0x9100]
+	store [0x9200], Ax
+	load Bx, [0x9200]
 	cmp Ax, Bx
+	jeq testStoreRI
+	load Ix, testStoreMD
+	jmp error
+
+// Test Store MODE_REGISTERDIRECT
+testStoreRI:
+	inc Dx
+	load Cx, #0
+	load Ax, #0x0200
+	load Bx, #0x9200
+	store [Bx], Ax
+	load Cx, [Bx]
+	cmp Ax, Cx
 	jeq testAnd
-	load Ix, testStore
+	load Ix, testStoreRI
 	jmp error
 
 // Test Logical AND
@@ -183,17 +196,20 @@ testRor:
 	load Ix, testRor
 	jmp error
 
+// Test JMPs
 testJmps:
 	inc Dx
 	load Ax, #0
 	load Bx, #1
 
+// Greater Than
 testJmpGT:
 	cmp Bx, Ax
 	jgt testJmpGE
 	load Ix, testJmpGT
 	jmp error
 
+// Greater Than or Equal
 testJmpGE:
 	inc Dx
 	cmp Bx, Ax
@@ -201,6 +217,7 @@ testJmpGE:
 	load Ix, testJmpGE
 	jmp error
 
+// Less Than
 testJmpLT:
 	inc Dx
 	cmp Ax, Bx
@@ -208,6 +225,7 @@ testJmpLT:
 	load Ix, testJmpLT
 	jmp error
 
+// Less Than or Equal
 testJmpLE:
 	inc Dx
 	cmp Ax, Bx
@@ -215,6 +233,7 @@ testJmpLE:
 	load Ix, testJmpLE
 	jmp error
 
+// Less Than or Equal
 testJmpLE2:
 	inc Dx
 	load Ax, #1
@@ -223,6 +242,7 @@ testJmpLE2:
 	load Ix, testJmpLE2
 	jmp error
 
+// Negative
 testJmpNeg:
 	inc Dx
 	load Ax, #0x4000
@@ -232,6 +252,7 @@ testJmpNeg:
 	load Ix, testJmpNeg
 	jmp error
 
+// Positive
 testJmpNeg2:
 	inc Dx
 	sub Ax, Bx
@@ -239,6 +260,7 @@ testJmpNeg2:
 	load Ix, testJmpNeg2
 	jmp error
 
+// Carry
 testJmpCarry:
 	inc Dx
 	load Ax, #0xd000
@@ -247,6 +269,7 @@ testJmpCarry:
 	load Ix, testJmpCarry
 	jmp error
 
+// Not Carry
 testJmpCarry2:
 	inc Dx
 	load Ax, #0xa000
@@ -255,6 +278,7 @@ testJmpCarry2:
 	load Ix, testJmpCarry2
 	jmp error
 
+// Not Carry
 testJmpCarry3:
 	inc Dx
 	load Ax, #0x4000
@@ -263,6 +287,7 @@ testJmpCarry3:
 	load Ix, testJmpBorrow
 	jmp error
 
+// Borrow (pseudonym of JC)
 testJmpBorrow:
 	inc Dx
 	load Ax, #0xa000
@@ -272,6 +297,7 @@ testJmpBorrow:
 	load Ix, testJmpBorrow
 	jmp error
 
+// Not Borrow
 testJmpBorrow2:
 	inc Dx
 	load Ax, #0xa000
@@ -299,11 +325,12 @@ clearCarryFirst:
 testClearCarry:
 	inc Dx
 	clc
-	jnc testLoops
+	jnc testLoop
 	load Ix, testClearCarry
 	jmp error
 
-testLoops:
+// Test a conditional loop
+testLoop:
 	inc Dx
 	load Ax, #0
 incLoop:
@@ -313,15 +340,25 @@ incLoop:
 	load Ix, incLoop
 	jmp error
 
+// Push a Register, Pop to a Register
 testPushPop:
 	inc Dx
 	load Ax, #0xFE87
 	push Ax
 	pop Bx
 	cmp Ax, Bx
-	jeq finish
+	jeq testNops
 	load Ix, testPushPop
 	jmp error
+
+// Test NOP
+testNops:
+	inc Dx
+	nop
+	nop
+	nop
+	nop
+	jmp finish
 
 // Subroutine to clear working registers.
 clear_registers:
