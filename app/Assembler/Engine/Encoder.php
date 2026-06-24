@@ -111,7 +111,7 @@ class Encoder
                 if ($instruction->operands[1]->type === OperandType::MemoryDirect) {
                     $secondOperand = $instruction->operands[1]->value;
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
-                    $opcode |= $dreg << self::SREG;
+                    $opcode |= $sreg << self::SREG;
                 }
                 
                 if ($instruction->operands[1]->type === OperandType::Immediate) {

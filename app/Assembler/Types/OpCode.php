@@ -234,6 +234,14 @@ class OpCode
                 'requiredOperands' => 2,
                 'handler' => 'handleStore'
             ],
+            'storei' => [
+                'code' => self::STOREI,
+                'modes' => [AddressMode::RegisterIndirect],
+                'dreg' => [OperandType::RegisterIndirect],
+                'sreg' => [OperandType::Register],
+                'requiredOperands' => 2,
+                'handler' => 'handleStoreIndexed'
+            ],
             'swap' => [
                 'code' => self::SWAP,
                 'modes' => [AddressMode::Register], 
@@ -442,6 +450,7 @@ class OpCode
 
     // OPCODE DEFINITIONS
 
+    // JMP Instructions
     public const FETCH = 0x00;
     public const JMP = 0x00;
     public const JEQ = 0x01;
@@ -452,16 +461,27 @@ class OpCode
     public const JC = 0x06;
     public const JZ = 0x07;
 
+    // LOAD/STORE Instructions
     public const LOAD = 0x08;
     public const LOADI = 0x09;
     public const STORE = 0x0a;
+    public const STOREI = 0x0b;
+    // Byte Operations
+    public const LOADB = 0x30;
+    public const STOREB = 0x31;
+    // Swap Registers
     public const SWAP = 0x0c;
 
+    // Arithmetic Instructions
     public const ADD = 0x0d;
     public const SUB = 0x0e;
     public const INC = 0x11;
     public const DEC = 0x12;
+    // With CARRY/BORROW
+    public const ADC = 0x32;
+    public const SUBB = 0x33;
 
+    // Logical Operations
     public const AND = 0x13;
     public const OR = 0x14;
     public const XOR = 0x15;
@@ -471,21 +491,16 @@ class OpCode
     public const SHL = 0x19;
     public const SHR = 0x1a;
     public const CMP = 0x1b;
+
+    // Flag Controls
     public const CLC = 0x1c;
     public const STC = 0x1d;
 
+    // Stack Operations
     public const PUSH = 0x1e;
     public const POP = 0x1f;
     public const JSR = 0x20;
     public const RSR = 0x21;
-
-    // Byte Operations
-    public const LOADB = 0x30;
-    public const STOREB = 0x31;
-
-    // CARRY/BORROW
-    public const ADC = 0x32;
-    public const SUBB = 0x33;
 
     public const NOP = 0x3e;
     public const HALT = 0x3f;

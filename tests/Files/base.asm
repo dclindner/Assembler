@@ -123,8 +123,56 @@ testStoreRI:
 	store [Bx], Ax
 	load Cx, [Bx]
 	cmp Ax, Cx
-	jeq testAnd
+	jeq testLoadIndex
 	load Ix, testStoreRI
+	jmp error
+
+testLoadIndex:
+	inc Dx
+	load Ax, #0x1111
+	store [0x9200], Ax
+	load Bx, #0x9200
+	load Ix, #0
+	loadi Cx, [Bx + Ix]
+	cmp Cx, Ax
+	jeq testLoadIndex2
+	load Ix, testLoadIndex
+	jmp error
+
+testLoadIndex2:
+	inc Dx
+	inc Ax
+	store [0x9202], Ax
+	load Bx, #0x9200
+	load Ix, #2
+	loadi Cx, [Bx + Ix]
+	cmp Cx, Ax
+	jeq testAnd
+	load Ix, testLoadIndex2
+	jmp error
+
+testStoreIndex:
+	inc Dx
+	load Ax, #0x1111
+	load Bx, #0x9200
+	load Ix, #0
+	storei [Bx + Ix], Ax
+	load Cx, [0x9200]
+	cmp Cx, Ax
+	jeq testStoreIndex2
+	load Ix, testStoreIndex
+	jmp error
+
+testStoreIndex2:
+	inc Dx
+	inc Ax
+	load Bx, #0x9200
+	load Ix, #2
+	storei [Bx + Ix], Ax
+	load Cx, [0x9202]
+	cmp Cx, Ax
+	jeq testAnd
+	load Ix, testStoreIndex2
 	jmp error
 
 // Test Logical AND

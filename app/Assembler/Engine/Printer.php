@@ -77,29 +77,49 @@ class Printer
 
                 echo "    {$instruction->opcode->mnemonic} ";
 
-                if (array_key_exists(0, $instruction->operands)) {
-                    if ($instruction->operands[0]->type === OperandType::Register) {
-                        echo $instruction->operands[0]->value;
-                    } elseif ($instruction->operands[0]->type === OperandType::Immediate) {
-                        echo "#0x" . sprintf('%04x', $instruction->operands[0]->value);
-                    } elseif ($instruction->operands[0]->type === OperandType::MemoryDirect) {
-                        echo "[0x" . sprintf('%04x', $instruction->operands[0]->value) ."]";
-                    } elseif ($instruction->operands[0]->type === OperandType::RegisterIndirect) {
-                        echo "[" . $instruction->operands[0]->value ."]";
+                $nextOperandIndex = 0;
+
+                if (array_key_exists($nextOperandIndex, $instruction->operands)) {
+                    switch ($instruction->operands[$nextOperandIndex]->type) {
+                        case OperandType::Register:
+                            echo $instruction->operands[$nextOperandIndex]->value;
+                            $nextOperandIndex = 1;
+                            break;
+                        
+                        case OperandType::Immediate:
+                            echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value);
+                            $nextOperandIndex = 1;
+                            break;
+
+                        case OperandType::MemoryDirect:
+                            echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value) ."]";
+                            $nextOperandIndex = 1;
+                            break;
+
+                        case OperandType::RegisterIndirect:
+                            if (count($instruction->operands) === 3) {
+                                echo "[" . $instruction->operands[$nextOperandIndex]->value 
+                                    . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value."]";
+                                $nextOperandIndex = 2;
+                            } else {
+                                echo "[" . $instruction->operands[$nextOperandIndex]->value ."]";
+                                $nextOperandIndex = 1;
+                            }
+                            break;
                     }
                 }
-
-                if (array_key_exists(1, $instruction->operands)) {
-                    if ($instruction->operands[1]->type === OperandType::Register) {
-                        echo ", " . $instruction->operands[1]->value;
+                    
+                if (array_key_exists($nextOperandIndex, $instruction->operands)) {
+                    if ($instruction->operands[$nextOperandIndex]->type === OperandType::Register) {
+                        echo ", " . $instruction->operands[$nextOperandIndex]->value;
                     }
 
-                    if ($instruction->operands[1]->type === OperandType::MemoryDirect) {
-                        echo ", [0x" . sprintf("%04x", $instruction->operands[1]->value) . "]";
+                    if ($instruction->operands[$nextOperandIndex]->type === OperandType::MemoryDirect) {
+                        echo ", [0x" . sprintf("%04x", $instruction->operands[$nextOperandIndex]->value) . "]";
                     }
 
-                    if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
-                        echo ", [" . $instruction->operands[1]->value;
+                    if ($instruction->operands[$nextOperandIndex]->type === OperandType::RegisterIndirect) {
+                        echo ", [" . $instruction->operands[$nextOperandIndex]->value;
 
                         if (array_key_exists(2, $instruction->operands)) {
                             // Indexed Indirect

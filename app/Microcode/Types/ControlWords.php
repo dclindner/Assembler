@@ -302,7 +302,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTERINDIRECT => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::INDEX_OP | self::OUTPUT_ALU,
+                        self::STEP_2 => self::REGISTER_SWAP | self::STORE_ADDRESS | self::INDEX_OP | self::OUTPUT_ALU,
                         self::STEP_3 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::STEP_CLEAR,
                     ]
                 ],
@@ -313,7 +313,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTERINDIRECT => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
+                        self::STEP_2 => self::REGISTER_SWAP | self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_MEMORY | self::OUTPUT_REGISTER | self::STEP_CLEAR,
                     ]
                 ],
@@ -324,6 +324,17 @@ class ControlWords
                         self::STEP_4 => self::STORE_MEMORY | self::OUTPUT_REGISTER | self::PC_COUNT | self::STEP_CLEAR,
                     ]
                 ]
+            ]
+        ],
+        'storei' => [
+            'opcode' => OpCode::STOREI,
+            'modes' => [
+                Encoder::MODE_REGISTERINDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::INDEX_OP | self::OUTPUT_ALU,
+                        self::STEP_3 => self::OUTPUT_REGISTER | self::STORE_MEMORY | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'swap' => [
