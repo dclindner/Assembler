@@ -30,7 +30,7 @@ class Encoder
 
     public function __construct(private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false, private bool $print_results = false)
     {
-        $this->currentInstruction = 1;
+        $this->currentInstruction = 0;
         $this->parseResults->state = "Encoding";
     }
     
@@ -50,96 +50,99 @@ class Encoder
     public function encode(): ParseResults
     {
         foreach($this->parseResults->instructions as $instruction ) {
-            $this->debugLog("Encoding Instruction: {$instruction}\n");
+            $this->currentInstruction++;
 
-            if ($instruction->type  === InstructionType::INSTRUCTION) {
-                // Process an Instruction
-                $dreg = 0;
-                $sreg = 0;
-                $secondOperand = null;
-
-                //
-                // Format:
-                //   MM CCCCCC SSSS DDDD
-                //      - 2 bits Address Mode
-                //      - 6 bits OpCode
-                //      - 4 bits SREG
-                //      - 4 bits DREG
-                //
-                $opcode = $instruction->opcode->code << self::OPCODE;
-
-                if (\array_key_exists(0, $instruction->operands)) {
-                    if ($instruction->operands[0]->type === OperandType::Register) {
-                        $dreg = $this->getWordRegisterBits($instruction->operands[0]->value);
-                        $opcode |= $dreg;
-
-                        // Copy DREG to SREG
-                        if(count($instruction->operands) === 1 && \is_null($instruction->opcode->scode)) {
-                            $opcode |= $dreg << self::SREG;
-                        }
-                    }
-
-                    if (\in_array($instruction->operands[0]->type, [OperandType::Immediate, OperandType::MemoryDirect])) {
-                        $secondOperand = $instruction->operands[0]->value;
-                    }
-
-                    if ($instruction->operands[0]->type === OperandType::MemoryDirect) {
-                        $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
-                    }
-                }
-
-                if (!is_null($instruction->opcode->dcode)) {
-                    $opcode |= $instruction->opcode->dcode;
-                }
-
-                // Second Operand
-
-                if (\array_key_exists(1, $instruction->operands)) {
-                    if ($instruction->operands[1]->type === OperandType::Register) {
-                        $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
-                        $opcode |= $sreg << self::SREG;
-                    }
-
-                    if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
-                        $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
-                        $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
-                        $opcode |= $sreg << self::SREG;
-                    }
-
-                    if ($instruction->operands[1]->type === OperandType::MemoryDirect) {
-                        $secondOperand = $instruction->operands[1]->value;
-                        $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
-                        $opcode |= $dreg << self::SREG;
-                    }
-                    
-                    if ($instruction->operands[1]->type === OperandType::Immediate) {
-                        if ($instruction->opcode->swap) {
-                            $opcode |= $this->getWordRegisterBits('SW') << self::SREG;
-                        } else {
-                            if (is_null($instruction->opcode->scode)) {
-                                $opcode != $instruction->opcode->scode << self::SREG;
-                            } else {
-                                $opcode |= $dreg << self::SREG;
-                            }
-                        }
-
-                        $secondOperand = $instruction->operands[1]->value;
-                        $opcode |= self::MODE_IMMEDIATE << self::MODE;
-                    }
-                } else {
-                        if (!is_null($instruction->opcode->scode)) {
-                            $opcode |= $instruction->opcode->scode << self::SREG;
-                        }
-                }
-
-                $instruction->encoding[] = $opcode;
-
-                if (!is_null($secondOperand)) {
-                    $instruction->encoding[] = $secondOperand;
-                }
+            if ($instruction->type !== InstructionType::INSTRUCTION) {
                 continue;
             }
 
+            // Process an Instruction
+            $dreg = 0;
+            $sreg = 0;
+            $secondOperand = null;
+
+            //
+            // Format:
+            //   MM CCCCCC SSSS DDDD
+            //      - 2 bits Address Mode
+            //      - 6 bits OpCode
+            //      - 4 bits SREG
+            //      - 4 bits DREG
+            //
+            $opcode = $instruction->opcode->code << self::OPCODE;
+
+            if (\array_key_exists(0, $instruction->operands)) {
+                if ($instruction->operands[0]->type === OperandType::Register) {
+                    $dreg = $this->getWordRegisterBits($instruction->operands[0]->value);
+                    $opcode |= $dreg;
+
+                    // Copy DREG to SREG
+                    // if(count($instruction->operands) === 1 && \is_null($instruction->opcode->scode)) {
+                    //     $opcode |= $dreg << self::SREG;
+                    // }
+                }
+
+                if (\in_array($instruction->operands[0]->type, [OperandType::Immediate, OperandType::MemoryDirect])) {
+                    $secondOperand = $instruction->operands[0]->value;
+                }
+
+                if ($instruction->operands[0]->type === OperandType::MemoryDirect) {
+                    $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
+                }
+            }
+
+            if (!is_null($instruction->opcode->dcode)) {
+                $opcode |= $instruction->opcode->dcode;
+            }
+
+            // Second Operand
+
+            if (\array_key_exists(1, $instruction->operands)) {
+                if ($instruction->operands[1]->type === OperandType::Register) {
+                    $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
+                    $opcode |= $sreg << self::SREG;
+                }
+
+                if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
+                    $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
+                    $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
+                    $opcode |= $sreg << self::SREG;
+                }
+
+                if ($instruction->operands[1]->type === OperandType::MemoryDirect) {
+                    $secondOperand = $instruction->operands[1]->value;
+                    $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
+                    $opcode |= $dreg << self::SREG;
+                }
+                
+                if ($instruction->operands[1]->type === OperandType::Immediate) {
+                    $opcode |= self::MODE_IMMEDIATE << self::MODE;
+                    
+                    if (!is_null($instruction->opcode->scode)) {
+                        $opcode |= $instruction->opcode->scode << self::SREG;
+                    }
+
+                    if ($instruction->opcode->embed) {
+                        // Embed the second operand into SREG.
+                        $opcode |= $instruction->operands[1]->value << self::SREG;
+                    } else {
+                        $secondOperand = $instruction->operands[1]->value;
+                    }
+                }
+            } else {
+                if (!is_null($instruction->opcode->scode)) {
+                    $opcode |= $instruction->opcode->scode << self::SREG;
+                }
+            }
+
+            $instruction->encoding[] = $opcode;
+
+            if (!is_null($secondOperand)) {
+                $instruction->encoding[] = $secondOperand;
+            }
+            
+            $this->debugLog("Encoded Instruction: {$instruction}\n");
+            continue;
         }
 
         if ($this->print_results) {

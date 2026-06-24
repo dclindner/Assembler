@@ -21,8 +21,8 @@ class OpCode
     /** @var array<OperandType> $sreg */
     public array $sreg;
     public ?int $scode;
-    public bool $swap;
-    public ?int $requiredOperands;
+    public bool $embed;
+    public int|array|null $requiredOperands;
     public ?string $handler;
 
     const OPCODE_SIZE_ONE = 2;
@@ -44,8 +44,7 @@ class OpCode
         $this->dcode = null;
         $this->sreg = [OperandType::NotApplicable];
         $this->scode = null;
-
-        $this->swap = false;
+        $this->embed = false;
 
         $this->requiredOperands = 0;
 
@@ -57,7 +56,9 @@ class OpCode
     {
         $srcModes = implode(', ', array_map(fn($mode) => $mode->name, $this->sreg));
         $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dreg));
-        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: [{$destModes}], sreg: [{$srcModes}], requiredOperands: {$this->requiredOperands})";
+        $requiredOperands = \is_array($this->requiredOperands) ? \implode(", ", $this->requiredOperands) : $this->requiredOperands;
+
+        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: [{$destModes}], sreg: [{$srcModes}], requiredOperands: {$requiredOperands}, )";
     }
 
     /**
@@ -74,7 +75,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -83,7 +83,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -92,7 +91,6 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect],     // Creates a NOT condition for the JEQ test.
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -101,7 +99,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -110,7 +107,6 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -119,7 +115,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -128,7 +123,6 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -137,7 +131,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -146,7 +139,14 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jovf' => [
+                'code' => self::JOVF,
+                'modes' => [AddressMode::RegisterIndirect], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -155,7 +155,6 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -164,7 +163,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -173,7 +171,22 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jb' => [
+                'code' => self::JC,
+                'modes' => [AddressMode::Immediate], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
+                'requiredOperands' => 1,
+                'handler' => 'handleJmp'
+            ],
+            'jnb' => [
+                'code' => self::JC | (self::NOT_JUMP << 6),
+                'modes' => [AddressMode::RegisterIndirect], 
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -182,7 +195,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -191,7 +203,6 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
             ],
@@ -204,7 +215,6 @@ class OpCode
                             OperandType::MemoryDirect, OperandType::RegisterIndirect,
                             OperandType::Label, OperandType::LabelIndirect
                         ],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleLoad'
             ],
@@ -213,7 +223,6 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::RegisterIndirect],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleLoadIndexed'
             ],
@@ -222,7 +231,6 @@ class OpCode
                 'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::MemoryDirect, OperandType::RegisterIndirect],
                 'sreg' => [OperandType::Register],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleStore'
             ],
@@ -231,7 +239,6 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleGeneric'
             ],
@@ -240,7 +247,7 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
-                'swap' => true,
+                'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGeneric'
             ],
@@ -249,17 +256,17 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
-                'swap' => true,
+                'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGeneric'
             ],
             'inc' => [
                 'code' => self::INC,
-                'modes' => [AddressMode::Register], 
+                'modes' => [AddressMode::Immediate, AddressMode::Register],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
-                'requiredOperands' => 1,
+                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
+                'embed' => true,
+                'requiredOperands' => [1, 2],
                 'handler' => 'handleGeneric'
             ],
             'dec' => [
@@ -267,8 +274,8 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
-                'requiredOperands' => 1,
+                'embed' => true,
+                'requiredOperands' => [1, 2],
                 'handler' => 'handleGeneric'
             ],
             'and' => [
@@ -276,7 +283,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleGeneric'
             ],
@@ -285,7 +291,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleGeneric'
             ],
@@ -294,7 +299,6 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleGeneric'
             ],
@@ -303,7 +307,6 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -312,7 +315,6 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -321,7 +323,6 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -330,7 +331,6 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -339,7 +339,6 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -348,7 +347,6 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register],
-                'swap' => false,
                 'requiredOperands' => 2,
                 'handler' => 'handleGeneric'
             ],
@@ -357,7 +355,6 @@ class OpCode
                 'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 0,
                 'handler' => 'handleGeneric'
             ],
@@ -366,7 +363,6 @@ class OpCode
                 'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 0,
                 'handler' => 'handleGeneric'
             ],
@@ -375,8 +371,7 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
-                'scode' => 6,
-                'swap' => false,
+                'scode' => 14,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -385,8 +380,7 @@ class OpCode
                 'modes' => [AddressMode::Register], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Register],
-                'scode' => 6,
-                'swap' => false,
+                'scode' => 14,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -397,7 +391,6 @@ class OpCode
                 'dcode' => 14,
                 'sreg' => [OperandType::Immediate],
                 'scode' => 15,
-                'swap' => false,
                 'requiredOperands' => 1,
                 'handler' => 'handleGeneric'
             ],
@@ -408,7 +401,6 @@ class OpCode
                 'dcode' => 15,
                 'sreg' => [OperandType::NotApplicable],
                 'scode' => 14,
-                'swap' => false,
                 'requiredOperands' => 0,
                 'handler' => 'handleGeneric'
             ],
@@ -417,7 +409,6 @@ class OpCode
                 'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 0,
                 'handler' => 'handleGeneric'
             ],
@@ -426,7 +417,6 @@ class OpCode
                 'modes' => [AddressMode::NotApplicable], 
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
-                'swap' => false,
                 'requiredOperands' => 0,
                 'handler' => 'handleGeneric'
             ],
@@ -440,7 +430,7 @@ class OpCode
             $opcode->dcode = $mapping[$mnemonic]['dcode'] ?? null;
             $opcode->sreg = $mapping[$mnemonic]['sreg'];
             $opcode->scode = $mapping[$mnemonic]['scode'] ?? null;
-            $opcode->swap = $mapping[$mnemonic]['swap'];
+            $opcode->embed = $mapping[$mnemonic]['embed'] ?? false;
             $opcode->requiredOperands = $mapping[$mnemonic]['requiredOperands'] ?? 0;
             $opcode->handler = $mapping[$mnemonic]['handler'] ?? null;
 
@@ -471,6 +461,7 @@ class OpCode
     public const SUB = 0x0e;
     public const INC = 0x11;
     public const DEC = 0x12;
+
     public const AND = 0x13;
     public const OR = 0x14;
     public const XOR = 0x15;
@@ -487,6 +478,15 @@ class OpCode
     public const POP = 0x1f;
     public const JSR = 0x20;
     public const RSR = 0x21;
+
+    // Byte Operations
+    public const LOADB = 0x30;
+    public const STOREB = 0x31;
+
+    // CARRY/BORROW
+    public const ADC = 0x32;
+    public const SUBB = 0x33;
+
     public const NOP = 0x3e;
     public const HALT = 0x3f;
 }

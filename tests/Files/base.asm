@@ -251,10 +251,37 @@ testJmpCarry2:
 	inc Dx
 	load Ax, #0xa000
 	sub Ax, Bx
-	jnc testSetCarry
+	jnc testJmpCarry3
 	load Ix, testJmpCarry2
 	jmp error
 
+testJmpCarry3:
+	inc Dx
+	load Ax, #0x4000
+	add Ax, Bx
+	jnc testJmpBorrow
+	load Ix, testJmpBorrow
+	jmp error
+
+testJmpBorrow:
+	inc Dx
+	load Ax, #0xa000
+	load Bx, #0x4000
+	sub Bx, Ax
+	jb testJmpBorrow2
+	load Ix, testJmpBorrow
+	jmp error
+
+testJmpBorrow2:
+	inc Dx
+	load Ax, #0xa000
+	load Bx, #0x4000
+	sub Ax, Bx
+	jnb testSetCarry
+	load Ix, testJmpBorrow2
+	jmp error
+
+// Test Carry Control Setting/Clearing
 testSetCarry:
 	inc Dx
 	jc clearCarryFirst
@@ -272,8 +299,28 @@ clearCarryFirst:
 testClearCarry:
 	inc Dx
 	clc
-	jnc finish
+	jnc testLoops
 	load Ix, testClearCarry
+	jmp error
+
+testLoops:
+	inc Dx
+	load Ax, #0
+incLoop:
+	inc Ax, #1
+	jnc incLoop
+	jz testPushPop
+	load Ix, incLoop
+	jmp error
+
+testPushPop:
+	inc Dx
+	load Ax, #0xFE87
+	push Ax
+	pop Bx
+	cmp Ax, Bx
+	jeq finish
+	load Ix, testPushPop
 	jmp error
 
 // Subroutine to clear working registers.

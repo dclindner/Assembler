@@ -854,8 +854,15 @@ class Parser implements ParserCommands
         $ocName = \strtoupper($opcode->mnemonic);
         $currentToken = 1;
         $operands = [];
+        $numOfTokens = count($tokens) - 1;
 
-        if (count($tokens) != ($opcode->requiredOperands + 1)) {
+        if (is_array($opcode->requiredOperands) && !in_array($numOfTokens, $opcode->requiredOperands)) {
+            $string = implode(", ", $opcode->requiredOperands);
+            $this->errorLog("{$ocName} instructions require {$string} operands. Operands found: {$numOfTokens}\n");
+            return;
+        }
+            
+        if (\is_int($opcode->requiredOperands) && $numOfTokens != ($opcode->requiredOperands)) {
             $this->errorLog("{$ocName} instructions require exactly {$opcode->requiredOperands} operands.\n");
             return;
         }
@@ -867,7 +874,7 @@ class Parser implements ParserCommands
 
         $token = $tokens[$currentToken];
 
-        if ($opcode->requiredOperands > 1) {
+        if ($numOfTokens > 1) {
             if (!str_ends_with($token, ',')) {
                 $this->errorLog("A comma must follow the destination operand '{$token}'.\n");
                 return;
@@ -896,10 +903,30 @@ class Parser implements ParserCommands
                 $this->errorLog("{$opcode->mnemonic} instruction source operand must be a register or an immediate value.\n");
                 return;
             }
+
             $operands[] = $srcOperand;
 
             $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
             return;
+        } else {
+            if (\in_array(OperandType::Immediate, $opcode->sreg)) {
+                // Special case: Increment / Decrement can include an immediate value for the amount of increment/decrement.
+                if (\array_key_exists($currentToken, $tokens)) {
+                    $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
+
+                    if (!in_array($srcOperand->type, [OperandType::Immediate])) {
+                        $this->errorLog("{$opcode->mnemonic} instruction source operand must be an immediate value.\n");
+                        return;
+                    }
+                    
+                    if ($srcOperand->value < 0 || $srcOperand->value > 15) {
+                        $this->errorLog("{$opcode->mnemonic} instruction source operand must be a value between 0 and 15.\n");
+                        return;
+                    }
+
+                    $operands[] = $srcOperand;
+                }
+            }
         }
 
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, OpCode::OPCODE_SIZE_ONE);

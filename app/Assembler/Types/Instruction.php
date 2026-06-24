@@ -28,6 +28,7 @@ class Instruction
     public function __toString()
     {
         $operandsStr = implode(', ', array_map(fn($op) => (string)$op, $this->operands));
-        return "Instruction(type: {$this->type->name}, {$this->opcode},  operands: [{$operandsStr}], address: 0x" . dechex($this->address) . ", size: {$this->size}, encoding: " . \implode(" ", array_map(fn($value) => sprintf("%04x", $value), $this->encoding)) . ")";
+        $encoding = \implode(" ", array_map(fn($value) => sprintf("%04x", $value), $this->encoding));
+        return "Instruction(type: {$this->type->name}, {$this->opcode},  operands: [{$operandsStr}], address: 0x" . dechex($this->address) . ", size: {$this->size}, encoding: {$encoding})";
     }
 }

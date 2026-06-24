@@ -4,7 +4,6 @@ namespace App\Microcode\Types;
 
 use App\Assembler\Engine\Encoder;
 use App\Assembler\Types\OpCode;
-use Pest\Exceptions\BeforeAllWithinDescribe;
 
 class ControlWords
 {
@@ -381,12 +380,22 @@ class ControlWords
                         self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
+                Encoder::MODE_IMMEDIATE => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'dec' => [
             'opcode' => OpCode::DEC,
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
+                Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
@@ -510,7 +519,7 @@ class ControlWords
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::REGISTER_SWAP | self::STORE_MEMORY | self::OUTPUT_REGISTER,
-                        self::STEP_4 => self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1,
+                        self::STEP_4 => self::REGISTER_SWAP | self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1,
                         self::STEP_5 => self::REGISTER_SWAP | self::OUTPUT_SWAP | self::STORE_REGISTER | self::STEP_CLEAR,
                     ]
                 ],
@@ -521,10 +530,10 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_0,           // Value in SP is INC and Stored in SW
-                        self::STEP_3 => self::REGISTER_SWAP | self::STORE_REGISTER | self::OUTPUT_SWAP,     // SW Stored in SP
-                        self::STEP_4 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,                        // Set Address to value of SP 
-                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::STEP_CLEAR,      // Restore REG from MEMORY
+                        self::STEP_2 => self::REGISTER_SWAP | self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_0,     // Value in SP is INC and Stored in SW
+                        self::STEP_3 => self::REGISTER_SWAP | self::STORE_REGISTER | self::OUTPUT_SWAP,                     // SW Stored in SP
+                        self::STEP_4 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,                                        // Set Address to value of SP
+                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::STEP_CLEAR,                      // Restore REG from MEMORY
                     ]
                 ],
             ]
@@ -549,7 +558,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::REGISTER_SWAP | self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,           
+                        self::STEP_2 => self::REGISTER_SWAP | self::STORE_SWAP | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
                         self::STEP_3 => self::REGISTER_SWAP | self::OUTPUT_SWAP | self::STORE_REGISTER,
                         self::STEP_4 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_5 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
@@ -562,7 +571,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STEP_CLEAR,      
+                        self::STEP_2 => self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -572,7 +581,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::HALT,      
+                        self::STEP_2 => self::HALT,
                     ]
                 ],
             ]
