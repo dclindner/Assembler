@@ -5,6 +5,7 @@ namespace App\Assembler\Engine;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\RegisterType;
 
 /**
  * Encoder Class
@@ -64,16 +65,16 @@ class Encoder
             //
             // Format:
             //   MM CCCCCC SSSS DDDD
-            //      - 2 bits Address Mode
+            //      - 2 bits Address Mode / JMP Conditions
             //      - 6 bits OpCode
-            //      - 4 bits SREG
+            //      - 4 bits SREG / INC/DEC Amount
             //      - 4 bits DREG
             //
             $opcode = $instruction->opcode->code << self::OPCODE;
 
             if (\array_key_exists(0, $instruction->operands)) {
                 if ($instruction->operands[0]->type === OperandType::Register || $instruction->operands[0]->type === OperandType::RegisterIndirect) {
-                    $dreg = $this->getWordRegisterBits($instruction->operands[0]->value);
+                    $dreg = RegisterType::getIdFromString($instruction->operands[0]->value);
                     $opcode |= $dreg;
                 }
 
@@ -98,12 +99,18 @@ class Encoder
 
             if (\array_key_exists(1, $instruction->operands)) {
                 if ($instruction->operands[1]->type === OperandType::Register) {
-                    $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
+                    if (\array_key_exists(2, $instruction->operands)) {
+                        // Handle Indexed Instructions
+                        $sreg = RegisterType::getIdFromString($instruction->operands[2]->value);
+                    } else {
+                        $sreg = RegisterType::getIdFromString($instruction->operands[1]->value);
+                    }
+
                     $opcode |= $sreg << self::SREG;
                 }
 
                 if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
-                    $sreg = $this->getWordRegisterBits($instruction->operands[1]->value);
+                    $sreg = RegisterType::getIdFromString($instruction->operands[1]->value);
                     $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
                 }
@@ -151,36 +158,5 @@ class Encoder
 
         return $this->parseResults;
 
-    }
-
-    public static function getWordRegisterBits(string $register): int
-    {
-        $registers = [
-            'Ax' => 0,
-            'Bx' => 1,
-            'Cx' => 2,
-            'Dx' => 3,
-            'Ix' => 12,
-            'SW' => 13,
-            'SP' => 14,
-        ];
-
-        return $registers[$register];
-    }
-
-    public static function getByteRegisterBits(string $register): int
-    {
-        $registers = [
-            'Ah' => 4,
-            'Al' => 5,
-            'Bh' => 6,
-            'Bl' => 7,
-            'Ch' => 8,
-            'Cl' => 9,
-            'Dh' => 10,
-            'Dl' => 11,
-        ];
-
-        return $registers[$register];
     }
 }

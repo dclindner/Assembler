@@ -11,6 +11,8 @@ use App\Assembler\Types\OpCode;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\RegisterGroupType;
+use App\Assembler\Types\RegisterType;
 
 /**
  * Parser Class
@@ -197,11 +199,7 @@ class Parser implements ParserCommands
 
         $values = [];
 
-        $regex = '/^0x[0-9a-fA-F]{3,4}$/';
-
-        if ($dataType === "DB") {
-            $regex = '/^0x[0-9a-fA-F]{1,2}$/';
-        }
+        $regex = $dataType === "DB" ? '/^0x[0-9a-fA-F]{1,2}$/' : '/^0x[0-9a-fA-F]{3,4}$/';
 
         foreach($dataFields as $data) {
             if (!preg_match($regex, trim($data, ','))) {
@@ -363,6 +361,9 @@ class Parser implements ParserCommands
             return true;
         }
 
+        // Filter Spaces/Tabs before Commas
+        $this->currentLine = preg_replace('/\s+(?=,)/', '', $this->currentLine);
+
         return false;
     }
 
@@ -425,7 +426,7 @@ class Parser implements ParserCommands
         }
 
         // Skip Registers here.
-        if ($this->validWordRegisters($token)) {
+        if (RegisterType::validRegisterString($token)) {
             return new Operand(OperandType::Unknown, 0);
         }
         
@@ -468,65 +469,40 @@ class Parser implements ParserCommands
     }
 
     /**
-     * Validate Word Register
-     *
-     * @param string $token
-     * @return boolean
-     */
-    private function validWordRegisters(string $token): bool
-    {
-        $validWordRegisters = ['Ax', 'Bx', 'Cx', 'Dx', 'SW', 'Ix', 'SP'];
-
-        return in_array($token, $validWordRegisters);
-    }
-
-    /**
-     * Validate Byte Registers
-     *
-     * @param string $token
-     * @return boolean
-     */
-    private function validByteRegisters(string $token): bool
-    {
-        $validByteRegisters = ['Ah', 'Al', 'Bh', 'Bl', 'Ch', 'Cl', 'Dh', 'Dl'];
-
-        return in_array($token, $validByteRegisters);
-    }
-
-    /**
-     * Validate Special Registers
-     *
-     * @param string $token
-     * @return boolean
-     */
-    private function validSpecialRegister(string $token): bool
-    {
-        $specialRegisters = ['PC', 'SR'];
-
-        return in_array($token, $specialRegisters);
-
-    }
-
-    /**
      * Parse a Register Value
      *
      * @param string $token
-     * @param boolean $includeSpecialRegisters
+     * @param RegisterGroupType $registerGroup
      * @return Operand
      */
-    private function parseRegister(string $token, bool $includeSpecialRegisters = false): Operand
+    private function parseRegister(string $token, RegisterGroupType $registerGroup): Operand
     {
         $this->debugLog("Parsing register: '{$token}'\n");
 
-        if ($this->validWordRegisters($token)) {
-            return new Operand(OperandType::Register, $token);
+        if ($registerGroup === RegisterGroupType::BYTE) {
+            if (RegisterType::validByteRegisterString($token)) {
+                return new Operand(OperandType::Register, $token);
+            }
+
+            $this->errorLog("Invalid Byte register: {$token}\n");
         }
 
-        if ($includeSpecialRegisters && $this->validSpecialRegister($token)) {
-            return new Operand(OperandType::Register, $token);
+        if ($registerGroup === RegisterGroupType::WORD) {
+            if (RegisterType::validWordRegisterString($token)) {
+                return new Operand(OperandType::Register, $token);
+            }
+
+            $this->errorLog("Invalid Word register: {$token}\n");
         }
 
-        $this->errorLog("Invalid register: {$token}\n");
+        if ($registerGroup === RegisterGroupType::SPECIAL) {
+            if (RegisterType::validSpecialRegisterString($token)) {
+                return new Operand(OperandType::Register, $token);
+            }
+
+            $this->errorLog("Invalid Special register: {$token}\n");
+        }
+
         return new Operand(OperandType::Unknown, 0);
     }
 
@@ -537,16 +513,16 @@ class Parser implements ParserCommands
      * @param array $validOperandTypes
      * @return Operand
      */
-    private function parseDestinationOperand(string $token, array $validOperandTypes): Operand
+    private function parseDestinationOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
         $this->debugLog("Parsing destination operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [0x8000] or [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
-            return $this->extractIndirectOperand($token, $validOperandTypes);
+            return $this->extractIndirectOperand($token, $validOperandTypes, $registerGroup);
         }
 
-        $registerOperand = $this->parseRegister($token);
+        $registerOperand = $this->parseRegister($token, $registerGroup);
 
         if ($registerOperand->type === OperandType::Register && in_array(OperandType::Register->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
             return $registerOperand;
@@ -563,7 +539,7 @@ class Parser implements ParserCommands
      * @param array $validOperandTypes
      * @return Operand
      */
-    private function extractIndirectOperand(string $token, array $validOperandTypes): Operand
+    private function extractIndirectOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup): Operand
     {
             $innerToken = trim($token, '[]');
 
@@ -582,8 +558,8 @@ class Parser implements ParserCommands
                     return $immediateOperand;
             }
 
-            if ($this->validWordRegisters($innerToken)) {
-                $registerOperand = $this->parseRegister($innerToken);
+            if (RegisterType::validWordRegisterString($innerToken)) {
+                $registerOperand = $this->parseRegister($innerToken, $registerGroup);
                 
                 if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
                     return new Operand(OperandType::RegisterIndirect, $registerOperand->value);
@@ -602,13 +578,13 @@ class Parser implements ParserCommands
      * @param array $validOperandTypes
      * @return Operand
      */
-    private function parseSourceOperand(string $token, array $validOperandTypes): Operand
+    private function parseSourceOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
         $this->debugLog("Parsing source operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
-            return $this->extractIndirectOperand($token, $validOperandTypes);
+            return $this->extractIndirectOperand($token, $validOperandTypes, $registerGroup);
         }
 
         // Check for an immediate ('#') operand
@@ -635,7 +611,7 @@ class Parser implements ParserCommands
         }
 
         // Otherwise, treat it as a regular register
-        return $this->parseRegister($token);
+        return $this->parseRegister($token, $registerGroup);
     }
 
     /**
@@ -644,7 +620,7 @@ class Parser implements ParserCommands
      * @param string $token
      * @return Operand|array
      */
-    private function parseIndexedRegisterOperand(string $token): Operand|array
+    private function parseIndexedRegisterOperand(string $token, RegisterGroupType $registerGroup): Operand|array
     {
         // Check for indexed register addressing (e.g., [Ax + Ix])
         if (str_starts_with($token, '[') && str_contains($token, '+') && str_ends_with($token, ']')) {
@@ -652,7 +628,7 @@ class Parser implements ParserCommands
 
             [$regPart, $offsetPart] = array_map('trim', explode('+', $innerToken));
 
-            $registerOperand = $this->parseRegister($regPart);
+            $registerOperand = $this->parseRegister($regPart, $registerGroup);
             $offsetOperand = $this->validateIndexRegisterOperand($offsetPart);
 
             if ($registerOperand->type === OperandType::Register && $offsetOperand->type === OperandType::Register) {
@@ -760,6 +736,49 @@ class Parser implements ParserCommands
     }
 
     /**
+     * Handle LoadB Instructions
+     *
+     * @param OpCode $opcode
+     * @param array<string> $tokens
+     * @return void
+     */
+    private function handleLoadB(OpCode $opcode, array $tokens): void
+    {
+        if (count($tokens) != 3) {
+            $this->errorLog("LOAD instructions require exactly two operands.\n");
+            return;
+        }
+
+        if (!str_ends_with($tokens[1], ',')) {
+            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
+            return;
+        }
+
+        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
+
+        // Parse the destination operand (must be a register)
+        $destOperand = $this->parseDestinationOperand($token, $opcode->sreg, RegisterGroupType::BYTE);
+
+        if ($destOperand->type !== OperandType::Register) {
+            $this->errorLog("LOAD instruction destination operand must be a register.\n");
+            return;
+        }
+
+        // Parse the source operand (can be a register, immediate value, or memory reference)
+        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg, RegisterGroupType::BYTE);
+
+        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
+            if (!$srcOperand->type === OperandType::Label) {
+                // Special case: Referencing a Label.
+                $this->errorLog("LOAD instruction source operand must be a register, immediate value, or memory reference.\n");
+                return;
+            }
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
+    }
+
+    /**
      * Handle Load Index Instructions
      *
      * @param OpCode $opcode
@@ -785,7 +804,7 @@ class Parser implements ParserCommands
         $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
 
         // Parse the destination operand (must be a register)
-        $destOperand = $this->parseRegister($token);
+        $destOperand = $this->parseRegister($token, RegisterGroupType::WORD);
 
         if ($destOperand->type !== OperandType::Register) {
             $this->errorLog("{$ocName} instruction destination operand must be a register.\n");
@@ -794,7 +813,7 @@ class Parser implements ParserCommands
 
         // Parse the source operand (must be an indexed register operand)
 
-        $srcOperand = $this->parseIndexedRegisterOperand(implode(' ', array_slice($tokens, 2))); // Pass the original token with comma for accurate error messages
+        $srcOperand = $this->parseIndexedRegisterOperand(implode(' ', array_slice($tokens, 2)), RegisterGroupType::WORD); // Pass the original token with comma for accurate error messages
 
         if (is_array($srcOperand)) {
             $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, ...$srcOperand], OpCode::OPCODE_SIZE_ONE);
@@ -880,7 +899,7 @@ class Parser implements ParserCommands
 
         // $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
 
-        $srcOperand = $this->parseRegister($newTokens[2]);
+        $srcOperand = $this->parseRegister($newTokens[2], RegisterGroupType::WORD);
 
         if ($srcOperand->type !== OperandType::Register) {
             $this->errorLog("{$ocName} instruction destination operand must be a register.\n");
@@ -889,7 +908,7 @@ class Parser implements ParserCommands
 
         // Parse the destination operand (must be an indexed register operand)
 
-        $destOperand = $this->parseIndexedRegisterOperand($newTokens[1]);
+        $destOperand = $this->parseIndexedRegisterOperand($newTokens[1], RegisterGroupType::WORD);
 
         if (is_array($destOperand)) {
             $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [...$destOperand, $srcOperand], OpCode::OPCODE_SIZE_ONE);

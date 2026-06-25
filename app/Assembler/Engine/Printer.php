@@ -2,6 +2,7 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
@@ -20,6 +21,11 @@ class Printer
         $this->results->state = "Printing";
     }
 
+    /**
+     * Handle Printing of Assembled Code
+     *
+     * @return void
+     */
     public function print(): void
     {
         echo "\n----------------\n";
@@ -27,129 +33,199 @@ class Printer
         echo "----------------\n";
 
         foreach($this->results->instructions as $instruction) {
-            if ($instruction->type === InstructionType::DIRECTIVE) {
-                
-                if ($instruction->opcode->mnemonic === '.origin') {
-                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                    echo ".origin 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
-                    continue;
-                }
-                
-                if ($instruction->opcode->mnemonic === '.data') {
-                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                    echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
-                    continue;
-                }
+            switch ($instruction->type) {
+                case InstructionType::DIRECTIVE:
+                    $this->handleDirective($instruction);
+                    break;
 
-                if($instruction->opcode->mnemonic === '.label') {
-                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                    echo "{$instruction->operands[0]->value}:\n";
-                    continue;
-                }
+                case InstructionType::INSTRUCTION:
+                    $this->handleInstruction($instruction);
+                    break;
 
-                if($instruction->opcode->mnemonic === '.code') {
-                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                    if (key_exists(0, $instruction->operands)) {
-                        echo ".code 0x" . sprintf('%04x', $instruction->address) . "\n";
-                        continue;
-                    }
-
-                    echo ".code\n";
-                    continue;
-                }
-
-                if($instruction->opcode->mnemonic === '.end') {
-                    echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                    echo ".end 0x" . sprintf('%04x', $instruction->address) . "\n";
-                    continue;
-                }
-            }
-
-            if ($instruction->type === InstructionType::INSTRUCTION) {
-                echo "0x" . sprintf('%04x', $instruction->address) . ":      ";
-                
-                echo '0x' . sprintf("%04x", $instruction->encoding[0]);
-                if (array_key_exists(1, $instruction->encoding)) {
-                    echo ' 0x' . sprintf("%04x", $instruction->encoding[1]);
-                } else {
-                    echo '       ';
-                }
-
-                echo "    {$instruction->opcode->mnemonic} ";
-
-                $nextOperandIndex = 0;
-
-                if (array_key_exists($nextOperandIndex, $instruction->operands)) {
-                    switch ($instruction->operands[$nextOperandIndex]->type) {
-                        case OperandType::Register:
-                            echo $instruction->operands[$nextOperandIndex]->value;
-                            $nextOperandIndex = 1;
-                            break;
-                        
-                        case OperandType::Immediate:
-                            echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value);
-                            $nextOperandIndex = 1;
-                            break;
-
-                        case OperandType::MemoryDirect:
-                            echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value) ."]";
-                            $nextOperandIndex = 1;
-                            break;
-
-                        case OperandType::RegisterIndirect:
-                            if (count($instruction->operands) === 3) {
-                                echo "[" . $instruction->operands[$nextOperandIndex]->value 
-                                    . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value."]";
-                                $nextOperandIndex = 2;
-                            } else {
-                                echo "[" . $instruction->operands[$nextOperandIndex]->value ."]";
-                                $nextOperandIndex = 1;
-                            }
-                            break;
-                    }
-                }
-                    
-                if (array_key_exists($nextOperandIndex, $instruction->operands)) {
-                    if ($instruction->operands[$nextOperandIndex]->type === OperandType::Register) {
-                        echo ", " . $instruction->operands[$nextOperandIndex]->value;
-                    }
-
-                    if ($instruction->operands[$nextOperandIndex]->type === OperandType::MemoryDirect) {
-                        echo ", [0x" . sprintf("%04x", $instruction->operands[$nextOperandIndex]->value) . "]";
-                    }
-
-                    if ($instruction->operands[$nextOperandIndex]->type === OperandType::RegisterIndirect) {
-                        echo ", [" . $instruction->operands[$nextOperandIndex]->value;
-
-                        if (array_key_exists(2, $instruction->operands)) {
-                            // Indexed Indirect
-                            echo " + " . $instruction->operands[2]->value . "]";
-                        } else {
-                            echo "]";
-                        }
-                    }
-
-                    if ($instruction->operands[1]->type === OperandType::Immediate) {
-                        echo ", #0x" . sprintf("%04x", $instruction->operands[1]->value);
-                    }
-                }
-
-                echo "\n";
-            }
-
-            if ($instruction->type === InstructionType::DATA) {
-                echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
-                echo "{$instruction->operands[0]->value}:\n";
-
-                $data = array_slice($instruction->operands, 1);
-                echo "0x" . sprintf('%04x', $instruction->address) . ":     ";
-                foreach($data as $value) {
-                    echo " 0x" . sprintf("%04x", $value->value);
-                }
-                echo "\n";
+                case InstructionType::DATA:
+                    $this->handleData($instruction);
+                    break;
             }
         }
 
         echo "----------------\n";
+    }
+
+    /**
+     * Handle Printing of All General Directives.
+     *
+     * @param Instruction $instruction
+     * @return void
+     */
+    private function handleDirective(Instruction $instruction): void
+    {
+        if ($instruction->opcode->mnemonic === '.origin') {
+            $this->printAddress($instruction);
+            echo ".origin 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+            return;
+        }
+        
+        if ($instruction->opcode->mnemonic === '.data') {
+            $this->printAddress($instruction);
+            echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+            return;
+        }
+
+        if($instruction->opcode->mnemonic === '.label') {
+            $this->printAddress($instruction);
+            echo "{$instruction->operands[0]->value}:\n";
+            return;
+        }
+
+        if($instruction->opcode->mnemonic === '.code') {
+            $this->printAddress($instruction);
+            if (key_exists(0, $instruction->operands)) {
+                echo ".code 0x" . sprintf('%04x', $instruction->address) . "\n";
+                return;
+            }
+
+            echo ".code\n";
+            return;
+        }
+
+        if($instruction->opcode->mnemonic === '.end') {
+            $this->printAddress($instruction);
+            echo ".end 0x" . sprintf('%04x', $instruction->address) . "\n";
+            return;
+        }
+    }
+
+    /**
+     * Handle Printing of Data Definitions within a Data Block
+     *
+     * @param Instruction $instruction
+     * @return void
+     */
+    private function handleData(Instruction $instruction): void
+    {
+        $this->printAddress($instruction);
+        echo "{$instruction->operands[0]->value}:\n";
+
+        $data = array_slice($instruction->operands, 1);
+        $this->printAddress6($instruction);
+
+        foreach($data as $value) {
+            echo "0x" . sprintf("%04x", $value->value);
+            echo " ";
+        }
+
+        echo "\n";
+    }
+
+    /**
+     * Handle Printing Assembly Instructions with Operands
+     *
+     * @param Instruction $instruction
+     * @return void
+     */
+    private function handleInstruction(Instruction $instruction): void
+    {
+        $this->printAddress6($instruction);
+        echo '0x' . sprintf("%04x", $instruction->encoding[0]);
+
+        if (array_key_exists(1, $instruction->encoding)) {
+            echo ' 0x' . sprintf("%04x", $instruction->encoding[1]);
+        } else {
+            echo '       ';
+        }
+
+        echo "    {$instruction->opcode->mnemonic} ";
+
+        $this->printOperands($instruction);
+
+        echo "\n";
+    }
+
+    /**
+     * Print Leading Address Location
+     *
+     * @param Instruction $instruction
+     * @return void
+     */
+    private function printAddress(Instruction $instruction): void
+    {
+        echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
+    }
+
+    /**
+     * Print Leading Space for General Directives.
+     *
+     * @param Instruction $instruction
+     * @return void
+     */
+    private function printAddress6(Instruction $instruction): void
+    {
+        echo "0x" . sprintf('%04x', $instruction->address) . ":      ";
+    }
+
+    /**
+     * Handle Printing of All Operands with coded Instructions.
+     *
+     * @param Instruction $instruction
+     * @return void
+     */
+    private function printOperands(Instruction $instruction): void
+    {
+        $nextOperandIndex = 0;
+
+        while (array_key_exists($nextOperandIndex, $instruction->operands)) {
+            if ($nextOperandIndex > 0) {
+                echo ', ';
+            }
+
+            switch ($instruction->operands[$nextOperandIndex]->type) {
+                case OperandType::Register:
+                    echo $instruction->operands[$nextOperandIndex]->value;
+                    $nextOperandIndex += 1;
+                    break;
+                
+                case OperandType::Immediate:
+                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value);
+
+                    $label = $this->findLabelByAddress($instruction->operands[$nextOperandIndex]->value);
+                    if ($label) {
+                        echo "    (" . $label . ")";
+                    }
+
+                    $nextOperandIndex += 1;
+                    break;
+
+                case OperandType::MemoryDirect:
+                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value) ."]";
+                    $nextOperandIndex += 1;
+                    break;
+
+                case OperandType::RegisterIndirect:
+                    if (count($instruction->operands) === 3) {
+                        echo "[" . $instruction->operands[$nextOperandIndex]->value 
+                            . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value."]";
+                        $nextOperandIndex += 2;
+                    } else {
+                        echo "[" . $instruction->operands[$nextOperandIndex]->value ."]";
+                        $nextOperandIndex += 1;
+                    }
+                    break;
+            }
+        }
+    }
+
+    /**
+     * Find a Previously Defined Label
+     *
+     * @param int $address
+     * @return string
+     */
+    private function findLabelByAddress(int $address): ?string
+    {
+        return array_find($this->results->labels,
+            function ($item) use ($address) {
+                return $item->address === $address;
+            }
+        )?->value;
     }
 }

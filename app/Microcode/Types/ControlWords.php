@@ -8,10 +8,12 @@ use App\Assembler\Types\OpCode;
 class ControlWords
 {
     // JMP Decisions - Uses the Mode bits of Instruction.
-    public const NO_JUMP = 0b00;
-    public const JUMP = 0b01;
-    public const NO_NOT_JUMP = 0b10;   // The negative condition of JUMP (i.e. JEQ and it's negative JNE)
-    public const NOT_JUMP = 0b11;   // The negative condition of JUMP (i.e. JEQ and it's negative JNE)
+    public const NO_JUMP = 0b00;        // No Jump - Condition not met.
+    public const JUMP = 0b01;           // Jump - Condition Met
+
+    // The negative condition of a JMP (i.e. JEQ and it's negative analogue JNE)
+    public const NO_NOT_JUMP = 0b10;    // No Jump 
+    public const NOT_JUMP = 0b11;       // Jump
 
     // STEP STAGES
     public const STEP_FIELD = 0b111;
@@ -307,6 +309,35 @@ class ControlWords
                     ]
                 ],
             ]
+        ],
+        'loadb' => [
+            'opcode' => OpCode::LOADB,
+            'modes' => [
+                Encoder::MODE_REGISTER2REGISTER => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_REGISTER | self::BW | self::STEP_CLEAR,
+                    ]
+                ],
+                Encoder::MODE_IMMEDIATE => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::BW | self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ],
+                Encoder::MODE_REGISTERINDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
+                        self::STEP_3 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::BW | self::STEP_CLEAR,
+                    ]
+                ],
+                Encoder::MODE_MEMORYDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::BW | self::PC_COUNT | self::STEP_CLEAR,
+                    ]
+                ]
+            ],
         ],
         'store' => [
             'opcode' => OpCode::STORE,
