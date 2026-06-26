@@ -2,7 +2,6 @@
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\ParseResults;
 
 /**
