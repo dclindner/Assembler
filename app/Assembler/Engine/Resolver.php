@@ -74,6 +74,14 @@ class Resolver
                     continue;
                 }
 
+                if ($instruction->opcode->mnemonic === '.define') {
+                    $dataAddress = $instruction->operands[1]->value;
+                    $instruction->address = $dataAddress;
+                    $this->debugLog("Updating Define Address: {$instruction}\n");
+                    $this->currentInstruction++;
+                    continue;
+                }
+
                 if ($instruction->opcode->mnemonic === '.data') {
                     $dataAddress = $instruction->operands[0]->value;
                     $this->currentDataAddress = $dataAddress;

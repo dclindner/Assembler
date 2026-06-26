@@ -71,6 +71,13 @@ class Printer
             return;
         }
 
+        if($instruction->opcode->mnemonic === '.define') {
+            $this->printAddress($instruction);
+            echo ".define " . $instruction->operands[0]->value . " = ";
+            echo "0x" . sprintf('%04x', $instruction->operands[1]->value) . "\n";
+            return;
+        }
+
         if($instruction->opcode->mnemonic === '.label') {
             $this->printAddress($instruction);
             echo "{$instruction->operands[0]->value}:\n";

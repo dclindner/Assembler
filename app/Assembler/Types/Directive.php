@@ -7,6 +7,7 @@ enum Directive: string
     case DATA = '.data';
     case TEXT = '.text';
     case BSS = '.bss';
+    case DEFINE = '.define';
     case GLOBAL = '.global';
     case ORIGIN = '.origin';
     case INCLUDE = '.include';
@@ -22,6 +23,7 @@ enum Directive: string
             self::DATA => 'handleDataDirective',
             self::TEXT => 'handleTextDirective',
             self::BSS => 'handleBssDirective',
+            self::DEFINE => 'handleDefineDirective',
             self::GLOBAL => 'handleGlobalDirective',
             self::ORIGIN => 'handleOriginDirective',
             self::INCLUDE => 'handleIncludeDirective',

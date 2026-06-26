@@ -7,6 +7,11 @@
 .code 0x0000
 	jmp init
 
+// Variable Address Definitions
+.define ram_start = 0x9200
+.define temp = 0x9210
+	
+
 // Boot Base Registers
 .code 0x0020
 init:
@@ -124,7 +129,7 @@ testStoreRI:
 	inc Dx
 	load Cx, #0
 	load Ax, #0x0200
-	load Bx, #0x9200
+	load Bx, ram_start
 	store [Bx], Ax
 	load Cx, [Bx]
 	cmp Ax, Cx
@@ -137,7 +142,7 @@ testLoadIndex:
 	inc Dx
 	load Ax, #0x1111
 	store [0x9200], Ax
-	load Bx, #0x9200
+	load Bx, ram_start
 	load Ix, #0
 	loadi Cx, [Bx + Ix]
 	cmp Cx, Ax
@@ -149,7 +154,7 @@ testLoadIndex2:
 	inc Dx
 	inc Ax
 	store [0x9202], Ax
-	load Bx, #0x9200
+	load Bx, ram_start
 	load Ix, #2
 	loadi Cx, [Bx + Ix]
 	cmp Cx, Ax
@@ -180,7 +185,7 @@ testSwapRegistersNext:
 testStoreIndex:
 	inc Dx
 	load Ax, #0x1111
-	load Bx, #0x9200
+	load Bx, ram_start
 	load Ix, #0
 	storei [Bx + Ix] , Ax
 	load Cx, [0x9200]
@@ -192,7 +197,7 @@ testStoreIndex:
 testStoreIndex2:
 	inc Dx
 	inc Ax
-	load Bx, #0x9200
+	load Bx, ram_start
 	load Ix, #2
 	storei [Bx + Ix], Ax
 	load Cx, [0x9202]

@@ -222,9 +222,11 @@ class Parser implements ParserCommands
      * @param string $label
      * @return string|null
      */
-    private function parseLabel(string $label): string|null
+    private function parseLabel(string $label, bool $expectColon = true): string|null
     {
-        $label = rtrim($label, ':');
+        if ($expectColon) {
+            $label = rtrim($label, ':');
+        }
 
         if (!\preg_match("/^[a-zA-Z0-9_-]+$/", $label)) {
             $this->errorLog("The label ({$label}) contains invalid characters.\n");
@@ -401,6 +403,27 @@ class Parser implements ParserCommands
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, []);
     }
 
+    private function parseNumberValue(string $token): ?int
+    {
+        if (str_starts_with($token, '0x')) {
+            return hexdec($token);
+        }
+        
+        if (str_starts_with($token, '0b')) {
+            return bindec($token);
+        }
+        
+        if (str_starts_with($token, '0o')) {
+            return octdec($token);
+        }
+        
+        if (is_numeric($token)) {
+            return (int) $token;
+        }
+
+        return null;
+    }
+
     /**
      * Parse an Immediate Value
      *
@@ -409,20 +432,10 @@ class Parser implements ParserCommands
      */
     private function parseImmediateValue(string $token): Operand
     {
-        if (str_starts_with($token, '0x')) {
-            return new Operand(OperandType::Immediate, hexdec($token));
-        }
-        
-        if (str_starts_with($token, '0b')) {
-            return new Operand(OperandType::Immediate, bindec($token));
-        }
-        
-        if (str_starts_with($token, '0o')) {
-            return new Operand(OperandType::Immediate, octdec($token));
-        }
-        
-        if (is_numeric($token)) {
-            return new Operand(OperandType::Immediate, (int) $token);
+        $value = $this->parseNumberValue($token);
+
+        if (!\is_null($value)) {
+            return new Operand(OperandType::Immediate, $value);
         }
 
         // Skip Registers here.
@@ -1199,6 +1212,52 @@ class Parser implements ParserCommands
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;
+    }
+
+    /**
+     * Handle Define Directive
+     * Creates a label with a specific memory address.
+     *
+     * @param Directive $directive
+     * @param array $tokens
+     * @return void
+     */
+    private function handleDefineDirective(Directive $directive, array $tokens): void
+    {
+        if (count($tokens) != 3) {
+            $this->errorLog("The .define directive requires a formatted assigment statement.\n");
+            return;
+        }
+
+        // First: take the label (left-side of assignment, and create a Label object)
+
+        $label = $this->parseLabel($tokens[0]);
+
+        if (!$label) {
+            return;
+        }
+
+        $new_label = $this->makeNewLabel($label, 0);
+
+        // Validate the next operand is an '='.
+        if ($tokens[1] !== '=') {
+            $this->errorLog("The .define directive is not a valid assignment.\n");
+            return;
+        }
+
+        $address = $this->parseNumberValue($tokens[2]);
+
+        if (\is_null($address)) {
+            $this->errorLog("The .define directive contains an invalid address definition.\n");
+            return;
+        }
+
+        $new_label->address = $address;
+
+        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value), new Operand(OperandType::Value, $new_label->address)]);
+        $this->results->labels[] = $new_label;
+
+        return;
     }
 
     /**

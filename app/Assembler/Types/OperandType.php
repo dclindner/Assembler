@@ -14,6 +14,7 @@ enum OperandType: int
     case Data = 7;
     case Text = 8;
     case DataLabel = 9;
-    case Unknown = 10;
-    case NotApplicable = 11;
+    case Value = 10;
+    case Unknown = 11;
+    case NotApplicable = 12;
 }
