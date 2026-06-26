@@ -5,6 +5,7 @@ namespace App\Assembler\Types;
 enum Directive: string
 {
     case DATA = '.data';
+    case RODATA = '.rodata';
     case TEXT = '.text';
     case BSS = '.bss';
     case DEFINE = '.define';
@@ -21,6 +22,7 @@ enum Directive: string
     {
         return match($this) {
             self::DATA => 'handleDataDirective',
+            self::RODATA => 'handleDataDirective',
             self::TEXT => 'handleTextDirective',
             self::BSS => 'handleBssDirective',
             self::DEFINE => 'handleDefineDirective',

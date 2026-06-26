@@ -11,10 +11,11 @@ enum OperandType: int
     case Swap = 4;
     case Label = 5;
     case LabelIndirect = 6;
-    case Data = 7;
+    case DataWord = 7;
     case Text = 8;
     case DataLabel = 9;
-    case Value = 10;
-    case Unknown = 11;
-    case NotApplicable = 12;
+    case DataByte = 10;
+    case DataString = 11;
+    case Unknown = 12;
+    case NotApplicable = 13;
 }

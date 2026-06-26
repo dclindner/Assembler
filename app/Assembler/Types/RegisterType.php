@@ -48,7 +48,7 @@ enum RegisterType: String
         return self::tryFrom($register)?->id();
     }
 
-    public static function validRegisterString(string $register): int
+    public static function validRegisterString(string $register): bool
     {
         return self::tryFrom($register) !== null;
     }

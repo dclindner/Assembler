@@ -7,10 +7,22 @@
 .code 0x0000
 	jmp init
 
-// Variable Address Definitions
+
+//
+// static data DB, DW, DS
+//
+.rodata 0x0100
+my-array DW 0x0001, 0x0002, 0x000f
+test-data DW 0xfefe, 0x1111
+my_string DS "Hello, World!"
+help_data DW 0x1111
+byte-list DB 0x01, 0x02, 0x03, 0x04, 0x05
+map-word DW 0x0101
+
+// Variable Address Definitions - Define Word values
 .define ram_start = 0x9200
 .define temp = 0x9210
-	
+.define buffer = 0x9220
 
 // Boot Base Registers
 .code 0x0020

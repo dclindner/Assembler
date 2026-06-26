@@ -3,6 +3,7 @@
 namespace App\Assembler\Engine;
 
 use App\Assembler\Types\InstructionType;
+use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use Exception;
 
@@ -20,6 +21,13 @@ class Output
         $this->results->state = "Outputting";
     }
 
+    private function debugLog(string $message): void
+    {
+        if ($this->debug) {
+            echo 'DEBUG: Output: ' . $message;
+        }
+    }
+
     public function output(): ParseResults
     {
         foreach($this->results->instructions as $instruction) {
@@ -33,9 +41,41 @@ class Output
 
             if ($instruction->type === InstructionType::DATA) {
                 $data = array_slice($instruction->operands, 1);
+                $this->debugLog("Processing Data Operands: " . \implode(" ", $data) . "\n");
 
-                foreach($data as $index => $value) {
-                    $this->results->hexout[$instruction->address + $index] = $value->value;
+                for($i = 0; $i < count($data); $i++) {
+                    $value = $data[$i];
+                    $word = 0;
+
+                    if ($value->type === OperandType::DataByte) {
+                        if (array_key_exists($i + 1, $data)) {
+                            $word = $value->value | ($data[$i + 1]->value << 8);
+                        } else {
+                            $word = $value->value;
+                        }
+                        $this->debugLog("Outputting Byte Value: " . $word . " to address/index: " . $instruction->address + $i . "\n");
+                        $this->results->hexout[$instruction->address + $i] = $word;
+                        $i++;
+                    } elseif ($value->type === OperandType::DataWord) {
+                        $this->debugLog("Outputting Word Value: " . $value->value . " to address/index: " . $instruction->address + ($i << 1) . "\n");
+                        $this->results->hexout[$instruction->address + ($i << 1)] = $value->value;
+                    } elseif ($value->type === OperandType::DataString) {
+                        $chunks = str_split($value->value, 2);
+                        
+                        $hexWords = array_map(function($chunk) {
+                            // Get ASCII values for the characters
+                            $char1 = ord($chunk[0]);
+                            $char2 = isset($chunk[1]) ? ord($chunk[1]) : 0; // Pad with null byte if odd length
+                            
+                            $wordValue = ($char2 << 8) | $char1;
+                            return $wordValue;
+                        }, $chunks);
+
+                        foreach($hexWords as $index => $word) {
+                            $this->debugLog("Outputting String Value: " . $word . " to address/index: " . $instruction->address + ($i << 1) + ($index << 1) . "\n");
+                            $this->results->hexout[$instruction->address + ($i << 1) + ($index << 1)] = $word;
+                        }
+                    }
                 }
             }
         }
@@ -46,6 +86,10 @@ class Output
         if (!$hexfile) {
             throw new Exception("File ({$this->outputFilename}_16.o) could not be created.");
         }
+
+        ksort ($this->results->hexout);
+
+        $this->debugLog(implode(", ", $this->results->hexout));
 
         $nextAddress = 0;
 

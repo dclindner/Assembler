@@ -3,6 +3,7 @@
 namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
+use App\Assembler\Types\DataType;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
@@ -188,30 +189,63 @@ class Parser implements ParserCommands
         $variableName = trim($tokens[0]);
         $this->results->labels[] = $this->makeNewLabel($variableName, 0);
 
-        $dataType = trim($tokens[1]);
+        $dataType = DataType::tryFrom(trim($tokens[1]));
         
-        if (!\in_array($dataType, ["DW", "DB"])) {
+        if (!$dataType) {
             $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
             return true;
         }
 
-        $dataFields = \array_slice($tokens, 2);
-
+        $regex = $dataType->validFormat();
         $values = [];
+        $size = 0;
 
-        $regex = $dataType === "DB" ? '/^0x[0-9a-fA-F]{1,2}$/' : '/^0x[0-9a-fA-F]{3,4}$/';
+        if ($dataType->isData()) {
 
-        foreach($dataFields as $data) {
-            if (!preg_match($regex, trim($data, ','))) {
-                $this->errorLog("Invalid {$dataType} hexadecimal data value.\n");
+            $dataFields = \array_slice($tokens, 2);
+            $values = [];
+
+            foreach($dataFields as $data) {
+                if (!preg_match($regex, trim($data, ','))) {
+                    $this->errorLog("Invalid {$dataType->value} data value.\n");
+                    return true;
+                }
+                $values[] = trim($data, ",");
+                $size += $dataType === DataType::DB ? 1 : 2;
+            }
+
+            if ($size % 2 !== 0) {
+                $values[] = "0x00";
+                $size += 1;
+            }
+
+            $operands = \array_merge([new Operand(OperandType::DataLabel, $variableName)], array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
+
+        } else {
+            $values[] = implode(" ", \array_slice($tokens, 2));
+            $value = trim($values[0], "\"\'");
+
+            if (!\preg_match($regex, $value)) {
+                $this->errorLog("Invalid {$dataType->value} string value.\n");
                 return true;
             }
-            $values[] = trim($data, ",");
-        }
 
-        $operands = \array_merge([new Operand(OperandType::DataLabel, $variableName)], array_map([$this, 'parseDataValue'], $values));
+            if (!\str_ends_with($value, "\0")) {
+                $value .= "\0";
+            }
+
+            $size = strlen($value);
+
+            if ($size % 2 !== 0) {
+                $value .= "\0";
+                $size++;
+            }
+
+            $operands = [new Operand(OperandType::DataLabel, $variableName), new Operand(OperandType::DataString, $value)];
+            $size = strlen($value);
+        }
         
-        $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands );
+        $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands, $size);
 
         return true;
     }
@@ -471,10 +505,25 @@ class Parser implements ParserCommands
      * @param string $token
      * @return Operand
      */
-    private function parseDataValue(string $token): Operand
+    private function parseDataValue(string $token, bool $word = true ): Operand
     {
         if (str_starts_with($token, '0x')) {
-            return new Operand(OperandType::Data, hexdec($token));
+            $value = hexdec($token);
+            if ($word) {
+                if ($value > 65535) {
+                    $this->errorLog("Data value exceeds maximum Word value: {$token}\n");
+                    return new Operand(OperandType::Unknown, 0);
+                }
+                return new Operand(OperandType::DataWord, hexdec($token));
+            }
+
+            if (!$word) {
+                if ($value > 255) {
+                    $this->errorLog("Data value exceeds maximum Byte value: {$token}\n");
+                    return new Operand(OperandType::Unknown, 0);
+                }
+                return new Operand(OperandType::DataByte, hexdec($token));
+            } 
         }
         
         $this->errorLog("Invalid data value: {$token}\n");
@@ -1254,7 +1303,7 @@ class Parser implements ParserCommands
 
         $new_label->address = $address;
 
-        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value), new Operand(OperandType::Value, $new_label->address)]);
+        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value), new Operand(OperandType::DataWord, $new_label->address)]);
         $this->results->labels[] = $new_label;
 
         return;

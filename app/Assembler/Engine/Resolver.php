@@ -91,6 +91,15 @@ class Resolver
                     continue;
                 }
 
+                if ($instruction->opcode->mnemonic === '.rodata') {
+                    $dataAddress = $instruction->operands[0]->value;
+                    $this->currentDataAddress = $dataAddress;
+                    $instruction->address = $dataAddress;
+                    $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                    $this->currentInstruction++;
+                    continue;
+                }
+
                 if($instruction->opcode->mnemonic === '.label') {
                     $instruction->address = $this->currentAddress;
                     $this->debugLog("Updating Instruction Address: {$instruction}\n");
@@ -139,7 +148,8 @@ class Resolver
 
                 // Assumes Word Alignment, allocating two bytes per data value.
                 // TODO: Handle both DW & DB values.
-                $this->currentDataAddress += (count($instruction->operands) - 1) << 1;
+                $this->currentDataAddress += $instruction->size;
+                // $this->currentDataAddress += (count($instruction->operands) - 1) << 1;
                 $this->currentInstruction++;
                 continue;
             }

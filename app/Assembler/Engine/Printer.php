@@ -4,6 +4,7 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
+use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
@@ -72,7 +73,7 @@ class Printer
         }
 
         if($instruction->opcode->mnemonic === '.define') {
-            $this->printAddress($instruction);
+            $this->printBlankAddress();
             echo ".define " . $instruction->operands[0]->value . " = ";
             echo "0x" . sprintf('%04x', $instruction->operands[1]->value) . "\n";
             return;
@@ -117,8 +118,15 @@ class Printer
         $this->printAddress6($instruction);
 
         foreach($data as $value) {
-            echo "0x" . sprintf("%04x", $value->value);
-            echo " ";
+            if ($value->type === OperandType::DataWord) {
+                echo "0x" . sprintf("%04x", $value->value);
+                echo " ";
+            } elseif ($value->type === OperandType::DataString) {
+                echo "'" . $value->value . "'";
+            } elseif ($value->type === OperandType::DataByte) {
+                echo "0x" . sprintf("%02x", $value->value);
+                echo " ";
+            }
         }
 
         echo "\n";
@@ -157,6 +165,16 @@ class Printer
     private function printAddress(Instruction $instruction): void
     {
         echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
+    }
+
+    /**
+     * Print Leading Address Location
+     *
+     * @return void
+     */
+    private function printBlankAddress(): void
+    {
+        echo "           ";
     }
 
     /**
