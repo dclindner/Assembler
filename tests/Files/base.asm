@@ -494,7 +494,21 @@ testNops:
 	nop
 	nop
 	nop
-	jmp finish
+
+testByteString:
+	inc Dx
+	load Bx, #0x0048
+	load Cx, my_string
+	load Ax, #0
+	loadb Al, [Cx]
+	cmp Ax, Bx
+	load Bx, #0x0065
+	inc Cx
+	loadb Al, [Cx]
+	cmp Ax, Bx
+	jeq finish
+	load Ix, testByteString
+	jmp error
 
 // Subroutine to clear working registers.
 clear_registers:

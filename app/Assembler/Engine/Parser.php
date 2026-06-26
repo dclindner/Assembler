@@ -646,7 +646,7 @@ class Parser implements ParserCommands
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
-            return $this->extractIndirectOperand($token, $validOperandTypes, $registerGroup);
+            return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
         }
 
         // Check for an immediate ('#') operand
