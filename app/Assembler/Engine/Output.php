@@ -89,8 +89,6 @@ class Output
 
         ksort ($this->results->hexout);
 
-        $this->debugLog(implode(", ", $this->results->hexout));
-
         $nextAddress = 0;
 
         foreach($this->results->hexout as $address => $code) {
