@@ -52,14 +52,27 @@ testAddR:
 	load Cx, #0x0202
 	add Cx, Ax
 	cmp Cx, Bx
-	jeq testSubI
-	inc Dx
+	jeq testAddWithCarry
 	load Ix, testAddR
+	jmp error
+
+// Test Add Register to Register with Carry
+testAddWithCarry:
+	inc Dx
+	stc
+	load Ax, #0x062b
+	load Bx, #0x0428
+	load Cx, #0x0202
+	adc Cx, Bx
+	cmp Cx, Ax
+	jeq testSubI
+	load Ix, testAddWithCarry
 	jmp error
 
 // Test Sub Immediate
 testSubI:
 	inc Dx
+	load Ax, #0x0226
 	load Bx, #0x0126
 	sub Ax, #0x0100
 	cmp Ax, Bx
@@ -102,10 +115,19 @@ testIncEq:
 	inc Dx
 	load Bx, #11
 	cmp Ax, Bx
-	jne testDec
+	jne testIncBy2
 	inc Dx
 	load Ix, testIncEq
 	jmp error
+
+testIncBy2:
+	inc Dx
+	load Ax, #0x0011
+	load Bx, #0x0013
+	inc Ax, #2
+	cmp Ax, Bx
+	jeq testDec
+	load Ix, testIncBy2
 
 // Test Decrement
 testDec:
@@ -259,8 +281,23 @@ testByteLoad:
 	loadb Ah, #0x7f
 	load Cx, #0x7f3e
 	cmp Ax, Cx
-	jeq testAnd
+	jeq testByteLoadIndex
 	load Ix, testByteLoad
+	jmp error
+
+testByteLoadIndex:
+	inc Dx
+	load Ax, #0x2211
+	store [0x9200], Ax
+	load Bx, ram_start
+	load Ix, #0
+	loadbi Ch, [Bx + Ix]
+	inc Ix
+	loadbi Cl, [Bx + Ix]
+	load Ax, #0x1122
+	cmp Cx, Ax
+	jeq testAnd
+	load Ix, testByteLoadIndex
 	jmp error
 
 // Test Logical AND
@@ -325,8 +362,8 @@ testRol:
 testRor:
 	inc Dx
 	load Ax, #0x0404
-	load Bx, #0x0202
-	ror Ax
+	load Bx, #0x0101
+	ror Ax, #2
 	cmp Ax, Bx
 	jeq testJmps
 	load Ix, testRor
@@ -502,9 +539,10 @@ testByteString:
 	load Ax, #0
 	loadb Al, [Cx]
 	cmp Ax, Bx
-	load Bx, #0x0065
+	load Bx, #0x6500
 	inc Cx
-	loadb Al, [Cx]
+	load Ax, #0
+	loadb Ah, [Cx]
 	cmp Ax, Bx
 	jeq finish
 	load Ix, testByteString

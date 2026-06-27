@@ -67,7 +67,7 @@ class Encoder
             //   MM CCCCCC SSSS DDDD
             //      - 2 bits Address Mode / JMP Conditions
             //      - 6 bits OpCode
-            //      - 4 bits SREG / INC/DEC Amount
+            //      - 4 bits SREG / INC/DEC/SH/RO Amount
             //      - 4 bits DREG
             //
             $opcode = $instruction->opcode->code << self::OPCODE;
@@ -138,6 +138,12 @@ class Encoder
             } else {
                 if (!is_null($instruction->opcode->scode)) {
                     $opcode |= $instruction->opcode->scode << self::SREG;
+                }
+
+                if ($instruction->opcode->embed) {
+                    // Special case where the default should be 1 for embedded instructions when there isn't a 
+                    // second operand included.
+                        $opcode |= 1 << self::SREG;
                 }
             }
 
