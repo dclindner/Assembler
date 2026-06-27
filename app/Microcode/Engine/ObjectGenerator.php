@@ -3,6 +3,7 @@
 namespace App\Microcode\Engine;
 
 use App\Microcode\Types\ControlWords;
+use App\Services\IntelHex;
 use Exception;
 
 class ObjectGenerator
@@ -21,6 +22,7 @@ class ObjectGenerator
      */
     public function generate(): string
     {
+        $this->cleanUpFiles();
 
         $this->generateRaw();
 
@@ -28,12 +30,38 @@ class ObjectGenerator
 
         if ($this->romwidth === 16) {
             $this->outputFiles16();
-
         } else {
             $this->outputFiles32();
         }
 
+        $this->generateHexFiles();
+
         return "";
+    }
+
+    /**
+     * Clean Up Files
+     * Remove all .hex files from the output directory.
+     *
+     * @return void
+     */
+    private function cleanUpFiles(): void
+    {
+        $files = glob("{$this->outputDirectory}/rom*.hex");
+
+        if (count($files) > 15) {
+            return;
+        }
+
+        foreach($files as $file) {
+            if (\file_exists($file)) {
+                if (\unlink($file)) {
+                    echo "Old .hex file {$file} deleted.\n";
+                } else {
+                    echo "Unable to delete file {$file}.  Permission denied.\n";
+                }
+            }
+        }
     }
 
     /**
@@ -93,7 +121,7 @@ class ObjectGenerator
     }
 
     /**
-     * Generates the Output ROM Files.
+     * Generates the Output ROM Files for 16-bit Data Paths.
      *
      * @return void
      */
@@ -130,7 +158,7 @@ class ObjectGenerator
     }
 
     /**
-     * Generates the Output ROM Files.
+     * Generates the Output ROM Files for 32-bit Data Paths.
      *
      * @return void
      */
@@ -154,6 +182,15 @@ class ObjectGenerator
     }
 
 
+    /**
+     * General Function to create the output Rom Files.
+     *
+     * @param mixed $romFile
+     * @param string $word
+     * @param array $map
+     * @param integer $romwidth
+     * @return void
+     */
     private function outputRomFile(mixed $romFile, string $word, array $map, int $romwidth): void
     {
         $nextAddress = 0;
@@ -187,6 +224,27 @@ class ObjectGenerator
             }
 
             $nextAddress = $address + 1;
+        }
+    }
+
+    /**
+     * Generate Hex files for all .o files located in the output directory.
+     *
+     * @return void
+     */
+    private function generateHexFiles(): void
+    {
+        $files = glob("{$this->outputDirectory}/rom*.o");
+
+        foreach($files as $file) {
+            $basename = \pathinfo($file, \PATHINFO_FILENAME);
+
+            $srcFile = $this->outputDirectory . "/" . $basename . ".o";
+            $tgtFile = $this->outputDirectory . "/" . $basename . ".hex";
+
+            IntelHex::convertBinFile($srcFile, $tgtFile);
+
+            echo "File {$tgtFile} created.\n";
         }
     }
 }
