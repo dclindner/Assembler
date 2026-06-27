@@ -1110,6 +1110,98 @@ class Parser implements ParserCommands
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, OpCode::OPCODE_SIZE_ONE);
     }
 
+    
+
+    /**
+     * Handle Generic Byte Instruction
+     *
+     * @param OpCode $opcode
+     * @param array<string> $tokens
+     * @return void
+     */
+    private function handleGenericByteInstruction(OpCode $opcode, array $tokens): void
+    {
+        $ocName = \strtoupper($opcode->mnemonic);
+        $currentToken = 1;
+        $operands = [];
+        $numOfTokens = count($tokens) - 1;
+
+        if (is_array($opcode->requiredOperands) && !in_array($numOfTokens, $opcode->requiredOperands)) {
+            $string = implode(", ", $opcode->requiredOperands);
+            $this->errorLog("{$ocName} instructions require {$string} operands. Operands found: {$numOfTokens}\n");
+            return;
+        }
+            
+        if (\is_int($opcode->requiredOperands) && $numOfTokens != ($opcode->requiredOperands)) {
+            $this->errorLog("{$ocName} instructions require exactly {$opcode->requiredOperands} operands.\n");
+            return;
+        }
+
+        if ($opcode->requiredOperands === 0) {
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE);
+            return;
+        }
+
+        $token = $tokens[$currentToken];
+
+        if ($numOfTokens > 1) {
+            if (!str_ends_with($token, ',')) {
+                $this->errorLog("A comma must follow the destination operand '{$token}'.\n");
+                return;
+            }
+
+            $token = str_replace(',', '', $token); // Remove any trailing commas from the token
+        }
+
+        if (!in_array(OperandType::NotApplicable, $opcode->dreg)) {
+            // Parse the destination operand
+            $destOperand = $this->parseDestinationOperand($token, $opcode->dreg, RegisterGroupType::BYTE);
+
+            if ($destOperand->type !== OperandType::Register) {
+                $this->errorLog("{$opcode->mnemonic} instruction destination operand must be a register.\n");
+                return;
+            }
+            $currentToken++;
+            $operands[] = $destOperand;
+        }
+
+        if (!in_array(OperandType::NotApplicable, $opcode->sreg)) {
+            // Parse the source operand (can be a register or immediate value)
+            $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
+
+            if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::Label, OperandType::Text])) {
+                $this->errorLog("{$opcode->mnemonic} instruction source operand must be a register or an immediate value.\n");
+                return;
+            }
+
+            $operands[] = $srcOperand;
+
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
+            return;
+        } else {
+            if (\in_array(OperandType::Immediate, $opcode->sreg)) {
+                // Special case: Increment / Decrement / Shift OPs can include an immediate value for the amount of increment/decrement.
+                if (\array_key_exists($currentToken, $tokens)) {
+                    $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
+
+                    if (!in_array($srcOperand->type, [OperandType::Immediate])) {
+                        $this->errorLog("{$opcode->mnemonic} instruction source operand must be an immediate value.\n");
+                        return;
+                    }
+                    
+                    if ($srcOperand->value < 0 || $srcOperand->value > 15) {
+                        $this->errorLog("{$opcode->mnemonic} instruction source operand must be a value between 0 and 15.\n");
+                        return;
+                    }
+
+                    $operands[] = $srcOperand;
+                }
+            }
+        }
+
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, OpCode::OPCODE_SIZE_ONE);
+    }
+
     /**
      * Handle Include Directive
      *

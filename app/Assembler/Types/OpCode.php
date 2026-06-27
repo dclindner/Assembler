@@ -433,6 +433,14 @@ class OpCode
                 'requiredOperands' => 0,
                 'handler' => 'handleGenericInstruction'
             ],
+            'ldf' => [
+                'code' => self::LDF,
+                'modes' => [AddressMode::Register],
+                'dreg' => [OperandType::Register],
+                'sreg' => [OperandType::NotApplicable],
+                'requiredOperands' => 1,
+                'handler' => 'handleGenericByteInstruction'
+            ],
             'push' => [
                 'code' => self::PUSH,
                 'modes' => [AddressMode::Immediate, AddressMode::Register],

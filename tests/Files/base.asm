@@ -59,10 +59,10 @@ testAddR:
 // Test Add Register to Register with Carry
 testAddWithCarry:
 	inc Dx
-	stc
 	load Ax, #0x062b
 	load Bx, #0x0428
 	load Cx, #0x0202
+	stc
 	adc Cx, Bx
 	cmp Cx, Ax
 	jeq testSubI
@@ -88,8 +88,20 @@ testSubR:
 	load Ax, #0x4200
 	sub Ax, Cx
 	cmp Ax, Bx
-	jeq testInc
+	jeq testSbb
 	load Ix, testSubR
+	jmp error
+
+// Test Sub with Carry (SBB)
+testSbb:
+	inc Dx
+	stc
+	load Ax, #0x0226
+	load Bx, #0x0125
+	sbb Ax, #0x0100
+	cmp Ax, Bx
+	jeq testInc
+	load Ix, testSbb
 	jmp error
 
 // Test Increment
@@ -544,8 +556,18 @@ testByteString:
 	load Ax, #0
 	loadb Ah, [Cx]
 	cmp Ax, Bx
-	jeq finish
+	jeq testLoadFlags
 	load Ix, testByteString
+	jmp error
+
+testLoadFlags:
+	inc Dx
+	stc
+	load Bx, #0x20
+	ldf Al
+	and Ax, Bx
+	jnz finish
+	load Ix, testLoadFlags
 	jmp error
 
 // Subroutine to clear working registers.

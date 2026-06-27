@@ -619,6 +619,16 @@ class ControlWords
                 ],
             ]
         ],
+        'ldf' => [
+            'opcode' => OpCode::LDF,
+            'modes' => [
+                Encoder::MODE_REGISTER2REGISTER => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU_STAT | self::BW | self::STEP_CLEAR,
+                    ]
+                ],
+            ]
+        ],
         'push' => [
             'opcode' => OpCode::PUSH,
             'modes' => [
