@@ -2,6 +2,9 @@
 
 namespace App\Assembler\Types;
 
+/**
+ * Register Definitions Enum
+ */
 enum RegisterType: String
 {
     case Ax = 'Ax'; 
@@ -17,7 +20,7 @@ enum RegisterType: String
     case Dh = 'Dh';
     case Dl = 'Dl';
     case Ix = 'Ix';
-    case SW = 'SW';
+    case TD = 'TD';
     case SP = 'SP';
     case PC = 'PC';
 
@@ -37,7 +40,7 @@ enum RegisterType: String
             self::Dh => 10,
             self::Dl => 11,
             self::Ix => 12,
-            self::SW => 13,
+            self::TD => 13,
             self::SP => 14,
             self::PC => 15,
         };
@@ -62,7 +65,7 @@ enum RegisterType: String
             self::Bx,
             self::Cx,
             self::Dx,
-            self::SW,
+            self::TD,
             self::Ix,
             self::SP,
         ];

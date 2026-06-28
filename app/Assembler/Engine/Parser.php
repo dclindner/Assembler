@@ -109,14 +109,14 @@ class Parser implements ParserCommands
                 }
             }
                         
-            $this->debugLog("{$this->currentLine}\n");
+            // $this->debugLog("{$this->currentLine}\n");
 
             $this->parseInstruction($this->currentLine);
             $this->currentRow++;
         }
 
-        $this->debugLog("Parsing complete.\n");
-        $this->debugLog("Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
+        // $this->debugLog("Parsing complete.\n");
+        // $this->debugLog("Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
 
         if ($this->listing) {
             echo "\n----------------------\n";
@@ -155,7 +155,7 @@ class Parser implements ParserCommands
     {
         if (str_ends_with($line, ':')) {
             // Handle Labels
-            $this->debugLog("Label found: {$line}\n");
+            // $this->debugLog("Label found: {$line}\n");
 
             $label = $this->parseLabel($line);
 
@@ -179,19 +179,26 @@ class Parser implements ParserCommands
      */
     private function processData(string $line): bool
     {
-        $tokens = explode(" ", $line);
+        preg_match_all('/"([^"]*)"|([^\s,]+)/', $line, $matches, PREG_SET_ORDER);
+
+        $tokens = array_map(function($match) {
+            // If index 1 exists, it was a quoted string. Otherwise, use index 2.
+            return isset($match[1]) && $match[1] !== '' ? $match[1] : $match[2];
+        }, $matches);
+
+        // $this->debugLog("Processing Data: " . implode("|", $tokens) . "\n");
 
         if (!\preg_match("/^[a-zA-Z0-9_-]+$/", $tokens[0])) {
             $this->errorLog("The text label for this .data segment contains invalid characters.\n");
             return true;
         }
 
-        $variableName = trim($tokens[0]);
-        $this->results->labels[] = $this->makeNewLabel($variableName, 0);
+        $this->results->labels[] = $this->makeNewLabel($tokens[0], 0);
 
         $dataType = DataType::tryFrom(trim($tokens[1]));
         
         if (!$dataType) {
+            // $this->debugLog("Token List: " . implode("|", $tokens) . "\n");
             $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
             return true;
         }
@@ -206,11 +213,11 @@ class Parser implements ParserCommands
             $values = [];
 
             foreach($dataFields as $data) {
-                if (!preg_match($regex, trim($data, ','))) {
-                    $this->errorLog("Invalid {$dataType->value} data value.\n");
+                if (!preg_match($regex, $data)) {
+                    $this->errorLog("Invalid {$dataType->value} data value ({$data}).\n");
                     return true;
                 }
-                $values[] = trim($data, ",");
+                $values[] = $data;
                 $size += $dataType === DataType::DB ? 1 : 2;
             }
 
@@ -219,14 +226,17 @@ class Parser implements ParserCommands
                 $size += 1;
             }
 
-            $operands = \array_merge([new Operand(OperandType::DataLabel, $variableName)], array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
+            $operands = \array_merge([new Operand(OperandType::DataLabel, $tokens[0])], array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
 
         } else {
             $values[] = implode(" ", \array_slice($tokens, 2));
-            $value = trim($values[0], "\"\'");
+
+            // $this->debugLog("String Found: " . implode("|", $values) . "\n");
+
+            $value = $values[0];
 
             if (!\preg_match($regex, $value)) {
-                $this->errorLog("Invalid {$dataType->value} string value.\n");
+                $this->errorLog("Invalid {$dataType->value} string value ({$value}).\n");
                 return true;
             }
 
@@ -241,7 +251,7 @@ class Parser implements ParserCommands
                 $size++;
             }
 
-            $operands = [new Operand(OperandType::DataLabel, $variableName), new Operand(OperandType::DataString, $value)];
+            $operands = [new Operand(OperandType::DataLabel, $tokens[0]), new Operand(OperandType::DataString, $value)];
             $size = strlen($value);
         }
         
@@ -324,18 +334,25 @@ class Parser implements ParserCommands
             return false;
         }
 
+        preg_match_all('/"([^"]*)"|([^\s,]+)/', $line, $matches, PREG_SET_ORDER);
+
+        $tokens = array_map(function($match) {
+            // If index 1 exists, it was a quoted string. Otherwise, use index 2.
+            return isset($match[1]) && $match[1] !== '' ? $match[1] : $match[2];
+        }, $matches);
+
         // Handle Directive
         
-        $directive = Directive::tryFrom(explode(' ', $line)[0]);
+        $directive = Directive::tryFrom($tokens[0]);
 
         if (!$directive) {
             $this->errorLog("Unknown directive found: {$line}\n");
             return true;
         }
 
-        $this->debugLog("Directive found: {$line}\n");
+        // $this->debugLog("Directive found: {$line}\n");
         
-        $operands = array_slice(explode(' ', $line), 1);
+        $operands = array_slice($tokens, 1);
 
         $this->dataState = false;
 
@@ -376,6 +393,10 @@ class Parser implements ParserCommands
             return true;
         }
 
+        if (str_starts_with($this->currentLine, ';')) {
+            return true;
+        }
+
         // Filter Inline Comments
         if (str_contains($this->currentLine, '//')) {
             $this->currentLine = trim(explode('//', $this->currentLine)[0]);
@@ -386,7 +407,7 @@ class Parser implements ParserCommands
             while (!str_contains($this->currentLine, '*/')) {
                 $this->currentRow++;
                 if ($this->currentRow > $this->lineCount) {
-                    $this->debugLog("Unclosed multiline comment.\n");
+                    // $this->debugLog("Unclosed multiline comment.\n");
                     return true;
                 }
                 $this->currentLine = $this->lines[$this->currentRow - 1];
@@ -394,8 +415,9 @@ class Parser implements ParserCommands
             return true;
         }
 
-        // Filter Spaces/Tabs before Commas
-        $this->currentLine = preg_replace('/\s+(?=,)/', '', $this->currentLine);
+        // Filter Spaces/Tabs before Commas, and replace all other Tabs with a single space.
+        $this->currentLine = preg_replace(['/\h+(?=,)/', '/\t+/'], ['', ' '], $this->currentLine);
+        // $this->currentLine = preg_replace('/\s+(?=,)/', '', $this->currentLine);
 
         return false;
     }
@@ -408,7 +430,7 @@ class Parser implements ParserCommands
      */
     private function parseInstruction(string $line): void
     {
-        $this->debugLog("Parsing instruction: {$line}\n");
+        // $this->debugLog("Parsing instruction: {$line}\n");
 
         $tokens = explode(' ', $line);
 
@@ -543,7 +565,7 @@ class Parser implements ParserCommands
      */
     private function parseRegister(string $token, RegisterGroupType $registerGroup): Operand
     {
-        $this->debugLog("Parsing register: '{$token}'\n");
+        // $this->debugLog("Parsing register: '{$token}'\n");
 
         if ($registerGroup === RegisterGroupType::BYTE) {
             if (RegisterType::validByteRegisterString($token)) {
@@ -581,7 +603,7 @@ class Parser implements ParserCommands
      */
     private function parseDestinationOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
-        $this->debugLog("Parsing destination operand: '{$token}'\n");
+        // $this->debugLog("Parsing destination operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [0x8000] or [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
@@ -646,7 +668,7 @@ class Parser implements ParserCommands
      */
     private function parseSourceOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
-        $this->debugLog("Parsing source operand: '{$token}'\n");
+        // $this->debugLog("Parsing source operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
@@ -658,8 +680,8 @@ class Parser implements ParserCommands
             $token = substr($token, 1);
             $immediateOperand = $this->parseImmediateValue($token);
 
-            $this->debugLog("Parsed immediate operand: {$immediateOperand}\n");
-            $this->debugLog("Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
+            // $this->debugLog("Parsed immediate operand: {$immediateOperand}\n");
+            // $this->debugLog("Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
 
             if ($immediateOperand->type !== OperandType::Unknown && in_array(OperandType::Immediate->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
                 return new Operand(OperandType::Immediate, $immediateOperand->value);
@@ -860,7 +882,7 @@ class Parser implements ParserCommands
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
-        $this->debugLog("Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
+        // $this->debugLog("Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
 
         if (count($tokens) < 3) {
             $this->errorLog("{$ocName} instructions require at least three operands. " . count($tokens) . " provided.\n");
@@ -896,7 +918,7 @@ class Parser implements ParserCommands
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
-        $this->debugLog("Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
+        // $this->debugLog("Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
 
         if (count($tokens) < 3) {
             $this->errorLog("{$ocName} instructions require at least three operands. " . count($tokens) . " provided.\n");
@@ -948,11 +970,11 @@ class Parser implements ParserCommands
             return;
         } else {
             $output = implode(" ", $indexToken);
-            $this->debugLog("Found Index Operand {$output}.\n");
+            // $this->debugLog("Found Index Operand {$output}.\n");
         }
 
         $tokenString = implode(", ", $newTokens);
-        $this->debugLog("New Tokens List: [{$tokenString}].\n");
+        // $this->debugLog("New Tokens List: [{$tokenString}].\n");
 
         if (!$commaFound) {
             $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
@@ -1223,7 +1245,7 @@ class Parser implements ParserCommands
 
         $filename = $tokens[0];
 
-        $this->debugLog("Include file ({$filename}) located.\n");
+        // $this->debugLog("Include file ({$filename}) located.\n");
 
         $fileContents = file_get_contents($filename);
 
@@ -1240,11 +1262,11 @@ class Parser implements ParserCommands
         $lines[] = '.include_end';
         $lineCount += 2;
 
-        $this->debugLog("Merging included file of length {$lineCount} into program at line #{$this->currentRow}.\n");
+        // $this->debugLog("Merging included file of length {$lineCount} into program at line #{$this->currentRow}.\n");
 
         \array_splice($this->lines, $this->currentRow + 1, 0, $lines);
 
-        $this->debugLog("Imported file ({$filename}) into program at line #{$this->currentRow}.\n");
+        // $this->debugLog("Imported file ({$filename}) into program at line #{$this->currentRow}.\n");
 
         $this->lineCount += $lineCount;
 
@@ -1366,6 +1388,7 @@ class Parser implements ParserCommands
     private function handleDefineDirective(Directive $directive, array $tokens): void
     {
         if (count($tokens) != 3) {
+            // $this->debugLog("Processing Tokens: " . implode("|", $tokens) . "\n");
             $this->errorLog("The .define directive requires a formatted assigment statement.\n");
             return;
         }

@@ -411,9 +411,10 @@ class OpCode
             ],
             'cmp' => [
                 'code' => self::CMP,
-                'modes' => [AddressMode::Register],
+                'modes' => [AddressMode::Register, AddressMode::Immediate],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register],
+                'sreg' => [OperandType::Register, OperandType::Immediate],
+                'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericInstruction'
             ],
@@ -438,6 +439,15 @@ class OpCode
                 'modes' => [AddressMode::Register],
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
+                'requiredOperands' => 1,
+                'handler' => 'handleGenericByteInstruction'
+            ],
+            'stf' => [
+                'code' => self::STF,
+                'modes' => [AddressMode::Register, AddressMode::Immediate],
+                'dreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::Register, OperandType::Immediate],
+                'scode' => 13,
                 'requiredOperands' => 1,
                 'handler' => 'handleGenericByteInstruction'
             ],

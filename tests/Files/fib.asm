@@ -5,7 +5,7 @@
     load Ax, #0
     load Bx, #1
 continue:
-    inc SW
+    inc TD
     load Cx, Ax
     add Cx, Bx
     load Ax, Bx

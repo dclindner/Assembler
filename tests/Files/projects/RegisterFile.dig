@@ -273,7 +273,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>SW</string>
+          <string>TD</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -1486,7 +1486,7 @@ Dx =&gt; Dh + Dl</string>
 1010 - Dh
 1011 - Dl
 1100 - Ix
-1101 - SW
+1101 - TD
 1110 - SP
 1111 - Unused</string>
         </entry>
@@ -1616,7 +1616,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SW-D</string>
+          <string>TD-D</string>
         </entry>
       </elementAttributes>
       <pos x="860" y="960"/>
@@ -1892,7 +1892,7 @@ Dx =&gt; Dh + Dl</string>
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SW-D</string>
+          <string>TD-D</string>
         </entry>
       </elementAttributes>
       <pos x="2120" y="440"/>
@@ -1902,7 +1902,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>SW-D</string>
+          <string>TD-D</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -1944,7 +1944,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>OUT-SW</string>
+          <string>OUT-TD</string>
         </entry>
       </elementAttributes>
       <pos x="-160" y="840"/>
@@ -1954,7 +1954,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>ST-SW</string>
+          <string>ST-TD</string>
         </entry>
       </elementAttributes>
       <pos x="-160" y="900"/>
@@ -1964,7 +1964,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SW-OUT</string>
+          <string>TD-OUT</string>
         </entry>
       </elementAttributes>
       <pos x="-20" y="840"/>
@@ -1974,7 +1974,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>ST-SW</string>
+          <string>ST-TD</string>
         </entry>
       </elementAttributes>
       <pos x="-20" y="900"/>
@@ -1994,7 +1994,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SW-OUTPUT</string>
+          <string>TD-OUTPUT</string>
         </entry>
       </elementAttributes>
       <pos x="640" y="1300"/>
@@ -2004,7 +2004,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SW-OUTPUT</string>
+          <string>TD-OUTPUT</string>
         </entry>
       </elementAttributes>
       <pos x="1000" y="1000"/>
@@ -2018,7 +2018,7 @@ Dx =&gt; Dh + Dl</string>
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SW-OUT</string>
+          <string>TD-OUT</string>
         </entry>
       </elementAttributes>
       <pos x="420" y="1320"/>
@@ -2038,7 +2038,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>STORE-SW</string>
+          <string>STORE-TD</string>
         </entry>
       </elementAttributes>
       <pos x="640" y="1400"/>
@@ -2062,7 +2062,7 @@ Dx =&gt; Dh + Dl</string>
         </entry>
         <entry>
           <string>NetName</string>
-          <string>STORE-SW</string>
+          <string>STORE-TD</string>
         </entry>
       </elementAttributes>
       <pos x="640" y="1040"/>
@@ -2090,7 +2090,7 @@ Dx =&gt; Dh + Dl</string>
         </entry>
         <entry>
           <string>NetName</string>
-          <string>ST-SW</string>
+          <string>ST-TD</string>
         </entry>
       </elementAttributes>
       <pos x="420" y="1420"/>

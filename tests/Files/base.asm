@@ -12,17 +12,17 @@
 // static data DB, DW, DS
 //
 .rodata 0x0100
-my-array DW 0x0001, 0x0002, 0x000f
-test-data DW 0xfefe, 0x1111
-my_string DS "Hello, World!"
-help_data DW 0x1111
-byte-list DB 0x01, 0x02, 0x03, 0x04, 0x05
-map-word DW 0x0101
+	my-array	DW 	0x0001, 0x0002, 0x000f
+	test-data	DW 	0xfefe, 0x1111
+	my_string	DS 	"Hello, World!"
+	help_data	DW 	0x1111
+	byte-list	DB 	0x01, 0x02, 0x03, 0x04, 0x05
+	map-word	DW 	0x0101
 
 // Variable Address Definitions - Define Word values
-.define ram_start = 0x9200
-.define temp = 0x9210
-.define buffer = 0x9220
+.define 	ram_start 	= 0x9200
+.define 	temp 		= 0x9210
+.define 	buffer 		= 0x9220
 
 // Boot Base Registers
 .code 0x0020
@@ -88,8 +88,17 @@ testSubR:
 	load Ax, #0x4200
 	sub Ax, Cx
 	cmp Ax, Bx
-	jeq testSbb
+	jeq testCmpI
 	load Ix, testSubR
+	jmp error
+
+// Test CMP Immediate
+testCmpI:
+	inc Dx
+	load Bx, #0x0200
+	cmp Bx, #0x0200
+	jeq testSbb
+	load Ix, testCmpI
 	jmp error
 
 // Test Sub with Carry (SBB)
@@ -114,11 +123,7 @@ testInc:
 	inc Ax
 	inc Ax
 	inc Ax
-	inc Ax
-	inc Ax
-	inc Ax
-	inc Ax
-	inc Ax
+	inc Ax, #5
 	cmp Ax, Bx
 	jeq testIncEq
 	load Ix, testInc
@@ -150,11 +155,7 @@ testDec:
 	dec Ax
 	dec Ax
 	dec Ax
-	dec Ax
-	dec Ax
-	dec Ax
-	dec Ax
-	dec Ax
+	dec Ax, #5
 	jz testStoreMD
 	load Ix, testDec
 	jmp error
@@ -566,8 +567,25 @@ testLoadFlags:
 	load Bx, #0x20
 	ldf Al
 	and Ax, Bx
-	jnz finish
+	jnz testSetFlags
 	load Ix, testLoadFlags
+	jmp error
+
+testSetFlags:
+	inc Dx
+	clc					// Clear Carry Bit
+	load Bx, #0x20		// Set Carry Bit
+	stf Bx
+	jc testSetNFlag
+	load Ix, testSetFlags
+	jmp error
+
+testSetNFlag:
+	inc Dx
+	load Bx, #0x40
+	stf Bx
+	jneg finish
+	load Ix, testSetNFlag
 	jmp error
 
 // Subroutine to clear working registers.
@@ -576,8 +594,8 @@ clear_registers:
 	load Bx, Ax
 	load Cx, Bx
 	load Dx, Cx
-	load SW, Dx
-	load Ix, SW
+	load TD, Dx
+	load Ix, TD
 	rsr
 
 finish:

@@ -98,7 +98,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>SW</string>
+          <string>TD</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -204,7 +204,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SW</string>
+          <string>TD</string>
         </entry>
       </elementAttributes>
       <pos x="320" y="260"/>
@@ -374,7 +374,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SW</string>
+          <string>TD</string>
         </entry>
       </elementAttributes>
       <pos x="620" y="280"/>
@@ -486,7 +486,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SW</string>
+          <string>TD</string>
         </entry>
       </elementAttributes>
       <pos x="620" y="680"/>
@@ -861,7 +861,7 @@
         <entry>
           <string>Testdata</string>
           <testData>
-            <dataString>Ax	Bx	Cx	Dx	Ix	SW	SP	PC	SREG	DREG	REG-SWAP	B	A
+            <dataString>Ax	Bx	Cx	Dx	Ix	TD	SP	PC	SREG	DREG	REG-SWAP	B	A
 01	02	03	04	0x55	0x66	0x77	0x88	0	0	0		1	1
 01	02	03	04	0x55	0x66	0x77	0x88	1	0	0		2	1
 01	02	03	04	0x55	0x66	0x77	0x88	1	0	1		1	2

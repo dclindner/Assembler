@@ -9,11 +9,11 @@ class Instruction
 
     /** @var Operand[] */
     public array $operands = [];
-
     public int|null $address;
+    public int $size;
+
     /** @var array<int> */
     public array $encoding;
-    public int $size;
 
     public function __construct(OpCode $opcode, InstructionType $type, array $operands = [], int $size = 0)
     {

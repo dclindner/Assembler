@@ -35,7 +35,7 @@ subIt:
 	sub Bx, #0b010
 	sub Ix, Bx
 	jneg subIt
-	dec SW
+	dec TD
 	store [0x8002], Cx
 	load Dx, #0
 	load Bx, [test-data]
@@ -47,9 +47,9 @@ subIt:
 	load Cx, #0x9000
 	swap Ax, Dx
 	not Cx
-	rol SW
+	rol TD
 	ror Ax
-	shl SW
+	shl TD
 	shr Bx
 	cmp Cx, Ax
 	clc

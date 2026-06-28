@@ -42,7 +42,7 @@ class Output
 
             if ($instruction->type === InstructionType::DATA) {
                 $data = array_slice($instruction->operands, 1);
-                $this->debugLog("Processing Data Operands: " . \implode(" ", $data) . "\n");
+                // $this->debugLog("Processing Data Operands: " . \implode(" ", $data) . "\n");
 
                 for($i = 0; $i < count($data); $i++) {
                     $value = $data[$i];
@@ -54,11 +54,11 @@ class Output
                         } else {
                             $word = $value->value;
                         }
-                        $this->debugLog("Outputting Byte Value: " . $word . " to address/index: " . $instruction->address + $i . "\n");
+                        // $this->debugLog("Outputting Byte Value: " . $word . " to address/index: " . $instruction->address + $i . "\n");
                         $this->results->hexout[$instruction->address + $i] = $word;
                         $i++;
                     } elseif ($value->type === OperandType::DataWord) {
-                        $this->debugLog("Outputting Word Value: " . $value->value . " to address/index: " . $instruction->address + ($i << 1) . "\n");
+                        // $this->debugLog("Outputting Word Value: " . $value->value . " to address/index: " . $instruction->address + ($i << 1) . "\n");
                         $this->results->hexout[$instruction->address + ($i << 1)] = $value->value;
                     } elseif ($value->type === OperandType::DataString) {
                         $chunks = str_split($value->value, 2);
@@ -73,7 +73,7 @@ class Output
                         }, $chunks);
 
                         foreach($hexWords as $index => $word) {
-                            $this->debugLog("Outputting String Value: " . $word . " to address/index: " . $instruction->address + ($i << 1) + ($index << 1) . "\n");
+                            // $this->debugLog("Outputting String Value: " . $word . " to address/index: " . $instruction->address + ($i << 1) + ($index << 1) . "\n");
                             $this->results->hexout[$instruction->address + ($i << 1) + ($index << 1)] = $word;
                         }
                     }

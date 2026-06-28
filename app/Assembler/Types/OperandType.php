@@ -11,9 +11,9 @@ enum OperandType: int
     case Swap = 4;
     case Label = 5;
     case LabelIndirect = 6;
-    case DataWord = 7;
-    case Text = 8;
-    case DataLabel = 9;
+    case Text = 7;
+    case DataLabel = 8;
+    case DataWord = 9;
     case DataByte = 10;
     case DataString = 11;
     case Unknown = 12;
