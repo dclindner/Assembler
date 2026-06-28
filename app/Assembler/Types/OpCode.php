@@ -334,9 +334,9 @@ class OpCode
             ],
             'dec' => [
                 'code' => self::DEC,
-                'modes' => [AddressMode::Register],
+                'modes' => [AddressMode::Immediate, AddressMode::Register],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable],
+                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
                 'embed' => true,
                 'requiredOperands' => [1, 2],
                 'handler' => 'handleGenericInstruction'
