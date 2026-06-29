@@ -20,6 +20,7 @@
 	map-word	DW 	0x0101
 
 // Variable Address Definitions - Define Word values
+.define		stack		= 0x9100
 .define 	ram_start 	= 0x9200
 .define 	temp 		= 0x9210
 .define 	buffer 		= 0x9220
@@ -27,7 +28,7 @@
 // Boot Base Registers
 .code 0x0020
 init:
-	load SP, #0x9100
+	load SP, stack
 	jsr clear_registers
 	jmp start
 
@@ -164,8 +165,8 @@ testDec:
 testStoreMD:
 	inc Dx
 	load Ax, #0x0200
-	store [0x9200], Ax
-	load Bx, [0x9200]
+	store [ram_start], Ax
+	load Bx, [ram_start]
 	cmp Ax, Bx
 	jeq testStoreRI
 	load Ix, testStoreMD
@@ -188,7 +189,7 @@ testStoreRI:
 testLoadIndex:
 	inc Dx
 	load Ax, #0x1111
-	store [0x9200], Ax
+	store [ram_start], Ax
 	load Bx, ram_start
 	load Ix, #0
 	loadi Cx, [Bx + Ix]

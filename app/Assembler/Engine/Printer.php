@@ -71,6 +71,12 @@ class Printer
             echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
             return;
         }
+        
+        if ($instruction->opcode->mnemonic === '.rodata') {
+            $this->printAddress($instruction);
+            echo ".rodata 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+            return;
+        }
 
         if($instruction->opcode->mnemonic === '.define') {
             $this->printBlankAddress();
@@ -112,20 +118,23 @@ class Printer
     private function handleData(Instruction $instruction): void
     {
         $this->printAddress($instruction);
-        echo "{$instruction->operands[0]->value}:\n";
+        echo "{$instruction->operands[0]->value}: ";
 
         $data = array_slice($instruction->operands, 1);
-        $this->printAddress6($instruction);
+        // $this->printAddress6($instruction);
 
-        foreach($data as $value) {
+        $numData = count($data);
+
+        foreach($data as $index => $value) {
             if ($value->type === OperandType::DataWord) {
                 echo "0x" . sprintf("%04x", $value->value);
-                echo " ";
             } elseif ($value->type === OperandType::DataString) {
                 echo "'" . $value->value . "'";
             } elseif ($value->type === OperandType::DataByte) {
                 echo "0x" . sprintf("%02x", $value->value);
-                echo " ";
+            }
+            if ($index < ($numData - 1)) {
+                echo ", ";
             }
         }
 
@@ -211,10 +220,16 @@ class Printer
                 
                 case OperandType::Immediate:
                     echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value);
+                    $nextOperandIndex += 1;
+                    break;
+                
+                case OperandType::Label:
+                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value);
 
                     $label = $this->findLabelByAddress($instruction->operands[$nextOperandIndex]->value);
+
                     if ($label) {
-                        echo "    (" . $label . ")";
+                        echo " (" . $label . ")";
                     }
 
                     $nextOperandIndex += 1;
@@ -222,6 +237,18 @@ class Printer
 
                 case OperandType::MemoryDirect:
                     echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value) ."]";
+                    $nextOperandIndex += 1;
+                    break;
+
+                case OperandType::LabelIndirect:
+                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value) ."]";
+
+                    $label = $this->findLabelByAddress($instruction->operands[$nextOperandIndex]->value);
+
+                    if ($label) {
+                        echo " (" . $label . ")";
+                    }
+
                     $nextOperandIndex += 1;
                     break;
 

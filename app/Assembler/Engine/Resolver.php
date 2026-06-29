@@ -164,7 +164,7 @@ class Resolver
             if ($instruction->type === InstructionType::DIRECTIVE) continue;
             foreach($instruction->operands as $operand) {
                 if ($operand->type === OperandType::Label) {
-                    $operand->type = OperandType::Immediate;
+                    // $operand->type = OperandType::Immediate;
                     $address = $this->getAddressForLabel($operand->value);
                     
                     if($address) {
@@ -175,7 +175,7 @@ class Resolver
                     $this->errorLog("A label reference ({$operand->value}) for an Immediate Address cannot be resolved.\n");
                 }
                 if ($operand->type === OperandType::LabelIndirect) {
-                    $operand->type = OperandType::MemoryDirect;
+                    // $operand->type = OperandType::MemoryDirect;
                     $address = $this->getAddressForLabel($operand->value);
                     
                     if($address) {
@@ -186,7 +186,7 @@ class Resolver
                     $this->errorLog("A label reference for a MemoryDirect Address cannot be resolved.\n");
                 }
                 if ($operand->type === OperandType::Text) {
-                    $operand->type = OperandType::Immediate;
+                    $operand->type = OperandType::Label;
                     $address = $this->getAddressForLabel($operand->value);
                     
                     if($address) {

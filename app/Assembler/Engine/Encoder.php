@@ -78,11 +78,15 @@ class Encoder
                     $opcode |= $dreg;
                 }
 
-                if (\in_array($instruction->operands[0]->type, [OperandType::Immediate, OperandType::MemoryDirect])) {
+                if (\in_array($instruction->operands[0]->type, [OperandType::Label, OperandType::LabelIndirect, OperandType::Immediate, OperandType::MemoryDirect])) {
                     $secondOperand = $instruction->operands[0]->value;
                 }
 
                 if ($instruction->operands[0]->type === OperandType::MemoryDirect) {
+                    $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
+                }
+
+                if ($instruction->operands[0]->type === OperandType::LabelIndirect) {
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                 }
 
@@ -120,6 +124,12 @@ class Encoder
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
                 }
+
+                if ($instruction->operands[1]->type === OperandType::LabelIndirect) {
+                    $secondOperand = $instruction->operands[1]->value;
+                    $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
+                    $opcode |= $sreg << self::SREG;
+                }
                 
                 if ($instruction->operands[1]->type === OperandType::Immediate) {
                     $opcode |= self::MODE_IMMEDIATE << self::MODE;
@@ -134,6 +144,15 @@ class Encoder
                     } else {
                         $secondOperand = $instruction->operands[1]->value;
                     }
+                }
+                
+                if ($instruction->operands[1]->type === OperandType::Label) {
+                    $opcode |= self::MODE_IMMEDIATE << self::MODE;
+
+                    if (!is_null($instruction->opcode->scode)) {
+                        $opcode |= $instruction->opcode->scode << self::SREG;
+                    }
+                    $secondOperand = $instruction->operands[1]->value;
                 }
             } else {
                 if (!is_null($instruction->opcode->scode)) {

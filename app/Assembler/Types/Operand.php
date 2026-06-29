@@ -5,7 +5,6 @@ namespace App\Assembler\Types;
 class Operand
 {
     public array|string|int $value;
-
     public OperandType $type;
 
     public function __construct(OperandType $type, string|int $value)

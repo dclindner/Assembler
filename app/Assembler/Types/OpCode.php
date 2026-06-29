@@ -285,7 +285,7 @@ class OpCode
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register],
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'add' => [
                 'code' => self::ADD,
@@ -294,7 +294,7 @@ class OpCode
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'scode' => 13,
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'adc' => [
                 'code' => self::ADC,
@@ -303,7 +303,7 @@ class OpCode
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'scode' => 13,
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'sub' => [
                 'code' => self::SUB,
@@ -312,7 +312,7 @@ class OpCode
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'scode' => 13,
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'sbb' => [
                 'code' => self::SBB,
@@ -321,7 +321,7 @@ class OpCode
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'scode' => 13,
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'inc' => [
                 'code' => self::INC,
@@ -330,7 +330,7 @@ class OpCode
                 'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
                 'embed' => true,
                 'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'dec' => [
                 'code' => self::DEC,
@@ -339,7 +339,7 @@ class OpCode
                 'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
                 'embed' => true,
                 'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'and' => [
                 'code' => self::AND,
@@ -347,7 +347,7 @@ class OpCode
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'or' => [
                 'code' => self::OR,
@@ -355,7 +355,7 @@ class OpCode
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'xor' => [
                 'code' => self::XOR,
@@ -363,7 +363,7 @@ class OpCode
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'not' => [
                 'code' => self::NOT,
@@ -371,7 +371,7 @@ class OpCode
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::NotApplicable],
                 'requiredOperands' => 1,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'rol' => [
                 'code' => self::ROL,
@@ -380,7 +380,7 @@ class OpCode
                 'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
                 'embed' => true,
                 'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'ror' => [
                 'code' => self::ROR,
@@ -389,7 +389,7 @@ class OpCode
                 'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
                 'embed' => true,
                 'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'shl' => [
                 'code' => self::SHL,
@@ -398,7 +398,7 @@ class OpCode
                 'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
                 'embed' => true,
                 'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'shr' => [
                 'code' => self::SHR,
@@ -407,7 +407,7 @@ class OpCode
                 'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
                 'embed' => true,
                 'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'cmp' => [
                 'code' => self::CMP,
@@ -416,7 +416,7 @@ class OpCode
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'scode' => 13,
                 'requiredOperands' => 2,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'clc' => [
                 'code' => self::CLC,
@@ -424,7 +424,7 @@ class OpCode
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'requiredOperands' => 0,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'stc' => [
                 'code' => self::STC,
@@ -432,7 +432,7 @@ class OpCode
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'requiredOperands' => 0,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'ldf' => [
                 'code' => self::LDF,
@@ -458,7 +458,7 @@ class OpCode
                 'sreg' => [OperandType::Register, OperandType::Immediate],
                 'scode' => 14,
                 'requiredOperands' => 1,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'pop' => [
                 'code' => self::POP,
@@ -467,7 +467,7 @@ class OpCode
                 'sreg' => [OperandType::Register],
                 'scode' => 14,
                 'requiredOperands' => 1,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'jsr' => [
                 'code' => self::JSR,
@@ -477,7 +477,7 @@ class OpCode
                 'sreg' => [OperandType::Immediate],
                 'scode' => 15,
                 'requiredOperands' => 1,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'rsr' => [
                 'code' => self::RSR,
@@ -487,7 +487,7 @@ class OpCode
                 'sreg' => [OperandType::NotApplicable],
                 'scode' => 14,
                 'requiredOperands' => 0,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'nop' => [
                 'code' => self::NOP,
@@ -495,7 +495,7 @@ class OpCode
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'requiredOperands' => 0,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
             'halt' => [
                 'code' => self::HALT,
@@ -503,7 +503,7 @@ class OpCode
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::NotApplicable],
                 'requiredOperands' => 0,
-                'handler' => 'handleGenericInstruction'
+                'handler' => 'handleGenericWordInstruction'
             ],
         ];
 
