@@ -124,7 +124,7 @@ class Output
 
         fclose($hexfile);
 
-        IntelHex::convertBinFile("./tests/Files/asm/base_16.o", "./tests/Files/asm/base_16.hex");
+        IntelHex::convertBinFile("./tests/Files/asm/{$this->outputFilename}_16.o", "./tests/Files/asm/{$this->outputFilename}_16.hex");
 
         return $this->results;
     }
