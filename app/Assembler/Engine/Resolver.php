@@ -57,7 +57,7 @@ class Resolver
     private function fillInAddresses(): void
     {
         foreach($this->parseResults->instructions as $instruction ) {
-            // $this->debugLog("Processing Instruction: {$instruction}\n");
+            $this->debugLog("Processing Instruction: {$instruction}\n");
 
              if ($instruction->type === InstructionType::DIRECTIVE) {
                 // Process a Directive
@@ -69,7 +69,7 @@ class Resolver
                     }
                     $this->currentAddress = $orgAddress;
                     $instruction->address = $orgAddress;
-                    // $this->debugLog('Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
+                    $this->debugLog('Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
                     $this->currentInstruction++;
                     continue;
                 }
@@ -77,7 +77,7 @@ class Resolver
                 if ($instruction->opcode->mnemonic === '.define') {
                     $dataAddress = $instruction->operands[1]->value;
                     $instruction->address = $dataAddress;
-                    // $this->debugLog("Updating Define Address: {$instruction}\n");
+                    $this->debugLog("Updating Define Address: {$instruction}\n");
                     $this->currentInstruction++;
                     continue;
                 }
@@ -86,7 +86,7 @@ class Resolver
                     $dataAddress = $instruction->operands[0]->value;
                     $this->currentDataAddress = $dataAddress;
                     $instruction->address = $dataAddress;
-                    // $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                    $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
                     $this->currentInstruction++;
                     continue;
                 }
@@ -95,14 +95,14 @@ class Resolver
                     $dataAddress = $instruction->operands[0]->value;
                     $this->currentDataAddress = $dataAddress;
                     $instruction->address = $dataAddress;
-                    // $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                    $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
                     $this->currentInstruction++;
                     continue;
                 }
 
                 if($instruction->opcode->mnemonic === '.label') {
                     $instruction->address = $this->currentAddress;
-                    // $this->debugLog("Updating Instruction Address: {$instruction}\n");
+                    $this->debugLog("Updating Instruction Address: {$instruction}\n");
                     $this->updateLabel($instruction->operands[0]->value, $this->currentAddress);
                     $this->currentInstruction++;
                     continue;
@@ -114,7 +114,7 @@ class Resolver
                             $this->errorLog('.code directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
                             return;
                         }
-                        // $this->debugLog("Updating .code Segment: {$instruction}\n");
+                        $this->debugLog("Updating .code Segment: {$instruction}\n");
                         $this->currentAddress = $instruction->address;
                     } else {
                         // The address of this directive should be the current address.
@@ -126,7 +126,7 @@ class Resolver
 
                 if($instruction->opcode->mnemonic === '.end') {
                     $instruction->address = $this->currentAddress;
-                    // $this->debugLog("Updating .end Segment: {$instruction}\n");
+                    $this->debugLog("Updating .end Segment: {$instruction}\n");
                     $this->currentInstruction++;
                     continue;
                 }
@@ -135,7 +135,7 @@ class Resolver
             if ($instruction->type  === InstructionType::INSTRUCTION) {
                 // Process an Instruction
                 $instruction->address = $this->currentAddress;
-                // $this->debugLog("Updating Instruction Address: {$instruction}\n");
+                $this->debugLog("Updating Instruction Address: {$instruction}\n");
                 $this->currentAddress += $instruction->size;
                 $this->currentInstruction++;
                 continue;
@@ -143,7 +143,7 @@ class Resolver
 
             if ($instruction->type === InstructionType::DATA) {
                 $instruction->address = $this->currentDataAddress;
-                // $this->debugLog('Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
+                $this->debugLog('Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
                 $this->updateLabel($instruction->operands[0]->value, $this->currentDataAddress);
 
                 // Assumes Word Alignment, allocating two bytes per data value.
@@ -159,7 +159,7 @@ class Resolver
 
     private function updateLabelOperands(): void
     {
-        // $this->debugLog("Updating Label Operands\n");
+        $this->debugLog("Updating Label Operands\n");
         foreach($this->parseResults->instructions as $instruction ) {
             if ($instruction->type === InstructionType::DIRECTIVE) continue;
             foreach($instruction->operands as $operand) {
@@ -169,7 +169,7 @@ class Resolver
                     
                     if($address) {
                         $operand->value = $address;
-                        // $this->debugLog("Updating Instruction Operand Immediate Address: {$instruction}\n");
+                        $this->debugLog("Updating Instruction Operand Immediate Address: {$instruction}\n");
                         continue;
                     }
                     $this->errorLog("A label reference ({$operand->value}) for an Immediate Address cannot be resolved.\n");
@@ -180,7 +180,7 @@ class Resolver
                     
                     if($address) {
                         $operand->value = $address;
-                        // $this->debugLog("Updating Instruction Operand MemoryDirect Address: {$instruction}\n");
+                        $this->debugLog("Updating Instruction Operand MemoryDirect Address: {$instruction}\n");
                         continue;
                     }
                     $this->errorLog("A label reference for a MemoryDirect Address cannot be resolved.\n");
@@ -191,7 +191,7 @@ class Resolver
                     
                     if($address) {
                         $operand->value = $address;
-                        // $this->debugLog("Updating Instruction Forward Reference Operand Immediate Address: {$instruction}\n");
+                        $this->debugLog("Updating Instruction Forward Reference Operand Immediate Address: {$instruction}\n");
                         continue;
                     }
                     $this->errorLog("A label reference ({$operand->value}) cannot be resolved.\n");
@@ -216,7 +216,7 @@ class Resolver
         foreach($this->parseResults->labels as $label) {
             if ($label->value === $value) {
                 $label->address = $address;
-                // $this->debugLog("Updating Label {$value} with address 0x".dechex($address)."\n");
+                $this->debugLog("Updating Label {$value} with address 0x".dechex($address)."\n");
                 return;
             }
         }

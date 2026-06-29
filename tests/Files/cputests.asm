@@ -36,108 +36,19 @@ init:
 .code 0x0200
 start:
 
-// Test Add Immediate
-testAddI:
-	load Ax, #0x0100
-	load Bx, #0x0226
-	add Ax, #0x0126
-	cmp Ax, Bx
-	jeq testAddR
-	load Ix, testAddI		// Error'd Routine
-	jmp error
+.include ./tests/Files/addTests.asm
 
-// Test Add Register to Register
-testAddR:
-	inc Dx
-	load Bx, #0x0428
-	load Cx, #0x0202
-	add Cx, Ax
-	cmp Cx, Bx
-	jeq testAddWithCarry
-	load Ix, testAddR
-	jmp error
-
-testAddMD:
-	inc Dx
-	load Ax, #0x2000
-	load Bx, #0x1000
-	store [ram_start], Ax
-	add Bx, [ram_start]
-	load Cx, ram_start
-	cmp Bx, Cx
-	jeq testAddRD
-	load Ix, testAddMD
-	jmp error
-
-testAddRD:
-	inc Dx
-	load Ax, #0x2000
-	load Bx, #0x1000
-	store [ram_start], Ax
-	load Ax, ram_start
-	add Bx, [Ax]
-	load Cx, [Ax]
-	cmp Bx, Cx
-	jeq testAddWithCarry
-	load Ix, testAddRD
-	jmp error
-
-// Test Add Register to Register with Carry
-testAddWithCarry:
-	inc Dx
-	load Ax, #0x062b
-	load Bx, #0x0428
-	load Cx, #0x0202
-	stc
-	adc Cx, Bx
-	cmp Cx, Ax
-	jeq testSubI
-	load Ix, testAddWithCarry
-	jmp error
-
-// Test Sub Immediate
-testSubI:
-	inc Dx
-	load Ax, #0x0226
-	load Bx, #0x0126
-	sub Ax, #0x0100
-	cmp Ax, Bx
-	jeq testSubR
-	load Ix, testSubI
-	jmp error
-
-// Test Sub Register from Register
-testSubR:
-	inc Dx
-	load Bx, #0x0200
-	load Cx, #0x4000
-	load Ax, #0x4200
-	sub Ax, Cx
-	cmp Ax, Bx
-	jeq testCmpI
-	load Ix, testSubR
-	jmp error
+.include ./tests/Files/subTests.asm
 
 // Test CMP Immediate
 testCmpI:
 	inc Dx
 	load Bx, #0x0200
 	cmp Bx, #0x0200
-	jeq testSbb
+	jeq testInc
 	load Ix, testCmpI
 	jmp error
 
-// Test Sub with Carry (SBB)
-testSbb:
-	inc Dx
-	stc
-	load Ax, #0x0226
-	load Bx, #0x0125
-	sbb Ax, #0x0100
-	cmp Ax, Bx
-	jeq testInc
-	load Ix, testSbb
-	jmp error
 
 // Test Increment
 testInc:

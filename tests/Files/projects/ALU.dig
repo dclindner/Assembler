@@ -2320,7 +2320,7 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
           <boolean>true</boolean>
         </entry>
       </elementAttributes>
-      <pos x="580" y="140"/>
+      <pos x="580" y="160"/>
     </visualElement>
     <visualElement>
       <elementName>Const</elementName>
@@ -2714,7 +2714,7 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
           <string>B&apos;</string>
         </entry>
       </elementAttributes>
-      <pos x="680" y="200"/>
+      <pos x="680" y="220"/>
     </visualElement>
     <visualElement>
       <elementName>Splitter</elementName>
@@ -2898,6 +2898,64 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       </elementAttributes>
       <pos x="220" y="20"/>
     </visualElement>
+    <visualElement>
+      <elementName>In</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>USE-TD</string>
+        </entry>
+      </elementAttributes>
+      <pos x="-200" y="680"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>NetName</string>
+          <string>USE-TD</string>
+        </entry>
+      </elementAttributes>
+      <pos x="-120" y="680"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Multiplexer</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Bits</string>
+          <int>16</int>
+        </entry>
+      </elementAttributes>
+      <pos x="340" y="140"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>USE-TD</string>
+        </entry>
+      </elementAttributes>
+      <pos x="300" y="220"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>TD</string>
+        </entry>
+      </elementAttributes>
+      <pos x="300" y="180"/>
+    </visualElement>
   </visualElements>
   <wires>
     <wire>
@@ -3021,12 +3079,16 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       <p2 x="1680" y="140"/>
     </wire>
     <wire>
-      <p1 x="220" y="140"/>
-      <p2 x="580" y="140"/>
-    </wire>
-    <wire>
       <p1 x="1260" y="140"/>
       <p2 x="1320" y="140"/>
+    </wire>
+    <wire>
+      <p1 x="220" y="140"/>
+      <p2 x="340" y="140"/>
+    </wire>
+    <wire>
+      <p1 x="660" y="140"/>
+      <p2 x="780" y="140"/>
     </wire>
     <wire>
       <p1 x="1680" y="140"/>
@@ -3157,16 +3219,12 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       <p2 x="1200" y="160"/>
     </wire>
     <wire>
-      <p1 x="620" y="160"/>
-      <p2 x="660" y="160"/>
-    </wire>
-    <wire>
       <p1 x="140" y="160"/>
       <p2 x="180" y="160"/>
     </wire>
     <wire>
-      <p1 x="660" y="160"/>
-      <p2 x="780" y="160"/>
+      <p1 x="380" y="160"/>
+      <p2 x="580" y="160"/>
     </wire>
     <wire>
       <p1 x="1560" y="-420"/>
@@ -3231,6 +3289,10 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
     <wire>
       <p1 x="400" y="680"/>
       <p2 x="440" y="680"/>
+    </wire>
+    <wire>
+      <p1 x="-200" y="680"/>
+      <p2 x="-120" y="680"/>
     </wire>
     <wire>
       <p1 x="720" y="680"/>
@@ -3329,16 +3391,20 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       <p2 x="1540" y="180"/>
     </wire>
     <wire>
-      <p1 x="760" y="180"/>
-      <p2 x="840" y="180"/>
+      <p1 x="620" y="180"/>
+      <p2 x="660" y="180"/>
     </wire>
     <wire>
       <p1 x="1040" y="180"/>
       <p2 x="1080" y="180"/>
     </wire>
     <wire>
-      <p1 x="560" y="180"/>
-      <p2 x="580" y="180"/>
+      <p1 x="300" y="180"/>
+      <p2 x="340" y="180"/>
+    </wire>
+    <wire>
+      <p1 x="760" y="180"/>
+      <p2 x="840" y="180"/>
     </wire>
     <wire>
       <p1 x="1540" y="180"/>
@@ -3493,12 +3559,12 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       <p2 x="1080" y="-840"/>
     </wire>
     <wire>
-      <p1 x="1300" y="200"/>
-      <p2 x="1960" y="200"/>
+      <p1 x="560" y="200"/>
+      <p2 x="580" y="200"/>
     </wire>
     <wire>
-      <p1 x="660" y="200"/>
-      <p2 x="680" y="200"/>
+      <p1 x="1300" y="200"/>
+      <p2 x="1960" y="200"/>
     </wire>
     <wire>
       <p1 x="380" y="-460"/>
@@ -3669,6 +3735,10 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       <p2 x="1460" y="-860"/>
     </wire>
     <wire>
+      <p1 x="660" y="220"/>
+      <p2 x="680" y="220"/>
+    </wire>
+    <wire>
       <p1 x="1020" y="220"/>
       <p2 x="1140" y="220"/>
     </wire>
@@ -3679,6 +3749,10 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
     <wire>
       <p1 x="140" y="220"/>
       <p2 x="200" y="220"/>
+    </wire>
+    <wire>
+      <p1 x="300" y="220"/>
+      <p2 x="360" y="220"/>
     </wire>
     <wire>
       <p1 x="60" y="-480"/>
@@ -3978,10 +4052,10 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
     </wire>
     <wire>
       <p1 x="780" y="120"/>
-      <p2 x="780" y="160"/>
+      <p2 x="780" y="140"/>
     </wire>
     <wire>
-      <p1 x="780" y="160"/>
+      <p1 x="780" y="140"/>
       <p2 x="780" y="280"/>
     </wire>
     <wire>
@@ -4005,8 +4079,12 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       <p2 x="660" y="-60"/>
     </wire>
     <wire>
-      <p1 x="660" y="160"/>
-      <p2 x="660" y="200"/>
+      <p1 x="660" y="140"/>
+      <p2 x="660" y="180"/>
+    </wire>
+    <wire>
+      <p1 x="660" y="180"/>
+      <p2 x="660" y="220"/>
     </wire>
     <wire>
       <p1 x="1560" y="-720"/>
@@ -4070,7 +4148,7 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
     </wire>
     <wire>
       <p1 x="560" y="-20"/>
-      <p2 x="560" y="180"/>
+      <p2 x="560" y="200"/>
     </wire>
     <wire>
       <p1 x="1200" y="100"/>
@@ -4214,7 +4292,7 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
     </wire>
     <wire>
       <p1 x="600" y="20"/>
-      <p2 x="600" y="140"/>
+      <p2 x="600" y="160"/>
     </wire>
     <wire>
       <p1 x="1240" y="0"/>
@@ -4243,6 +4321,10 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
     <wire>
       <p1 x="740" y="-40"/>
       <p2 x="740" y="40"/>
+    </wire>
+    <wire>
+      <p1 x="360" y="180"/>
+      <p2 x="360" y="220"/>
     </wire>
     <wire>
       <p1 x="620" y="-80"/>

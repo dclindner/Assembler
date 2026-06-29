@@ -11,7 +11,7 @@ class ControlWords
     public const NO_JUMP = 0b00;        // No Jump - Condition not met.
     public const JUMP = 0b01;           // Jump - Condition Met
 
-    // The negative condition of a JMP (i.e. JEQ and it's negative analogue JNE)
+    // The negative condition of a JMP (i.e. JEQ and its negative analogue JNE)
     public const NO_NOT_JUMP = 0b10;    // No Jump 
     public const NOT_JUMP = 0b11;       // Jump
 
@@ -47,14 +47,15 @@ class ControlWords
     public const STORE_MEMORY           = 0b00000000000000100000000000000000;
     public const STORE_REGISTER         = 0b00000000000001000000000000000000;
     public const REGISTER_SWITCH        = 0b00000000000010000000000000000000;
-    public const STORE_TDR             = 0b00000000000100000000000000000000;
-    public const OUTPUT_TDR            = 0b00000000001000000000000000000000;
+    public const STORE_TDR              = 0b00000000000100000000000000000000;
+    public const OUTPUT_TDR             = 0b00000000001000000000000000000000;
     public const STORE_FLAG_CONTROL     = 0b00000000010000000000000000000000;
     public const FLAGS_BUS_IN           = 0b00000000100000000000000000000000;
     public const HALT                   = 0b00000001000000000000000000000000;
     public const SET_CARRY              = 0b00000010000000000000000000000000;
     public const CLEAR_CARRY            = 0b00000100000000000000000000000000;
     public const BW                     = 0b00001000000000000000000000000000;
+    public const USE_TD                 = 0b00010000000000000000000000000000;
 
 
     public static array $controlWords = [
@@ -410,7 +411,7 @@ class ControlWords
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_MEMORYDIRECT => [
@@ -418,7 +419,7 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -442,7 +443,7 @@ class ControlWords
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_MEMORYDIRECT => [
@@ -450,7 +451,7 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -467,7 +468,7 @@ class ControlWords
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
@@ -482,7 +483,7 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
