@@ -48,6 +48,12 @@ class Encoder
         echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
     }
 
+    /**
+     * Encode - Builds the required opcode given the parsed and resolved information 
+     * contained in the instruction and its operands.
+     *
+     * @return ParseResults
+     */
     public function encode(): ParseResults
     {
         foreach($this->parseResults->instructions as $instruction ) {
@@ -160,7 +166,8 @@ class Encoder
                 }
 
                 if ($instruction->opcode->embed) {
-                    // Special case where the default should be 1 for embedded instructions when there isn't a 
+                    // Special case where the default value should be 1 for 
+                    // embedded instructions when there isn't a 
                     // second operand included.
                         $opcode |= 1 << self::SREG;
                 }

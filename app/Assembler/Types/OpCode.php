@@ -97,7 +97,7 @@ class OpCode
             ],
             'jne' => [
                 'code' => self::JNE,
-                'modes' => [AddressMode::RegisterIndirect],     // Creates a NOT condition for the JEQ test.
+                'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
@@ -220,9 +220,7 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::Register],
                 'sreg' => [
-                    OperandType::Register, OperandType::Immediate,
-                    OperandType::MemoryDirect, OperandType::RegisterIndirect,
-                    OperandType::Label, OperandType::LabelIndirect
+                    OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect
                 ],
                 'requiredOperands' => 2,
                 'handler' => 'handleLoad'
@@ -248,9 +246,7 @@ class OpCode
                 'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::Register],
                 'sreg' => [
-                    OperandType::Register, OperandType::Immediate,
-                    OperandType::MemoryDirect, OperandType::RegisterIndirect,
-                    OperandType::Label, OperandType::LabelIndirect
+                    OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect
                 ],
                 'requiredOperands' => 2,
                 'handler' => 'handleLoadB'
@@ -289,36 +285,36 @@ class OpCode
             ],
             'add' => [
                 'code' => self::ADD,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
+                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
+                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
                 'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericWordInstruction'
             ],
             'adc' => [
                 'code' => self::ADC,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
+                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
+                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
                 'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericWordInstruction'
             ],
             'sub' => [
                 'code' => self::SUB,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
+                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
+                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
                 'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericWordInstruction'
             ],
             'sbb' => [
                 'code' => self::SBB,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
+                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
+                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
                 'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericWordInstruction'

@@ -405,7 +405,22 @@ class ControlWords
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
                         self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::STEP_CLEAR,
                     ]
-                ]
+                ],
+                Encoder::MODE_REGISTERINDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
+                Encoder::MODE_MEMORYDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
+                        self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'adc' => [
@@ -422,7 +437,22 @@ class ControlWords
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
                         self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STEP_CLEAR,
                     ]
-                ]
+                ],
+                Encoder::MODE_REGISTERINDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
+                Encoder::MODE_MEMORYDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
+                        self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'sub' => [
@@ -433,13 +463,28 @@ class ControlWords
                         self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
+                Encoder::MODE_REGISTERINDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
                         self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STEP_CLEAR,
                     ]
-                ]
+                ],
+                Encoder::MODE_MEMORYDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
+                        self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'sbb' => [
@@ -450,13 +495,28 @@ class ControlWords
                         self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
+                Encoder::MODE_REGISTERINDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
-                ]
+                ],
+                Encoder::MODE_MEMORYDIRECT => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
+                        self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'inc' => [
