@@ -57,6 +57,31 @@ testAddR:
 	load Ix, testAddR
 	jmp error
 
+testAddMD:
+	inc Dx
+	load Ax, #0x2000
+	load Bx, #0x1000
+	store [ram_start], Ax
+	add Bx, [ram_start]
+	load Cx, ram_start
+	cmp Bx, Cx
+	jeq testAddRD
+	load Ix, testAddMD
+	jmp error
+
+testAddRD:
+	inc Dx
+	load Ax, #0x2000
+	load Bx, #0x1000
+	store [ram_start], Ax
+	load Ax, ram_start
+	add Bx, [Ax]
+	load Cx, [Ax]
+	cmp Bx, Cx
+	jeq testAddWithCarry
+	load Ix, testAddRD
+	jmp error
+
 // Test Add Register to Register with Carry
 testAddWithCarry:
 	inc Dx

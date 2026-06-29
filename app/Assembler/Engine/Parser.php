@@ -1103,7 +1103,7 @@ class Parser implements ParserCommands
             // Parse the source operand (can be a register or immediate value)
             $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
 
-            if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::Label, OperandType::Text])) {
+            if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::LabelIndirect, OperandType::Label, OperandType::Text])) {
                 $this->errorLog("{$opcode->mnemonic} instruction source operand must be a register or an immediate value.\n");
                 return;
             }

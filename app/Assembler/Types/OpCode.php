@@ -565,8 +565,8 @@ class OpCode
     public const INC = 0x11;
     public const DEC = 0x12;
     // With CARRY/BORROW
-    public const ADC = 0x22;
-    public const SBB = 0x23;
+    public const ADC = 0x23;
+    public const SBB = 0x24;
 
     // Logical Operations
     public const AND = 0x13;
