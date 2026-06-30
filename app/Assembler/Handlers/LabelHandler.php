@@ -5,6 +5,12 @@ namespace App\Assembler\Handlers;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
 
+/**
+ * LabelHandler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class LabelHandler
 {
     /** @var array<Label> */
@@ -149,6 +155,12 @@ class LabelHandler
         );
     }
 
+    /**
+     * getLabelByAddress
+     *
+     * @param integer $address
+     * @return string|null
+     */
     public function getLabelByAddress(int $address): ?string
     {
         return array_find($this->labels,
