@@ -2,7 +2,10 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\InstructionType;
+use App\Assembler\Types\Label;
+use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
@@ -21,15 +24,18 @@ class Resolver
     private int $currentBaseAddress = 0x0000;
     
     private int $currentInstruction;
+    private LabelHandler $labelHandler;
 
     public function __construct(private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false, private bool $print_results = false)
     {
         $this->currentInstruction = 1;
         $this->parseResults->state = "Resolving";
+        $this->labelHandler = new LabelHandler($parseResults->labels);
     }
 
     public function resolver(): ParseResults
     {
+        $this->verifyExternReferences();
         $this->fillInAddresses();
         $this->updateLabelOperands();
 
@@ -54,9 +60,27 @@ class Resolver
         echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
     }
 
+    private function verifyExternReferences(): void
+    {
+        /** @var array<Label> $externs */
+        $externs = $this->labelHandler->getLabelsByType(LabelType::Extern);
+
+        foreach($externs as $extern) {
+            if ($this->labelHandler->findLabelByString($extern->value, LabelType::Global)) {
+                $this->debugLog("Resolved .extern label {$extern->value} to Global Label.\n");
+            } else {
+                $this->errorLog("Unable to resolve .extern label {$extern->value} to a Global Label.\n");
+            }
+        }
+    }
+
     private function fillInAddresses(): void
     {
+        $this->currentInstruction = 0;
+
         foreach($this->parseResults->instructions as $instruction ) {
+            $this->currentInstruction++;
+
             $this->debugLog("Processing Instruction: {$instruction}\n");
 
              if ($instruction->type === InstructionType::DIRECTIVE) {
@@ -70,7 +94,6 @@ class Resolver
                     $this->currentAddress = $orgAddress;
                     $instruction->address = $orgAddress;
                     $this->debugLog('Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
-                    $this->currentInstruction++;
                     continue;
                 }
 
@@ -78,7 +101,6 @@ class Resolver
                     $dataAddress = $instruction->operands[1]->value;
                     $instruction->address = $dataAddress;
                     $this->debugLog("Updating Define Address: {$instruction}\n");
-                    $this->currentInstruction++;
                     continue;
                 }
 
@@ -87,7 +109,6 @@ class Resolver
                     $this->currentDataAddress = $dataAddress;
                     $instruction->address = $dataAddress;
                     $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
-                    $this->currentInstruction++;
                     continue;
                 }
 
@@ -96,7 +117,6 @@ class Resolver
                     $this->currentDataAddress = $dataAddress;
                     $instruction->address = $dataAddress;
                     $this->debugLog('Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
-                    $this->currentInstruction++;
                     continue;
                 }
 
@@ -104,7 +124,6 @@ class Resolver
                     $instruction->address = $this->currentAddress;
                     $this->debugLog("Updating Instruction Address: {$instruction}\n");
                     $this->updateLabel($instruction->operands[0]->value, $this->currentAddress);
-                    $this->currentInstruction++;
                     continue;
                 }
 
@@ -120,14 +139,12 @@ class Resolver
                         // The address of this directive should be the current address.
                         $instruction->address = $this->currentAddress;
                     }
-                    $this->currentInstruction++;
                     continue;
                 }
 
                 if($instruction->opcode->mnemonic === '.end') {
                     $instruction->address = $this->currentAddress;
                     $this->debugLog("Updating .end Segment: {$instruction}\n");
-                    $this->currentInstruction++;
                     continue;
                 }
             }
@@ -137,7 +154,6 @@ class Resolver
                 $instruction->address = $this->currentAddress;
                 $this->debugLog("Updating Instruction Address: {$instruction}\n");
                 $this->currentAddress += $instruction->size;
-                $this->currentInstruction++;
                 continue;
             }
 
@@ -150,7 +166,6 @@ class Resolver
                 // TODO: Handle both DW & DB values.
                 $this->currentDataAddress += $instruction->size;
                 // $this->currentDataAddress += (count($instruction->operands) - 1) << 1;
-                $this->currentInstruction++;
                 continue;
             }
 
@@ -159,12 +174,17 @@ class Resolver
 
     private function updateLabelOperands(): void
     {
+        $this->currentInstruction = 0;
+
         $this->debugLog("Updating Label Operands\n");
+
         foreach($this->parseResults->instructions as $instruction ) {
+            $this->currentInstruction++;
+
             if ($instruction->type === InstructionType::DIRECTIVE) continue;
+
             foreach($instruction->operands as $operand) {
                 if ($operand->type === OperandType::Label) {
-                    // $operand->type = OperandType::Immediate;
                     $address = $this->getAddressForLabel($operand->value);
                     
                     if($address) {
@@ -202,10 +222,10 @@ class Resolver
 
     private function getAddressForLabel(string $value): int|null
     {
-        foreach($this->parseResults->labels as $label) {
-            if ($label->value === $value) {
-                return $label->address;
-            }
+        $label = $this->labelHandler->findResolvableLableByString($value);
+
+        if ($label) {
+            return $label->address;
         }
 
         return null;
@@ -213,13 +233,12 @@ class Resolver
 
     private function updateLabel(string $value, int $address): void
     {
-        foreach($this->parseResults->labels as $label) {
-            if ($label->value === $value) {
-                $label->address = $address;
-                $this->debugLog("Updating Label {$value} with address 0x".dechex($address)."\n");
-                return;
-            }
+        if ($this->labelHandler->setAddressForLabel($value, $address)) {
+            $this->debugLog("Updating Label {$value} with address 0x".dechex($address)."\n");
+            return;
         }
+
+        $this->debugLog("Unable to update Label {$value} with address 0x".dechex($address)."\n");
     }
 
 }

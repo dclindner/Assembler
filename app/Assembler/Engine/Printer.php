@@ -2,9 +2,10 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
-use App\Assembler\Types\Operand;
+use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
@@ -17,9 +18,12 @@ use App\Assembler\Types\ParseResults;
  */
 class Printer
 {
+    private LabelHandler $labelHandler;
+
     public function __construct(private ParseResults $results, private bool $debug)
     {
         $this->results->state = "Printing";
+        $this->labelHandler = new LabelHandler($this->results->labels);
     }
 
     /**
@@ -87,6 +91,12 @@ class Printer
 
         if($instruction->opcode->mnemonic === '.label') {
             $this->printAddress($instruction);
+            $label = $this->labelHandler->findResolvableLableByString($instruction->operands[0]->value);
+            if ($label) {
+                echo $label->value . ($label->type === LabelType::Global ? "::" : ":") . "\n";
+                return;
+            }
+
             echo "{$instruction->operands[0]->value}:\n";
             return;
         }
@@ -121,7 +131,6 @@ class Printer
         echo "{$instruction->operands[0]->value}: ";
 
         $data = array_slice($instruction->operands, 1);
-        // $this->printAddress6($instruction);
 
         $numData = count($data);
 

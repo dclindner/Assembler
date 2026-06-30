@@ -1,6 +1,7 @@
 // ----------------------------------------------
 // Load/Store Tests
 // ----------------------------------------------
+.extern ram_start, my_string
 
 // Test Store MODE_MEMORYDIRECT
 testStoreMD:

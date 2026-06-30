@@ -9,6 +9,7 @@
 
 //
 // static data DB, DW, DS
+// Considered Global
 //
 .rodata 0x0100
 	my-array	DW 	0x0001, 0x0002, 0x000f
@@ -19,6 +20,7 @@
 	map-word	DW 	0x0101
 
 // Variable Address Definitions - Define Word values
+// Considered Global
 .define		stack		= 0x9100
 .define 	ram_start 	= 0x9200
 .define 	temp 		= 0x9210
@@ -43,116 +45,7 @@ start:
 
 .include ./tests/Files/logicTests.asm
 
-// Test JMPs
-testJmps:
-	inc Dx
-	load Ax, #0
-	load Bx, #1
-
-// Greater Than
-testJmpGT:
-	cmp Bx, Ax
-	jgt testJmpGE
-	load Ix, testJmpGT
-	jmp error
-
-// Greater Than or Equal
-testJmpGE:
-	inc Dx
-	cmp Bx, Ax
-	jge testJmpLT
-	load Ix, testJmpGE
-	jmp error
-
-// Less Than
-testJmpLT:
-	inc Dx
-	cmp Ax, Bx
-	jlt testJmpLE
-	load Ix, testJmpLT
-	jmp error
-
-// Less Than or Equal
-testJmpLE:
-	inc Dx
-	cmp Ax, Bx
-	jle testJmpLE2
-	load Ix, testJmpLE
-	jmp error
-
-// Less Than or Equal
-testJmpLE2:
-	inc Dx
-	load Ax, #1
-	cmp Ax, Bx
-	jle testJmpNeg
-	load Ix, testJmpLE2
-	jmp error
-
-// Negative
-testJmpNeg:
-	inc Dx
-	load Ax, #0x4000
-	load Bx, #0x4000
-	add Ax, Bx
-	jneg testJmpNeg2
-	load Ix, testJmpNeg
-	jmp error
-
-// Positive
-testJmpNeg2:
-	inc Dx
-	sub Ax, Bx
-	jpos testJmpCarry
-	load Ix, testJmpNeg2
-	jmp error
-
-// Carry
-testJmpCarry:
-	inc Dx
-	load Ax, #0xd000
-	add Ax, Bx
-	jc testJmpCarry2
-	load Ix, testJmpCarry
-	jmp error
-
-// Not Carry
-testJmpCarry2:
-	inc Dx
-	load Ax, #0xa000
-	sub Ax, Bx
-	jnc testJmpCarry3
-	load Ix, testJmpCarry2
-	jmp error
-
-// Not Carry
-testJmpCarry3:
-	inc Dx
-	load Ax, #0x4000
-	add Ax, Bx
-	jnc testJmpBorrow
-	load Ix, testJmpBorrow
-	jmp error
-
-// Borrow (pseudonym of JC)
-testJmpBorrow:
-	inc Dx
-	load Ax, #0xa000
-	load Bx, #0x4000
-	sub Bx, Ax
-	jb testJmpBorrow2
-	load Ix, testJmpBorrow
-	jmp error
-
-// Not Borrow
-testJmpBorrow2:
-	inc Dx
-	load Ax, #0xa000
-	load Bx, #0x4000
-	sub Ax, Bx
-	jnb testSetCarry
-	load Ix, testJmpBorrow2
-	jmp error
+.include ./tests/Files/jmpTests.asm
 
 // Test Carry Control Setting/Clearing
 testSetCarry:
@@ -172,19 +65,8 @@ clearCarryFirst:
 testClearCarry:
 	inc Dx
 	clc
-	jnc testLoop
+	jnc testPushPop
 	load Ix, testClearCarry
-	jmp error
-
-// Test a conditional loop
-testLoop:
-	inc Dx
-	load Ax, #0
-incLoop:
-	inc Ax, #1
-	jnc incLoop
-	jz testPushPop
-	load Ix, incLoop
 	jmp error
 
 // Push a Register, Pop to a Register
@@ -233,8 +115,12 @@ testSetNFlag:
 	load Ix, testSetNFlag
 	jmp error
 
+finish:
+	load Ix, #0x1111	// Life is good!
+	jmp error
+
 // Subroutine to clear working registers.
-clear_registers:
+clear_registers::
 	load Ax, #0
 	load Bx, Ax
 	load Cx, Bx
@@ -243,9 +129,6 @@ clear_registers:
 	load Ix, TD
 	rsr
 
-finish:
-	load Ix, #0x1111	// Life is good!
-
-error:
+error::
 	halt
 .end

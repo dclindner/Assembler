@@ -38,7 +38,6 @@ class Parser implements ParserCommands
 
     private bool $dataState;
     
-    private array $nested_externals;
     private array $include_nest;
     private int $include_num;
 
@@ -56,7 +55,6 @@ class Parser implements ParserCommands
         $this->results = new ParseResults();
         $this->results->state = "Parsing";
         $this->debug = $debug;
-        $this->nested_externals = [];
         $this->include_nest = [];
         $this->include_num = 0;
         $this->dataState = false;
@@ -167,35 +165,6 @@ class Parser implements ParserCommands
      */
     private function processLabels(string $line): bool
     {
-        // Handle Local Labels
-        if (str_ends_with($line, ':')) {
-            $this->debugLog("Local Label found: {$line}\n");
-
-            $label = $this->parseLabel($line);
-
-            if ($label) {
-                if ($this->labelHandler->findLabelByString($label, LabelType::Local)) {
-                    $this->errorLog("Duplicate Local Label Found for label {$label}.");
-                    return true;
-                }
-
-                // if ($nest && count($this->include_nest) > 0) {
-                //     if (!array_find($this->nested_externals,
-                //         function ($item) use ($label) {
-                //             return $item === $label;
-                //         }
-                //     )) {
-                //         $label = $this->makeIncludedLabelValue($label);
-                //     }
-                // }
-
-                $new_label = $this->labelHandler->makeLocalLabel($label, 0);
-                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
-            }
-
-            return true;
-        }
-
         // Handle Global Labels
         if (str_ends_with($line, '::')) {
             $this->debugLog("Global Label found: {$line}\n");
@@ -209,6 +178,29 @@ class Parser implements ParserCommands
                 }
 
                 $new_label = $this->labelHandler->makeGlobalLabel($label, 0);
+                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
+            }
+
+            return true;
+        }
+
+        // Handle Local Labels
+        if (str_ends_with($line, ':')) {
+            $this->debugLog("Local Label found: {$line}\n");
+
+            $label = $this->parseLabel($line);
+
+            if ($label) {
+                if ($this->labelHandler->findLabelByString($label, LabelType::Local)) {
+                    $this->errorLog("Duplicate Local Label Found for label {$label}.");
+                    return true;
+                }
+
+                if (!empty($this->include_nest)) {
+                    $label = $this->makeIncludedLabelValue($label);
+                }
+
+                $new_label = $this->labelHandler->makeLocalLabel($label, 0);
                 $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
             }
 
@@ -230,12 +222,12 @@ class Parser implements ParserCommands
 
         $this->debugLog("Processing Data: " . implode("|", $tokens) . "\n");
 
-        if (!$this->validateLabelString($tokens[0])) {
+        if (!$this->labelHandler->validateLabelString($tokens[0])) {
             $this->errorLog("The text label for this .data segment contains invalid characters.\n");
             return true;
         }
 
-        $this->results->labels[] = $this->makeNewLabel($tokens[0], 0);
+        $this->labelHandler->makeGlobalLabel($tokens[0], 0);
 
         $dataType = DataType::tryFrom($tokens[1]);
         
@@ -555,20 +547,31 @@ class Parser implements ParserCommands
             return new Operand(OperandType::Unknown, 0);
         }
 
-        // Check if the token is a defined label
+        // Check if the token is a valid label
         $validatedLabel = $this->parseLabel($token);
 
         if (!$validatedLabel) {
             return new Operand(OperandType::Unknown, 0);
         }
 
-        $candidate = $this->findLabel($token, $validatedLabel);
+        if ($this->labelHandler->findLabelByString($validatedLabel, LabelType::Extern)) {
+            // Found an External reference
+            $this->debugLog("Found an .extern reference for label ({$validatedLabel}).\n");
+        } else {
+            if (!empty($this->include_nest)) {
+                $validatedLabel = $this->makeIncludedLabelValue($validatedLabel);
+            }
+        }
+
+        
+        $candidate = $this->labelHandler->findLabelByString($validatedLabel);
             
         if (!$candidate) {
             // If it's not a defined label, treat it as text for now as it could be a forward label reference.
             return new Operand(OperandType::Text, $validatedLabel);
         }
 
+        $this->debugLog("Found Label ({$candidate->value}) for Immediate reference.\n");
         return new Operand(OperandType::Label, $candidate->value);
     }
 
@@ -1071,6 +1074,7 @@ class Parser implements ParserCommands
         $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
 
         if (!in_array($destOperand->type, [OperandType::LabelIndirect, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
+            $this->debugLog("STORE instruction destination operand not valid. " . $destOperand . "\n");
             $this->errorLog("STORE instruction destination operand must be either a memory reference or register.\n");
             return;
         }
@@ -1259,7 +1263,6 @@ class Parser implements ParserCommands
     {
         $this->include_num++;
         \array_unshift($this->include_nest, $this->include_num);
-        $this->nested_externals = [];
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
 
@@ -1277,7 +1280,6 @@ class Parser implements ParserCommands
     private function handleIncludeEndDirective(Directive $directive, array $tokens): void
     {
         \array_shift($this->include_nest);
-        $this->nested_externals = [];
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
 
@@ -1367,21 +1369,23 @@ class Parser implements ParserCommands
      */
     private function handleExternDirective(Directive $directive, array $tokens): void
     {
+        $this->debugLog("Processing Tokens: " . implode("|", $tokens) . "\n");
+
         if (empty($tokens)) {
-            $this->debugLog("Processing Tokens: " . implode("|", $tokens) . "\n");
             $this->errorLog("The .external directive requires a directive and at least one operand.\n");
             return;
         }
 
         foreach($tokens as $token) {
-            $label = $this->parseLabel($tokens[0]);
+            $label = $this->parseLabel($token);
 
             if (!$label) {
-                $this->errorLog("The .external directive contains an invalid reference ({$token[0]}).\n");
+                $this->errorLog("The .extern directive contains an invalid definition ({$token[0]}).\n");
                 return;
             }
 
-            $this->nested_externals[] = $label;
+            // Should create an extern entry, that ultimately has to be resolved to a global label.
+            $this->labelHandler->makeExternLabel($label);
         }
 
         return;
@@ -1408,10 +1412,9 @@ class Parser implements ParserCommands
         $label = $this->parseLabel($tokens[0]);
 
         if (!$label) {
+            $this->errorLog("The .define directive contains an invalid label.\n");
             return;
         }
-
-        $new_label = $this->makeNewLabel($label, 0);
 
         // Validate the next operand is an '='.
         if ($tokens[1] !== '=') {
@@ -1426,10 +1429,9 @@ class Parser implements ParserCommands
             return;
         }
 
-        $new_label->address = $address;
+        $new_label = $this->labelHandler->makeGlobalLabel($label, $address);
 
         $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value), new Operand(OperandType::DataWord, $new_label->address)]);
-        $this->results->labels[] = $new_label;
 
         return;
     }

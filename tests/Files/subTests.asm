@@ -2,6 +2,8 @@
 // Sub Tests
 // ----------------------------------------------
 
+.extern error, ram_start
+
 // Test Sub Immediate
 testSubI:
 	inc Dx
@@ -64,6 +66,4 @@ testSbb:
 	load Ix, testSbb
 	jmp error
 
-error:
-	halt
 subTestsFinish:

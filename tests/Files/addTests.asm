@@ -2,7 +2,7 @@
 // Add Tests
 // ----------------------------------------------
 
-.extern error
+.extern error, ram_start
 
 // Test Add Immediate
 testAddI:
@@ -63,6 +63,6 @@ testAddWithCarry:
 	cmp Cx, Ax
 	jeq testAddFinish
 	load Ix, testAddWithCarry
-
+	jmp error
 
 testAddFinish:

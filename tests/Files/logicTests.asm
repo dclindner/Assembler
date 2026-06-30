@@ -2,6 +2,8 @@
 // Arithmetic and Logic Tests
 // ----------------------------------------------
 
+.extern error
+
 // Test CMP Immediate
 testCmpI:
 	inc Dx
@@ -126,8 +128,5 @@ testRor:
 	jeq logicTestsFinish
 	load Ix, testRor
 	jmp error
-
-error:
-    halt
 
 logicTestsFinish:

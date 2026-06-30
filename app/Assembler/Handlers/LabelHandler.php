@@ -35,7 +35,7 @@ class LabelHandler
      */
     public function makeGlobalLabel(string $label, int $address): Label
     {
-        return $this->makeNewLabel($label, 0, LabelType::Global);
+        return $this->makeNewLabel($label, $address, LabelType::Global);
     }
 
     /**
@@ -58,7 +58,7 @@ class LabelHandler
      */
     public function makeExternLabel(string $label): Label
     {
-        return $this->makeNewLabel($label, 0, LabelType::External);
+        return $this->makeNewLabel($label, 0, LabelType::Extern);
     }
 
     /**
@@ -89,11 +89,13 @@ class LabelHandler
      * @param LabelType|null $type
      * @return Label|null
      */
-    public function findLabelByString(string $label, ?LabelType $type = null): ?Label
+    public function findLabelByString(string $label, LabelType|array|null $type = null): ?Label
     {
         return array_find($this->labels,
             function ($item) use ($label, $type) {
-                if ($type) {
+                if (\is_array($type)) {
+                    return $item->value === $label && in_array($item->type, $type);
+                } elseif ($type) {
                     return $item->value === $label && $item->type === $type;
                 }
 
@@ -102,5 +104,57 @@ class LabelHandler
         );
     }
 
+    /**
+     * findResolvableLabelByString
+     *
+     * @param string $label
+     * @return Label|null
+     */
+    public function findResolvableLableByString(string $label): ?Label
+    {
+        return $this->findLabelByString($label, [LabelType::Global, LabelType::Local]);
+    }
 
+    /**
+     * setAddressForLabel
+     *
+     * @param string $value
+     * @param integer $address
+     * @return boolean
+     */
+    public function setAddressForLabel(string $value, int $address = 0): bool
+    {
+        foreach($this->labels as $label) {
+            if ($label->value === $value && \in_array($label->type, [LabelType::Global, LabelType::Local])) {
+                $label->address = $address;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * getLabelsByType
+     *
+     * @param LabelType $type
+     * @return array<Label>
+     */
+    public function getLabelsByType(LabelType $type): array
+    {
+        return \array_filter($this->labels,
+            function ($item) use ($type) {
+                return $item->type === $type;
+            }
+        );
+    }
+
+    public function getLabelByAddress(int $address): ?string
+    {
+        return array_find($this->labels,
+            function ($item) use ($address) {
+                return $item->value === $address && in_array($item->type, [LabelType::Global, LabelType::Local]);
+            }
+        );
+    }
 }
