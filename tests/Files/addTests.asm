@@ -2,7 +2,7 @@
 // Add Tests
 // ----------------------------------------------
 
-.define 	ram_start 	= 0x9200
+.extern error
 
 // Test Add Immediate
 testAddI:
@@ -64,7 +64,5 @@ testAddWithCarry:
 	jeq testAddFinish
 	load Ix, testAddWithCarry
 
-error:
-    halt
 
 testAddFinish:

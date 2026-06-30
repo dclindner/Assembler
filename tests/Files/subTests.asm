@@ -2,8 +2,6 @@
 // Sub Tests
 // ----------------------------------------------
 
-.define 	ram_start 	= 0x9200
-
 // Test Sub Immediate
 testSubI:
 	inc Dx
@@ -64,8 +62,8 @@ testSbb:
 	cmp Ax, Bx
 	jeq subTestsFinish
 	load Ix, testSbb
+	jmp error
 
 error:
-    halt
-
+	halt
 subTestsFinish:

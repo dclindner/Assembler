@@ -2,6 +2,14 @@
 
 namespace App\Assembler\Types;
 
+use App\Assembler\Handlers\LabelHandler;
+
+/**
+ * ParseResults: Container for assembler action results.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class ParseResults
 {
     /** @var array<string> */
@@ -39,7 +47,7 @@ class ParseResults
         $this->hexout = [];
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         $output = "Assembler Results\n";
         $output .= "State: {$this->state}\n";

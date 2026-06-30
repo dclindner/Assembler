@@ -3,11 +3,13 @@
 namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
+use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\DataType;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\Label;
+use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
@@ -35,10 +37,15 @@ class Parser implements ParserCommands
     public ParseResults $results;
 
     private bool $dataState;
+    
+    private array $nested_externals;
     private array $include_nest;
     private int $include_num;
+
     private bool $print_results;
     private bool $listing;
+
+    private LabelHandler $labelHandler;
 
 
     public function __construct(bool $debug = false, bool $print_results = false, bool $listing = false)
@@ -49,11 +56,14 @@ class Parser implements ParserCommands
         $this->results = new ParseResults();
         $this->results->state = "Parsing";
         $this->debug = $debug;
+        $this->nested_externals = [];
         $this->include_nest = [];
         $this->include_num = 0;
         $this->dataState = false;
         $this->print_results = $print_results;
         $this->listing = $listing;
+
+        $this->labelHandler = new LabelHandler($this->results->labels);
     }
 
     private function debugLog(string $message): void
@@ -157,15 +167,49 @@ class Parser implements ParserCommands
      */
     private function processLabels(string $line): bool
     {
+        // Handle Local Labels
         if (str_ends_with($line, ':')) {
-            $this->debugLog("Label found: {$line}\n");
+            $this->debugLog("Local Label found: {$line}\n");
 
             $label = $this->parseLabel($line);
 
             if ($label) {
-                $new_label = $this->makeNewLabel($label, 0);
+                if ($this->labelHandler->findLabelByString($label, LabelType::Local)) {
+                    $this->errorLog("Duplicate Local Label Found for label {$label}.");
+                    return true;
+                }
+
+                // if ($nest && count($this->include_nest) > 0) {
+                //     if (!array_find($this->nested_externals,
+                //         function ($item) use ($label) {
+                //             return $item === $label;
+                //         }
+                //     )) {
+                //         $label = $this->makeIncludedLabelValue($label);
+                //     }
+                // }
+
+                $new_label = $this->labelHandler->makeLocalLabel($label, 0);
                 $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
-                $this->results->labels[] = $new_label;
+            }
+
+            return true;
+        }
+
+        // Handle Global Labels
+        if (str_ends_with($line, '::')) {
+            $this->debugLog("Global Label found: {$line}\n");
+
+            $label = $this->parseLabel($line);
+
+            if ($label) {
+                if ($this->labelHandler->findLabelByString($label, LabelType::Global)) {
+                    $this->errorLog("Duplicate Global Label Found for label {$label}.");
+                    return true;
+                }
+
+                $new_label = $this->labelHandler->makeGlobalLabel($label, 0);
+                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
             }
 
             return true;
@@ -258,45 +302,25 @@ class Parser implements ParserCommands
         return true;
     }
 
-    private function validateLabelString(string $token): bool
-    {
-        return \preg_match("/^[a-zA-Z0-9_-]+$/", $token);
-    }
-
     /**
      * Parse a Label
      *
      * @param string $label
+     * @param bool $expectColon
      * @return string|null
      */
     private function parseLabel(string $label, bool $expectColon = true): string|null
     {
         if ($expectColon) {
-            $label = rtrim($label, ':');
+            $label = \preg_replace('/:+$/', '', $label);
         }
 
-        if (!$this->validateLabelString($label)) {
+        if (!$this->labelHandler->validateLabelString($label)) {
             $this->errorLog("The label ({$label}) contains invalid characters.\n");
             return null;
         }
 
-        if (count($this->include_nest) > 0) {
-            $label = $this->makeIncludedLabelValue($label);
-        }
-
         return $label;
-    }
-
-    /**
-     * Returns a new Label Object
-     *
-     * @param string $label
-     * @param integer $address
-     * @return Label
-     */
-    private function makeNewLabel(string $label, int $address = 0): Label
-    {
-        return new Label($label, $address);
     }
 
     /**
@@ -316,8 +340,22 @@ class Parser implements ParserCommands
      * @param string $label
      * @return Label|null
      */
-    private function findLabel(string $label): Label|null
+    private function findLabel(string $label, string $nestedLabel = ""): Label|null
     {
+        // Check if the nested label is already present in the label list.
+        if (!empty($nestedLabel)) {
+            $foundNestedLabel = array_find($this->results->labels,
+                function ($item) use ($nestedLabel) {
+                    return $item->value === $nestedLabel;
+                }
+            );
+
+            if ($foundNestedLabel) {
+                return $foundNestedLabel;
+            }
+        }
+
+        // Otherwise, check if it's in the non-nested label list
         return array_find($this->results->labels,
             function ($item) use ($label) {
                 return $item->value === $label;
@@ -518,17 +556,17 @@ class Parser implements ParserCommands
         }
 
         // Check if the token is a defined label
-        $token = $this->parseLabel($token);
+        $validatedLabel = $this->parseLabel($token);
 
-        if (!$token) {
+        if (!$validatedLabel) {
             return new Operand(OperandType::Unknown, 0);
         }
 
-        $candidate = $this->findLabel($token);
+        $candidate = $this->findLabel($token, $validatedLabel);
             
         if (!$candidate) {
             // If it's not a defined label, treat it as text for now as it could be a forward label reference.
-            return new Operand(OperandType::Text, $token);
+            return new Operand(OperandType::Text, $validatedLabel);
         }
 
         return new Operand(OperandType::Label, $candidate->value);
@@ -1221,6 +1259,7 @@ class Parser implements ParserCommands
     {
         $this->include_num++;
         \array_unshift($this->include_nest, $this->include_num);
+        $this->nested_externals = [];
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
 
@@ -1238,6 +1277,7 @@ class Parser implements ParserCommands
     private function handleIncludeEndDirective(Directive $directive, array $tokens): void
     {
         \array_shift($this->include_nest);
+        $this->nested_externals = [];
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
 
@@ -1314,6 +1354,37 @@ class Parser implements ParserCommands
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;
+    }
+
+    /**
+     * Handle Extern References
+     * When defined, label candidates are not nested, but are treated as forward references to be
+     * resolved later.
+     *
+     * @param Directive $directive
+     * @param array $tokens
+     * @return void
+     */
+    private function handleExternDirective(Directive $directive, array $tokens): void
+    {
+        if (empty($tokens)) {
+            $this->debugLog("Processing Tokens: " . implode("|", $tokens) . "\n");
+            $this->errorLog("The .external directive requires a directive and at least one operand.\n");
+            return;
+        }
+
+        foreach($tokens as $token) {
+            $label = $this->parseLabel($tokens[0]);
+
+            if (!$label) {
+                $this->errorLog("The .external directive contains an invalid reference ({$token[0]}).\n");
+                return;
+            }
+
+            $this->nested_externals[] = $label;
+        }
+
+        return;
     }
 
     /**
