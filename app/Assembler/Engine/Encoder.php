@@ -84,7 +84,11 @@ class Encoder
                     $opcode |= $dreg;
                 }
 
-                if (\in_array($instruction->operands[0]->type, [OperandType::Label, OperandType::LabelIndirect, OperandType::Immediate, OperandType::MemoryDirect])) {
+                if (\in_array($instruction->operands[0]->type, [OperandType::Label, OperandType::LabelIndirect])) {
+                    $secondOperand = $instruction->operands[0]->value->address;
+                }
+
+                if (\in_array($instruction->operands[0]->type, [OperandType::Immediate, OperandType::MemoryDirect])) {
                     $secondOperand = $instruction->operands[0]->value;
                 }
 

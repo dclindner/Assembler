@@ -84,7 +84,7 @@ class Printer
 
         if($instruction->opcode->mnemonic === '.define') {
             $this->printBlankAddress();
-            echo ".define " . $instruction->operands[0]->value . " = ";
+            echo ".define " . $instruction->operands[0]->value->value . " = ";
             echo "0x" . sprintf('%04x', $instruction->operands[1]->value) . "\n";
             return;
         }
@@ -97,7 +97,7 @@ class Printer
                 return;
             }
 
-            echo "{$instruction->operands[0]->value}:\n";
+            // echo "{$instruction->operands[0]->value}:\n";
             return;
         }
 
@@ -128,7 +128,7 @@ class Printer
     private function handleData(Instruction $instruction): void
     {
         $this->printAddress($instruction);
-        echo "{$instruction->operands[0]->value}: ";
+        echo "{$instruction->operands[0]->value->value}: ";
 
         $data = array_slice($instruction->operands, 1);
 
@@ -234,12 +234,7 @@ class Printer
                 
                 case OperandType::Label:
                     echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->address);
-
-                    $label = $this->findLabelByAddress($instruction->operands[$nextOperandIndex]->value->address);
-
-                    if ($label) {
-                        echo " (" . $label . ")";
-                    }
+                    echo " (" . $instruction->operands[$nextOperandIndex]->value->value . ")";
 
                     $nextOperandIndex += 1;
                     break;
@@ -250,13 +245,8 @@ class Printer
                     break;
 
                 case OperandType::LabelIndirect:
-                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value) ."]";
-
-                    $label = $this->findLabelByAddress($instruction->operands[$nextOperandIndex]->value);
-
-                    if ($label) {
-                        echo " (" . $label . ")";
-                    }
+                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->address) ."]";
+                    echo " (" . $instruction->operands[$nextOperandIndex]->value->value . ")";
 
                     $nextOperandIndex += 1;
                     break;

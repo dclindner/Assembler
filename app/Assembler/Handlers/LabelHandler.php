@@ -136,12 +136,12 @@ class LabelHandler
     /**
      * findResolvableLabelByString
      *
-     * @param string $label
+     * @param Label $label
      * @return Label|null
      */
-    public function findResolvableLableByString(string $label, int $includeId = 0): ?Label
+    public function findResolvableLableByString(Label $label): ?Label
     {
-        $candidate = $this->findLabelByString($label, [LabelType::Local, LabelType::Global], $includeId);
+        $candidate = $this->findLabelByString($label->value, [LabelType::Local, LabelType::Global], $label->includeId);
 
         if (!$candidate) {
             $candidate = $this->findLabelByString($label, LabelType::Global);
@@ -157,7 +157,7 @@ class LabelHandler
     public function resolveLabel(Label $updatedLabel): ?Label
     {
         foreach($this->labels as $label) {
-            if ($label->value === $updatedLabel->value && in_array($label->type, [LabelType::Global, LabelType::Local]) && $label->includeId === $updatedLabel->includeId) {
+            if ($label->value === $updatedLabel->value && in_array($label->type, [LabelType::Extern, LabelType::Local]) && $label->includeId === $updatedLabel->includeId) {
                 $updatedLabel->type = LabelType::Reference;
                 $updatedLabel->address = $label->address;
                 return $updatedLabel;
@@ -170,18 +170,18 @@ class LabelHandler
     /**
      * setAddressForLabel
      *
-     * @return boolean
+     * @return Label|null
      */
-    public function setAddressForLabel(Label $label): bool
+    public function setAddressForLabel(Label $label): ?Label
     {
         foreach($this->labels as $candidate) {
-            if ($candidate->value === $label->value && $candidate->type === LabelType::Local) {
-                $candidate->address = $label->address;
-                return true;
+            if ($candidate->value === $label->value && in_array($candidate->type, [LabelType::Local, LabelType::Extern]) && $candidate->includeId === $label->includeId) {
+                $label->address = $candidate->address;
+                return $label;
             }
         }
 
-        return false;
+        return null;
     }
 
     /**
@@ -212,5 +212,17 @@ class LabelHandler
                 return $item->value === $address && in_array($item->type, [LabelType::Global, LabelType::Local]);
             }
         );
+    }
+
+    public function updateLabel(Label $destLabel, Label $srcLabel): ?Label
+    {
+        foreach($this->labels as $label) {
+            if ($label->value === $destLabel->value && $label->type === $destLabel->type && $label->includeId === $destLabel->includeId) {
+                $label->address = $srcLabel->address;
+                return $label;
+            }
+        }
+        
+        return null;
     }
 }

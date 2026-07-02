@@ -67,7 +67,7 @@ class OpCode
         $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dreg));
         $requiredOperands = \is_array($this->requiredOperands) ? \implode(", ", $this->requiredOperands) : $this->requiredOperands;
 
-        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: [{$destModes}], sreg: [{$srcModes}], requiredOperands: {$requiredOperands}, )";
+        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: [{$destModes}], sreg: [{$srcModes}], requiredOperands: {$requiredOperands})";
     }
 
     /**

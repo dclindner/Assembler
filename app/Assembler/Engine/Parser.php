@@ -235,6 +235,7 @@ class Parser implements ParserCommands
         }
 
         $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0);
+        $newLabel = $this->labelHandler->makeLocalLabel($tokens[0], 0, $this->include_nest[0] ?? 0);
 
         $dataType = DataType::tryFrom($tokens[1]);
         
@@ -566,10 +567,10 @@ class Parser implements ParserCommands
             $this->debugLog("Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
             $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
             return new Operand(OperandType::Label, $newLabel);
-        } elseif ($candidate = $this->labelHandler->findLabelByString($validatedLabel, LabelType::Global, $this->include_nest[0] ?? 0)) {
-            $this->debugLog("Found Global Label ({$candidate->value}) for Immediate reference.\n");
-            $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, 0);
-            return new Operand(OperandType::Label, $newLabel);
+        // } elseif ($candidate = $this->labelHandler->findLabelByString($validatedLabel, LabelType::Global, $this->include_nest[0] ?? 0)) {
+        //     $this->debugLog("Found Global Label ({$candidate->value}) for Immediate reference.\n");
+        //     $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, 0);
+        //     return new Operand(OperandType::Label, $newLabel);
         }
         
         // If it's not a defined label, treat it as text for now as it could be a forward label reference.
@@ -1248,11 +1249,11 @@ class Parser implements ParserCommands
         $this->include_num++;
         $this->results->imports[$this->include_num] = $filename;
 
-        $this->debugLog("Merging included file of length {$lineCount} into program at line #{$this->currentRow}.\n");
+        $this->debugLog("Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
         \array_splice($this->lines, $this->currentRow + 1, 0, $lines);
 
-        $this->debugLog("Imported file ({$filename}) into program at line #{$this->currentRow}.\n");
+        $this->debugLog("Imported file ({$filename}) into program at line {$this->currentRow}.\n");
 
         $this->lineCount += $lineCount;
     }
@@ -1434,6 +1435,7 @@ class Parser implements ParserCommands
         }
 
         $new_label = $this->labelHandler->makeGlobalLabel($label, $address);
+        $new_label = $this->labelHandler->makeLocalLabel($label, $address, $this->include_nest[0] ?? 0);
 
         $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $new_label->address)]);
 

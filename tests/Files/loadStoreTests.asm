@@ -1,7 +1,7 @@
 // ----------------------------------------------
 // Load/Store Tests
 // ----------------------------------------------
-.extern ram_start, my_string
+.extern error, ram_start, my_string
 
 // Test Store MODE_MEMORYDIRECT
 testStoreMD:
@@ -160,7 +160,7 @@ testByteString:
 testByteLoadIndex:
 	inc Dx
 	load Ax, #0x2211
-	store [0x9200], Ax
+	store [ram_start], Ax
 	load Bx, ram_start
 	load Ix, #0
 	loadbi Ch, [Bx + Ix]
@@ -171,8 +171,5 @@ testByteLoadIndex:
 	jeq loadStoreFinish
 	load Ix, testByteLoadIndex
 	jmp error
-
-error:
-    halt
 
 loadStoreFinish:

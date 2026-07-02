@@ -12,7 +12,7 @@ class Instruction
     public int|null $address;
     public int $size;
 
-    /** @var array<int> */
+    /** @var array<int, int> */
     public array $encoding;
 
     public function __construct(OpCode $opcode, InstructionType $type, array $operands = [], int $size = 0)
