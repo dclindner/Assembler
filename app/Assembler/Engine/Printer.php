@@ -233,9 +233,9 @@ class Printer
                     break;
                 
                 case OperandType::Label:
-                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value);
+                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->address);
 
-                    $label = $this->findLabelByAddress($instruction->operands[$nextOperandIndex]->value);
+                    $label = $this->findLabelByAddress($instruction->operands[$nextOperandIndex]->value->address);
 
                     if ($label) {
                         echo " (" . $label . ")";
@@ -270,6 +270,10 @@ class Printer
                         echo "[" . $instruction->operands[$nextOperandIndex]->value ."]";
                         $nextOperandIndex += 1;
                     }
+                    break;
+                default:
+                    echo "Unknown Operand Type: {$instruction->operands[$nextOperandIndex]->type->name}";
+                    $nextOperandIndex += 1;
                     break;
             }
         }

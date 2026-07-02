@@ -51,9 +51,21 @@ class LabelHandler
      * @param integer $address
      * @return Label
      */
-    public function makeLocalLabel(string $label, int $address): Label
+    public function makeLocalLabel(string $label, int $address, int $includeId = 0): Label
     {
-        return $this->makeNewLabel($label, $address, LabelType::Local);
+        return $this->makeNewLabel($label, $address, LabelType::Local, $includeId);
+    }
+
+    /**
+     * makeUnresolvedLabel
+     *
+     * @param string $label
+     * @param integer $address
+     * @return Label
+     */
+    public function makeUnresolvedLabel(string $label, int $address, int $includeId = 0): Label
+    {
+        return $this->makeNewLabel($label, $address, LabelType::Unresolved, $includeId);
     }
 
     /**
@@ -62,9 +74,20 @@ class LabelHandler
      * @param string $label
      * @return Label
      */
-    public function makeExternLabel(string $label): Label
+    public function makeExternLabel(string $label, int $includeId = 0): Label
     {
-        return $this->makeNewLabel($label, 0, LabelType::Extern);
+        return $this->makeNewLabel($label, 0, LabelType::Extern, $includeId);
+    }
+
+    /**
+     * makeLabelReference
+     *
+     * @param string $label
+     * @return Label
+     */
+    public function makeLabelReference(string $label, int $includeId = 0): Label
+    {
+        return $this->makeNewLabel($label, 0, LabelType::Reference, $includeId);
     }
 
     /**
@@ -75,13 +98,13 @@ class LabelHandler
      * @param LabelType $type
      * @return Label
      */
-    private function makeNewLabel(string $label, int $address, LabelType $type): Label
+    private function makeNewLabel(string $label, int $address, LabelType $type, int $includeId = 0): Label
     {
         if ($foundLabel = $this->findLabelByString($label, $type)) {
             return $foundLabel;
         }
 
-        $newLabel = new Label($label, $address, $type);
+        $newLabel = new Label($label, $address, $type, $includeId);
 
         $this->labels[] = $newLabel;
 
@@ -95,17 +118,17 @@ class LabelHandler
      * @param LabelType|null $type
      * @return Label|null
      */
-    public function findLabelByString(string $label, LabelType|array|null $type = null): ?Label
+    public function findLabelByString(string $label, LabelType|array|null $type = null, int $includeId = 0): ?Label
     {
         return array_find($this->labels,
-            function ($item) use ($label, $type) {
+            function ($item) use ($label, $type, $includeId) {
                 if (\is_array($type)) {
-                    return $item->value === $label && in_array($item->type, $type);
+                    return $item->value === $label && in_array($item->type, $type) && $item->includeId === $includeId;
                 } elseif ($type) {
-                    return $item->value === $label && $item->type === $type;
+                    return $item->value === $label && $item->type === $type && $item->includeId === $includeId;
                 }
 
-                return $item->value === $label;
+                return $item->value === $label && $item->includeId === $includeId;
             }
         );
     }
@@ -116,23 +139,44 @@ class LabelHandler
      * @param string $label
      * @return Label|null
      */
-    public function findResolvableLableByString(string $label): ?Label
+    public function findResolvableLableByString(string $label, int $includeId = 0): ?Label
     {
-        return $this->findLabelByString($label, [LabelType::Global, LabelType::Local]);
+        $candidate = $this->findLabelByString($label, [LabelType::Local, LabelType::Global], $includeId);
+
+        if (!$candidate) {
+            $candidate = $this->findLabelByString($label, LabelType::Global);
+            if (!$candidate) {
+                return null;
+            }
+        }
+
+        // echo "Found Resolvable Label ({$candidate}) for Immediate reference.\n";
+        return $candidate;
+    }
+
+    public function resolveLabel(Label $updatedLabel): ?Label
+    {
+        foreach($this->labels as $label) {
+            if ($label->value === $updatedLabel->value && in_array($label->type, [LabelType::Global, LabelType::Local]) && $label->includeId === $updatedLabel->includeId) {
+                $updatedLabel->type = LabelType::Reference;
+                $updatedLabel->address = $label->address;
+                return $updatedLabel;
+            }
+        }
+
+        return null;
     }
 
     /**
      * setAddressForLabel
      *
-     * @param string $value
-     * @param integer $address
      * @return boolean
      */
-    public function setAddressForLabel(string $value, int $address = 0): bool
+    public function setAddressForLabel(Label $label): bool
     {
-        foreach($this->labels as $label) {
-            if ($label->value === $value && \in_array($label->type, [LabelType::Global, LabelType::Local])) {
-                $label->address = $address;
+        foreach($this->labels as $candidate) {
+            if ($candidate->value === $label->value && $candidate->type === LabelType::Local) {
+                $candidate->address = $label->address;
                 return true;
             }
         }

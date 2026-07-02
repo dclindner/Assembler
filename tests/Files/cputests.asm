@@ -117,8 +117,10 @@ testSetNFlag:
 
 finish:
 	load Ix, #0x1111	// Life is good!
-	jmp error
 
+error::
+	halt
+	
 // Subroutine to clear working registers.
 clear_registers::
 	load Ax, #0
@@ -128,7 +130,4 @@ clear_registers::
 	load TD, Dx
 	load Ix, TD
 	rsr
-
-error::
-	halt
 .end

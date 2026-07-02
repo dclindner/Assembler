@@ -29,6 +29,9 @@ class ParseResults
     /** @var array<string> */
     public array $directives;
 
+    /** @var array<int, string> */
+    public array $imports;
+
     public array $hexout;
 
     public int $errors;
@@ -39,6 +42,7 @@ class ParseResults
         $this->listing = [];
         $this->state = "";
         $this->directives = [];
+        $this->imports = [];
         $this->labels = [];
         $this->instructions = [];
         $this->data = [];
@@ -55,6 +59,11 @@ class ParseResults
 
         foreach ($this->directives as $directive) {
             $output .= "- " . $directive . "\n";
+        }
+
+        $output .= "Imports:\n";
+        foreach ($this->imports as $includeId => $import) {
+            $output .= "- " . $import . " (Nesting Level: " . $includeId . ")\n";
         }
 
         $output .= "Labels:\n";

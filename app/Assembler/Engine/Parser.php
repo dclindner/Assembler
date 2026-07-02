@@ -173,12 +173,16 @@ class Parser implements ParserCommands
 
             if ($label) {
                 if ($this->labelHandler->findLabelByString($label, LabelType::Global)) {
-                    $this->errorLog("Duplicate Global Label Found for label {$label}.");
+                    $this->errorLog("Duplicate Global Label Found for label {$label}.\n");
                     return true;
                 }
 
-                $new_label = $this->labelHandler->makeGlobalLabel($label, 0);
-                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
+                // Make a Global Label to use for External references.
+                $this->labelHandler->makeGlobalLabel($label, 0);
+
+                // Create a local label to be used for addressing.
+                $new_label = $this->labelHandler->makeLocalLabel($label, 0, $this->include_nest[0] ?? 0);
+                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)]);
             }
 
             return true;
@@ -191,17 +195,20 @@ class Parser implements ParserCommands
             $label = $this->parseLabel($line);
 
             if ($label) {
-                if ($this->labelHandler->findLabelByString($label, LabelType::Local)) {
-                    $this->errorLog("Duplicate Local Label Found for label {$label}.");
+                $foundLabel = $this->labelHandler->findLabelByString($label, LabelType::Local, $this->include_nest[0] ?? 0);
+
+                if ($foundLabel) {
+                    $this->errorLog("Duplicate Local Label Found for label {$label}.\n");
                     return true;
                 }
 
                 if (!empty($this->include_nest)) {
-                    $label = $this->makeIncludedLabelValue($label);
+                    $new_label = $this->labelHandler->makeLocalLabel($label, 0,$this->include_nest[0]);
+                } else {
+                    $new_label = $this->labelHandler->makeLocalLabel($label, 0);
                 }
 
-                $new_label = $this->labelHandler->makeLocalLabel($label, 0);
-                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value)]);
+                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)]);
             }
 
             return true;
@@ -227,7 +234,7 @@ class Parser implements ParserCommands
             return true;
         }
 
-        $this->labelHandler->makeGlobalLabel($tokens[0], 0);
+        $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0);
 
         $dataType = DataType::tryFrom($tokens[1]);
         
@@ -260,7 +267,7 @@ class Parser implements ParserCommands
                 $size += 1;
             }
 
-            $operands = \array_merge([new Operand(OperandType::DataLabel, $tokens[0])], array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
+            $operands = \array_merge([new Operand(OperandType::DataLabel, $newLabel)], array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
 
         } else {
             $values[] = implode(" ", \array_slice($tokens, 2));
@@ -285,7 +292,7 @@ class Parser implements ParserCommands
                 $size++;
             }
 
-            $operands = [new Operand(OperandType::DataLabel, $tokens[0]), new Operand(OperandType::DataString, $value)];
+            $operands = [new Operand(OperandType::DataLabel, $newLabel), new Operand(OperandType::DataString, $value)];
             $size = strlen($value);
         }
         
@@ -554,25 +561,21 @@ class Parser implements ParserCommands
             return new Operand(OperandType::Unknown, 0);
         }
 
-        if ($this->labelHandler->findLabelByString($validatedLabel, LabelType::Extern)) {
-            // Found an External reference
-            $this->debugLog("Found an .extern reference for label ({$validatedLabel}).\n");
-        } else {
-            if (!empty($this->include_nest)) {
-                $validatedLabel = $this->makeIncludedLabelValue($validatedLabel);
-            }
+        if ($candidate = $this->labelHandler->findLabelByString($validatedLabel, [LabelType::Local, LabelType::Extern], $this->include_nest[0] ?? 0)) {
+            // Found a Local reference
+            $this->debugLog("Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
+            $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
+            return new Operand(OperandType::Label, $newLabel);
+        } elseif ($candidate = $this->labelHandler->findLabelByString($validatedLabel, LabelType::Global, $this->include_nest[0] ?? 0)) {
+            $this->debugLog("Found Global Label ({$candidate->value}) for Immediate reference.\n");
+            $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, 0);
+            return new Operand(OperandType::Label, $newLabel);
         }
-
         
-        $candidate = $this->labelHandler->findLabelByString($validatedLabel);
-            
-        if (!$candidate) {
-            // If it's not a defined label, treat it as text for now as it could be a forward label reference.
-            return new Operand(OperandType::Text, $validatedLabel);
-        }
-
-        $this->debugLog("Found Label ({$candidate->value}) for Immediate reference.\n");
-        return new Operand(OperandType::Label, $candidate->value);
+        // If it's not a defined label, treat it as text for now as it could be a forward label reference.
+        $this->debugLog("Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
+        $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
+        return new Operand(OperandType::Label, $newLabel);
     }
 
     /**
@@ -1241,6 +1244,9 @@ class Parser implements ParserCommands
         \array_unshift($lines, '.include_begin');
         $lines[] = '.include_end';
         $lineCount += 2;
+        
+        $this->include_num++;
+        $this->results->imports[$this->include_num] = $filename;
 
         $this->debugLog("Merging included file of length {$lineCount} into program at line #{$this->currentRow}.\n");
 
@@ -1249,7 +1255,6 @@ class Parser implements ParserCommands
         $this->debugLog("Imported file ({$filename}) into program at line #{$this->currentRow}.\n");
 
         $this->lineCount += $lineCount;
-
     }
 
     /**
@@ -1261,7 +1266,6 @@ class Parser implements ParserCommands
      */
     private function handleIncludeBeginDirective(Directive $directive, array $tokens): void
     {
-        $this->include_num++;
         \array_unshift($this->include_nest, $this->include_num);
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
@@ -1385,7 +1389,7 @@ class Parser implements ParserCommands
             }
 
             // Should create an extern entry, that ultimately has to be resolved to a global label.
-            $this->labelHandler->makeExternLabel($label);
+            $this->labelHandler->makeExternLabel($label, $this->include_nest[0] ?? 0);
         }
 
         return;
@@ -1431,7 +1435,7 @@ class Parser implements ParserCommands
 
         $new_label = $this->labelHandler->makeGlobalLabel($label, $address);
 
-        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label->value), new Operand(OperandType::DataWord, $new_label->address)]);
+        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $new_label->address)]);
 
         return;
     }

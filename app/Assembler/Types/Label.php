@@ -2,23 +2,25 @@
 
 namespace App\Assembler\Types;
 
-use Illuminate\Support\Str;
-
+/**
+ * Label
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class Label
 {
-    private string $id;
-
     public function __construct(
-        public string $value = "", 
+        public string $value = "",
         public int $address = 0,
         public LabelType $type = LabelType::Local,
+        public int $includeId = 0,
     )
     {
-        $this->id = Str::uuid();
     }
 
     public function __toString()
     {
-        return "Label(value: {$this->value}, type: {$this->type->name}, address: 0x" . dechex($this->address) . ")";
+        return "Label(value: {$this->value}, type: {$this->type->name}, address: 0x" . dechex($this->address) . ", includeId: {$this->includeId})";
     }
 }
