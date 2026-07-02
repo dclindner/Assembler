@@ -55,15 +55,15 @@ class ParseResults
     {
         $output = "Assembler Results\n";
         $output .= "State: {$this->state}\n";
-        $output .= "Directive:\n";
 
+        $output .= "Directive:\n";
         foreach ($this->directives as $directive) {
             $output .= "- " . $directive . "\n";
         }
 
         $output .= "Imports:\n";
         foreach ($this->imports as $includeId => $import) {
-            $output .= "- " . $import . " (Nesting Level: " . $includeId . ")\n";
+            $output .= "- " . $import . " (Include Id: " . $includeId . ")\n";
         }
 
         $output .= "Labels:\n";

@@ -33,7 +33,8 @@ class LabelHandler
     }
 
     /**
-     * makeGlobalLabel
+     * Make Global Label
+     * This function will create a new global label, residing in includeId of 0.
      *
      * @param string $label
      * @param integer $address
@@ -45,7 +46,8 @@ class LabelHandler
     }
 
     /**
-     * makeLocalLabel
+     * Make Local Label
+     * This function will create a new local label, residing in the current includeId.
      *
      * @param string $label
      * @param integer $address
@@ -57,7 +59,8 @@ class LabelHandler
     }
 
     /**
-     * makeUnresolvedLabel
+     * Make Unresolved Label
+     * This function will create a new unresolved label.
      *
      * @param string $label
      * @param integer $address
@@ -69,7 +72,8 @@ class LabelHandler
     }
 
     /**
-     * makeExternLabel
+     * Make Extern Label
+     * This function will create a new extern label.
      *
      * @param string $label
      * @return Label
@@ -80,7 +84,8 @@ class LabelHandler
     }
 
     /**
-     * makeLabelReference
+     * Make Label Reference
+     * This function will create a new label reference.
      *
      * @param string $label
      * @return Label
@@ -91,7 +96,8 @@ class LabelHandler
     }
 
     /**
-     * makeNewLabel
+     * Make New Label
+     * This function will create a new label.
      *
      * @param string $label
      * @param integer $address
@@ -100,7 +106,7 @@ class LabelHandler
      */
     private function makeNewLabel(string $label, int $address, LabelType $type, int $includeId = 0): Label
     {
-        if ($foundLabel = $this->findLabelByString($label, $type)) {
+        if ($foundLabel = $this->findLabelByString($label, $type, $includeId)) {
             return $foundLabel;
         }
 
@@ -112,7 +118,8 @@ class LabelHandler
     }
 
     /**
-     * findLabelByString
+     * Find Label By String
+     * This function will find a label by its string value and type.
      *
      * @param string $label
      * @param LabelType|null $type
@@ -134,26 +141,12 @@ class LabelHandler
     }
 
     /**
-     * findResolvableLabelByString
+     * Resolve Label
+     * Given a Unresolved label, this function finds a local definition and updates it to a reference type. 
      *
-     * @param Label $label
+     * @param Label $updatedLabel
      * @return Label|null
      */
-    public function findResolvableLableByString(Label $label): ?Label
-    {
-        $candidate = $this->findLabelByString($label->value, [LabelType::Local, LabelType::Global], $label->includeId);
-
-        if (!$candidate) {
-            $candidate = $this->findLabelByString($label, LabelType::Global);
-            if (!$candidate) {
-                return null;
-            }
-        }
-
-        // echo "Found Resolvable Label ({$candidate}) for Immediate reference.\n";
-        return $candidate;
-    }
-
     public function resolveLabel(Label $updatedLabel): ?Label
     {
         foreach($this->labels as $label) {
@@ -168,8 +161,10 @@ class LabelHandler
     }
 
     /**
-     * setAddressForLabel
+     * Set Address for Label
+     * This function will set the address for a given label.
      *
+     * @param Label $label
      * @return Label|null
      */
     public function setAddressForLabel(Label $label): ?Label
@@ -185,7 +180,8 @@ class LabelHandler
     }
 
     /**
-     * getLabelsByType
+     * Get Labels By Type
+     * This function will return all labels of a given type.
      *
      * @param LabelType $type
      * @return array<Label>
@@ -200,20 +196,13 @@ class LabelHandler
     }
 
     /**
-     * getLabelByAddress
+     * Update Label
+     * This function will update a label ($destLabel) with the values of a label ($srcLabel).
      *
-     * @param integer $address
-     * @return string|null
+     * @param Label $destLabel
+     * @param Label $srcLabel
+     * @return Label|null
      */
-    public function getLabelByAddress(int $address): ?string
-    {
-        return array_find($this->labels,
-            function ($item) use ($address) {
-                return $item->value === $address && in_array($item->type, [LabelType::Global, LabelType::Local]);
-            }
-        );
-    }
-
     public function updateLabel(Label $destLabel, Label $srcLabel): ?Label
     {
         foreach($this->labels as $label) {
@@ -222,7 +211,7 @@ class LabelHandler
                 return $label;
             }
         }
-        
+
         return null;
     }
 }

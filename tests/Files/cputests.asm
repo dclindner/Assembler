@@ -47,27 +47,7 @@ start:
 
 .include ./tests/Files/jmpTests.asm
 
-// Test Carry Control Setting/Clearing
-testSetCarry:
-	inc Dx
-	jc clearCarryFirst
-	stc
-	jc testClearCarry
-	load Ix, testSetCarry
-	jmp error
-
-clearCarryFirst:
-	clc
-	jnc testSetCarry
-	load Ix, clearCarryFirst
-	jmp error
-
-testClearCarry:
-	inc Dx
-	clc
-	jnc testPushPop
-	load Ix, testClearCarry
-	jmp error
+.include ./tests/Files/flagTests.asm
 
 // Push a Register, Pop to a Register
 testPushPop:
@@ -87,33 +67,6 @@ testNops:
 	nop
 	nop
 	nop
-
-testLoadFlags:
-	inc Dx
-	stc
-	load Bx, #0x20
-	ldf Al
-	and Ax, Bx
-	jnz testSetFlags
-	load Ix, testLoadFlags
-	jmp error
-
-testSetFlags:
-	inc Dx
-	clc					// Clear Carry Bit
-	load Bx, #0x20		// Set Carry Bit
-	stf Bx
-	jc testSetNFlag
-	load Ix, testSetFlags
-	jmp error
-
-testSetNFlag:
-	inc Dx
-	load Bx, #0x40
-	stf Bx
-	jneg finish
-	load Ix, testSetNFlag
-	jmp error
 
 finish:
 	load Ix, #0x1111	// Life is good!

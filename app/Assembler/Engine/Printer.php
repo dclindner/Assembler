@@ -91,13 +91,8 @@ class Printer
 
         if($instruction->opcode->mnemonic === '.label') {
             $this->printAddress($instruction);
-            $label = $this->labelHandler->findResolvableLableByString($instruction->operands[0]->value);
-            if ($label) {
-                echo $label->value . ($label->type === LabelType::Global ? "::" : ":") . "\n";
-                return;
-            }
-
-            // echo "{$instruction->operands[0]->value}:\n";
+            $label = $instruction->operands[0]->value;
+            echo $label->value . ($label->type === LabelType::Global ? "::" : ":") . "\n";
             return;
         }
 

@@ -195,7 +195,7 @@ class Parser implements ParserCommands
             $label = $this->parseLabel($line);
 
             if ($label) {
-                $foundLabel = $this->labelHandler->findLabelByString($label, LabelType::Local, $this->include_nest[0] ?? 0);
+                $foundLabel = $this->labelHandler->findLabelByString($label, [LabelType::Local, LabelType::Extern], $this->include_nest[0] ?? 0);
 
                 if ($foundLabel) {
                     $this->errorLog("Duplicate Local Label Found for label {$label}.\n");
@@ -332,35 +332,6 @@ class Parser implements ParserCommands
     private function makeIncludedLabelValue(string $label): string 
     {
         return sprintf("I%02d_%s", $this->include_nest[0], $label);
-    }
-
-    /**
-     * Find a Previously Defined Label
-     *
-     * @param string $label
-     * @return Label|null
-     */
-    private function findLabel(string $label, string $nestedLabel = ""): Label|null
-    {
-        // Check if the nested label is already present in the label list.
-        if (!empty($nestedLabel)) {
-            $foundNestedLabel = array_find($this->results->labels,
-                function ($item) use ($nestedLabel) {
-                    return $item->value === $nestedLabel;
-                }
-            );
-
-            if ($foundNestedLabel) {
-                return $foundNestedLabel;
-            }
-        }
-
-        // Otherwise, check if it's in the non-nested label list
-        return array_find($this->results->labels,
-            function ($item) use ($label) {
-                return $item->value === $label;
-            }
-        );
     }
 
     private function tokenizeString(string $candidate, bool $filterComma = true): array

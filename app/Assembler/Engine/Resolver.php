@@ -21,7 +21,6 @@ class Resolver
 
     private int $currentAddress = 0x0000;
     private int $currentDataAddress = 0x0000;
-    private int $currentBaseAddress = 0x0000;
     
     private int $currentInstruction;
     private LabelHandler $labelHandler;
@@ -33,6 +32,13 @@ class Resolver
         $this->labelHandler = new LabelHandler($parseResults->labels);
     }
 
+    /**
+     * Resolver
+     * This class is responsible for resolving (Linking) addresses for each machine instruction, and resolve
+     * labels to their source.
+     *
+     * @return ParseResults
+     */
     public function resolver(): ParseResults
     {
         $this->fillInAddresses();
@@ -44,7 +50,7 @@ class Resolver
             echo $this->parseResults;
             echo "\n";
         }
-        
+
         return $this->parseResults;
     }
 
@@ -61,6 +67,13 @@ class Resolver
         echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
     }
 
+    /**
+     * Resolve Global Labels
+     * This function resolves Global Label addressing to its local source.  For each Global label, there must
+     * be a local source onwhich it is mapped.
+     *
+     * @return void
+     */
     private function resolveGlobalLabels(): void
     {
         $this->debugLog("Resolving Global Labels\n");
@@ -81,6 +94,14 @@ class Resolver
         }
     }
 
+    /**
+     * Resolve Extern References
+     * This function resolves all .extern declarations to a global label.  As all local references to global labels
+     * must be resolved through a locally defined extern definition, all labels resolve to another label in the same
+     * file.
+     *
+     * @return void
+     */
     private function resolveExternReferences(): void
     {
         $this->debugLog("Resolving .extern References\n");
@@ -97,6 +118,12 @@ class Resolver
         }
     }
 
+    /**
+     * Resolve Label References
+     * This function resolves all local references to a local label or an Extern Label.
+     *
+     * @return void
+     */
     private function resolveLabelReferences(): void
     {
         $this->debugLog("Resolving Unresolved Label References\n");
@@ -104,7 +131,6 @@ class Resolver
 
         foreach($unresolvedReferences as $unresolved) {
             if ($resolved = $this->labelHandler->resolveLabel($unresolved)) {
-                // $this->labelHandler->setAddressForLabel($resolved);
                 $this->debugLog("Resolved Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->includeId}) to Local Label.\n");
             } else {
                 $this->errorLog("Unable to resolve Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->includeId}) to a Local Label.\n");
@@ -112,18 +138,24 @@ class Resolver
         }
 
         $this->debugLog("Resolving Label Reference Addresses\n");
+
         $references = $this->labelHandler->getLabelsByType(LabelType::Reference);
 
         foreach($references as $reference) {
             if ($resolved = $this->labelHandler->setAddressForLabel($reference)) {
-                // $this->labelHandler->setAddressForLabel($resolved);
-                $this->debugLog("Resolved Address for Label Reference {$reference->value} (Include Id: {$reference->includeId}) to Local Label.\n");
+                $this->debugLog("Resolved Address for Label Reference {$resolved->value} (Include Id: {$resolved->includeId}) to Local Label.\n");
             } else {
                 $this->errorLog("Unable to resolve address for Label Reference {$reference->value} (Include Id: {$reference->includeId}) to a Local Label.\n");
             }
         }
     }
 
+    /**
+     * Fill In Addresses
+     * This function traverses all instructions and directives, and assigns address to each.
+     *
+     * @return void
+     */
     private function fillInAddresses(): void
     {
         $this->debugLog("Filling in Addresses for Instructions and Directives\n");
@@ -223,76 +255,6 @@ class Resolver
             }
 
         }
-    }
-
-    private function updateLabelOperands(): void
-    {
-        $this->currentInstruction = 0;
-
-        $this->debugLog("Updating Label Operands\n");
-
-        foreach($this->parseResults->instructions as $instruction ) {
-            $this->currentInstruction++;
-
-            if ($instruction->type === InstructionType::DIRECTIVE) continue;
-
-            foreach($instruction->operands as $operand) {
-                if ($operand->type === OperandType::Label) {
-                    $foundLabel = $this->labelHandler->setAddressForLabel($operand->value);
-                    
-                    if($foundLabel) {
-                        $operand->value->address = $foundLabel->address;
-                        $this->debugLog("Updating Instruction Operand Immediate Address: {$instruction}\n");
-                        continue;
-                    }
-                    $this->errorLog("A label reference ({$operand->value}) for an Immediate Address cannot be resolved.\n");
-                }
-                if ($operand->type === OperandType::LabelIndirect) {
-                    $foundLabel = $this->labelHandler->setAddressForLabel($operand->value);
-                    
-                    if($foundLabel) {
-                        $operand->value->address = $foundLabel->address;
-                        $this->debugLog("Updating Instruction Operand MemoryDirect Address: {$instruction}\n");
-                        continue;
-                    }
-                    $this->errorLog("A label reference for a MemoryDirect Address cannot be resolved.\n");
-                }
-                // if ($operand->type === OperandType::Text) {
-                //     if ($this->labelHandler->findLabelByString($operand->value->value, LabelType::Unresolved, $operand->value->includeId)) {
-                //         $this->debugLog("Updating Instruction Operand from Text to Label: {$instruction}\n");
-                //         $candidate = $this->labelHandler->resolveLabel($operand->value);
-
-                //         if (!$candidate) {
-                //             $this->errorLog("A resolved label reference ({$operand->value}) cannot be resolved.\n");
-                //             continue;
-                //         }
-
-                //         $operand->type = OperandType::Label;
-                //         $operand->value = $candidate;
-                //         $address = $this->getAddressForLabel($operand->value);
-                        
-                //         if(!is_null($address)) {
-                //             $operand->value->address = $address;
-                //             $this->debugLog("Updating Instruction Forward Reference Operand Immediate Address: {$instruction}\n");
-                //             continue;
-                //         }
-                //     }
-                    
-                //     $this->errorLog("A label reference ({$operand->value}) cannot be resolved.\n");
-                // }
-            }
-        }
-    }
-
-    private function getAddressForLabel(Label $value): int|null
-    {
-        $label = $this->labelHandler->findResolvableLableByString($value);
-
-        if ($label) {
-            return $label->address;
-        }
-
-        return null;
     }
 
     private function updateLabel(Label $label): void
