@@ -183,7 +183,7 @@ class Encoder
                 $instruction->encoding[] = $secondOperand;
             }
             
-            $this->debugLog("Encoded Instruction: {$instruction}\n");
+            // $this->debugLog("Encoded Instruction: {$instruction}\n");
             continue;
         }
 
