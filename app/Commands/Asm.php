@@ -30,11 +30,15 @@ class Asm extends Command implements PromptsForMissingInput
      */
     protected $description = 'Initiate the assembly process';
 
+    private float $startTime;
+
     /**
      * Execute the console command.
      */
     public function handle()
     {
+        $this->startTime = microtime(true);
+
         // Test for file existence.
         if (!file_exists($this->argument('filename'))) {
             $this->error('File not found.');
@@ -85,6 +89,7 @@ class Asm extends Command implements PromptsForMissingInput
         }
 
         $this->info('Assembly completed.');
+        $this->info('Total time: ' . round(microtime(true) - $this->startTime, 4) . ' seconds.');
         return 0;
     }
     
