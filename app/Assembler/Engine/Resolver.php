@@ -237,7 +237,7 @@ class Resolver
                 }
             }
 
-            if ($instruction->type  === InstructionType::INSTRUCTION) {
+            if ($instruction->type === InstructionType::INSTRUCTION) {
                 // Process an Instruction
                 $instruction->address = $this->currentAddress;
                 // $this->debugLog("Updating Instruction Address: {$instruction}\n");
