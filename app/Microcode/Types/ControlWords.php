@@ -52,10 +52,11 @@ class ControlWords
     public const STORE_FLAG_CONTROL     = 0b00000000010000000000000000000000;
     public const FLAGS_BUS_IN           = 0b00000000100000000000000000000000;
     public const HALT                   = 0b00000001000000000000000000000000;
-    public const SET_CARRY              = 0b00000010000000000000000000000000;
-    public const CLEAR_CARRY            = 0b00000100000000000000000000000000;
+    public const UNUSED_1               = 0b00000010000000000000000000000000;
+    public const UNUSED_2               = 0b00000100000000000000000000000000;
     public const BW                     = 0b00001000000000000000000000000000;
     public const USE_TD                 = 0b00010000000000000000000000000000;
+    public const ALU_OPCODE_4           = 0b00100000000000000000000000000000;
 
 
     public static array $controlWords = [
@@ -672,7 +673,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::CLEAR_CARRY | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::ALU_OPCODE_4 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -682,7 +683,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::SET_CARRY | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::ALU_OPCODE_0 | self::ALU_OPCODE_4 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
                     ]
                 ],
             ]

@@ -292,6 +292,24 @@ class OpCode
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericWordInstruction'
             ],
+            'mul' => [
+                'code' => self::MUL,
+                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+                'dreg' => [OperandType::Register],
+                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+                'scode' => 13,
+                'requiredOperands' => 2,
+                'handler' => 'handleGenericWordInstruction'
+            ],
+            'div' => [
+                'code' => self::DIV,
+                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+                'dreg' => [OperandType::Register],
+                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+                'scode' => 13,
+                'requiredOperands' => 2,
+                'handler' => 'handleGenericWordInstruction'
+            ],
             'adc' => [
                 'code' => self::ADC,
                 'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
@@ -529,39 +547,41 @@ class OpCode
 
     // JMP Instructions
     public const FETCH = 0x00;
-    public const JMP = 0x00;
-    public const JEQ = 0x01;
-    public const JNE = 0x01 | (self::NO_NOT_JUMP << 6);
-    public const JLT = 0x02;
-    public const JGE = 0x02 | (self::NO_NOT_JUMP << 6);
-    public const JGT = 0x03;
-    public const JLE = 0x03 | (self::NO_NOT_JUMP << 6);
-    public const JNEG = 0x04;
-    public const JPOS = 0x04 | (self::NO_NOT_JUMP << 6);
-    public const JOVF = 0x05;
-    public const JNO = 0x05 | (self::NO_NOT_JUMP << 6);
-    public const JC = 0x06;
-    public const JNC = 0x06 | (self::NO_NOT_JUMP << 6);
-    public const JB = 0x06;
-    public const JNB = 0x06 | (self::NO_NOT_JUMP << 6);
-    public const JZ = 0x07;
-    public const JNZ = 0x07 | (self::NO_NOT_JUMP << 6);
+    public const JMP   = 0x00;
+    public const JEQ   = 0x01;
+    public const JNE   = 0x01 | (self::NO_NOT_JUMP << 6);
+    public const JLT   = 0x02;
+    public const JGE   = 0x02 | (self::NO_NOT_JUMP << 6);
+    public const JGT   = 0x03;
+    public const JLE   = 0x03 | (self::NO_NOT_JUMP << 6);
+    public const JNEG  = 0x04;
+    public const JPOS  = 0x04 | (self::NO_NOT_JUMP << 6);
+    public const JOVF  = 0x05;
+    public const JNO   = 0x05 | (self::NO_NOT_JUMP << 6);
+    public const JC    = 0x06;
+    public const JNC   = 0x06 | (self::NO_NOT_JUMP << 6);
+    public const JB    = 0x06;
+    public const JNB   = 0x06 | (self::NO_NOT_JUMP << 6);
+    public const JZ    = 0x07;
+    public const JNZ   = 0x07 | (self::NO_NOT_JUMP << 6);
 
     // LOAD/STORE Instructions
-    public const LOAD = 0x08;
-    public const LOADI = 0x09;
-    public const STORE = 0x0a;
+    public const LOAD   = 0x08;
+    public const LOADI  = 0x09;
+    public const STORE  = 0x0a;
     public const STOREI = 0x0b;
     // Byte Operations
-    public const LOADB = 0x20;
+    public const LOADB  = 0x20;
     public const STOREB = 0x21;
     public const LOADBI = 0x22;
     // Swap Registers
-    public const SWAP = 0x0c;
+    public const SWAP   = 0x0c;
 
     // Arithmetic Instructions
     public const ADD = 0x0d;
     public const SUB = 0x0e;
+    public const MUL = 0x0f;
+    public const DIV = 0x10;
     public const INC = 0x11;
     public const DEC = 0x12;
     // With CARRY/BORROW
@@ -570,7 +590,7 @@ class OpCode
 
     // Logical Operations
     public const AND = 0x13;
-    public const OR = 0x14;
+    public const OR  = 0x14;
     public const XOR = 0x15;
     public const NOT = 0x16;
     public const ROL = 0x17;
@@ -587,10 +607,10 @@ class OpCode
 
     // Stack Operations
     public const PUSH = 0x30;
-    public const POP = 0x31;
-    public const JSR = 0x32;
-    public const RSR = 0x33;
+    public const POP  = 0x31;
+    public const JSR  = 0x32;
+    public const RSR  = 0x33;
 
-    public const NOP = 0x3e;
+    public const NOP  = 0x3e;
     public const HALT = 0x3f;
 }
