@@ -1357,34 +1357,6 @@
       <pos x="-220" y="180"/>
     </visualElement>
     <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>rotation</string>
-          <rotation rotation="3"/>
-        </entry>
-        <entry>
-          <string>NetName</string>
-          <string>STC</string>
-        </entry>
-      </elementAttributes>
-      <pos x="-180" y="180"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>rotation</string>
-          <rotation rotation="3"/>
-        </entry>
-        <entry>
-          <string>NetName</string>
-          <string>CLC</string>
-        </entry>
-      </elementAttributes>
-      <pos x="-140" y="180"/>
-    </visualElement>
-    <visualElement>
       <elementName>And</elementName>
       <elementAttributes>
         <entry>
@@ -1802,7 +1774,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -1816,7 +1788,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -1830,7 +1802,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -1900,7 +1872,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -1914,7 +1886,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -1928,7 +1900,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -1942,7 +1914,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2012,7 +1984,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2026,7 +1998,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2040,7 +2012,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2054,7 +2026,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2124,7 +2096,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2138,7 +2110,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2152,7 +2124,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2166,7 +2138,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[123]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[121]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -2314,7 +2286,7 @@
           <string>CLK</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-400"/>
+      <pos x="-580" y="-420"/>
     </visualElement>
     <visualElement>
       <elementName>LED</elementName>
@@ -2531,7 +2503,7 @@
           <string>FLAGS-STORE</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-380"/>
+      <pos x="-580" y="-400"/>
     </visualElement>
     <visualElement>
       <elementName>Text</elementName>
@@ -2555,7 +2527,7 @@
           <string>SIGNED</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-340"/>
+      <pos x="-580" y="-360"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2569,7 +2541,7 @@
           <string>SREG</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-180"/>
+      <pos x="-580" y="-200"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2583,7 +2555,7 @@
           <string>DREG</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-160"/>
+      <pos x="-580" y="-180"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2597,7 +2569,7 @@
           <string>ALU-OUT</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-360"/>
+      <pos x="-580" y="-380"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2611,7 +2583,7 @@
           <string>Ax-D</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-320"/>
+      <pos x="-580" y="-340"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2625,7 +2597,7 @@
           <string>Bx-D</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-300"/>
+      <pos x="-580" y="-320"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2639,7 +2611,7 @@
           <string>Cx-D</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-280"/>
+      <pos x="-580" y="-300"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2653,7 +2625,7 @@
           <string>Dx-D</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-260"/>
+      <pos x="-580" y="-280"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2667,7 +2639,7 @@
           <string>Ix-D</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-240"/>
+      <pos x="-580" y="-260"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2681,7 +2653,7 @@
           <string>TD-D</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-220"/>
+      <pos x="-580" y="-240"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -2695,7 +2667,7 @@
           <string>SP-D</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-200"/>
+      <pos x="-580" y="-220"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -3012,7 +2984,7 @@
           <string>~RST</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-140"/>
+      <pos x="-580" y="-160"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -3036,7 +3008,7 @@
           <string>SWAP</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-120"/>
+      <pos x="-580" y="-140"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -3122,7 +3094,7 @@
         </entry>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[210]/elementAttributes/entry[3]/awt-color"/>
+          <awt-color reference="../../../../visualElement[208]/elementAttributes/entry[3]/awt-color"/>
         </entry>
       </elementAttributes>
       <pos x="340" y="-580"/>
@@ -3222,7 +3194,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[217]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[215]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3236,7 +3208,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[217]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[215]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3250,7 +3222,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[217]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[215]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3452,7 +3424,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[234]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[232]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3466,7 +3438,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[234]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[232]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3480,7 +3452,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[234]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[232]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3567,7 +3539,7 @@
           <string>PC</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-100"/>
+      <pos x="-580" y="-120"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -3607,7 +3579,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[245]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[243]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3621,7 +3593,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[245]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[243]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3635,7 +3607,7 @@
       <elementAttributes>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[245]/elementAttributes/entry/awt-color"/>
+          <awt-color reference="../../../../visualElement[243]/elementAttributes/entry/awt-color"/>
         </entry>
         <entry>
           <string>segSize</string>
@@ -3766,38 +3738,10 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>CLC</string>
-        </entry>
-      </elementAttributes>
-      <pos x="-580" y="-80"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>rotation</string>
-          <rotation rotation="2"/>
-        </entry>
-        <entry>
-          <string>NetName</string>
           <string>FLAGS-SET</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-60"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>rotation</string>
-          <rotation rotation="2"/>
-        </entry>
-        <entry>
-          <string>NetName</string>
-          <string>STC</string>
-        </entry>
-      </elementAttributes>
-      <pos x="-580" y="-420"/>
+      <pos x="-580" y="-100"/>
     </visualElement>
     <visualElement>
       <elementName>Text</elementName>
@@ -3924,7 +3868,7 @@
         </entry>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[212]/elementAttributes/entry[3]/awt-color"/>
+          <awt-color reference="../../../../visualElement[210]/elementAttributes/entry[3]/awt-color"/>
         </entry>
       </elementAttributes>
       <pos x="380" y="-580"/>
@@ -3942,7 +3886,7 @@
         </entry>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[212]/elementAttributes/entry[3]/awt-color"/>
+          <awt-color reference="../../../../visualElement[210]/elementAttributes/entry[3]/awt-color"/>
         </entry>
       </elementAttributes>
       <pos x="400" y="-580"/>
@@ -3960,7 +3904,7 @@
         </entry>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[212]/elementAttributes/entry[3]/awt-color"/>
+          <awt-color reference="../../../../visualElement[210]/elementAttributes/entry[3]/awt-color"/>
         </entry>
       </elementAttributes>
       <pos x="420" y="-580"/>
@@ -3978,7 +3922,7 @@
         </entry>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[212]/elementAttributes/entry[3]/awt-color"/>
+          <awt-color reference="../../../../visualElement[210]/elementAttributes/entry[3]/awt-color"/>
         </entry>
       </elementAttributes>
       <pos x="440" y="-580"/>
@@ -3996,7 +3940,7 @@
         </entry>
         <entry>
           <string>Color</string>
-          <awt-color reference="../../../../visualElement[212]/elementAttributes/entry[3]/awt-color"/>
+          <awt-color reference="../../../../visualElement[210]/elementAttributes/entry[3]/awt-color"/>
         </entry>
       </elementAttributes>
       <pos x="460" y="-580"/>
@@ -4065,7 +4009,7 @@
           <string>INDEX-OP</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-40"/>
+      <pos x="-580" y="-80"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -4107,7 +4051,35 @@
           <string>USE-TD</string>
         </entry>
       </elementAttributes>
-      <pos x="-580" y="-20"/>
+      <pos x="-580" y="-60"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="3"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>ALU-OC-4</string>
+        </entry>
+      </elementAttributes>
+      <pos x="-20" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>ALU-OC-4</string>
+        </entry>
+      </elementAttributes>
+      <pos x="-580" y="-40"/>
     </visualElement>
   </visualElements>
   <wires>
@@ -4120,12 +4092,12 @@
       <p2 x="-280" y="-260"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-260"/>
-      <p2 x="-540" y="-260"/>
-    </wire>
-    <wire>
       <p1 x="120" y="-260"/>
       <p2 x="140" y="-260"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-260"/>
+      <p2 x="-540" y="-260"/>
     </wire>
     <wire>
       <p1 x="-1020" y="-520"/>
@@ -4140,10 +4112,6 @@
       <p2 x="-180" y="-140"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-140"/>
-      <p2 x="-540" y="-140"/>
-    </wire>
-    <wire>
       <p1 x="280" y="-140"/>
       <p2 x="360" y="-140"/>
     </wire>
@@ -4154,6 +4122,10 @@
     <wire>
       <p1 x="920" y="-140"/>
       <p2 x="1060" y="-140"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-140"/>
+      <p2 x="-540" y="-140"/>
     </wire>
     <wire>
       <p1 x="460" y="-140"/>
@@ -4252,16 +4224,8 @@
       <p2 x="-700" y="-660"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-20"/>
-      <p2 x="-540" y="-20"/>
-    </wire>
-    <wire>
       <p1 x="280" y="20"/>
       <p2 x="440" y="20"/>
-    </wire>
-    <wire>
-      <p1 x="-580" y="-280"/>
-      <p2 x="-540" y="-280"/>
     </wire>
     <wire>
       <p1 x="-260" y="-280"/>
@@ -4272,16 +4236,16 @@
       <p2 x="400" y="-280"/>
     </wire>
     <wire>
+      <p1 x="-580" y="-280"/>
+      <p2 x="-540" y="-280"/>
+    </wire>
+    <wire>
       <p1 x="-1160" y="-540"/>
       <p2 x="-1100" y="-540"/>
     </wire>
     <wire>
       <p1 x="460" y="-540"/>
       <p2 x="500" y="-540"/>
-    </wire>
-    <wire>
-      <p1 x="-580" y="-160"/>
-      <p2 x="-540" y="-160"/>
     </wire>
     <wire>
       <p1 x="-260" y="-160"/>
@@ -4306,6 +4270,10 @@
     <wire>
       <p1 x="1040" y="-160"/>
       <p2 x="1080" y="-160"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-160"/>
+      <p2 x="-540" y="-160"/>
     </wire>
     <wire>
       <p1 x="1460" y="-160"/>
@@ -4404,10 +4372,6 @@
       <p2 x="-540" y="-40"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-300"/>
-      <p2 x="-540" y="-300"/>
-    </wire>
-    <wire>
       <p1 x="-260" y="-300"/>
       <p2 x="-180" y="-300"/>
     </wire>
@@ -4418,6 +4382,10 @@
     <wire>
       <p1 x="360" y="-300"/>
       <p2 x="400" y="-300"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-300"/>
+      <p2 x="-540" y="-300"/>
     </wire>
     <wire>
       <p1 x="1340" y="300"/>
@@ -4460,12 +4428,12 @@
       <p2 x="-180" y="-180"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-180"/>
-      <p2 x="-540" y="-180"/>
-    </wire>
-    <wire>
       <p1 x="-1100" y="-180"/>
       <p2 x="-1060" y="-180"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-180"/>
+      <p2 x="-540" y="-180"/>
     </wire>
     <wire>
       <p1 x="1340" y="-820"/>
@@ -4544,12 +4512,12 @@
       <p2 x="-180" y="-320"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-320"/>
-      <p2 x="-540" y="-320"/>
-    </wire>
-    <wire>
       <p1 x="360" y="-320"/>
       <p2 x="400" y="-320"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-320"/>
+      <p2 x="-540" y="-320"/>
     </wire>
     <wire>
       <p1 x="1340" y="320"/>
@@ -4564,12 +4532,12 @@
       <p2 x="1520" y="-580"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-200"/>
-      <p2 x="-540" y="-200"/>
-    </wire>
-    <wire>
       <p1 x="-1200" y="-200"/>
       <p2 x="-1060" y="-200"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-200"/>
+      <p2 x="-540" y="-200"/>
     </wire>
     <wire>
       <p1 x="920" y="-840"/>
@@ -4700,16 +4668,16 @@
       <p2 x="-180" y="-340"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-340"/>
-      <p2 x="-540" y="-340"/>
-    </wire>
-    <wire>
       <p1 x="1340" y="-340"/>
       <p2 x="1560" y="-340"/>
     </wire>
     <wire>
       <p1 x="1280" y="-340"/>
       <p2 x="1320" y="-340"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-340"/>
+      <p2 x="-540" y="-340"/>
     </wire>
     <wire>
       <p1 x="1340" y="340"/>
@@ -4724,16 +4692,16 @@
       <p2 x="1480" y="-600"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-220"/>
-      <p2 x="-540" y="-220"/>
-    </wire>
-    <wire>
       <p1 x="-920" y="-220"/>
       <p2 x="-880" y="-220"/>
     </wire>
     <wire>
       <p1 x="-1200" y="-220"/>
       <p2 x="-1060" y="-220"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-220"/>
+      <p2 x="-540" y="-220"/>
     </wire>
     <wire>
       <p1 x="1340" y="-860"/>
@@ -4796,10 +4764,6 @@
       <p2 x="-180" y="-100"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-100"/>
-      <p2 x="-540" y="-100"/>
-    </wire>
-    <wire>
       <p1 x="1340" y="-100"/>
       <p2 x="1560" y="-100"/>
     </wire>
@@ -4814,6 +4778,10 @@
     <wire>
       <p1 x="460" y="-100"/>
       <p2 x="500" y="-100"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-100"/>
+      <p2 x="-540" y="-100"/>
     </wire>
     <wire>
       <p1 x="-240" y="-740"/>
@@ -4860,12 +4828,12 @@
       <p2 x="-180" y="-360"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-360"/>
-      <p2 x="-540" y="-360"/>
-    </wire>
-    <wire>
       <p1 x="1340" y="-360"/>
       <p2 x="1520" y="-360"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-360"/>
+      <p2 x="-540" y="-360"/>
     </wire>
     <wire>
       <p1 x="1340" y="360"/>
@@ -4920,16 +4888,16 @@
       <p2 x="1540" y="-620"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-240"/>
-      <p2 x="-540" y="-240"/>
-    </wire>
-    <wire>
       <p1 x="-920" y="-240"/>
       <p2 x="-880" y="-240"/>
     </wire>
     <wire>
       <p1 x="-1100" y="-240"/>
       <p2 x="-1060" y="-240"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-240"/>
+      <p2 x="-540" y="-240"/>
     </wire>
     <wire>
       <p1 x="-420" y="-500"/>
@@ -4956,12 +4924,12 @@
       <p2 x="-180" y="-120"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-120"/>
-      <p2 x="-540" y="-120"/>
-    </wire>
-    <wire>
       <p1 x="1340" y="-120"/>
       <p2 x="1520" y="-120"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-120"/>
+      <p2 x="-540" y="-120"/>
     </wire>
     <wire>
       <p1 x="-960" y="-760"/>
@@ -5012,12 +4980,12 @@
       <p2 x="-180" y="-380"/>
     </wire>
     <wire>
-      <p1 x="-580" y="-380"/>
-      <p2 x="-540" y="-380"/>
-    </wire>
-    <wire>
       <p1 x="1340" y="-380"/>
       <p2 x="1480" y="-380"/>
+    </wire>
+    <wire>
+      <p1 x="-580" y="-380"/>
+      <p2 x="-540" y="-380"/>
     </wire>
     <wire>
       <p1 x="-920" y="-640"/>
@@ -5080,10 +5048,6 @@
       <p2 x="1160" y="80"/>
     </wire>
     <wire>
-      <p1 x="-140" y="140"/>
-      <p2 x="-140" y="180"/>
-    </wire>
-    <wire>
       <p1 x="-780" y="140"/>
       <p2 x="-780" y="180"/>
     </wire>
@@ -5114,6 +5078,10 @@
     <wire>
       <p1 x="-660" y="140"/>
       <p2 x="-660" y="180"/>
+    </wire>
+    <wire>
+      <p1 x="-20" y="140"/>
+      <p2 x="-20" y="180"/>
     </wire>
     <wire>
       <p1 x="-920" y="-800"/>
@@ -5250,10 +5218,6 @@
     <wire>
       <p1 x="-820" y="140"/>
       <p2 x="-820" y="180"/>
-    </wire>
-    <wire>
-      <p1 x="-180" y="140"/>
-      <p2 x="-180" y="180"/>
     </wire>
     <wire>
       <p1 x="1460" y="-880"/>
