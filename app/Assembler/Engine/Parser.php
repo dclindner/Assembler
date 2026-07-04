@@ -181,11 +181,8 @@ class Parser implements ParserCommands
                     return true;
                 }
 
-                // Make a Global Label to use for External references.
-                $this->labelHandler->makeGlobalLabel($label, 0);
-
-                // Create a local label to be used for addressing.
-                $new_label = $this->labelHandler->makeLocalLabel($label, 0, $this->include_nest[0] ?? 0);
+                // Make a Global Label to use for External references.  The label returned is a Local Label to be used for addressing.
+                $new_label = $this->labelHandler->makeGlobalLabel($label, 0, $this->include_nest[0] ?? 0);
                 $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)]);
             }
 
@@ -233,8 +230,7 @@ class Parser implements ParserCommands
             return true;
         }
 
-        $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0);
-        $newLabel = $this->labelHandler->makeLocalLabel($tokens[0], 0, $this->include_nest[0] ?? 0);
+        $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0, $this->include_nest[0] ?? 0);
 
         $dataType = DataType::tryFrom($tokens[1]);
         
@@ -1400,8 +1396,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $new_label = $this->labelHandler->makeGlobalLabel($label, $address);
-        $new_label = $this->labelHandler->makeLocalLabel($label, $address, $this->include_nest[0] ?? 0);
+        $new_label = $this->labelHandler->makeGlobalLabel($label, $address, $this->include_nest[0] ?? 0);
 
         $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $new_label->address)]);
 

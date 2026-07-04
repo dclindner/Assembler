@@ -7,6 +7,33 @@ use App\Assembler\Types\LabelType;
 
 /**
  * LabelHandler
+ * 
+ * Labels are managed as follows:
+ * - All labels are considered local to the file they are defined in, and are stored in a multi-dimensional array with the following structure:
+ * 
+ *   [LabelType] => 
+ *       [includeId] =>
+ *            [labelName] => Label
+ * 
+ * - Global labels are stored with an includeId of 0, and are accessible from any 
+ *   file.
+ * - For every Global label defined, there is a Local label with the same name, 
+ *   but with an includeId of the current file.
+ * - Extern definitions (.extern) must be used in any file where there is a need
+ *   to access a Global label that is defined in another file.
+ * - When a Label is referenced (i.e., used in an instruction to reference a 
+ *   storage location), a Label Reference is created. 
+ * - Label References must be resolvable through either a local label in the same
+ *   file (includeId) or through an Extern definition in the same file.
+ * - A reference label is not resolveable to a Global label, directly.
+ * - Local labels are stored with an includeId of the file they are defined in, 
+ *   and are only accessible from that file. As such, any label name only needs 
+ *   to be unique within the file it is defined in -- label names have local scope,
+ *   only.
+ * - Label references that are made to labels that are not defined in the current 
+ *   file, or through an Extern definition, will be marked as Unresolved. This includes
+ *   forward references to labels that are defined later in the same file. 
+ * - Unresolved labels will/must be resolved during the second pass of the assembler.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -29,7 +56,7 @@ class LabelHandler
     }
 
     /**
-     * validateLabelString
+     * Validate Label String
      *
      * @param string $label
      * @return boolean
@@ -47,9 +74,12 @@ class LabelHandler
      * @param integer $address
      * @return Label
      */
-    public function makeGlobalLabel(string $label, int $address): Label
+    public function makeGlobalLabel(string $label, int $address, int $includeId = 0): Label
     {
-        return $this->makeNewLabel($label, $address, LabelType::Global);
+        $this->makeNewLabel($label, $address, LabelType::Global);
+
+        // Create a local label to be used for addressing.
+        return $this->makeLocalLabel($label, 0, $includeId);
     }
 
     /**
@@ -121,7 +151,7 @@ class LabelHandler
          * ARRAY STRUCTURE
          * [type] => 
          *      [includeId] =>
-         *                  [labelName] => Label
+         *           [labelName] => Label
          */
 
         $newLabel = new Label($label, $address, $type, $includeId);
