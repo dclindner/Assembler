@@ -2,7 +2,7 @@
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Handlers\LabelHandler;
+use App\Assembler\Types\Config;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\LabelType;
@@ -18,12 +18,9 @@ use App\Assembler\Types\ParseResults;
  */
 class Printer
 {
-    private LabelHandler $labelHandler;
-
-    public function __construct(private ParseResults $results, private bool $debug)
+    public function __construct(private ParseResults $results, private Config $config)
     {
         $this->results->state = "Printing";
-        $this->labelHandler = new LabelHandler($this->results->labels);
     }
 
     /**
@@ -33,9 +30,11 @@ class Printer
      */
     public function print(): void
     {
-        echo "\n----------------\n";
-        echo "Assembler Output\n";
-        echo "----------------\n";
+        \ob_start();
+
+        echo "------------------------\n";
+        echo "Assembler Output Listing\n";
+        echo "------------------------\n";
 
         foreach($this->results->instructions as $instruction) {
             switch ($instruction->type) {
@@ -53,7 +52,13 @@ class Printer
             }
         }
 
-        echo "----------------\n";
+        echo "------------------------\n";
+
+        $listing = \ob_get_clean();
+
+        // Save this listing to the output directory.
+        file_put_contents($this->config->workingDirectory . DIRECTORY_SEPARATOR . $this->config->outputFileName . ".lst", $listing);
+        
     }
 
     /**
@@ -262,20 +267,5 @@ class Printer
                     break;
             }
         }
-    }
-
-    /**
-     * Find a Previously Defined Label
-     *
-     * @param int $address
-     * @return string
-     */
-    private function findLabelByAddress(int $address): ?string
-    {
-        return array_find($this->results->labels,
-            function ($item) use ($address) {
-                return $item->address === $address;
-            }
-        )?->value;
     }
 }

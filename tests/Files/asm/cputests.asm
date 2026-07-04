@@ -37,17 +37,17 @@ init:
 .code 0x0200
 start:
 
-.include ./tests/Files/addTests.asm
+.include ./tests/Files/asm/addTests.asm
 
-.include ./tests/Files/subTests.asm
+.include ./tests/Files/asm/subTests.asm
 
-.include ./tests/Files/loadStoreTests.asm
+.include ./tests/Files/asm/loadStoreTests.asm
 
-.include ./tests/Files/logicTests.asm
+.include ./tests/Files/asm/logicTests.asm
 
-.include ./tests/Files/jmpTests.asm
+.include ./tests/Files/asm/jmpTests.asm
 
-.include ./tests/Files/flagTests.asm
+.include ./tests/Files/asm/flagTests.asm
 
 // Push a Register, Pop to a Register
 testPushPop:

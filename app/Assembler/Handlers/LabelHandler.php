@@ -13,7 +13,14 @@ use App\Assembler\Types\LabelType;
  */
 class LabelHandler
 {
-    /** @var array<Label> */
+    /** @var array{
+     *     LabelType : array{
+     *         int : array{
+     *             string : Label
+     *         }
+     *     },
+     *  }
+     */
     private array $labels;
 
     public function __construct(array &$labelMap)
@@ -110,9 +117,16 @@ class LabelHandler
             return $foundLabel;
         }
 
+        /**
+         * ARRAY STRUCTURE
+         * [type] => 
+         *      [includeId] =>
+         *                  [labelName] => Label
+         */
+
         $newLabel = new Label($label, $address, $type, $includeId);
 
-        $this->labels[] = $newLabel;
+        $this->labels[$type->value][$includeId][$label] = $newLabel;
 
         return $newLabel;
     }
@@ -125,19 +139,19 @@ class LabelHandler
      * @param LabelType|null $type
      * @return Label|null
      */
-    public function findLabelByString(string $label, LabelType|array|null $type = null, int $includeId = 0): ?Label
+    public function findLabelByString(string $label, LabelType|array|null $type, int $includeId = 0): ?Label
     {
-        return array_find($this->labels,
-            function ($item) use ($label, $type, $includeId) {
-                if (\is_array($type)) {
-                    return $item->value === $label && in_array($item->type, $type) && $item->includeId === $includeId;
-                } elseif ($type) {
-                    return $item->value === $label && $item->type === $type && $item->includeId === $includeId;
+        if (is_array($type)) {
+            foreach ($type as $t) {
+                if ($foundLabel = $this->findLabelByString($label, $t, $includeId)) {
+                    return $foundLabel;
                 }
-
-                return $item->value === $label && $item->includeId === $includeId;
             }
-        );
+        } else {
+            return $this->labels[$type->value][$includeId][$label] ?? null;
+        }
+
+        return null;
     }
 
     /**
@@ -149,10 +163,18 @@ class LabelHandler
      */
     public function resolveLabel(Label $updatedLabel): ?Label
     {
-        foreach($this->labels as $label) {
-            if ($label->value === $updatedLabel->value && in_array($label->type, [LabelType::Extern, LabelType::Local]) && $label->includeId === $updatedLabel->includeId) {
+        foreach ([LabelType::Extern, LabelType::Local] as $t) {
+            // Check for a valid Local or Extern label already defined for this unresolved Label.
+            if ($foundLabel = $this->labels[$t->value][$updatedLabel->includeId][$updatedLabel->value] ?? null) {
+                // Remove the unresolved label from the list of labels, and update it to a reference type.
+                unset($this->labels[$updatedLabel->type->value][$updatedLabel->includeId][$updatedLabel->value]);
                 $updatedLabel->type = LabelType::Reference;
-                $updatedLabel->address = $label->address;
+                $updatedLabel->address = $foundLabel->address;
+
+                // Check for a valid Reference label already defined.  If it's not defined, add it to the list of Resolved labels.
+                if (!isset($this->labels[$updatedLabel->type->value][$updatedLabel->includeId][$updatedLabel->value])) {
+                    $this->labels[$updatedLabel->type->value][$updatedLabel->includeId][$updatedLabel->value] = $updatedLabel;
+                }
                 return $updatedLabel;
             }
         }
@@ -169,9 +191,9 @@ class LabelHandler
      */
     public function setAddressForLabel(Label $label): ?Label
     {
-        foreach($this->labels as $candidate) {
-            if ($candidate->value === $label->value && in_array($candidate->type, [LabelType::Local, LabelType::Extern]) && $candidate->includeId === $label->includeId) {
-                $label->address = $candidate->address;
+        foreach ([LabelType::Extern, LabelType::Local] as $t) {
+            if ($foundLabel = $this->labels[$t->value][$label->includeId][$label->value] ?? null) {
+                $label->address = $foundLabel->address;
                 return $label;
             }
         }
@@ -188,11 +210,14 @@ class LabelHandler
      */
     public function getLabelsByType(LabelType $type): array
     {
-        return \array_filter($this->labels,
-            function ($item) use ($type) {
-                return $item->type === $type;
+        $flatArray = [];
+        foreach ($this->labels[$type->value] ?? [] as $includeId => $labels) {
+            foreach ($labels as $label) {
+                $flatArray[] = $label;
             }
-        );
+        }
+
+        return $flatArray;
     }
 
     /**
@@ -205,11 +230,9 @@ class LabelHandler
      */
     public function updateLabel(Label $destLabel, Label $srcLabel): ?Label
     {
-        foreach($this->labels as $label) {
-            if ($label->value === $destLabel->value && $label->type === $destLabel->type && $label->includeId === $destLabel->includeId) {
-                $label->address = $srcLabel->address;
-                return $label;
-            }
+        if ($this->labels[$destLabel->type->value][$destLabel->includeId][$destLabel->value] ?? null) {
+            $this->labels[$destLabel->type->value][$destLabel->includeId][$destLabel->value]->address = $srcLabel->address;
+            return $this->labels[$destLabel->type->value][$destLabel->includeId][$destLabel->value];
         }
 
         return null;

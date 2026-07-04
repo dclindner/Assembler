@@ -2,6 +2,7 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
@@ -17,14 +18,14 @@ use Exception;
  */
 class Output
 {
-    public function __construct(private ParseResults $results, private string|null $outputFilename = "", private bool $debug = false)
+    public function __construct(private ParseResults $results, private Config $config)
     {
         $this->results->state = "Outputting";
     }
 
     private function debugLog(string $message): void
     {
-        if ($this->debug) {
+        if ($this->config->debug) {
             echo 'DEBUG: Output: ' . $message;
         }
     }
@@ -82,10 +83,10 @@ class Output
         }
 
         // Open HEX output file and truncate it.
-        $hexfile = fopen("./tests/Files/hex/{$this->outputFilename}_16.o", "wb");
+        $hexfile = fopen($this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.o", "wb");
 
         if (!$hexfile) {
-            throw new Exception("File ({$this->outputFilename}_16.o) could not be created.");
+            throw new Exception("File ({$this->config->outputFileName}_16.o) could not be created.");
         }
 
         ksort ($this->results->hexout);
@@ -93,7 +94,7 @@ class Output
         $nextAddress = 0;
 
         foreach($this->results->hexout as $address => $code) {
-            if ($this->debug) {
+            if ($this->config->debug) {
                 // Check for address gaps
                 if ($address > $nextAddress) {
                     // Fill with Zero's
@@ -124,7 +125,7 @@ class Output
 
         fclose($hexfile);
 
-        IntelHex::convertBinFile("./tests/Files/hex/{$this->outputFilename}_16.o", "./tests/Files/hex/{$this->outputFilename}_16.hex");
+        IntelHex::convertBinFile($this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.o", $this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.hex");
 
         return $this->results;
     }

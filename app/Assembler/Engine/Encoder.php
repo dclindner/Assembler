@@ -2,6 +2,7 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
@@ -29,7 +30,7 @@ class Encoder
     
     private int $currentInstruction;
 
-    public function __construct(private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false, private bool $print_results = false)
+    public function __construct(private ParseResults $parseResults, private Config $config)
     {
         $this->currentInstruction = 0;
         $this->parseResults->state = "Encoding";
@@ -37,15 +38,9 @@ class Encoder
     
     private function debugLog(string $message): void
     {
-        if ($this->debug) {
+        if ($this->config->debug) {
             echo 'DEBUG: Line: ' . $this->currentInstruction . ': ' . $message;
         }
-    }
-
-    private function errorLog(string $message): void
-    {
-        $this->parseResults->errors++;
-        echo 'ERROR: Line: ' . $this->currentInstruction . ': ' . $message;
     }
 
     /**
@@ -185,11 +180,6 @@ class Encoder
             
             // $this->debugLog("Encoded Instruction: {$instruction}\n");
             continue;
-        }
-
-        if ($this->print_results) {
-            echo $this->parseResults;
-            echo "\n";
         }
 
         return $this->parseResults;

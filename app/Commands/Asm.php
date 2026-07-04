@@ -3,6 +3,7 @@
 namespace App\Commands;
 
 use App\Assembler\Engine\Assembler;
+use App\Assembler\Types\Config;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
 
@@ -76,13 +77,26 @@ class Asm extends Command implements PromptsForMissingInput
 
         if ($fileContents) {
             $outputFilename = "";
+            $workingDirectory = "";
 
             if ($this->option("output")) {
                 // extract source filename.
                 $outputFilename = pathinfo($this->argument('filename'), \PATHINFO_FILENAME);
+                $workingDirectory = pathinfo($this->argument('filename'), \PATHINFO_DIRNAME);
             }
 
-            $assembler = new Assembler($fileContents, $outputFilename, $this->option("printout"), $this->option("hexdump"), $this->option("raw"), $this->option("debug"), $this->option("print_results"), $this->option("listing"));
+            $config = new Config();
+            $config->inputFile = $this->argument('filename');
+            $config->outputFileName = $outputFilename;
+            $config->workingDirectory = $workingDirectory;
+            $config->printout = $this->option("printout");
+            $config->hexdump = $this->option("hexdump");
+            $config->raw = $this->option("raw");
+            $config->debug = $this->option("debug");
+            $config->printResults = $this->option("print_results");
+            $config->srcListing = $this->option("listing");
+
+            $assembler = new Assembler($fileContents, $config);
             $assembler->assemble();
         } else {
             $this->error("Unable to retrieve the contents of file {$this->option('filename')}.");

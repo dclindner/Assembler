@@ -2,6 +2,8 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Types\Config;
+
 /**
  * Assembler Class
  * This class manages the assembly process.
@@ -13,13 +15,7 @@ class Assembler
 {
     public function __construct(
         private string $fileContents,
-        private string $outputFile,
-        private bool $printout,
-        private bool $hexdump,
-        private bool $raw,
-        private bool $debug,
-        private bool $print_results,
-        private bool $listing
+        private Config $config,
     )
     {
         //{--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}
@@ -29,7 +25,7 @@ class Assembler
     {
         // Instantiate and Run the Parser
 
-        $parser = new Parser($this->debug, $this->print_results, $this->listing);
+        $parser = new Parser($this->config);
         $results = $parser->parse($this->fileContents);
 
         echo "- Parsing process completed. " . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
@@ -40,7 +36,7 @@ class Assembler
 
         // Resolve Addressing
         
-        $loader = new Resolver($results, debug: $this->debug, print_results: $this->print_results);
+        $loader = new Resolver($results, $this->config);
         $results = $loader->resolver();
 
         echo '- Resolving process completed. ' . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
@@ -51,7 +47,7 @@ class Assembler
 
         // Encode Instructions
 
-        $encoder = new Encoder($results, debug: $this->debug, print_results: $this->print_results);
+        $encoder = new Encoder($results, $this->config);
         $results = $encoder->encode();
 
         echo '- Encoding process completed. ' . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
@@ -60,23 +56,32 @@ class Assembler
             return;
         }
 
-        // Printout the fully encoded and addressed program.
-
-        if ($this->printout) {
-            $printer = new Printer($results, debug: $this->debug);
-            $printer->print();
+        // Handle Printing Results, a listing of parsing, resolving and encoding results.
+        if ($this->config->printResults) {
+            echo $results;
+            echo "\n";
         }
 
-        if ($this->outputFile !== "") {
-            $output = new Output($results, $this->outputFile, $this->debug);
+        // Create a listing of the fully encoded and addressed program.
+
+        if ($this->config->printout) {
+            $printer = new Printer($results, $this->config);
+            $printer->print();
+            echo "- Printing process completed. \n";
+        }
+
+        if ($this->config->outputFileName !== "") {
+            $output = new Output($results, $this->config);
             $results = $output->output();
+            echo "- Output process completed. \n";
         }
 
         // Dump the code to output.
         
-        if ($this->hexdump) {
-            $hexdump = new HexDump($results, $this->raw);
+        if ($this->config->hexdump) {
+            $hexdump = new HexDump($results, $this->config->raw);
             $hexdump->hexDump();
+            echo "- Hex Dump process completed. \n";
         }
     }
 

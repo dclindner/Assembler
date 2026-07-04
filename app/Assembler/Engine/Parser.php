@@ -4,11 +4,11 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
 use App\Assembler\Handlers\LabelHandler;
+use App\Assembler\Types\Config;
 use App\Assembler\Types\DataType;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
-use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\Operand;
@@ -19,7 +19,8 @@ use App\Assembler\Types\RegisterType;
 
 /**
  * Parser Class
- * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels.
+ * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels 
+ * with their references.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -35,31 +36,34 @@ class Parser implements ParserCommands
     private array $lines;
     private int $lineCount;
     public ParseResults $results;
+    private bool $print_results;
+    private bool $srcListing;
 
     private bool $dataState;
     
     private array $include_nest;
     private int $include_num;
 
-    private bool $print_results;
-    private bool $listing;
 
     private LabelHandler $labelHandler;
 
 
-    public function __construct(bool $debug = false, bool $print_results = false, bool $listing = false)
+    public function __construct(private Config $config)
     {
         $this->currentRow = 1;
         $this->lines = [];
         $this->lineCount = 0;
         $this->results = new ParseResults();
         $this->results->state = "Parsing";
-        $this->debug = $debug;
+        $this->results->inputFile = $this->config->inputFile;
+        $this->results->outputFileName = $this->config->outputFileName;
+        $this->results->workingDirectory = $this->config->workingDirectory;
+        $this->debug = $this->config->debug;
         $this->include_nest = [];
         $this->include_num = 0;
         $this->dataState = false;
-        $this->print_results = $print_results;
-        $this->listing = $listing;
+        $this->print_results = $this->config->printResults;
+        $this->srcListing = $this->config->srcListing;
 
         $this->labelHandler = new LabelHandler($this->results->labels);
     }
@@ -130,7 +134,7 @@ class Parser implements ParserCommands
         // $this->debugLog("Parsing complete.\n");
         // $this->debugLog("Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
 
-        if ($this->listing) {
+        if ($this->srcListing) {
             echo "\n----------------------\n";
             echo "Source Program Listing\n";
             echo "----------------------\n";
@@ -533,10 +537,6 @@ class Parser implements ParserCommands
             // $this->debugLog("Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
             $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
             return new Operand(OperandType::Label, $newLabel);
-        // } elseif ($candidate = $this->labelHandler->findLabelByString($validatedLabel, LabelType::Global, $this->include_nest[0] ?? 0)) {
-        //     // $this->debugLog("Found Global Label ({$candidate->value}) for Immediate reference.\n");
-        //     $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, 0);
-        //     return new Operand(OperandType::Label, $newLabel);
         }
         
         // If it's not a defined label, treat it as text for now as it could be a forward label reference.

@@ -4,5 +4,7 @@
 /.vagrant
 .phpunit.result.cache
 .env
-/tests/Files/roms
-/tests/Files/hex
+*.hex
+*.o
+*.lst
+*.out

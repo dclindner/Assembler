@@ -3,6 +3,7 @@
 namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\LabelHandler;
+use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
@@ -18,14 +19,12 @@ use App\Assembler\Types\ParseResults;
  */
 class Resolver
 {
-
     private int $currentAddress = 0x0000;
     private int $currentDataAddress = 0x0000;
-    
     private int $currentInstruction;
     private LabelHandler $labelHandler;
 
-    public function __construct(private ParseResults $parseResults, private bool $hexdump = false, private bool $debug = false, private bool $print_results = false)
+    public function __construct(private ParseResults $parseResults, private Config $config)
     {
         $this->currentInstruction = 1;
         $this->parseResults->state = "Resolving";
@@ -46,7 +45,7 @@ class Resolver
         $this->resolveExternReferences();
         $this->resolveLabelReferences();
 
-        if ($this->print_results) {
+        if ($this->config->printResults) {
             echo $this->parseResults;
             echo "\n";
         }
@@ -56,7 +55,7 @@ class Resolver
 
     private function debugLog(string $message): void
     {
-        if ($this->debug) {
+        if ($this->config->debug) {
             echo 'DEBUG: Line: ' . $this->currentInstruction . ': ' . $message;
         }
     }
@@ -77,7 +76,6 @@ class Resolver
     private function resolveGlobalLabels(): void
     {
         // $this->debugLog("Resolving Global Labels\n");
-        /** @var array<Label> $globals */
         $globals = $this->labelHandler->getLabelsByType(LabelType::Global);
 
         foreach($globals as $global) {
@@ -106,7 +104,6 @@ class Resolver
     private function resolveExternReferences(): void
     {
         // $this->debugLog("Resolving .extern References\n");
-        /** @var array<Label> $externs */
         $externs = $this->labelHandler->getLabelsByType(LabelType::Extern);
 
         foreach($externs as $extern) {

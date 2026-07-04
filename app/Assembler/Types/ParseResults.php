@@ -2,7 +2,6 @@
 
 namespace App\Assembler\Types;
 
-use App\Assembler\Handlers\LabelHandler;
 
 /**
  * ParseResults: Container for assembler action results.
@@ -12,6 +11,12 @@ use App\Assembler\Handlers\LabelHandler;
  */
 class ParseResults
 {
+    public string $inputFile;
+
+    public string $outputFileName;
+
+    public string $workingDirectory;
+
     /** @var array<string> */
     public array $listing;
 
@@ -35,10 +40,12 @@ class ParseResults
     public array $hexout;
 
     public int $errors;
-    public ParseStatus $status;
 
     public function __construct()
     {
+        $this->inputFile = "";
+        $this->outputFileName = "";
+        $this->workingDirectory = "";
         $this->listing = [];
         $this->state = "";
         $this->directives = [];
@@ -47,7 +54,6 @@ class ParseResults
         $this->instructions = [];
         $this->data = [];
         $this->errors = 0;
-        $this->status = ParseStatus::NoErrors;
         $this->hexout = [];
     }
 
@@ -56,7 +62,11 @@ class ParseResults
         $output = "Assembler Results\n";
         $output .= "State: {$this->state}\n";
 
-        $output .= "Directive:\n";
+        $output .= "Input File: {$this->inputFile}\n";
+        $output .= "Output File: {$this->outputFileName}\n";
+        $output .= "Working Directory: {$this->workingDirectory}\n";
+
+        $output .= "Directives:\n";
         foreach ($this->directives as $directive) {
             $output .= "- " . $directive . "\n";
         }
@@ -65,9 +75,18 @@ class ParseResults
         foreach ($this->imports as $includeId => $import) {
             $output .= "- " . $import . " (Include Id: " . $includeId . ")\n";
         }
+        
+        $flatArray = [];
+        foreach ($this->labels as $type => $includeIdArray) {
+            foreach ($includeIdArray as $labels) {
+                foreach ($labels as $label) {
+                    $flatArray[] = $label;
+                }
+            }
+        }
 
         $output .= "Labels:\n";
-        foreach ($this->labels as $label) {
+        foreach ($flatArray as $label) {
             $output .= "- " . $label . "\n";
         }
 
