@@ -79,7 +79,7 @@ class LabelHandler
         $this->makeNewLabel($label, $address, LabelType::Global);
 
         // Create a local label to be used for addressing.
-        return $this->makeLocalLabel($label, 0, $includeId);
+        return $this->makeLocalLabel($label, $address, $includeId);
     }
 
     /**

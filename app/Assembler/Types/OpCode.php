@@ -294,18 +294,18 @@ class OpCode
             ],
             'mul' => [
                 'code' => self::MUL,
-                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+                'modes' => [AddressMode::Register],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+                'sreg' => [OperandType::Register],
                 'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericWordInstruction'
             ],
             'div' => [
                 'code' => self::DIV,
-                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+                'modes' => [AddressMode::Register],
                 'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+                'sreg' => [OperandType::Register],
                 'scode' => 13,
                 'requiredOperands' => 2,
                 'handler' => 'handleGenericWordInstruction'

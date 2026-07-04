@@ -49,6 +49,8 @@ start:
 
 .include ./tests/Files/asm/flagTests.asm
 
+.include ./tests/Files/asm/multdivTests.asm
+
 // Push a Register, Pop to a Register
 testPushPop:
 	inc Dx
