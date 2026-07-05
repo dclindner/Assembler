@@ -52,7 +52,7 @@ class ControlWords
     public const STORE_FLAG_CONTROL     = 0b00000000010000000000000000000000;
     public const FLAGS_BUS_IN           = 0b00000000100000000000000000000000;
     public const HALT                   = 0b00000001000000000000000000000000;
-    public const UNUSED_1               = 0b00000010000000000000000000000000;
+    public const INT_OUT                = 0b00000010000000000000000000000000;
     public const UNUSED_2               = 0b00000100000000000000000000000000;
     public const BW                     = 0b00001000000000000000000000000000;
     public const USE_TD                 = 0b00010000000000000000000000000000;
@@ -91,6 +91,8 @@ class ControlWords
                     'steps' => [
                         self::STEP_0 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_1 => self::STORE_INSTRUCTION | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_2 => self::STORE_ADDRESS | self::INT_OUT,
+                        self::STEP_3 => self::STORE_INSTRUCTION | self::OUTPUT_MEMORY,
                     ],
                 ],
             ],
