@@ -184,7 +184,7 @@
           <string>~RST</string>
         </entry>
       </elementAttributes>
-      <pos x="220" y="180"/>
+      <pos x="220" y="160"/>
     </visualElement>
     <visualElement>
       <elementName>Or</elementName>
@@ -302,6 +302,10 @@
       <p2 x="820" y="160"/>
     </wire>
     <wire>
+      <p1 x="220" y="160"/>
+      <p2 x="280" y="160"/>
+    </wire>
+    <wire>
       <p1 x="280" y="160"/>
       <p2 x="340" y="160"/>
     </wire>
@@ -386,10 +390,6 @@
       <p2 x="580" y="340"/>
     </wire>
     <wire>
-      <p1 x="220" y="180"/>
-      <p2 x="280" y="180"/>
-    </wire>
-    <wire>
       <p1 x="740" y="120"/>
       <p2 x="820" y="120"/>
     </wire>
@@ -459,10 +459,6 @@
     </wire>
     <wire>
       <p1 x="280" y="160"/>
-      <p2 x="280" y="180"/>
-    </wire>
-    <wire>
-      <p1 x="280" y="180"/>
       <p2 x="280" y="200"/>
     </wire>
     <wire>
