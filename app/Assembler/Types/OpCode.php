@@ -483,6 +483,16 @@ class OpCode
                 'requiredOperands' => 1,
                 'handler' => 'handleGenericWordInstruction'
             ],
+            'int' => [
+                'code' => self::INT,
+                'modes' => [AddressMode::Immediate],
+                'dreg' => [OperandType::NotApplicable],
+                'dcode' => 13,
+                'sreg' => [OperandType::Immediate],
+                'scode' => 14,
+                'requiredOperands' => 1,
+                'handler' => 'handleGenericWordInstruction'
+            ],
             'jsr' => [
                 'code' => self::JSR,
                 'modes' => [AddressMode::Immediate],
@@ -604,12 +614,16 @@ class OpCode
     public const STC = 0x1d;
     public const LDF = 0x1e;
     public const STF = 0x1f;
+    public const LCR = 0x34;
+    public const SCR = 0x35;
 
     // Stack Operations
     public const PUSH = 0x30;
     public const POP  = 0x31;
     public const JSR  = 0x32;
     public const RSR  = 0x33;
+    public const INT  = 0x36;
+    public const RTI  = 0x37;
 
     public const NOP  = 0x3e;
     public const HALT = 0x3f;

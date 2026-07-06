@@ -37,9 +37,9 @@ class ControlWords
     public const ALU_OPCODE_2           = 0b00000000000000000000000010000000;
     public const ALU_OPCODE_1           = 0b00000000000000000000000100000000;
     public const ALU_OPCODE_0           = 0b00000000000000000000001000000000;
-    public const ALU_SIGNED             = 0b00000000000000000000010000000000;
+    public const ALU_SIGNED             = 0b00000000000000000000010000000000;   // NOT Implemented
     public const PC_COUNT               = 0b00000000000000000000100000000000;
-    public const PC_RESET               = 0b00000000000000000001000000000000;
+    public const NOT_USED               = 0b00000000000000000001000000000000;   // Have not used.
     public const STEP_CLEAR             = 0b00000000000000000010000000000000;
     public const STORE_PC               = 0b00000000000000000100000000000000;
     public const STORE_INSTRUCTION      = 0b00000000000000001000000000000000;
@@ -49,14 +49,15 @@ class ControlWords
     public const REGISTER_SWITCH        = 0b00000000000010000000000000000000;
     public const STORE_TDR              = 0b00000000000100000000000000000000;
     public const OUTPUT_TDR             = 0b00000000001000000000000000000000;
-    public const STORE_FLAG_CONTROL     = 0b00000000010000000000000000000000;
+    public const NOT_USED2              = 0b00000000010000000000000000000000;   // NOT USED
     public const FLAGS_BUS_IN           = 0b00000000100000000000000000000000;
     public const HALT                   = 0b00000001000000000000000000000000;
     public const INT_OUT                = 0b00000010000000000000000000000000;
-    public const UNUSED_2               = 0b00000100000000000000000000000000;
+    public const CTRL_OUT               = 0b00000100000000000000000000000000;
     public const BW                     = 0b00001000000000000000000000000000;
     public const USE_TD                 = 0b00010000000000000000000000000000;
     public const ALU_OPCODE_4           = 0b00100000000000000000000000000000;
+    public const STORE_CTRL             = 0b01000000000000000000000000000000;
 
 
     // ALU OpCodes
@@ -424,21 +425,21 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ADD | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ADD | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ADD | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ADD | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_REGISTERINDIRECT => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_ADD | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_ADD | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_MEMORYDIRECT => [
@@ -446,7 +447,7 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_ADD | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_ADD | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -457,21 +458,21 @@ class ControlWords
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
                         self::STEP_2 => self::STORE_TDR | self::OUTPUT_ALU | self::ALU_MULH,
-                        self::STEP_3 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_MUL | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_3 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
                     ]
                 ],
                 // Encoder::MODE_IMMEDIATE => [
                 //     'steps' => [
                 //         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                 //         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                //         self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
+                //         self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
                 //     ]
                 // ],
                 // Encoder::MODE_REGISTERINDIRECT => [
                 //     'steps' => [
                 //         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                 //         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                //         self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                //         self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
                 //     ]
                 // ],
                 // Encoder::MODE_MEMORYDIRECT => [
@@ -479,7 +480,7 @@ class ControlWords
                 //         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                 //         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                 //         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                //         self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                //         self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
                 //     ]
                 // ],
             ]
@@ -490,21 +491,21 @@ class ControlWords
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
                         self::STEP_2 => self::STORE_TDR | self::OUTPUT_ALU | self::ALU_DIVR,
-                        self::STEP_3 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DIV | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_3 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DIV | self::STEP_CLEAR,
                     ]
                 ],
                 // Encoder::MODE_IMMEDIATE => [
                 //     'steps' => [
                 //         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                 //         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                //         self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
+                //         self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
                 //     ]
                 // ],
                 // Encoder::MODE_REGISTERINDIRECT => [
                 //     'steps' => [
                 //         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                 //         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                //         self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                //         self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
                 //     ]
                 // ],
                 // Encoder::MODE_MEMORYDIRECT => [
@@ -512,7 +513,7 @@ class ControlWords
                 //         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                 //         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                 //         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                //         self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                //         self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_MUL | self::STEP_CLEAR,
                 //     ]
                 // ],
             ]
@@ -522,21 +523,21 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ADC | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ADC | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_REGISTERINDIRECT => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_ADC | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_MEMORYDIRECT => [
@@ -544,7 +545,7 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_ADC | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -554,21 +555,21 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_SUB | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_REGISTERINDIRECT => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_SUB | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_SUB | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_MEMORYDIRECT => [
@@ -576,7 +577,7 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_5 => self::STORE_REGISTER | self::USE_TD | self::OUTPUT_ALU | self::ALU_SUB | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -586,21 +587,21 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_SBB | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_REGISTERINDIRECT => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_SBB | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_SBB | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_MEMORYDIRECT => [
@@ -608,7 +609,7 @@ class ControlWords
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_MEMORY,
                         self::STEP_4 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_SBB | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -618,12 +619,12 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INCA | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INCA | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -633,12 +634,12 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DECA | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DECA | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -648,7 +649,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_AND | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -658,7 +659,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OR | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -668,7 +669,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_XOR | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -678,7 +679,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INVA | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -688,12 +689,12 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ROL | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ROL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -703,12 +704,12 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ROR | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_1 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_ROR | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -718,12 +719,12 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_LSL | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_LSL | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -733,12 +734,12 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_LSR | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OPCODE_3 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_LSR | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -748,14 +749,14 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::ALU_OPCODE_1 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::ALU_SUB | self::OUTPUT_ALU | self::STEP_CLEAR,
                     ]
                 ],
                 Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
-                        self::STEP_4 => self::STORE_FLAG_CONTROL | self::STORE_REGISTER | self::OUTPUT_ALU | self::STEP_CLEAR,
+                        self::STEP_4 => self::ALU_SUB | self::OUTPUT_ALU | self::STEP_CLEAR,
                     ]
                 ]
             ]
@@ -765,7 +766,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::ALU_OPCODE_4 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::ALU_CLC | self::OUTPUT_ALU | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -775,7 +776,7 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::ALU_OPCODE_0 | self::ALU_OPCODE_4 | self::STORE_FLAG_CONTROL | self::STEP_CLEAR,
+                        self::STEP_2 => self::ALU_STC | self::OUTPUT_ALU | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -807,6 +808,19 @@ class ControlWords
                 ],
             ]
         ],
+        'int' => [
+            'opcode' => OpCode::INT,
+            'modes' => [
+                Encoder::MODE_REGISTER2REGISTER => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,                                    // Set Address to value of SP
+                        self::STEP_3 => self::STORE_MEMORY | self::OUTPUT_PC,                                           // Push PC to Stack
+                        self::STEP_4 => self::REGISTER_SWITCH | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DECA,
+                        self::STEP_5 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR                         // JMP by setting PC to value in Memory
+                    ]
+                ],
+            ]
+        ],
         'push' => [
             'opcode' => OpCode::PUSH,
             'modes' => [
@@ -814,8 +828,7 @@ class ControlWords
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
                         self::STEP_3 => self::REGISTER_SWITCH | self::STORE_MEMORY | self::OUTPUT_REGISTER,
-                        self::STEP_4 => self::REGISTER_SWITCH | self::STORE_TDR | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1,
-                        self::STEP_5 => self::REGISTER_SWITCH | self::OUTPUT_TDR | self::STORE_REGISTER | self::STEP_CLEAR,
+                        self::STEP_4 => self::REGISTER_SWITCH | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DECA | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -825,10 +838,9 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_TDR | self::OUTPUT_ALU | self::ALU_OPCODE_0,     // Value in SP is INC and Stored in TD
-                        self::STEP_3 => self::REGISTER_SWITCH | self::STORE_REGISTER | self::OUTPUT_TDR,                     // TD Stored in SP
-                        self::STEP_4 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,                                        // Set Address to value of SP
-                        self::STEP_5 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::STEP_CLEAR,                      // Restore REG from MEMORY
+                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INCA,   // Value in SP is INC and Stored in TD
+                        self::STEP_3 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,                                        // Set Address to value of SP
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_MEMORY | self::STEP_CLEAR,                      // Restore REG from MEMORY
                     ]
                 ],
             ]
@@ -838,12 +850,11 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS | self::OUTPUT_REGISTER,
-                        self::STEP_3 => self::REGISTER_SWITCH | self::STORE_MEMORY | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
-                        self::STEP_4 => self::STORE_TDR | self::OUTPUT_ALU | self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
-                        self::STEP_5 => self::OUTPUT_TDR | self::STORE_REGISTER,
-                        self::STEP_6 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_7 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR
+                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS | self::OUTPUT_REGISTER,            // Set Address to value of SP
+                        self::STEP_3 => self::REGISTER_SWITCH | self::STORE_MEMORY | self::OUTPUT_ALU | self::ALU_INC2, // Store PC + 2 to Memory 
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DEC2,                       // Decrement SP
+                        self::STEP_5 => self::STORE_ADDRESS | self::OUTPUT_PC,                                          // Set Address to value of PC
+                        self::STEP_6 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR                         // JMP by setting PC to value in Memory
                     ]
                 ],
             ]
@@ -853,10 +864,8 @@ class ControlWords
             'modes' => [
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
-                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_TDR | self::OUTPUT_ALU | self::ALU_OPCODE_2 | self::ALU_OPCODE_3,
-                        self::STEP_3 => self::REGISTER_SWITCH | self::OUTPUT_TDR | self::STORE_REGISTER,
-                        self::STEP_4 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,
-                        self::STEP_5 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
+                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INC2,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
                     ]
                 ],
             ]
