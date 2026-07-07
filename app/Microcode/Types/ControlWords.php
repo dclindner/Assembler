@@ -12,7 +12,7 @@ class ControlWords
     public const JUMP = 0b01;           // Jump - Condition Met
 
     // The negative condition of a JMP (i.e. JEQ and its negative analogue JNE)
-    public const NO_NOT_JUMP = 0b10;    // No Jump 
+    public const NO_NOT_JUMP = 0b10;    // No Jump
     public const NOT_JUMP = 0b11;       // Jump
 
     // STEP STAGES
@@ -812,10 +812,10 @@ class ControlWords
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
                         self::STEP_0 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,            // Set Address to value of SP
-                        self::STEP_3 => self::STORE_MEMORY | self::OUTPUT_ALU_STAT,             // Push FLAGS to Stack
-                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS | 
+                        self::STEP_1 => self::STORE_MEMORY | self::OUTPUT_ALU_STAT,             // Push FLAGS to Stack
+                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS |
                             self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DEC2,           // Decrement SP
-                        self::STEP_1 => self::STORE_MEMORY | self::OUTPUT_PC,                   // Push PC to Stack
+                        self::STEP_3 => self::STORE_MEMORY | self::OUTPUT_PC,                   // Push PC to Stack
                         self::STEP_4 => self::REGISTER_SWITCH | self::STORE_REGISTER |
                             self::OUTPUT_ALU | self::ALU_DEC2,
                         self::STEP_5 => self::INT_OUT | self::STORE_ADDRESS,                    // LOAD Interrupt Vector Address to Address Bus
@@ -854,7 +854,7 @@ class ControlWords
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
                         self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS | self::OUTPUT_REGISTER,            // Set Address to value of SP
-                        self::STEP_3 => self::REGISTER_SWITCH | self::STORE_MEMORY | self::OUTPUT_ALU | self::ALU_INC2, // Store PC + 2 to Memory 
+                        self::STEP_3 => self::REGISTER_SWITCH | self::STORE_MEMORY | self::OUTPUT_ALU | self::ALU_INC2, // Store PC + 2 to Memory
                         self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DEC2,                       // Decrement SP
                         self::STEP_5 => self::STORE_ADDRESS | self::OUTPUT_PC,                                          // Set Address to value of PC
                         self::STEP_6 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR                         // JMP by setting PC to value in Memory
