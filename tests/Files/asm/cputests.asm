@@ -54,12 +54,21 @@ start:
 // Push a Register, Pop to a Register
 testPushPop:
 	inc Dx
+	load Cx, #0x2145
 	load Ax, #0xFE87
 	push Ax
+	push Cx
+	pop Bx
+	cmp Cx, Bx
+	jeq testPushPop2
+	load Ix, testPushPop
+	jmp error
+
+testPushPop2:
 	pop Bx
 	cmp Ax, Bx
 	jeq testNops
-	load Ix, testPushPop
+	load Ix, testPushPop2
 	jmp error
 
 // Test NOP
