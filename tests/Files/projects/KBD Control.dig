@@ -16,14 +16,7 @@
   <visualElements>
     <visualElement>
       <elementName>Keyboard</elementName>
-      <elementAttributes>
-        <entry>
-          <string>inverterConfig</string>
-          <inverterConfig>
-            <string>C</string>
-          </inverterConfig>
-        </entry>
-      </elementAttributes>
+      <elementAttributes/>
       <pos x="640" y="220"/>
     </visualElement>
     <visualElement>
@@ -268,7 +261,7 @@
     </wire>
     <wire>
       <p1 x="540" y="220"/>
-      <p2 x="620" y="220"/>
+      <p2 x="640" y="220"/>
     </wire>
     <wire>
       <p1 x="960" y="220"/>
@@ -287,12 +280,12 @@
       <p2 x="960" y="320"/>
     </wire>
     <wire>
-      <p1 x="340" y="260"/>
-      <p2 x="340" y="360"/>
-    </wire>
-    <wire>
       <p1 x="340" y="140"/>
       <p2 x="340" y="180"/>
+    </wire>
+    <wire>
+      <p1 x="340" y="260"/>
+      <p2 x="340" y="360"/>
     </wire>
     <wire>
       <p1 x="740" y="140"/>

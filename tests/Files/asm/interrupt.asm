@@ -31,10 +31,22 @@ init:
 // Program Begins Here
 .code 0x0200
 start:
+    load Ax, #0
+    load Bx, #1
+continue:
+    inc TD
+    load Cx, Ax
+    add Cx, Bx
+    load Ax, Bx
+    load Bx, Cx
+    jc finish
+    jmp continue
+finish:
+    load Ax, Bx
 	jmp start
 
-
 irq0Service:
+	push Ax
 	// Disable GIE
 	lcr Ax
 	and Ax, #0xFFFE
@@ -45,8 +57,8 @@ chkKbd:
 	loadb Al, [rdkbdst]
 	and Ax, #0x01
 	jz skipRead
-	loadb Al, [rdkbd]
-	load Cx, Ax
+	load Ax, [rdkbd]
+	load Ix, Ax
 
 skipRead:
 	inc Dx
@@ -55,6 +67,7 @@ skipRead:
 	lcr Ax
 	or	Ax, #1
 	scr Ax
+	pop Ax
 	// Return
 	rti
 
