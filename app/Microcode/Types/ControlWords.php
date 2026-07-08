@@ -650,6 +650,13 @@ class ControlWords
                         self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_AND | self::STEP_CLEAR,
                     ]
                 ],
+                Encoder::MODE_IMMEDIATE => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_AND | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'or' => [
@@ -660,6 +667,13 @@ class ControlWords
                         self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OR | self::STEP_CLEAR,
                     ]
                 ],
+                Encoder::MODE_IMMEDIATE => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_OR | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'xor' => [
@@ -668,6 +682,13 @@ class ControlWords
                 Encoder::MODE_REGISTER2REGISTER => [
                     'steps' => [
                         self::STEP_2 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_XOR | self::STEP_CLEAR,
+                    ]
+                ],
+                Encoder::MODE_IMMEDIATE => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_XOR | self::STEP_CLEAR,
                     ]
                 ],
             ]
@@ -806,6 +827,26 @@ class ControlWords
                 ],
             ]
         ],
+        'lcr' => [
+            'opcode' => OpCode::LCR,
+            'modes' => [
+                Encoder::MODE_REGISTER2REGISTER => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_REGISTER | self::CTRL_OUT | self::STEP_CLEAR,
+                    ]
+                ],
+            ]
+        ],
+        'scr' => [
+            'opcode' => OpCode::SCR,
+            'modes' => [
+                Encoder::MODE_REGISTER2REGISTER => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_CTRL | self::OUTPUT_REGISTER | self::STEP_CLEAR,
+                    ]
+                ],
+            ]
+        ],
         'int' => [
             'opcode' => OpCode::INT,
             'modes' => [
@@ -813,13 +854,24 @@ class ControlWords
                     'steps' => [
                         self::STEP_0 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,            // Set Address to value of SP
                         self::STEP_1 => self::STORE_MEMORY | self::OUTPUT_ALU_STAT,             // Push FLAGS to Stack
-                        self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS |
-                            self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DEC2,           // Decrement SP
+                        self::STEP_2 => self::STORE_ADDRESS | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DEC2,           // Decrement SP
                         self::STEP_3 => self::STORE_MEMORY | self::OUTPUT_PC,                   // Push PC to Stack
-                        self::STEP_4 => self::REGISTER_SWITCH | self::STORE_REGISTER |
-                            self::OUTPUT_ALU | self::ALU_DEC2,
+                        self::STEP_4 => self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_DEC2,
                         self::STEP_5 => self::INT_OUT | self::STORE_ADDRESS,                    // LOAD Interrupt Vector Address to Address Bus
                         self::STEP_6 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,// JMP by setting PC to value in Memory
+                    ]
+                ],
+            ]
+        ],
+        'rti' => [
+            'opcode' => OpCode::RTI,
+            'modes' => [
+                Encoder::MODE_REGISTER2REGISTER => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INC2,
+                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY,                   // Pop PC from Stack
+                        self::STEP_4 => self::STORE_ADDRESS | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INC2,
+                        self::STEP_5 => self::FLAGS_BUS_IN | self::OUTPUT_MEMORY | self::STEP_CLEAR,             // Pop FLAGS from Stack
                     ]
                 ],
             ]
