@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Interpreter;
+
 enum TokenType: int
 {
     case NUMBER = 0;

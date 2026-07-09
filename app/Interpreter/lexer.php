@@ -1,6 +1,8 @@
 <?php
 
-require_once __DIR__ . '/tokens.php';
+namespace App\Interpreter;
+
+use Exception;
 
 /**
  * Lexer - Produce Tokens from a String Expression

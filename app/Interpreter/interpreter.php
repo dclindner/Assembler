@@ -1,13 +1,27 @@
 <?php
 
-require_once __DIR__ . '/nodes.php';
-require_once __DIR__ . '/values.php';
+namespace App\Interpreter;
 
+use Exception;
+use ReflectionClass;
+
+/**
+ * Interpreter - Given a tree of parsed nodes, evaluate the expression.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class Interpreter {
     public function __construct()
     {
     }
 
+    /**
+     * Visit - A method which is called recursively to evaluate an expression.
+     *
+     * @param Node $node
+     * @return Number
+     */
     public function visit(Node $node): Number
     {
         $method_name = 'visit_' . (new ReflectionClass($node))->getShortName();
@@ -18,6 +32,10 @@ class Interpreter {
 
         throw new Exception("No visit_ method for node");
     }
+
+    //
+    // Node Type Evaluators
+    //
 
     public function visit_NumberNode(NumberNode $node): Number
     {

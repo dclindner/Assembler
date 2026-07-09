@@ -1,8 +1,8 @@
 <?php
 
-require_once __DIR__ . '/lexer.php';
-require_once __DIR__ . '/parser.php';
-require_once __DIR__ . '/interpreter.php';
+namespace App\Interpreter;
+
+use Exception;
 
 while (true) {
     try {

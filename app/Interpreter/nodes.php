@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Interpreter;
+
 class Node
 {
 }

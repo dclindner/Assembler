@@ -1,7 +1,8 @@
 <?php
 
-require_once __DIR__ . '/tokens.php';
-require_once __DIR__ . '/nodes.php';
+namespace App\Interpreter;
+
+use Exception;
 
 class Parser {
     private array $tokens;

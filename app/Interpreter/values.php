@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Interpreter;
+
 class Number {
     public function __construct(public int $value, public NumberType $type = NumberType::INT)
     {
