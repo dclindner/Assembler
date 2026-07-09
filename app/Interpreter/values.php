@@ -1,7 +1,7 @@
 <?php
 
 class Number {
-    public function __construct(public int $value)
+    public function __construct(public int $value, public NumberType $type = NumberType::INT)
     {
     }
 
@@ -9,4 +9,13 @@ class Number {
     {
         return (string)$this->value;
     }
+}
+
+enum NumberType: int
+{
+    case NONE = 1;
+    case INT = 2;
+    case HEX = 3;
+    case BINARY = 4;
+    case OCTAL = 5;
 }

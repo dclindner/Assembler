@@ -23,7 +23,8 @@ class Parser {
         $this->current_token = isset($this->tokens[$this->pos]) ? $this->tokens[$this->pos] : null;
     }
 
-    public function parse() {
+    public function parse(): ?Node
+    {
         if ($this->current_token === null) {
             return null;
         }
@@ -37,7 +38,8 @@ class Parser {
         return $result;
     }
 
-    private function expr() {
+    private function expr(): Node
+    {
         $result = $this->term();
 
         while ($this->current_token !== null && in_array($this->current_token->type, [TokenType::PLUS, TokenType::MINUS], true)) {
@@ -53,7 +55,8 @@ class Parser {
         return $result;
     }
 
-    private function term() {
+    private function term(): Node
+    {
         $result = $this->factor();
 
         while ($this->current_token !== null && in_array($this->current_token->type, [TokenType::MULTIPLY, TokenType::DIVIDE, TokenType::MODULO], true)) {
@@ -72,7 +75,8 @@ class Parser {
         return $result;
     }
 
-    private function factor() {
+    private function factor(): Node
+    {
         $token = $this->current_token;
 
         if ($token->type === TokenType::LPAREN) {

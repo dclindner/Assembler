@@ -8,7 +8,7 @@ class Interpreter {
     {
     }
 
-    public function visit(Node $node)
+    public function visit(Node $node): Number
     {
         $method_name = 'visit_' . (new ReflectionClass($node))->getShortName();
 
@@ -19,12 +19,12 @@ class Interpreter {
         throw new Exception("No visit_ method for node");
     }
 
-    public function visit_NumberNode(NumberNode $node)
+    public function visit_NumberNode(NumberNode $node): Number
     {
         return new Number($node->value);
     }
 
-    public function visit_AddNode(AddNode $node)
+    public function visit_AddNode(AddNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -32,7 +32,7 @@ class Interpreter {
         return new Number($a->value + $b->value);
     }
 
-    public function visit_SubtractNode(SubtractNode $node)
+    public function visit_SubtractNode(SubtractNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -40,7 +40,7 @@ class Interpreter {
         return new Number($a->value - $b->value);
     }
 
-    public function visit_MultiplyNode(MultiplyNode $node)
+    public function visit_MultiplyNode(MultiplyNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -48,7 +48,7 @@ class Interpreter {
         return new Number($a->value * $b->value);
     }
 
-    public function visit_ModuloNode(ModuloNode $node)
+    public function visit_ModuloNode(ModuloNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -56,7 +56,7 @@ class Interpreter {
         return new Number($a->value % $b->value);
     }
 
-    public function visit_DivideNode(DivideNode $node)
+    public function visit_DivideNode(DivideNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -68,12 +68,12 @@ class Interpreter {
         return new Number($a->value / $b->value);
     }
 
-    public function visit_PlusNode(PlusNode $node)
+    public function visit_PlusNode(PlusNode $node): Number
     {
         return $this->visit($node->node);
     }
 
-    public function visit_MinusNode(MinusNode $node)
+    public function visit_MinusNode(MinusNode $node): Number
     {
         $v = $this->visit($node->node);
 

@@ -2,13 +2,23 @@
 
 require_once __DIR__ . '/tokens.php';
 
+/**
+ * Lexer - Produce Tokens from a String Expression
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class Lexer
 {
     private int $pos;
     private ?string $current_char;
 
     const WHITESPACE = " \n\t";
-    const DIGITS = "0123456789";
+    const INTDIGITS = "0123456789";
+    const OCTALDIGITS = "01234567";
+    const HEXDIGITS = "0123456789ABCDEFabcdef";
+    const BINARYDIGITS = "01";
+    const NUMFORMAT = "xbo";
 
     public function __construct(private string $text)
     {
@@ -16,9 +26,10 @@ class Lexer
         $this->current_char = ($this->text === "") ? null : $this->text[0];
     }
 
-    private function advance()
+    private function advance(): void
     {
         $this->pos += 1;
+
         if ($this->pos >= strlen($this->text)) {
             $this->current_char = null;
         } else {
@@ -26,14 +37,14 @@ class Lexer
         }
     }
 
-    public function generate_tokens()
+    public function generate_tokens(): array
     {
         $tokens = [];
 
         while ($this->current_char !== null) {
             if (strpos(self::WHITESPACE, $this->current_char) !== false) {
                 $this->advance();
-            } elseif (strpos(self::DIGITS, $this->current_char) !== false) {
+            } elseif (strpos(self::INTDIGITS, $this->current_char) !== false) {
                 $tokens[] = $this->generate_number();
             } elseif ($this->current_char === '+') {
                 $this->advance();
@@ -64,16 +75,65 @@ class Lexer
         return $tokens;
     }
 
-    private function generate_number()
+    /**
+     * Generate Number: Generate a valid number from a given string.
+     *
+     * @return Token
+     */
+    private function generate_number(): Token
     {
+        $numberFormat = NumberType::INT;
         $number_str = $this->current_char;
-        $this->advance();
 
-        while ($this->current_char !== null && strpos(self::DIGITS, $this->current_char) !== false) {
-            $number_str .= $this->current_char;
+        if ($this->current_char === '0') {
+            $this->advance();
+
+            if ($this->current_char !== null && strpos(self::NUMFORMAT, $this->current_char) !== false) {
+                // Number Format Present
+                if ($this->current_char === 'x') {
+                    $numberFormat = NumberType::HEX;
+                } elseif ($this->current_char === 'o') {
+                    $numberFormat = NumberType::OCTAL;
+                } elseif ($this->current_char === 'b') {
+                    $numberFormat = NumberType::BINARY;
+                }
+
+                $this->advance();
+            }
+        } else {
             $this->advance();
         }
+        
 
-        return new Token(TokenType::NUMBER, intval($number_str));
+        if ($numberFormat === NumberType::INT) {
+            while ($this->current_char !== null && strpos(self::INTDIGITS, $this->current_char) !== false) {
+                $number_str .= $this->current_char;
+                $this->advance();
+            }
+            return new Token(TokenType::NUMBER, intval($number_str));
+
+        } elseif ($numberFormat === NumberType::HEX) {
+            while ($this->current_char !== null && strpos(self::HEXDIGITS, $this->current_char) !== false) {
+                $number_str .= $this->current_char;
+                $this->advance();
+            }
+            return new Token(TokenType::NUMBER, hexdec($number_str));
+
+        } elseif ($numberFormat === NumberType::BINARY) {
+            while ($this->current_char !== null && strpos(self::BINARYDIGITS, $this->current_char) !== false) {
+                $number_str .= $this->current_char;
+                $this->advance();
+            }
+            return new Token(TokenType::NUMBER, bindec($number_str));
+
+        } elseif ($numberFormat === NumberType::OCTAL) {
+            while ($this->current_char !== null && strpos(self::OCTALDIGITS, $this->current_char) !== false) {
+                $number_str .= $this->current_char;
+                $this->advance();
+            }
+            return new Token(TokenType::NUMBER, octdec($number_str));
+        }
+
+        throw new Exception("Invalid Character for Number '" . $this->current_char . "'");
     }
 }
