@@ -845,6 +845,13 @@ class ControlWords
                         self::STEP_2 => self::STORE_CTRL | self::OUTPUT_REGISTER | self::STEP_CLEAR,
                     ]
                 ],
+                Encoder::MODE_IMMEDIATE => [
+                    'steps' => [
+                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
+                        self::STEP_3 => self::STORE_TDR | self::OUTPUT_MEMORY | self::PC_COUNT,
+                        self::STEP_4 => self::REGISTER_SWITCH | self::STORE_CTRL | self::OUTPUT_REGISTER | self::STEP_CLEAR,
+                    ]
+                ],
             ]
         ],
         'int' => [

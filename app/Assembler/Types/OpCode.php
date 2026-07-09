@@ -478,9 +478,10 @@ class OpCode
             ],
             'scr' => [
                 'code' => self::SCR,
-                'modes' => [AddressMode::Register],
+                'modes' => [AddressMode::Register, AddressMode::Immediate],
                 'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Register],
+                'sreg' => [OperandType::Register, OperandType::Immediate],
+                'scode' => 13,
                 'requiredOperands' => 1,
                 'handler' => 'handleGenericWordInstruction'
             ],
