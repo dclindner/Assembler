@@ -70,11 +70,11 @@ class Parser {
         $mode = NumberType::INT;
         $printTree = false;
 
-        if ($this->current_token === null) {
-            return [null, null];
-        }
+        // if ($this->current_token === null) {
+        //     return [null, null];
+        // }
 
-        while (in_array($this->current_token->type, [TokenType::HEXNUMBER, TokenType::BINARYNUMBER, TokenType::OCTALNUMBER, TokenType::PRINTTREE])) {
+        while ($this->current_token !== null && in_array($this->current_token->type, [TokenType::HEXNUMBER, TokenType::BINARYNUMBER, TokenType::OCTALNUMBER, TokenType::PRINTTREE])) {
             if ($this->current_token->type === TokenType::HEXNUMBER) {
                 $mode = NumberType::HEX;
             } elseif ($this->current_token->type === TokenType::BINARYNUMBER) {
@@ -86,6 +86,10 @@ class Parser {
             }
 
             $this->advance();
+        }
+
+        if ($this->current_token === null) {
+            return [null, null];
         }
 
         $result = $this->expression();

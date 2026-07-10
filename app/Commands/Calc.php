@@ -56,21 +56,19 @@ class Calc extends Command
                 $parser = new Parser($tokens);
                 [$mode, $tree] = $parser->parse();
 
-                if ($tree === null) continue;
+                if ($tree === null || $mode === null) continue;
 
                 $interpreter = new Interpreter();
                 $value = $interpreter->visit($tree);
 
-                dump ($mode);
-                
                 if ($mode === NumberType::INT) {
                     echo $value->__toString() . PHP_EOL;
                 } elseif ($mode === NumberType::BINARY) {
-                    echo '0b' . \decbin($value->value) . PHP_EOL;
+                    echo sprintf('0b%08b', $value->value) . PHP_EOL;
                 } elseif ($mode === NumberType::HEX) {
-                    echo '0x' . \dechex($value->value) . PHP_EOL;
+                    echo sprintf('0x%04x', $value->value) . PHP_EOL;
                 } elseif ($mode === NumberType::OCTAL) {
-                    echo '0o' . \decoct($value->value) . PHP_EOL;
+                    echo sprintf('0o%03o', $value->value) . PHP_EOL;
                 }
             } catch (Exception $e) {
                 echo $e->getMessage() . PHP_EOL;
