@@ -2,24 +2,31 @@
 
 namespace App\Interpreter;
 
+use App\Interpreter\Engine\Interpreter;
+use App\Interpreter\Engine\Lexer;
+use App\Interpreter\Engine\Parser;
 use Exception;
 
 while (true) {
     try {
         if (function_exists('readline')) {
-            $text = readline('calc > ');
-            if ($text === false) break;
+            $expression = readline('calc> ');
+
+            if ($expression === false) break;
+
         } else {
             echo 'calc > ';
-            $text = rtrim(fgets(STDIN), "\r\n");
-            if ($text === false) break;
+            $expression = rtrim(fgets(STDIN), "\r\n");
+
+            if ($expression === false) break;
+
         }
 
-        if ($text === null || $text === '') {
+        if ($expression === null || $expression === '') {
             continue;
         }
 
-        $lexer = new Lexer($text);
+        $lexer = new Lexer($expression);
         $tokens = $lexer->generate_tokens();
 
         $parser = new Parser($tokens);
@@ -27,9 +34,8 @@ while (true) {
 
         if ($tree === null) continue;
 
-        // var_dump($tree);
-
         $interpreter = new Interpreter();
+        $interpreter->printTree($tree);
         $value = $interpreter->visit($tree);
 
         echo $value->__toString() . PHP_EOL;

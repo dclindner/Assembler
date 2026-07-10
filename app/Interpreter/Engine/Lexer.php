@@ -1,7 +1,10 @@
 <?php
 
-namespace App\Interpreter;
+namespace App\Interpreter\Engine;
 
+use App\Interpreter\Types\NumberType;
+use App\Interpreter\Types\Token;
+use App\Interpreter\Types\TokenType;
 use Exception;
 
 /**
@@ -21,24 +24,31 @@ class Lexer
     const HEXDIGITS = "0123456789ABCDEFabcdef";
     const BINARYDIGITS = "01";
     const NUMFORMAT = "xbo";
+    const MODES = "DXBO";
 
-    public function __construct(private string $text)
+    public function __construct(private string $expression)
     {
         $this->pos = 0;
-        $this->current_char = ($this->text === "") ? null : $this->text[0];
+        $this->current_char = ($this->expression === "") ? null : $this->expression[0];
     }
 
     private function advance(): void
     {
         $this->pos += 1;
 
-        if ($this->pos >= strlen($this->text)) {
+        if ($this->pos >= strlen($this->expression)) {
             $this->current_char = null;
         } else {
-            $this->current_char = $this->text[$this->pos];
+            $this->current_char = $this->expression[$this->pos];
         }
     }
 
+    /**
+     * Generate Tokens - Constructs an array of tokens representing the expression
+     * from the given expression string.
+     *
+     * @return array
+     */
     public function generate_tokens(): array
     {
         $tokens = [];
@@ -46,6 +56,20 @@ class Lexer
         while ($this->current_char !== null) {
             if (strpos(self::WHITESPACE, $this->current_char) !== false) {
                 $this->advance();
+            } elseif (strpos(self::MODES, $this->current_char) !== false) {
+                if ($this->current_char === 'D') {
+                    $this->advance();
+                    $tokens[] = new Token(TokenType::PRINTTREE);
+                } elseif ($this->current_char === 'X') {
+                    $this->advance();
+                    $tokens[] = new Token(TokenType::HEXNUMBER);
+                } elseif ($this->current_char === 'B') {
+                    $this->advance();
+                    $tokens[] = new Token(TokenType::BINARYNUMBER);
+                } elseif ($this->current_char === 'O') {
+                    $this->advance();
+                    $tokens[] = new Token(TokenType::OCTALNUMBER);
+                }             
             } elseif (strpos(self::INTDIGITS, $this->current_char) !== false) {
                 $tokens[] = $this->generate_number();
             } elseif ($this->current_char === '+') {

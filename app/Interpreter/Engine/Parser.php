@@ -1,10 +1,51 @@
 <?php
 
-namespace App\Interpreter;
+namespace App\Interpreter\Engine;
 
+use App\Interpreter\Types\AddNode;
+use App\Interpreter\Types\DivideNode;
+use App\Interpreter\Types\MinusNode;
+use App\Interpreter\Types\ModuloNode;
+use App\Interpreter\Types\MultiplyNode;
+use App\Interpreter\Types\Node;
+use App\Interpreter\Types\NumberNode;
+use App\Interpreter\Types\NumberType;
+use App\Interpreter\Types\PlusNode;
+use App\Interpreter\Types\SubtractNode;
+use App\Interpreter\Types\Token;
+use App\Interpreter\Types\TokenType;
 use Exception;
 
+/**
+ * Parser - Constructs Recursive Descent Tree
+ * 
+ * <expression>
+ *      <number>*</number>
+ *      <term>
+ *          <factor>
+ *              <number>*</number>
+ *          </factor>
+ *          <expression>
+ *              <term>
+ *                  <factor>
+ *                      <number>*</number>
+ *                      <number>*</number>
+ *                  </factor>
+ *              </term>
+ *              <term>
+ *                  <number>*</number>
+ *                  <number>*</number>
+ *              </term>
+ *          </expression
+ *      </term>
+ *      <expression
+ * </expression>
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class Parser {
+    /** @var array<int,Token> */
     private array $tokens;
     private int $pos;
     private ?Token $current_token;
@@ -24,22 +65,43 @@ class Parser {
         $this->current_token = isset($this->tokens[$this->pos]) ? $this->tokens[$this->pos] : null;
     }
 
-    public function parse(): ?Node
+    public function parse(): array
     {
+        $mode = NumberType::INT;
+        $printTree = false;
+
         if ($this->current_token === null) {
-            return null;
+            return [null, null];
         }
 
-        $result = $this->expr();
+        while (in_array($this->current_token->type, [TokenType::HEXNUMBER, TokenType::BINARYNUMBER, TokenType::OCTALNUMBER, TokenType::PRINTTREE])) {
+            if ($this->current_token->type === TokenType::HEXNUMBER) {
+                $mode = NumberType::HEX;
+            } elseif ($this->current_token->type === TokenType::BINARYNUMBER) {
+                $mode = NumberType::BINARY;
+            } elseif ($this->current_token->type === TokenType::OCTALNUMBER) {
+                $mode = NumberType::OCTAL;
+            } elseif ($this->current_token->type === TokenType::PRINTTREE) {
+                $printTree = true;
+            }
+
+            $this->advance();
+        }
+
+        $result = $this->expression();
 
         if ($this->current_token !== null) {
             $this->raise_error();
         }
 
-        return $result;
+        if ($printTree) {
+            dump($result);
+        }
+
+        return [$mode, $result];
     }
 
-    private function expr(): Node
+    private function expression(): Node
     {
         $result = $this->term();
 
@@ -82,7 +144,7 @@ class Parser {
 
         if ($token->type === TokenType::LPAREN) {
             $this->advance();
-            $result = $this->expr();
+            $result = $this->expression();
 
             if ($this->current_token === null || $this->current_token->type !== TokenType::RPAREN) {
                 $this->raise_error();
@@ -90,12 +152,15 @@ class Parser {
 
             $this->advance();
             return $result;
+
         } elseif ($token->type === TokenType::NUMBER) {
             $this->advance();
             return new NumberNode($token->value);
+
         } elseif ($token->type === TokenType::PLUS) {
             $this->advance();
             return new PlusNode($this->factor());
+
         } elseif ($token->type === TokenType::MINUS) {
             $this->advance();
             return new MinusNode($this->factor());

@@ -1,7 +1,17 @@
 <?php
 
-namespace App\Interpreter;
+namespace App\Interpreter\Engine;
 
+use App\Interpreter\Types\MultiplyNode;
+use App\Interpreter\Types\Node;
+use App\Interpreter\Types\AddNode;
+use App\Interpreter\Types\DivideNode;
+use App\Interpreter\Types\MinusNode;
+use App\Interpreter\Types\ModuloNode;
+use App\Interpreter\Types\Number;
+use App\Interpreter\Types\NumberNode;
+use App\Interpreter\Types\PlusNode;
+use App\Interpreter\Types\SubtractNode;
 use Exception;
 use ReflectionClass;
 
@@ -79,7 +89,7 @@ class Interpreter {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
 
-        if ($b->value == 0) {
+        if ($b->value === 0) {
             throw new Exception("Runtime math error");
         }
 
