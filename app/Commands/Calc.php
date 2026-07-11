@@ -40,35 +40,42 @@ class Calc extends Command
     {
         while (true) {
             try {
-                $expression = readline('calc> ');
+                $stringToProcess = readline('calc> ');
 
-                if ($expression === false) break;
+                if ($stringToProcess === false) break;
 
-                if ($expression === 'q') break;
+                if ($stringToProcess === 'q') break;
 
-                if ($expression === null || $expression === '') {
+                if ($stringToProcess === null || $stringToProcess === '') {
                     continue;
                 }
 
-                $lexer = new Lexer($expression);
+                $lexer = new Lexer($stringToProcess);
                 $tokens = $lexer->generate_tokens();
 
                 $parser = new Parser($tokens);
-                [$mode, $tree] = $parser->parse();
+                $expression = $parser->parse();
 
-                if ($tree === null || $mode === null) continue;
+                if ($expression->node === null) continue;
 
-                $interpreter = new Interpreter();
-                $value = $interpreter->visit($tree);
+                $interpreter = new Interpreter($expression);
+                $value = $interpreter->interpret();
 
-                if ($mode === NumberType::INT) {
-                    echo $value->__toString() . PHP_EOL;
-                } elseif ($mode === NumberType::BINARY) {
-                    echo sprintf('0b%08b', $value->value) . PHP_EOL;
-                } elseif ($mode === NumberType::HEX) {
-                    echo sprintf('0x%04x', $value->value) . PHP_EOL;
-                } elseif ($mode === NumberType::OCTAL) {
-                    echo sprintf('0o%03o', $value->value) . PHP_EOL;
+                switch($expression->mode) {
+                    case NumberType::INT:
+                        echo $value->__toString() . PHP_EOL;
+                        break;
+                    case NumberType::HEX:
+                        echo sprintf('0x%04x', $value->value) . PHP_EOL;
+                        break;
+                    case NumberType::OCTAL:
+                        echo sprintf('0o%03o', $value->value) . PHP_EOL;
+                        break;
+                    case NumberType::BINARY:
+                        echo sprintf('0b%08b', $value->value) . PHP_EOL;
+                        break;
+                    default:
+                        echo $value->__toString() . PHP_EOL;
                 }
             } catch (Exception $e) {
                 echo $e->getMessage() . PHP_EOL;

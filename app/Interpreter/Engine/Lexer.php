@@ -18,18 +18,48 @@ class Lexer
     private int $pos;
     private ?string $current_char;
 
+    /** @var array<int,Token> */
+    private array $tokens;
+
     const WHITESPACE = " \n\t";
     const INTDIGITS = "0123456789";
     const OCTALDIGITS = "01234567";
     const HEXDIGITS = "0123456789ABCDEFabcdef";
     const BINARYDIGITS = "01";
     const NUMFORMAT = "xbo";
-    const MODES = "DXBO";
+    const MODES = "TEXBOI";
+
+    private const MODE_MAP = [
+        'T' => TokenType::PRINTTREE,
+        'E' => TokenType::EXPRESSION,
+        'X' => TokenType::HEXNUMBER,
+        'B' => TokenType::BINARYNUMBER,
+        'O' => TokenType::OCTALNUMBER,
+        'I' => TokenType::INTEGERNUMBER,
+    ];
+
+    private const OPERATOR_MAP = [
+        '+' => TokenType::PLUS,
+        '-' => TokenType::MINUS,
+        '*' => TokenType::MULTIPLY,
+        '%' => TokenType::MODULO,
+        '/' => TokenType::DIVIDE,
+        '(' => TokenType::LPAREN,
+        ')' => TokenType::RPAREN,
+        '^' => TokenType::EXPONENT,
+    ];
+
+    private const FORMAT_MAP = [
+        'x' => NumberType::HEX, 
+        'b' => NumberType::BINARY, 
+        'o' => NumberType::OCTAL,
+    ];
 
     public function __construct(private string $expression)
     {
         $this->pos = 0;
         $this->current_char = ($this->expression === "") ? null : $this->expression[0];
+        $this->tokens = [];
     }
 
     private function advance(): void
@@ -47,58 +77,28 @@ class Lexer
      * Generate Tokens - Constructs an array of tokens representing the expression
      * from the given expression string.
      *
-     * @return array
+     * @return array<int,Token>
      */
     public function generate_tokens(): array
     {
-        $tokens = [];
-
         while ($this->current_char !== null) {
-            if (strpos(self::WHITESPACE, $this->current_char) !== false) {
-                $this->advance();
-            } elseif (strpos(self::MODES, $this->current_char) !== false) {
-                if ($this->current_char === 'D') {
-                    $this->advance();
-                    $tokens[] = new Token(TokenType::PRINTTREE);
-                } elseif ($this->current_char === 'X') {
-                    $this->advance();
-                    $tokens[] = new Token(TokenType::HEXNUMBER);
-                } elseif ($this->current_char === 'B') {
-                    $this->advance();
-                    $tokens[] = new Token(TokenType::BINARYNUMBER);
-                } elseif ($this->current_char === 'O') {
-                    $this->advance();
-                    $tokens[] = new Token(TokenType::OCTALNUMBER);
-                }             
-            } elseif (strpos(self::INTDIGITS, $this->current_char) !== false) {
-                $tokens[] = $this->generate_number();
-            } elseif ($this->current_char === '+') {
-                $this->advance();
-                $tokens[] = new Token(TokenType::PLUS);
-            } elseif ($this->current_char === '-') {
-                $this->advance();
-                $tokens[] = new Token(TokenType::MINUS);
-            } elseif ($this->current_char === '*') {
-                $this->advance();
-                $tokens[] = new Token(TokenType::MULTIPLY);
-            } elseif ($this->current_char === '%') {
-                $this->advance();
-                $tokens[] = new Token(TokenType::MODULO);
-            } elseif ($this->current_char === '/') {
-                $this->advance();
-                $tokens[] = new Token(TokenType::DIVIDE);
-            } elseif ($this->current_char === '(') {
-                $this->advance();
-                $tokens[] = new Token(TokenType::LPAREN);
-            } elseif ($this->current_char === ')') {
-                $this->advance();
-                $tokens[] = new Token(TokenType::RPAREN);
-            } else {
-                throw new Exception("Illegal character '" . $this->current_char . "'");
-            }
+            $current_char = $this->current_char;
+
+            match (true) {
+                strpos(self::WHITESPACE, $current_char) !== false => $this->advance(),
+                strpos(self::INTDIGITS, $current_char) !== false => $this->tokens[] = $this->generate_number(),
+                
+                array_key_exists($current_char, self::MODE_MAP) => 
+                    ($this->advance() ?? $this->tokens[] = new Token(self::MODE_MAP[$current_char])),
+                    
+                array_key_exists($current_char, self::OPERATOR_MAP) => 
+                    ($this->advance() ?? $this->tokens[] = new Token(self::OPERATOR_MAP[$current_char])),
+
+                default => throw new Exception("Illegal character '" . $current_char . "'"),
+            };
         }
 
-        return $tokens;
+        return $this->tokens;
     }
 
     /**
@@ -110,56 +110,28 @@ class Lexer
     {
         $numberFormat = NumberType::INT;
         $number_str = $this->current_char;
+        $this->advance();
 
-        if ($this->current_char === '0') {
-            $this->advance();
-
-            if ($this->current_char !== null && strpos(self::NUMFORMAT, $this->current_char) !== false) {
-                // Number Format Present
-                if ($this->current_char === 'x') {
-                    $numberFormat = NumberType::HEX;
-                } elseif ($this->current_char === 'o') {
-                    $numberFormat = NumberType::OCTAL;
-                } elseif ($this->current_char === 'b') {
-                    $numberFormat = NumberType::BINARY;
-                }
-
+        if ($number_str === '0' && $this->current_char !== null) {
+            if (isset(self::FORMAT_MAP[$this->current_char])) {
+                $numberFormat = self::FORMAT_MAP[$this->current_char];
                 $this->advance();
             }
-        } else {
-            $this->advance();
-        }
-        
-
-        if ($numberFormat === NumberType::INT) {
-            while ($this->current_char !== null && strpos(self::INTDIGITS, $this->current_char) !== false) {
-                $number_str .= $this->current_char;
-                $this->advance();
-            }
-            return new Token(TokenType::NUMBER, intval($number_str));
-
-        } elseif ($numberFormat === NumberType::HEX) {
-            while ($this->current_char !== null && strpos(self::HEXDIGITS, $this->current_char) !== false) {
-                $number_str .= $this->current_char;
-                $this->advance();
-            }
-            return new Token(TokenType::NUMBER, hexdec($number_str));
-
-        } elseif ($numberFormat === NumberType::BINARY) {
-            while ($this->current_char !== null && strpos(self::BINARYDIGITS, $this->current_char) !== false) {
-                $number_str .= $this->current_char;
-                $this->advance();
-            }
-            return new Token(TokenType::NUMBER, bindec($number_str));
-
-        } elseif ($numberFormat === NumberType::OCTAL) {
-            while ($this->current_char !== null && strpos(self::OCTALDIGITS, $this->current_char) !== false) {
-                $number_str .= $this->current_char;
-                $this->advance();
-            }
-            return new Token(TokenType::NUMBER, octdec($number_str));
         }
 
-        throw new Exception("Invalid Character for Number '" . $this->current_char . "'");
+        [$digitsConstant, $conversionFunc] = match ($numberFormat) {
+            NumberType::INT    => [self::INTDIGITS, 'intval'],
+            NumberType::HEX    => [self::HEXDIGITS, 'hexdec'],
+            NumberType::BINARY => [self::BINARYDIGITS, 'bindec'],
+            NumberType::OCTAL  => [self::OCTALDIGITS, 'octdec'],
+            default            => throw new Exception("Invalid Number Type Format"),
+        };
+
+        while ($this->current_char !== null && strpos($digitsConstant, $this->current_char) !== false) {
+            $number_str .= $this->current_char;
+            $this->advance();
+        }
+
+        return new Token(TokenType::NUMBER, $conversionFunc($number_str));
     }
 }

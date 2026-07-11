@@ -2,11 +2,11 @@
 
 namespace App\Interpreter\Types;
 
-enum NumberType: int
+enum NumberType
 {
-    case NONE = 1;
-    case INT = 2;
-    case HEX = 3;
-    case BINARY = 4;
-    case OCTAL = 5;
+    case NONE;
+    case INT;
+    case HEX;
+    case BINARY;
+    case OCTAL;
 }

@@ -6,6 +6,8 @@ use App\Interpreter\Types\MultiplyNode;
 use App\Interpreter\Types\Node;
 use App\Interpreter\Types\AddNode;
 use App\Interpreter\Types\DivideNode;
+use App\Interpreter\Types\ExponentNode;
+use App\Interpreter\Types\Expression;
 use App\Interpreter\Types\MinusNode;
 use App\Interpreter\Types\ModuloNode;
 use App\Interpreter\Types\Number;
@@ -22,8 +24,14 @@ use ReflectionClass;
  * @copyright 2026 All Rights Reserved.>
  */
 class Interpreter {
-    public function __construct()
+
+    public function __construct(private Expression $expression)
     {
+    }
+
+    public function interpret(): Number
+    {
+        return $this->visit($this->expression->node);
     }
 
     /**
@@ -32,7 +40,7 @@ class Interpreter {
      * @param Node $node
      * @return Number
      */
-    public function visit(Node $node): Number
+    private function visit(Node $node): Number
     {
         $method_name = 'visit_' . (new ReflectionClass($node))->getShortName();
 
@@ -47,12 +55,12 @@ class Interpreter {
     // Node Type Evaluators
     //
 
-    public function visit_NumberNode(NumberNode $node): Number
+    private function visit_NumberNode(NumberNode $node): Number
     {
         return new Number($node->value);
     }
 
-    public function visit_AddNode(AddNode $node): Number
+    private function visit_AddNode(AddNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -60,7 +68,7 @@ class Interpreter {
         return new Number($a->value + $b->value);
     }
 
-    public function visit_SubtractNode(SubtractNode $node): Number
+    private function visit_SubtractNode(SubtractNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -68,7 +76,7 @@ class Interpreter {
         return new Number($a->value - $b->value);
     }
 
-    public function visit_MultiplyNode(MultiplyNode $node): Number
+    private function visit_MultiplyNode(MultiplyNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -76,7 +84,7 @@ class Interpreter {
         return new Number($a->value * $b->value);
     }
 
-    public function visit_ModuloNode(ModuloNode $node): Number
+    private function visit_ModuloNode(ModuloNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -84,7 +92,15 @@ class Interpreter {
         return new Number($a->value % $b->value);
     }
 
-    public function visit_DivideNode(DivideNode $node): Number
+    private function visit_ExponentNode(ExponentNode $node): Number
+    {
+        $a = $this->visit($node->node_a);
+        $b = $this->visit($node->node_b);
+
+        return new Number($a->value ** $b->value);
+    }
+
+    private function visit_DivideNode(DivideNode $node): Number
     {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
@@ -96,12 +112,12 @@ class Interpreter {
         return new Number($a->value / $b->value);
     }
 
-    public function visit_PlusNode(PlusNode $node): Number
+    private function visit_PlusNode(PlusNode $node): Number
     {
         return $this->visit($node->node);
     }
 
-    public function visit_MinusNode(MinusNode $node): Number
+    private function visit_MinusNode(MinusNode $node): Number
     {
         $v = $this->visit($node->node);
 
