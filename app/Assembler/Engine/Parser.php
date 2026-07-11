@@ -318,17 +318,6 @@ class Parser implements ParserCommands
         return $label;
     }
 
-    /**
-     * Makes a new label for Included File References
-     *
-     * @param string $label
-     * @return string
-     */
-    private function makeIncludedLabelValue(string $label): string 
-    {
-        return sprintf("I%02d_%s", $this->include_nest[0], $label);
-    }
-
     private function tokenizeString(string $candidate, bool $filterComma = true): array
     {
         $pattern = $filterComma ? '/"([^"]*)"|([^\s,]+)/' : '/"([^"]*)"|([^\s]+)/';
