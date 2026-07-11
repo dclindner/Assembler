@@ -9,7 +9,7 @@ use App\Assembler\Types\LabelType;
  * LabelHandler
  * 
  * Labels are managed as follows:
- * - All labels are considered local to the file they are defined in, and are stored in a multi-dimensional array with the following structure:
+ * - All labels except Global Labels are considered local to the file they are defined in, and are stored in a multi-dimensional array with the following structure:
  * 
  *   [LabelType] => 
  *       [includeId] =>
