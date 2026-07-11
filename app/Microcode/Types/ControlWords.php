@@ -5,16 +5,14 @@ namespace App\Microcode\Types;
 use App\Assembler\Engine\Encoder;
 use App\Assembler\Types\OpCode;
 
+/**
+ * Control Words - This represent the microcode for the processor.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.>
+ */
 class ControlWords
 {
-    // JMP Decisions - Uses the Mode bits of Instruction.
-    public const NO_JUMP = 0b00;        // No Jump - Condition not met.
-    public const JUMP = 0b01;           // Jump - Condition Met
-
-    // The negative condition of a JMP (i.e. JEQ and its negative analogue JNE)
-    public const NO_NOT_JUMP = 0b10;    // No Jump
-    public const NOT_JUMP = 0b11;       // Jump
-
     // STEP STAGES
     public const STEP_FIELD = 0b111;
     public const STEP_0     = 0b000;
@@ -39,7 +37,7 @@ class ControlWords
     public const ALU_OPCODE_0           = 0b00000000000000000000001000000000;
     public const ALU_SIGNED             = 0b00000000000000000000010000000000;   // NOT Implemented
     public const PC_COUNT               = 0b00000000000000000000100000000000;
-    public const NOT_USED               = 0b00000000000000000001000000000000;   // Have not used.
+    public const NOT_USED               = 0b00000000000000000001000000000000;   // NOT USED
     public const STEP_CLEAR             = 0b00000000000000000010000000000000;
     public const STORE_PC               = 0b00000000000000000100000000000000;
     public const STORE_INSTRUCTION      = 0b00000000000000001000000000000000;
@@ -58,6 +56,7 @@ class ControlWords
     public const USE_TD                 = 0b00010000000000000000000000000000;
     public const ALU_OPCODE_4           = 0b00100000000000000000000000000000;
     public const STORE_CTRL             = 0b01000000000000000000000000000000;
+    public const NOT_USED3              = 0b10000000000000000000000000000000;   // NOT USED
 
 
     // ALU OpCodes
@@ -96,207 +95,36 @@ class ControlWords
                 ],
             ],
         ],
-        'jmp' => [
-            'opcode' => OpCode::JMP,
+        /**
+         * GLobal JMP Control Words
+         *  - All JMP instructions are mapped in hardware to these two control blocks.
+         *  - When the JMP Control determines that a JMP is required, the opcode is shifted to GJMP.
+         *  - When no JMP is required, the opcode is shifted to GNOJMP.
+         */
+        'gnojmp' => [
+            'opcode' => OpCode::GNOJMP,
             'modes' => [
-                self::JUMP => [
+                Encoder::MODE_IMMEDIATE => [
                     'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR
-
+                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
                     ]
                 ],
             ]
         ],
-        'jeq' => [
-            'opcode' => OpCode::JEQ,
+        'gjmp' => [
+            'opcode' => OpCode::GJMP,
             'modes' => [
-                self::NO_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::JUMP => [
+                Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
                     ]
                 ],
-                self::NO_NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ]
             ]
         ],
-        'jlt' => [
-            'opcode' => OpCode::JLT,
-            'modes' => [
-                self::NO_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NO_NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ]
-            ]
-        ],
-        'jgt' => [
-            'opcode' => OpCode::JGT,
-            'modes' => [
-                self::NO_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NO_NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ]
-            ]
-        ],
-        'jneg' => [
-            'opcode' => OpCode::JNEG,
-            'modes' => [
-                self::NO_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NO_NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ]
-            ]
-        ],
-        'jovf' => [
-            'opcode' => OpCode::JOVF,
-            'modes' => [
-                self::NO_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NO_NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ]
-            ]
-        ],
-        'jc' => [
-            'opcode' => OpCode::JC,
-            'modes' => [
-                self::NO_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NO_NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ]
-            ]
-        ],
-        'jz' => [
-            'opcode' => OpCode::JZ,
-            'modes' => [
-                self::NO_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NO_NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::PC_COUNT | self::STEP_CLEAR,
-                    ]
-                ],
-                self::NOT_JUMP => [
-                    'steps' => [
-                        self::STEP_2 => self::STORE_ADDRESS | self::OUTPUT_PC,
-                        self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
-                    ]
-                ]
-            ]
-        ],
+        /**
+         * END JMP Control Block
+         */
         'load' => [
             'opcode' => OpCode::LOAD,
             'modes' => [
@@ -910,7 +738,7 @@ class ControlWords
         'jsr' => [
             'opcode' => OpCode::JSR,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMMEDIATE => [
                     'steps' => [
                         self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS | self::OUTPUT_REGISTER,            // Set Address to value of SP
                         self::STEP_3 => self::REGISTER_SWITCH | self::STORE_MEMORY | self::OUTPUT_ALU | self::ALU_INC2, // Store PC + 2 to Memory

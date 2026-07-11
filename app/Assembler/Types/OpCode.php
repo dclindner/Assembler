@@ -36,11 +36,6 @@ class OpCode
     const OPCODE_SIZE_ONE = 2;
     const OPCODE_SIZE_TWO = 4;
 
-    // NOTE: The Instruction encodes the mode of the NO_JUMP / NO_NOT_JUMP condition, as defined in ControlWords.
-    private const NO_JUMP = 0b00;
-    private const NO_NOT_JUMP = 0b10;
-
-
     public function __construct(string $mnemonic)
     {
         // The mnemonic is the human-readable name of the instruction, e.g., "load", "add", etc.
@@ -99,6 +94,7 @@ class OpCode
                 'code' => self::JNE,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -115,6 +111,7 @@ class OpCode
                 'code' => self::JGE,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -131,6 +128,7 @@ class OpCode
                 'code' => self::JLE,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -147,6 +145,7 @@ class OpCode
                 'code' => self::JPOS,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -163,6 +162,7 @@ class OpCode
                 'code' => self::JNO,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -179,6 +179,7 @@ class OpCode
                 'code' => self::JNC,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -195,6 +196,7 @@ class OpCode
                 'code' => self::JNB,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -211,6 +213,7 @@ class OpCode
                 'code' => self::JNZ,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::NotApplicable],
+                'dcode' => 1,
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,
                 'handler' => 'handleJmp'
@@ -588,21 +591,23 @@ class OpCode
     public const FETCH = 0x00;
     public const JMP   = 0x00;
     public const JEQ   = 0x01;
-    public const JNE   = 0x01 | (self::NO_NOT_JUMP << 6);
+    public const GJMP  = 0x01;
+    public const GNOJMP= 0x02;
+    public const JNE   = 0x01;
     public const JLT   = 0x02;
-    public const JGE   = 0x02 | (self::NO_NOT_JUMP << 6);
+    public const JGE   = 0x02;
     public const JGT   = 0x03;
-    public const JLE   = 0x03 | (self::NO_NOT_JUMP << 6);
+    public const JLE   = 0x03;
     public const JNEG  = 0x04;
-    public const JPOS  = 0x04 | (self::NO_NOT_JUMP << 6);
+    public const JPOS  = 0x04;
     public const JOVF  = 0x05;
-    public const JNO   = 0x05 | (self::NO_NOT_JUMP << 6);
+    public const JNO   = 0x05;
     public const JC    = 0x06;
-    public const JNC   = 0x06 | (self::NO_NOT_JUMP << 6);
+    public const JNC   = 0x06;
     public const JB    = 0x06;
-    public const JNB   = 0x06 | (self::NO_NOT_JUMP << 6);
+    public const JNB   = 0x06;
     public const JZ    = 0x07;
-    public const JNZ   = 0x07 | (self::NO_NOT_JUMP << 6);
+    public const JNZ   = 0x07;
 
     // LOAD/STORE Instructions
     public const LOAD   = 0x08;

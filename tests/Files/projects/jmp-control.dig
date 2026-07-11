@@ -338,12 +338,12 @@ JZ 0x0700 (7)</string>
       <elementAttributes>
         <entry>
           <string>Description</string>
-          <string>MODE-1 negates the Test Condition.  
+          <string>MODE negates the Test Condition.  
 JEQ becomes JNE.</string>
         </entry>
         <entry>
           <string>Label</string>
-          <string>MODE-1</string>
+          <string>MODE</string>
         </entry>
       </elementAttributes>
       <pos x="160" y="760"/>

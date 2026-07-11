@@ -85,7 +85,7 @@
           <string>SSO</string>
         </entry>
       </elementAttributes>
-      <pos x="780" y="500"/>
+      <pos x="700" y="500"/>
     </visualElement>
     <visualElement>
       <elementName>Register</elementName>
@@ -138,31 +138,26 @@
         </entry>
         <entry>
           <string>Data</string>
-          <data>10004,8808,8*0,2800,7*0,2800,7*0,2800,7*0,2800,7*0,2800,7*0,2800
-,7*0,2800,7*0,42020,31*0,100020,c0020,242000,5*0,42002,7*0,42102
+          <data>10004,8808,64*0,42020,31*0,100020,c0020,242000,5*0,42002,7*0,42102
 ,7*0,20100302,20042102,6*0,20100282,20042082,6*0,42202,7*0,42302
 ,7*0,42382,7*0,42182,7*0,42082,7*0,42282,7*0,42342,7*0,42142,7*0
 ,42242,7*0,42042,7*0,2102,7*0,20002002,7*0,20002202,7*0,8042001
 ,7*0,8882020,7*0,8042020,23*0,422c2,7*0,421c2,95*0,10020,a0020
-,c23c2,5*0,c00c2,10020,42008,5*0,90020,a00c2,403c2,10004,6008
-,0,0,0,d00c2,6008,6*0,4042000,7*0,40002020,5*0,10020,20001,503c2
-,20004,403c2,2010000,6008,0,0,0,500c2,4008,500c2,802008,52*0,2000
-,7*0,1000000,7*0,10004,6008,6*0,10004,6008,6*0,10004,6008,6*0
-,10004,6008,6*0,10004,6008,6*0,10004,6008,6*0,10004,6008,6*0,10004
-,6008,6*0,10004,42808,38*0,10004,100808,42002,5*0,10004,100808
-,42102,21*0,42202,7*0,42302,7*0,10004,100808,42382,5*0,10004,100808
-,42182,5*0,10004,100808,42082,13*0,42342,7*0,42142,7*0,42242,7*0
-,42042,7*0,10004,100808,2102,29*0,10004,100808,882020,5*0,10004
-,8042808,22*0,10004,100808,422c2,5*0,10004,100808,421c2,229*0
-,2800,7*0,2800,7*0,2800,7*0,2800,7*0,2800,7*0,2800,7*0,2800,7*0
-,10020,42008,6*0,90012,42008,6*0,90020,22020,6*0,10012,22020,14*0
-,10020,100808,10042002,5*0,10020,100808,10042102,141*0,10020,8042008
-,14*0,90012,8042008,6*0,10020,100808,100422c2,5*0,10020,100808
-,421c2,229*0,10004,6008,6*0,10004,6008,6*0,10004,6008,6*0,10004
-,6008,6*0,10004,6008,6*0,10004,6008,6*0,10004,6008,6*0,10004,10008
-,42808,13*0,10004,10008,22820,21*0,10004,10008,100808,10042002
-,4*0,10004,10008,100808,10042102,140*0,10004,10008,8042808,21*0
-,10004,10008,100808,100422c2,4*0,10004,10008,100808,421c2</data>
+,c23c2,5*0,c00c2,10020,42008,13*0,d00c2,6008,6*0,4042000,7*0,40002020
+,5*0,10020,20001,503c2,20004,403c2,2010000,6008,0,0,0,500c2,4008
+,500c2,802008,52*0,2000,7*0,1000000,15*0,10004,6008,6*0,2800,47*0
+,10004,42808,38*0,10004,100808,42002,5*0,10004,100808,42102,21*0
+,42202,7*0,42302,7*0,10004,100808,42382,5*0,10004,100808,42182
+,5*0,10004,100808,42082,13*0,42342,7*0,42142,7*0,42242,7*0,42042
+,7*0,10004,100808,2102,29*0,10004,100808,882020,5*0,10004,8042808
+,22*0,10004,100808,422c2,5*0,10004,100808,421c2,109*0,90020,a00c2
+,403c2,10004,6008,19*0,10004,100808,40082020,149*0,10020,42008
+,6*0,90012,42008,6*0,90020,22020,6*0,10012,22020,14*0,10020,100808
+,10042002,5*0,10020,100808,10042102,141*0,10020,8042008,14*0,90012
+,8042008,6*0,10020,100808,100422c2,5*0,10020,100808,421c2,285*0
+,10004,10008,42808,13*0,10004,10008,22820,21*0,10004,10008,100808
+,10042002,4*0,10004,10008,100808,10042102,140*0,10004,10008,8042808
+,21*0,10004,10008,100808,100422c2,4*0,10004,10008,100808,421c2</data>
         </entry>
       </elementAttributes>
       <pos x="1180" y="140"/>
@@ -259,7 +254,7 @@
           <string>11</string>
         </entry>
       </elementAttributes>
-      <pos x="800" y="160"/>
+      <pos x="820" y="160"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -273,7 +268,7 @@
           <string>OPCODE</string>
         </entry>
       </elementAttributes>
-      <pos x="120" y="160"/>
+      <pos x="0" y="160"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -287,7 +282,7 @@
           <string>SSO</string>
         </entry>
       </elementAttributes>
-      <pos x="740" y="160"/>
+      <pos x="780" y="160"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -619,35 +614,7 @@
           <string>6,1,1</string>
         </entry>
       </elementAttributes>
-      <pos x="720" y="200"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Multiplexer</elementName>
-      <elementAttributes>
-        <entry>
-          <string>Bits</string>
-          <int>6</int>
-        </entry>
-        <entry>
-          <string>flipSelPos</string>
-          <boolean>true</boolean>
-        </entry>
-      </elementAttributes>
-      <pos x="480" y="160"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Const</elementName>
-      <elementAttributes>
-        <entry>
-          <string>Value</string>
-          <long>0</long>
-        </entry>
-        <entry>
-          <string>Bits</string>
-          <int>6</int>
-        </entry>
-      </elementAttributes>
-      <pos x="460" y="200"/>
+      <pos x="740" y="200"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -657,7 +624,7 @@
           <string>~FETCH</string>
         </entry>
       </elementAttributes>
-      <pos x="780" y="600"/>
+      <pos x="700" y="600"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -671,7 +638,7 @@
           <string>~FETCH</string>
         </entry>
       </elementAttributes>
-      <pos x="120" y="120"/>
+      <pos x="0" y="120"/>
     </visualElement>
     <visualElement>
       <elementName>Splitter</elementName>
@@ -689,7 +656,7 @@
           <string>0-5,0-2,3-5,6-6,7-7</string>
         </entry>
       </elementAttributes>
-      <pos x="220" y="160"/>
+      <pos x="100" y="160"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -699,7 +666,7 @@
           <string>INST-JMP-OC</string>
         </entry>
       </elementAttributes>
-      <pos x="280" y="200"/>
+      <pos x="160" y="200"/>
     </visualElement>
     <visualElement>
       <elementName>NOr</elementName>
@@ -713,7 +680,7 @@
           <int>3</int>
         </entry>
       </elementAttributes>
-      <pos x="220" y="840"/>
+      <pos x="280" y="840"/>
     </visualElement>
     <visualElement>
       <elementName>Splitter</elementName>
@@ -727,7 +694,7 @@
           <string>1,1,1</string>
         </entry>
       </elementAttributes>
-      <pos x="160" y="840"/>
+      <pos x="220" y="840"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -737,7 +704,7 @@
           <string>INST-NOT-JUMP</string>
         </entry>
       </elementAttributes>
-      <pos x="280" y="240"/>
+      <pos x="160" y="240"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -763,7 +730,7 @@
         <entry>
           <string>inverterConfig</string>
           <inverterConfig>
-            <string>In_2</string>
+            <string>In_3</string>
           </inverterConfig>
         </entry>
         <entry>
@@ -771,7 +738,7 @@
           <int>3</int>
         </entry>
       </elementAttributes>
-      <pos x="480" y="320"/>
+      <pos x="-340" y="0"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -785,7 +752,7 @@
           <string>~FETCH</string>
         </entry>
       </elementAttributes>
-      <pos x="420" y="360"/>
+      <pos x="-360" y="0"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -799,7 +766,7 @@
           <string>MODE-0</string>
         </entry>
       </elementAttributes>
-      <pos x="620" y="260"/>
+      <pos x="700" y="260"/>
     </visualElement>
     <visualElement>
       <elementName>And</elementName>
@@ -813,7 +780,7 @@
           <int>3</int>
         </entry>
       </elementAttributes>
-      <pos x="440" y="820"/>
+      <pos x="500" y="820"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -823,17 +790,7 @@
           <string>JUMP</string>
         </entry>
       </elementAttributes>
-      <pos x="860" y="840"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Or</elementName>
-      <elementAttributes>
-        <entry>
-          <string>wideShape</string>
-          <boolean>true</boolean>
-        </entry>
-      </elementAttributes>
-      <pos x="600" y="900"/>
+      <pos x="700" y="840"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -843,23 +800,7 @@
           <string>MODE-0</string>
         </entry>
       </elementAttributes>
-      <pos x="860" y="900"/>
-    </visualElement>
-    <visualElement>
-      <elementName>And</elementName>
-      <elementAttributes>
-        <entry>
-          <string>wideShape</string>
-          <boolean>true</boolean>
-        </entry>
-        <entry>
-          <string>inverterConfig</string>
-          <inverterConfig>
-            <string>In_1</string>
-          </inverterConfig>
-        </entry>
-      </elementAttributes>
-      <pos x="420" y="920"/>
+      <pos x="-240" y="-60"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -869,21 +810,7 @@
           <string>MODE-0-ADDR</string>
         </entry>
       </elementAttributes>
-      <pos x="280" y="280"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>rotation</string>
-          <rotation rotation="2"/>
-        </entry>
-        <entry>
-          <string>NetName</string>
-          <string>MODE-0-ADDR</string>
-        </entry>
-      </elementAttributes>
-      <pos x="120" y="960"/>
+      <pos x="160" y="280"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -897,7 +824,7 @@
           <string>~FETCH</string>
         </entry>
       </elementAttributes>
-      <pos x="400" y="840"/>
+      <pos x="460" y="840"/>
     </visualElement>
     <visualElement>
       <elementName>Or</elementName>
@@ -917,12 +844,12 @@
           <boolean>true</boolean>
         </entry>
       </elementAttributes>
-      <pos x="320" y="120"/>
+      <pos x="80" y="120"/>
     </visualElement>
     <visualElement>
       <elementName>jmp-control.dig</elementName>
       <elementAttributes/>
-      <pos x="260" y="740"/>
+      <pos x="320" y="740"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -1077,7 +1004,7 @@
         <entry>
           <string>inverterConfig</string>
           <inverterConfig>
-            <string>In_2</string>
+            <string>In_3</string>
           </inverterConfig>
         </entry>
         <entry>
@@ -1085,7 +1012,7 @@
           <int>3</int>
         </entry>
       </elementAttributes>
-      <pos x="760" y="880"/>
+      <pos x="-340" y="-80"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -1099,35 +1026,7 @@
           <string>~FETCH</string>
         </entry>
       </elementAttributes>
-      <pos x="740" y="880"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>rotation</string>
-          <rotation rotation="2"/>
-        </entry>
-        <entry>
-          <string>NetName</string>
-          <string>MODE-1</string>
-        </entry>
-      </elementAttributes>
-      <pos x="120" y="780"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>rotation</string>
-          <rotation rotation="2"/>
-        </entry>
-        <entry>
-          <string>NetName</string>
-          <string>MODE-1</string>
-        </entry>
-      </elementAttributes>
-      <pos x="120" y="360"/>
+      <pos x="-360" y="-80"/>
     </visualElement>
     <visualElement>
       <elementName>Text</elementName>
@@ -1231,7 +1130,7 @@
           <string>MCADDR</string>
         </entry>
       </elementAttributes>
-      <pos x="880" y="160"/>
+      <pos x="900" y="160"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -1270,44 +1169,6 @@
         </entry>
       </elementAttributes>
       <pos x="-240" y="560"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Multiplexer</elementName>
-      <elementAttributes>
-        <entry>
-          <string>Bits</string>
-          <int>6</int>
-        </entry>
-        <entry>
-          <string>flipSelPos</string>
-          <boolean>true</boolean>
-        </entry>
-      </elementAttributes>
-      <pos x="600" y="180"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Const</elementName>
-      <elementAttributes>
-        <entry>
-          <string>Value</string>
-          <long>54</long>
-        </entry>
-        <entry>
-          <string>Bits</string>
-          <int>6</int>
-        </entry>
-      </elementAttributes>
-      <pos x="560" y="220"/>
-    </visualElement>
-    <visualElement>
-      <elementName>Tunnel</elementName>
-      <elementAttributes>
-        <entry>
-          <string>NetName</string>
-          <string>INTPL</string>
-        </entry>
-      </elementAttributes>
-      <pos x="640" y="120"/>
     </visualElement>
     <visualElement>
       <elementName>D_FF</elementName>
@@ -1392,7 +1253,7 @@
       <elementAttributes>
         <entry>
           <string>Value</string>
-          <long>15</long>
+          <long>14</long>
         </entry>
         <entry>
           <string>Bits</string>
@@ -1449,7 +1310,7 @@
           <string>INTPL</string>
         </entry>
       </elementAttributes>
-      <pos x="420" y="340"/>
+      <pos x="-360" y="40"/>
     </visualElement>
     <visualElement>
       <elementName>Tunnel</elementName>
@@ -1463,49 +1324,345 @@
           <string>INTPL</string>
         </entry>
       </elementAttributes>
-      <pos x="740" y="900"/>
+      <pos x="-360" y="-40"/>
+    </visualElement>
+    <visualElement>
+      <elementName>PriorityEncoder</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Selector Bits</string>
+          <int>2</int>
+        </entry>
+      </elementAttributes>
+      <pos x="360" y="120"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>JUMP</string>
+        </entry>
+      </elementAttributes>
+      <pos x="340" y="120"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>INTPL</string>
+        </entry>
+      </elementAttributes>
+      <pos x="340" y="160"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Multiplexer</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Selector Bits</string>
+          <int>2</int>
+        </entry>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+        <entry>
+          <string>flipSelPos</string>
+          <boolean>true</boolean>
+        </entry>
+      </elementAttributes>
+      <pos x="540" y="160"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Const</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Value</string>
+          <long>54</long>
+        </entry>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+        <entry>
+          <string>intFormat</string>
+          <intFormat>hex</intFormat>
+        </entry>
+      </elementAttributes>
+      <pos x="520" y="200"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Const</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Value</string>
+          <long>0</long>
+        </entry>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+      </elementAttributes>
+      <pos x="520" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>NetName</string>
+          <string>INST</string>
+        </entry>
+      </elementAttributes>
+      <pos x="160" y="160"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Multiplexer</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+        <entry>
+          <string>flipSelPos</string>
+          <boolean>true</boolean>
+        </entry>
+      </elementAttributes>
+      <pos x="680" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>INST</string>
+        </entry>
+      </elementAttributes>
+      <pos x="660" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>MODE-0-ADDR</string>
+        </entry>
+      </elementAttributes>
+      <pos x="-360" y="-60"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>NetName</string>
+          <string>MODE-1-ADDR</string>
+        </entry>
+      </elementAttributes>
+      <pos x="160" y="320"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>MODE-1-ADDR</string>
+        </entry>
+      </elementAttributes>
+      <pos x="-360" y="20"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>NetName</string>
+          <string>MODE-1</string>
+        </entry>
+      </elementAttributes>
+      <pos x="-240" y="20"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>MODE-1</string>
+        </entry>
+      </elementAttributes>
+      <pos x="700" y="320"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>JUMP-INST</string>
+        </entry>
+      </elementAttributes>
+      <pos x="120" y="780"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Splitter</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Input Splitting</string>
+          <string>4</string>
+        </entry>
+        <entry>
+          <string>Output Splitting</string>
+          <string>4,0-0</string>
+        </entry>
+      </elementAttributes>
+      <pos x="680" y="-100"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>NetName</string>
+          <string>JUMP-INST</string>
+        </entry>
+      </elementAttributes>
+      <pos x="780" y="-80"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Const</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Value</string>
+          <long>0</long>
+        </entry>
+      </elementAttributes>
+      <pos x="340" y="180"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Const</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Value</string>
+          <long>0</long>
+        </entry>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+      </elementAttributes>
+      <pos x="520" y="220"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Multiplexer</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+      </elementAttributes>
+      <pos x="620" y="760"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>NetName</string>
+          <string>JNJ</string>
+        </entry>
+      </elementAttributes>
+      <pos x="700" y="780"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Const</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+      </elementAttributes>
+      <pos x="600" y="800"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Const</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Value</string>
+          <long>2</long>
+        </entry>
+        <entry>
+          <string>Bits</string>
+          <int>6</int>
+        </entry>
+      </elementAttributes>
+      <pos x="600" y="760"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Tunnel</elementName>
+      <elementAttributes>
+        <entry>
+          <string>rotation</string>
+          <rotation rotation="2"/>
+        </entry>
+        <entry>
+          <string>NetName</string>
+          <string>JNJ</string>
+        </entry>
+      </elementAttributes>
+      <pos x="520" y="160"/>
     </visualElement>
   </visualElements>
   <wires>
     <wire>
-      <p1 x="240" y="320"/>
-      <p2 x="320" y="320"/>
-    </wire>
-    <wire>
-      <p1 x="660" y="320"/>
-      <p2 x="720" y="320"/>
+      <p1 x="700" y="320"/>
+      <p2 x="740" y="320"/>
     </wire>
     <wire>
       <p1 x="1280" y="320"/>
       <p2 x="1320" y="320"/>
     </wire>
     <wire>
-      <p1 x="320" y="320"/>
-      <p2 x="480" y="320"/>
+      <p1 x="120" y="320"/>
+      <p2 x="160" y="320"/>
     </wire>
     <wire>
-      <p1 x="120" y="960"/>
-      <p2 x="420" y="960"/>
+      <p1 x="-360" y="0"/>
+      <p2 x="-340" y="0"/>
     </wire>
     <wire>
       <p1 x="540" y="580"/>
       <p2 x="580" y="580"/>
     </wire>
     <wire>
-      <p1 x="560" y="900"/>
-      <p2 x="600" y="900"/>
-    </wire>
-    <wire>
-      <p1 x="840" y="900"/>
-      <p2 x="860" y="900"/>
-    </wire>
-    <wire>
       <p1 x="-360" y="260"/>
       <p2 x="-240" y="260"/>
     </wire>
     <wire>
-      <p1 x="620" y="260"/>
-      <p2 x="720" y="260"/>
+      <p1 x="700" y="260"/>
+      <p2 x="740" y="260"/>
     </wire>
     <wire>
       <p1 x="120" y="520"/>
@@ -1516,40 +1673,44 @@
       <p2 x="380" y="520"/>
     </wire>
     <wire>
-      <p1 x="180" y="840"/>
-      <p2 x="220" y="840"/>
+      <p1 x="240" y="840"/>
+      <p2 x="280" y="840"/>
     </wire>
     <wire>
       <p1 x="120" y="840"/>
-      <p2 x="160" y="840"/>
+      <p2 x="220" y="840"/>
     </wire>
     <wire>
-      <p1 x="400" y="840"/>
-      <p2 x="440" y="840"/>
+      <p1 x="460" y="840"/>
+      <p2 x="500" y="840"/>
     </wire>
     <wire>
-      <p1 x="520" y="840"/>
-      <p2 x="560" y="840"/>
+      <p1 x="580" y="840"/>
+      <p2 x="640" y="840"/>
     </wire>
     <wire>
-      <p1 x="560" y="840"/>
-      <p2 x="860" y="840"/>
+      <p1 x="640" y="840"/>
+      <p2 x="700" y="840"/>
     </wire>
     <wire>
-      <p1 x="460" y="200"/>
-      <p2 x="480" y="200"/>
+      <p1 x="120" y="200"/>
+      <p2 x="160" y="200"/>
     </wire>
     <wire>
-      <p1 x="240" y="200"/>
-      <p2 x="280" y="200"/>
+      <p1 x="760" y="200"/>
+      <p2 x="820" y="200"/>
     </wire>
     <wire>
-      <p1 x="740" y="200"/>
-      <p2 x="800" y="200"/>
+      <p1 x="720" y="200"/>
+      <p2 x="740" y="200"/>
     </wire>
     <wire>
-      <p1 x="640" y="200"/>
-      <p2 x="720" y="200"/>
+      <p1 x="580" y="200"/>
+      <p2 x="640" y="200"/>
+    </wire>
+    <wire>
+      <p1 x="520" y="200"/>
+      <p2 x="540" y="200"/>
     </wire>
     <wire>
       <p1 x="520" y="-140"/>
@@ -1572,12 +1733,24 @@
       <p2 x="1180" y="140"/>
     </wire>
     <wire>
-      <p1 x="120" y="780"/>
-      <p2 x="260" y="780"/>
+      <p1 x="440" y="140"/>
+      <p2 x="700" y="140"/>
+    </wire>
+    <wire>
+      <p1 x="240" y="140"/>
+      <p2 x="360" y="140"/>
     </wire>
     <wire>
       <p1 x="1220" y="460"/>
       <p2 x="1300" y="460"/>
+    </wire>
+    <wire>
+      <p1 x="120" y="780"/>
+      <p2 x="320" y="780"/>
+    </wire>
+    <wire>
+      <p1 x="660" y="780"/>
+      <p2 x="700" y="780"/>
     </wire>
     <wire>
       <p1 x="360" y="-80"/>
@@ -1590,6 +1763,14 @@
     <wire>
       <p1 x="1360" y="-80"/>
       <p2 x="1400" y="-80"/>
+    </wire>
+    <wire>
+      <p1 x="-360" y="-80"/>
+      <p2 x="-340" y="-80"/>
+    </wire>
+    <wire>
+      <p1 x="700" y="-80"/>
+      <p2 x="780" y="-80"/>
     </wire>
     <wire>
       <p1 x="-360" y="400"/>
@@ -1608,16 +1789,16 @@
       <p2 x="180" y="-20"/>
     </wire>
     <wire>
-      <p1 x="560" y="340"/>
-      <p2 x="660" y="340"/>
+      <p1 x="-360" y="20"/>
+      <p2 x="-340" y="20"/>
+    </wire>
+    <wire>
+      <p1 x="-260" y="20"/>
+      <p2 x="-240" y="20"/>
     </wire>
     <wire>
       <p1 x="1400" y="340"/>
       <p2 x="1460" y="340"/>
-    </wire>
-    <wire>
-      <p1 x="420" y="340"/>
-      <p2 x="460" y="340"/>
     </wire>
     <wire>
       <p1 x="1400" y="600"/>
@@ -1625,23 +1806,15 @@
     </wire>
     <wire>
       <p1 x="660" y="600"/>
-      <p2 x="780" y="600"/>
+      <p2 x="700" y="600"/>
     </wire>
     <wire>
       <p1 x="1400" y="280"/>
       <p2 x="1460" y="280"/>
     </wire>
     <wire>
-      <p1 x="240" y="280"/>
-      <p2 x="280" y="280"/>
-    </wire>
-    <wire>
-      <p1 x="380" y="920"/>
-      <p2 x="400" y="920"/>
-    </wire>
-    <wire>
-      <p1 x="680" y="920"/>
-      <p2 x="760" y="920"/>
+      <p1 x="120" y="280"/>
+      <p2 x="160" y="280"/>
     </wire>
     <wire>
       <p1 x="1400" y="540"/>
@@ -1656,44 +1829,36 @@
       <p2 x="400" y="540"/>
     </wire>
     <wire>
-      <p1 x="180" y="860"/>
-      <p2 x="220" y="860"/>
-    </wire>
-    <wire>
-      <p1 x="320" y="860"/>
-      <p2 x="380" y="860"/>
+      <p1 x="240" y="860"/>
+      <p2 x="280" y="860"/>
     </wire>
     <wire>
       <p1 x="380" y="860"/>
-      <p2 x="440" y="860"/>
+      <p2 x="500" y="860"/>
     </wire>
     <wire>
       <p1 x="1400" y="220"/>
       <p2 x="1460" y="220"/>
     </wire>
     <wire>
-      <p1 x="560" y="220"/>
-      <p2 x="600" y="220"/>
+      <p1 x="640" y="220"/>
+      <p2 x="680" y="220"/>
     </wire>
     <wire>
-      <p1 x="1340" y="480"/>
-      <p2 x="1460" y="480"/>
+      <p1 x="520" y="220"/>
+      <p2 x="540" y="220"/>
     </wire>
     <wire>
-      <p1 x="740" y="160"/>
-      <p2 x="800" y="160"/>
+      <p1 x="780" y="160"/>
+      <p2 x="820" y="160"/>
     </wire>
     <wire>
-      <p1 x="820" y="160"/>
-      <p2 x="880" y="160"/>
+      <p1 x="840" y="160"/>
+      <p2 x="900" y="160"/>
     </wire>
     <wire>
-      <p1 x="240" y="160"/>
-      <p2 x="480" y="160"/>
-    </wire>
-    <wire>
-      <p1 x="120" y="160"/>
-      <p2 x="220" y="160"/>
+      <p1 x="0" y="160"/>
+      <p2 x="100" y="160"/>
     </wire>
     <wire>
       <p1 x="1240" y="160"/>
@@ -1704,8 +1869,28 @@
       <p2 x="1460" y="160"/>
     </wire>
     <wire>
+      <p1 x="120" y="160"/>
+      <p2 x="160" y="160"/>
+    </wire>
+    <wire>
+      <p1 x="340" y="160"/>
+      <p2 x="360" y="160"/>
+    </wire>
+    <wire>
+      <p1 x="520" y="160"/>
+      <p2 x="540" y="160"/>
+    </wire>
+    <wire>
       <p1 x="1320" y="160"/>
       <p2 x="1380" y="160"/>
+    </wire>
+    <wire>
+      <p1 x="1340" y="480"/>
+      <p2 x="1460" y="480"/>
+    </wire>
+    <wire>
+      <p1 x="600" y="800"/>
+      <p2 x="620" y="800"/>
     </wire>
     <wire>
       <p1 x="360" y="-100"/>
@@ -1716,12 +1901,16 @@
       <p2 x="520" y="-100"/>
     </wire>
     <wire>
-      <p1 x="620" y="-100"/>
+      <p1 x="140" y="-100"/>
+      <p2 x="200" y="-100"/>
+    </wire>
+    <wire>
+      <p1 x="700" y="-100"/>
       <p2 x="780" y="-100"/>
     </wire>
     <wire>
-      <p1 x="140" y="-100"/>
-      <p2 x="200" y="-100"/>
+      <p1 x="620" y="-100"/>
+      <p2 x="680" y="-100"/>
     </wire>
     <wire>
       <p1 x="520" y="-100"/>
@@ -1729,7 +1918,7 @@
     </wire>
     <wire>
       <p1 x="120" y="740"/>
-      <p2 x="260" y="740"/>
+      <p2 x="320" y="740"/>
     </wire>
     <wire>
       <p1 x="1260" y="420"/>
@@ -1744,40 +1933,24 @@
       <p2 x="-240" y="360"/>
     </wire>
     <wire>
-      <p1 x="420" y="360"/>
-      <p2 x="480" y="360"/>
-    </wire>
-    <wire>
-      <p1 x="120" y="360"/>
-      <p2 x="320" y="360"/>
-    </wire>
-    <wire>
       <p1 x="1320" y="360"/>
       <p2 x="1360" y="360"/>
-    </wire>
-    <wire>
-      <p1 x="-360" y="300"/>
-      <p2 x="-240" y="300"/>
     </wire>
     <wire>
       <p1 x="540" y="620"/>
       <p2 x="580" y="620"/>
     </wire>
     <wire>
-      <p1 x="500" y="940"/>
-      <p2 x="600" y="940"/>
+      <p1 x="-360" y="300"/>
+      <p2 x="-240" y="300"/>
     </wire>
     <wire>
-      <p1 x="240" y="240"/>
-      <p2 x="280" y="240"/>
+      <p1 x="120" y="240"/>
+      <p2 x="160" y="240"/>
     </wire>
     <wire>
-      <p1 x="740" y="880"/>
-      <p2 x="760" y="880"/>
-    </wire>
-    <wire>
-      <p1 x="180" y="880"/>
-      <p2 x="220" y="880"/>
+      <p1 x="240" y="880"/>
+      <p2 x="280" y="880"/>
     </wire>
     <wire>
       <p1 x="-360" y="560"/>
@@ -1805,43 +1978,59 @@
     </wire>
     <wire>
       <p1 x="500" y="500"/>
-      <p2 x="780" y="500"/>
-    </wire>
-    <wire>
-      <p1 x="520" y="180"/>
-      <p2 x="600" y="180"/>
+      <p2 x="700" y="500"/>
     </wire>
     <wire>
       <p1 x="1120" y="180"/>
       <p2 x="1180" y="180"/>
     </wire>
     <wire>
-      <p1 x="400" y="820"/>
-      <p2 x="440" y="820"/>
+      <p1 x="660" y="180"/>
+      <p2 x="680" y="180"/>
+    </wire>
+    <wire>
+      <p1 x="520" y="180"/>
+      <p2 x="540" y="180"/>
+    </wire>
+    <wire>
+      <p1 x="340" y="180"/>
+      <p2 x="360" y="180"/>
+    </wire>
+    <wire>
+      <p1 x="460" y="820"/>
+      <p2 x="500" y="820"/>
     </wire>
     <wire>
       <p1 x="360" y="-120"/>
       <p2 x="400" y="-120"/>
     </wire>
     <wire>
-      <p1 x="120" y="120"/>
-      <p2 x="320" y="120"/>
+      <p1 x="340" y="120"/>
+      <p2 x="360" y="120"/>
     </wire>
     <wire>
-      <p1 x="380" y="120"/>
-      <p2 x="500" y="120"/>
+      <p1 x="0" y="120"/>
+      <p2 x="80" y="120"/>
     </wire>
     <wire>
-      <p1 x="620" y="120"/>
-      <p2 x="640" y="120"/>
+      <p1 x="140" y="120"/>
+      <p2 x="240" y="120"/>
     </wire>
     <wire>
-      <p1 x="380" y="760"/>
-      <p2 x="400" y="760"/>
+      <p1 x="440" y="120"/>
+      <p2 x="560" y="120"/>
+    </wire>
+    <wire>
+      <p1 x="440" y="760"/>
+      <p2 x="460" y="760"/>
     </wire>
     <wire>
       <p1 x="120" y="760"/>
-      <p2 x="260" y="760"/>
+      <p2 x="320" y="760"/>
+    </wire>
+    <wire>
+      <p1 x="600" y="760"/>
+      <p2 x="620" y="760"/>
     </wire>
     <wire>
       <p1 x="-360" y="440"/>
@@ -1850,6 +2039,14 @@
     <wire>
       <p1 x="1320" y="440"/>
       <p2 x="1360" y="440"/>
+    </wire>
+    <wire>
+      <p1 x="-260" y="-60"/>
+      <p2 x="-240" y="-60"/>
+    </wire>
+    <wire>
+      <p1 x="-360" y="-60"/>
+      <p2 x="-340" y="-60"/>
     </wire>
     <wire>
       <p1 x="1260" y="-60"/>
@@ -1872,8 +2069,12 @@
       <p2 x="1300" y="380"/>
     </wire>
     <wire>
-      <p1 x="320" y="320"/>
-      <p2 x="320" y="360"/>
+      <p1 x="640" y="200"/>
+      <p2 x="640" y="220"/>
+    </wire>
+    <wire>
+      <p1 x="640" y="800"/>
+      <p2 x="640" y="840"/>
     </wire>
     <wire>
       <p1 x="520" y="-140"/>
@@ -1912,40 +2113,32 @@
       <p2 x="140" y="-60"/>
     </wire>
     <wire>
-      <p1 x="620" y="120"/>
-      <p2 x="620" y="180"/>
+      <p1 x="460" y="760"/>
+      <p2 x="460" y="820"/>
     </wire>
     <wire>
-      <p1 x="400" y="760"/>
-      <p2 x="400" y="820"/>
-    </wire>
-    <wire>
-      <p1 x="560" y="840"/>
-      <p2 x="560" y="900"/>
+      <p1 x="560" y="120"/>
+      <p2 x="560" y="160"/>
     </wire>
     <wire>
       <p1 x="1360" y="360"/>
       <p2 x="1360" y="440"/>
     </wire>
     <wire>
-      <p1 x="500" y="120"/>
-      <p2 x="500" y="160"/>
+      <p1 x="240" y="120"/>
+      <p2 x="240" y="140"/>
     </wire>
     <wire>
       <p1 x="500" y="500"/>
       <p2 x="500" y="540"/>
     </wire>
     <wire>
-      <p1 x="660" y="320"/>
-      <p2 x="660" y="340"/>
-    </wire>
-    <wire>
       <p1 x="280" y="-140"/>
       <p2 x="280" y="-120"/>
     </wire>
     <wire>
-      <p1 x="380" y="860"/>
-      <p2 x="380" y="920"/>
+      <p1 x="700" y="140"/>
+      <p2 x="700" y="180"/>
     </wire>
   </wires>
   <measurementOrdering/>

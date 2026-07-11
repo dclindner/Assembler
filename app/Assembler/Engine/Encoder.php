@@ -80,6 +80,9 @@ class Encoder
                 }
 
                 if (\in_array($instruction->operands[0]->type, [OperandType::Label, OperandType::LabelIndirect])) {
+                    if (!\array_key_exists(1, $instruction->operands)) {
+                        $opcode |= self::MODE_IMMEDIATE << self::MODE;
+                    }
                     $secondOperand = $instruction->operands[0]->value->address;
                 }
 
