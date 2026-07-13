@@ -7,7 +7,7 @@ namespace App\Assembler\Types;
  */
 enum RegisterType: String
 {
-    case Ax = 'Ax'; 
+    case Ax = 'Ax';
     case Bx = 'Bx';
     case Cx = 'Cx';
     case Dx = 'Dx';
@@ -15,10 +15,10 @@ enum RegisterType: String
     case Al = 'Al';
     case Bh = 'Bh';
     case Bl = 'Bl';
-    case Ch = 'Ch';
-    case Cl = 'Cl';
-    case Dh = 'Dh';
-    case Dl = 'Dl';
+    case Ex = 'Ex';
+    case Fx = 'Fx';
+    case Unused = 'unused';
+    case SBP = 'SBP';
     case Ix = 'Ix';
     case TD = 'TD';
     case SP = 'SP';
@@ -27,7 +27,7 @@ enum RegisterType: String
     public function id(): int
     {
         return match($this) {
-            self::Ax => 0, 
+            self::Ax => 0,
             self::Bx => 1,
             self::Cx => 2,
             self::Dx => 3,
@@ -35,10 +35,10 @@ enum RegisterType: String
             self::Al => 5,
             self::Bh => 6,
             self::Bl => 7,
-            self::Ch => 8,
-            self::Cl => 9,
-            self::Dh => 10,
-            self::Dl => 11,
+            self::Ex => 8,
+            self::Fx => 9,
+            self::Unused => 10,
+            self::SBP => 11,
             self::Ix => 12,
             self::TD => 13,
             self::SP => 14,
@@ -65,6 +65,9 @@ enum RegisterType: String
             self::Bx,
             self::Cx,
             self::Dx,
+            self::Ex,
+            self::Fx,
+            self::SBP,
             self::TD,
             self::Ix,
             self::SP,
@@ -82,10 +85,6 @@ enum RegisterType: String
             self::Al,
             self::Bh,
             self::Bl,
-            self::Ch,
-            self::Cl,
-            self::Dh,
-            self::Dl,
         ];
 
         return \in_array($registerCase, $validWordRegisters, true);

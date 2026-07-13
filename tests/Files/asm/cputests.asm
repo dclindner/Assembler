@@ -14,9 +14,10 @@
 .rodata 0x0100
 	my-array	DW 	0x0001, 0x0002, 0x000f
 	test-data	DW 	0xfefe, 0x1111
-	my_string	DS 	"Hello, World!"
+	my_string	DS 	"Hello, World!", 0x00
+	my_string2	DS 	"Hello, World!!", 0x00
 	help_data	DW 	0x1111
-	byte-list	DB 	0x01, 0x02, 0x03, 0x04, 0x05
+	byte-list	DB 	0x01, 0x02, 0x03, 0x04, 0x05, 'A', 'B'
 	map-word	DW 	0x0101
 
 // Variable Address Definitions - Define Word values

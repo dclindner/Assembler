@@ -239,8 +239,6 @@ class Parser implements ParserCommands
             $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
             return true;
         }
-
-        $regex = $dataType->validFormat();
         $values = [];
         $size = 0;
 
@@ -248,12 +246,31 @@ class Parser implements ParserCommands
 
             $dataFields = \array_slice($tokens, 2);
             $values = [];
+            $this->debugLog("Data Values: " . \implode("|", $values));
 
             foreach($dataFields as $data) {
-                if (!preg_match($regex, $data)) {
-                    $this->errorLog("Invalid {$dataType->value} data value ({$data}).\n");
-                    return true;
+                if (\str_starts_with($data, "'") && \str_ends_with($data, "'")) {
+                    $data = trim($data, "'");
+                    $regex = '/^[a-zA-Z0-9]$/';
+                    // Handle single quoted characters.
+
+                    if (!preg_match($regex, $data)) {
+                        $this->errorLog("Invalid {$dataType->value} character value ({$data}).\n");
+                        return true;
+                    }
+
+                    $data = "0x" . \dechex(ord($data));
+
+                } else {
+                    // Handle single data values.
+                    $regex = $dataType->validFormat();
+
+                    if (!preg_match($regex, $data)) {
+                        $this->errorLog("Invalid {$dataType->value} data value ({$data}).\n");
+                        return true;
+                    }
                 }
+
                 $values[] = $data;
                 $size += $dataType === DataType::DB ? 1 : 2;
             }
@@ -266,30 +283,36 @@ class Parser implements ParserCommands
             $operands = \array_merge([new Operand(OperandType::DataLabel, $newLabel)], array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
 
         } else {
-            $values[] = implode(" ", \array_slice($tokens, 2));
+            $num_nulls_needed = 0;
+            $values = \array_slice($tokens, 2);
 
             $this->debugLog("String Found: " . implode("|", $values) . "\n");
 
             $value = $values[0];
+            $regex = $dataType->validFormat();
 
             if (!\preg_match($regex, $value)) {
                 $this->errorLog("Invalid {$dataType->value} string value ({$value}).\n");
                 return true;
             }
 
-            if (!\str_ends_with($value, "\0")) {
-                $value .= "\0";
-            }
-
             $size = strlen($value);
 
-            if ($size % 2 !== 0) {
-                $value .= "\0";
-                $size++;
+            if (!\str_ends_with($value, "\0")) {
+                $num_nulls_needed = 1;
             }
+
+            if (($size + $num_nulls_needed) % 2 !== 0) {
+                $num_nulls_needed += 1;
+            }
+
+            $size += $num_nulls_needed;
 
             $operands = [new Operand(OperandType::DataLabel, $newLabel), new Operand(OperandType::DataString, $value)];
-            $size = strlen($value);
+
+            for ($n = $num_nulls_needed; $n > 0; $n--) {
+                $operands[] = new Operand(OperandType::DataByte, 0);
+            }
         }
         
         $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands, $size);

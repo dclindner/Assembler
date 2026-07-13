@@ -159,15 +159,15 @@ testByteString:
 
 testByteLoadIndex:
 	inc Dx
-	load Ax, #0x2211
-	store [ram_start], Ax
+	load Ex, #0x2211
+	store [ram_start], Ex
 	load Bx, ram_start
 	load Ix, #0
-	loadbi Ch, [Bx + Ix]
+	loadbi Ah, [Bx + Ix]
 	inc Ix
-	loadbi Cl, [Bx + Ix]
-	load Ax, #0x1122
-	cmp Cx, Ax
+	loadbi Al, [Bx + Ix]
+	load Ex, #0x1122
+	cmp Ax, Ex
 	jeq loadStoreFinish
 	load Ix, testByteLoadIndex
 	jmp error

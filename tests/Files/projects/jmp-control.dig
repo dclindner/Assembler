@@ -174,7 +174,7 @@
         <entry>
           <string>Testdata</string>
           <testData>
-            <dataString>OC	FLAGS	MODE-1	JMP
+            <dataString>OC	FLAGS	MODE	JMP
 0 	0x00	0	1
 1	0x00	0	0
 1	0x00	1	1

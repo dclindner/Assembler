@@ -43,41 +43,41 @@ class Output
 
             if ($instruction->type === InstructionType::DATA) {
                 $data = array_slice($instruction->operands, 1);
-                $this->debugLog("Processing Data Operands: " . \implode(" ", $data) . "\n");
+                $this->debugLog("Processing Data Operands: " . \implode(", ", $data) . "\n");
+                $current_address = $instruction->address;
+                $funnel = [];
 
                 for($i = 0; $i < count($data); $i++) {
                     $value = $data[$i];
                     $word = 0;
 
                     if ($value->type === OperandType::DataByte) {
-                        if (array_key_exists($i + 1, $data)) {
-                            $word = $value->value | ($data[$i + 1]->value << 8);
-                        } else {
-                            $word = $value->value;
-                        }
-                        $this->debugLog("Outputting Byte Value: " . $word . " to address/index: " . $instruction->address + $i . "\n");
-                        $this->results->hexout[$instruction->address + $i] = $word;
-                        $i++;
+                        $byte = $value->value;
+                        $funnel[] = $byte;
                     } elseif ($value->type === OperandType::DataWord) {
-                        $this->debugLog("Outputting Word Value: " . $value->value . " to address/index: " . $instruction->address + ($i << 1) . "\n");
-                        $this->results->hexout[$instruction->address + ($i << 1)] = $value->value;
+                        $funnel[] = $value->value & 0xFF;
+                        $funnel[] = ($value->value & 0xFF00) >> 8;
                     } elseif ($value->type === OperandType::DataString) {
-                        $chunks = str_split($value->value, 2);
+                        $chunks = str_split($value->value);
                         
-                        $hexWords = array_map(function($chunk) {
-                            // Get ASCII values for the characters
-                            $char1 = ord($chunk[0]);
-                            $char2 = isset($chunk[1]) ? ord($chunk[1]) : 0; // Pad with null byte if odd length
-                            
-                            $wordValue = ($char2 << 8) | $char1;
-                            return $wordValue;
-                        }, $chunks);
-
-                        foreach($hexWords as $index => $word) {
-                            $this->debugLog("Outputting String Value: " . $word . " to address/index: " . $instruction->address + ($i << 1) + ($index << 1) . "\n");
-                            $this->results->hexout[$instruction->address + ($i << 1) + ($index << 1)] = $word;
+                        for ($c = 0; $c < count($chunks); $c++) {
+                            $funnel[] = ord($chunks[$c]);
                         }
                     }
+                }
+
+                $this->debugLog("Byte Funnel: " . implode("|", $funnel) . "\n");
+
+                for ($i = 0; $i < count($funnel); $i++) {
+                    if (array_key_exists($i + 1, $funnel)) {
+                        $word = $funnel[$i] | ($funnel[$i + 1] << 8);
+                    } else {
+                        throw new Exception("Odd number of bytes in data operands.");
+                    }
+
+                    $this->debugLog("Outputting Byte Value: " . \dechex($word) . " to address/index: " . dechex($instruction->address + $i) . "\n");
+                    $this->results->hexout[$current_address + $i] = $word;
+                    $i++;
                 }
             }
         }
