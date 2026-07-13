@@ -221,6 +221,7 @@ class Parser implements ParserCommands
      */
     private function processData(string $line): bool
     {
+        /** @var array<int,string> */
         $tokens = $this->tokenizeString($line);
 
         $this->debugLog("Processing Data: " . implode("|", $tokens) . "\n");
@@ -239,8 +240,13 @@ class Parser implements ParserCommands
             $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
             return true;
         }
+
         $values = [];
         $size = 0;
+
+        /** @var array<int,Operand> */
+        $operands = [];
+        $operands[] = new Operand(OperandType::DataLabel, $newLabel);
 
         if ($dataType->isData()) {
 
@@ -280,25 +286,35 @@ class Parser implements ParserCommands
                 $size += 1;
             }
 
-            $operands = \array_merge([new Operand(OperandType::DataLabel, $newLabel)], array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
+            $operands = \array_merge($operands, array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values));
 
         } else {
             $num_nulls_needed = 0;
-            $values = \array_slice($tokens, 2);
-
-            $this->debugLog("String Found: " . implode("|", $values) . "\n");
-
-            $value = $values[0];
+            $tokens = \array_slice($tokens, 2);
             $regex = $dataType->validFormat();
+            $lastByteValue = null;
 
-            if (!\preg_match($regex, $value)) {
-                $this->errorLog("Invalid {$dataType->value} string value ({$value}).\n");
-                return true;
+            $this->debugLog("String Values: " . implode("|", $tokens) . "\n");
+
+            foreach($tokens as $token) {
+                if (\is_string($token) && \is_null($this->parseNumberValue($token))) {
+                    if (!\preg_match($regex, $token)) {
+                        $this->errorLog("Invalid {$dataType->value} string value ({$token}).\n");
+                        return true;
+                    }
+
+                    $operands[] = new Operand(OperandType::DataString, $token);
+                    $size += strlen($token);
+                    $lastByteValue = ord(substr($token, -1));
+                } else {
+                    $byteOperand = $this->parseDataValue($token, false);
+                    $lastByteValue = $byteOperand->value;
+                    $operands[] = $byteOperand;
+                    $size += 1;
+                }
             }
 
-            $size = strlen($value);
-
-            if (!\str_ends_with($value, "\0")) {
+            if ($lastByteValue !== 0) {
                 $num_nulls_needed = 1;
             }
 
@@ -307,8 +323,6 @@ class Parser implements ParserCommands
             }
 
             $size += $num_nulls_needed;
-
-            $operands = [new Operand(OperandType::DataLabel, $newLabel), new Operand(OperandType::DataString, $value)];
 
             for ($n = $num_nulls_needed; $n > 0; $n--) {
                 $operands[] = new Operand(OperandType::DataByte, 0);
@@ -562,22 +576,21 @@ class Parser implements ParserCommands
      */
     private function parseDataValue(string $token, bool $word = true ): Operand
     {
-        if (str_starts_with($token, '0x')) {
-            $value = hexdec($token);
+        $number = $this->parseNumberValue($token);
+
+        if (!is_null($number)) {
             if ($word) {
-                if ($value > 65535) {
+                if ($number > 65535) {
                     $this->errorLog("Data value exceeds maximum Word value: {$token}\n");
                     return new Operand(OperandType::Unknown, 0);
                 }
-                return new Operand(OperandType::DataWord, hexdec($token));
-            }
-
-            if (!$word) {
-                if ($value > 255) {
+                return new Operand(OperandType::DataWord, $number);
+            } else {
+                if ($number > 255) {
                     $this->errorLog("Data value exceeds maximum Byte value: {$token}\n");
                     return new Operand(OperandType::Unknown, 0);
                 }
-                return new Operand(OperandType::DataByte, hexdec($token));
+                return new Operand(OperandType::DataByte, $number);
             } 
         }
         
