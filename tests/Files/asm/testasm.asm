@@ -10,13 +10,13 @@ test-data DW 0xfefe, 0x1111
 // This is a single-line or an inline comment
 
 /********
-	This is a multiline comment
-	Register format, capital <register>x. I.e. Ax - Register A - 16-bit format.
-*/
+ *	This is a multiline comment
+ *	Register format, capital <register>x. I.e. Ax - Register A - 16-bit format.
+ */
 
 .code 0x0200
 
-.include ./tests/FIles/fib.asm
+.include ./tests/Files/fib.asm
 
 // Code segment
 start:  					// This is a label

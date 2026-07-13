@@ -1,6 +1,6 @@
 /vendor
 /.idea
-/.vscode
+/.vscode/extensions/assembler-syntax/node_modules
 /.vagrant
 .phpunit.result.cache
 .env
@@ -8,3 +8,4 @@
 *.o
 *.lst
 *.out
+*.vsix

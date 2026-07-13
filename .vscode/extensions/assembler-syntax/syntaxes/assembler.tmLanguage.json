@@ -1,0 +1,111 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Assembler",
+  "scopeName": "source.asm",
+  "fileTypes": [
+    "asm",
+    "s"
+  ],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#directives" },
+    { "include": "#define-symbols" },
+    { "include": "#data-labels" },
+    { "include": "#labels" },
+    { "include": "#opcodes" },
+    { "include": "#registers" },
+    { "include": "#label-refs" },
+    { "include": "#numbers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "match": "//.*$", "name": "comment.line.double-slash.asm" },
+        { "match": ";.*$", "name": "comment.line.semicolon.asm" },
+        { "begin": "/\\*", "end": "\\*/", "name": "comment.block.asm" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "match": "\"(?:\\\\.|[^\"\\\\])*\"", "name": "string.quoted.double.asm" },
+        { "match": "'(?:\\\\.|[^'\\\\])*'", "name": "string.quoted.single.asm" }
+      ]
+    },
+    "directives": {
+      "match": "(?<!\\w)(\\.[A-Za-z_][A-Za-z0-9_-]*)(?!\\w)",
+      "name": "keyword.control.directive.asm"
+    },
+    "define-symbols": {
+      "match": "^\\s*\\.define\\s+([A-Za-z_.$][A-Za-z0-9_.$-]*)\\b",
+      "captures": {
+        "1": { "name": "variable.other.define.asm" }
+      }
+    },
+    "data-labels": {
+      "match": "^(?!\\s*\\.)(\\s*)([A-Za-z_.$][A-Za-z0-9_.$-]*)(?=\\s*(?:DW|DB|DS|\\.|=))",
+      "captures": {
+        "2": { "name": "entity.name.label.asm" }
+      }
+    },
+    "labels": {
+      "patterns": [
+        {
+          "match": "^\\s*([A-Za-z_.$][A-Za-z0-9_.$-]*)(::?)",
+          "captures": {
+            "1": { "name": "entity.name.label.asm" },
+            "2": { "name": "punctuation.separator.label.asm" }
+          }
+        }
+      ]
+    },
+    "opcodes": {
+      "match": "(?i)\\b(?:store|storei|storeb|load|loadi|loadb|loadbi|swap|inc|dec|add|adc|sub|sbb|mul|div|cmp|push|pop|nop|halt|rsr|and|or|xor|not|ror|rol|shl|shr|ret|clc|stc|ldf|stf|lcr|scr|int|rti|jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz)\\b",
+      "name": "keyword.operator.mnemonic.asm"
+    },
+    "registers": {
+      "match": "(?i)\\b(?:ah|al|ax|bh|bl|bx|cx|dx|ex|fx|sbp|td|ix|sp)\\b",
+      "name": "variable.language.register.asm"
+    },
+    "label-refs": {
+      "patterns": [
+        {
+          "match": "(?i)\\b(?:jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz)\\s+([A-Za-z_][A-Za-z0-9_.$-]*)\\b",
+          "captures": {
+            "1": { "name": "entity.other.reference.label.asm" }
+          }
+        },
+        {
+          "match": "(?i)\\bload\\b[^\\n]*?,\\s*(?!#|\\[)(?![A-Za-z_]*(?:al|ah|ax|bl|bh|bx|cx|dx|ex|fx|sbp|td|ix|sp)\\b)([A-Za-z_][A-Za-z0-9_.$-]*)\\b",
+          "captures": {
+            "1": { "name": "entity.other.reference.label.asm" }
+          }
+        },
+        {
+          "match": "(?i)\\[(?!#)([A-Za-z_][A-Za-z0-9_.$-]*)\\]",
+          "captures": {
+            "1": { "name": "entity.other.reference.label.asm" }
+          }
+        },
+        {
+          "match": "(?i),\\s*(?!#|\\[)(?![A-Za-z_]*(?:al|ah|ax|bl|bh|bx|cx|dx|ex|fx|sbp|td|ix|sp)\\b)(?!\\b(?:store|storei|storeb|load|loadi|loadb|loadbi|swap|inc|dec|add|adc|sub|sbb|mul|div|cmp|push|pop|nop|halt|rsr|and|or|xor|not|ror|rol|shl|shr|ret|clc|stc|ldf|stf|lcr|scr|int|rti|jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz|db|dw|ds)\\b)([A-Za-z_][A-Za-z0-9_.$-]*)\\b",
+          "captures": {
+            "1": { "name": "entity.other.reference.label.asm" }
+          }
+        },
+        {
+          "match": "(?i)(?!\\b(?:store|storei|storeb|load|loadi|loadb|loadbi|swap|inc|dec|add|adc|sub|sbb|mul|div|cmp|push|pop|nop|halt|rsr|and|or|xor|not|ror|rol|shl|shr|ret|clc|stc|ldf|stf|lcr|scr|int|rti|jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz|db|dw|ds)\\b)(?<![\\w.])([A-Za-z_][A-Za-z0-9_.$-]*)\\b(?=\\s*$|\\s*[,\\);])",
+          "captures": {
+            "1": { "name": "entity.other.reference.label.asm" }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "match": "\\b(0x[0-9a-fA-F]+)\\b", "name": "constant.numeric.hex.asm" },
+        { "match": "\\b(\\d+)\\b", "name": "constant.numeric.decimal.asm" }
+      ]
+    }
+  }
+}

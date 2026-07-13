@@ -1,0 +1,63 @@
+{
+  "files.associations": {
+    "*.asm": "assembler"
+  },
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": "comment.line.double-slash.asm",
+        "settings": {
+          "foreground": "#848f80"
+        }
+      },
+      {
+        "scope": "keyword.control.directive.asm",
+        "settings": {
+          "foreground": "#a6804c"
+        }
+      },
+      {
+        "scope": "keyword.operator.mnemonic.asm",
+        "settings": {
+          "foreground": "#6887c0"
+        }
+      },
+      {
+        "scope": ["constant.numeric.hex.asm", "constant.numeric.decimal.asm"],
+        "settings": {
+          "foreground": "#9d67ae"
+        }
+      },
+      {
+        "scope": "entity.name.label.asm",
+        "settings": {
+          "foreground": "#d19a66"
+        }
+      },
+      {
+        "scope": "entity.other.reference.label.asm",
+        "settings": {
+          "foreground": "#a87631"
+        }
+      },
+      {
+        "scope": "variable.language.register.asm",
+        "settings": {
+          "foreground": "#4c7ad1"
+        }
+      },
+      {
+        "scope": "variable.other.define.asm",
+        "settings": {
+          "foreground": "#C586C0"
+        }
+      },
+      {
+        "scope": ["string.quoted.double.asm", "string.quoted.single.asm"],
+        "settings": {
+          "foreground": "#e5c07b"
+        }
+      }
+    ]
+  }
+}
