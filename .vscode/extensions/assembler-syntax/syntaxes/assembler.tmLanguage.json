@@ -36,12 +36,13 @@
       "match": "(?<!\\w)(\\.[A-Za-z_][A-Za-z0-9_-]*)(?!\\w)",
       "name": "keyword.control.directive.asm"
     },
-    "define-symbols": {
-      "match": "^\\s*\\.define\\s+([A-Za-z_.$][A-Za-z0-9_.$-]*)\\b",
-      "captures": {
-        "1": { "name": "variable.other.define.asm" }
-      }
-    },
+    "define-symbols": { 
+    "match": "^\\\\s*(\\\\.define)\\\\s+([A-Za-z_.$][A-Za-z0-9_.-]*)\\\\b", 
+    "captures": { 
+        "1": { "name": "keyword.control.define.asm" },
+        "2": { "name": "entity.name.label.asm" }
+    } 
+},
     "data-labels": {
       "match": "^(?!\\s*\\.)(\\s*)([A-Za-z_.$][A-Za-z0-9_.$-]*)(?=\\s*(?:DW|DB|DS|\\.|=))",
       "captures": {

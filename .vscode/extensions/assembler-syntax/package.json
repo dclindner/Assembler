@@ -43,5 +43,11 @@
   "allowScripts": {
     "@vscode/vsce-sign@2.0.9": true,
     "keytar@7.9.0": true
+  },
+  "scripts": {
+    "package": "vsce package",
+    "kill-code": "taskkill /F /IM Code.exe /T || exit 0",
+    "install-ext": "code --install-extension ./assembler-syntax-0.0.1.vsix --force",
+    "deploy": "npm run package && npm run kill-code && npm run install-ext"
   }
 }
