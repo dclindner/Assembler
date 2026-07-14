@@ -90,6 +90,10 @@ class Encoder
                     $secondOperand = $instruction->operands[0]->value;
                 }
 
+                if ($instruction->operands[0]->type === OperandType::Immediate) {
+                    $opcode |= self::MODE_IMMEDIATE << self::MODE;
+                }
+
                 if ($instruction->operands[0]->type === OperandType::MemoryDirect) {
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                 }
