@@ -14,13 +14,14 @@ class Label
         public string $value = "",
         public int $address = 0,
         public LabelType $type = LabelType::Local,
-        public int $includeId = 0,
+        public int $scopeId = 0,
+        public int $localId = 0,
     )
     {
     }
 
     public function __toString()
     {
-        return "Label(value: {$this->value}, type: {$this->type->name}, address: 0x" . dechex($this->address) . ", includeId: {$this->includeId})";
+        return "Label(value: {$this->value}, type: {$this->type->name}, address: 0x" . dechex($this->address) . ", scopeId: {$this->scopeId}, localId: {$this->localId})";
     }
 }

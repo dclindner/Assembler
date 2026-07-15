@@ -80,15 +80,15 @@ class Resolver
 
         foreach($globals as $global) {
             if ($global->address !== 0) {
-                $this->debugLog("Global Label {$global->value} (Include Id: {$global->includeId}) already has an address of 0x" . dechex($global->address) . ".\n");
+                $this->debugLog("Global Label {$global->value} (Include Id: {$global->scopeId}) already has an address of 0x" . dechex($global->address) . ".\n");
                 continue;
             }
 
-            if ($candidate = $this->labelHandler->findLabelByString($global->value, LabelType::Local)) {
+            if ($candidate = $this->labelHandler->findLabelByString($global->value, LabelType::Local, $global->localId)) {
                 $this->labelHandler->updateLabel($global, $candidate);
-                $this->debugLog("Resolved Global Label {$global->value} (Include Id: {$global->includeId}) to Local Label.\n");
+                $this->debugLog("Resolved Global Label {$global->value} (Include Id: {$global->scopeId}) to Local Label.\n");
             } else {
-                $this->errorLog("Unable to resolve Global Label {$global->value} (Include Id: {$global->includeId}) to a Local Label.\n");
+                $this->errorLog("Unable to resolve Global Label {$global->value} (Include Id: {$global->scopeId}) to a Local Label.\n");
             }
         }
     }
@@ -109,9 +109,9 @@ class Resolver
         foreach($externs as $extern) {
             if ($candidate = $this->labelHandler->findLabelByString($extern->value, LabelType::Global)) {
                 $this->labelHandler->updateLabel($extern, $candidate);
-                $this->debugLog("Resolved .extern label {$extern->value} (Include Id: {$extern->includeId}) to Global Label.\n");
+                $this->debugLog("Resolved .extern label {$extern->value} (Include Id: {$extern->scopeId}) to Global Label.\n");
             } else {
-                $this->errorLog("Unable to resolve .extern label {$extern->value} (Include Id: {$extern->includeId}) to a Global Label.\n");
+                $this->errorLog("Unable to resolve .extern label {$extern->value} (Include Id: {$extern->scopeId}) to a Global Label.\n");
             }
         }
     }
@@ -129,9 +129,9 @@ class Resolver
 
         foreach($unresolvedReferences as $unresolved) {
             if ($resolved = $this->labelHandler->resolveLabel($unresolved)) {
-                $this->debugLog("Resolved Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->includeId}) to Local Label.\n");
+                $this->debugLog("Resolved Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->scopeId}) to Local Label.\n");
             } else {
-                $this->errorLog("Unable to resolve Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->includeId}) to a Local Label.\n");
+                $this->errorLog("Unable to resolve Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->scopeId}) to a Local Label.\n");
             }
         }
 
@@ -141,9 +141,9 @@ class Resolver
 
         foreach($references as $reference) {
             if ($resolved = $this->labelHandler->setAddressForLabel($reference)) {
-                $this->debugLog("Resolved Address for Label Reference {$resolved->value} (Include Id: {$resolved->includeId}) to Local Label.\n");
+                $this->debugLog("Resolved Address for Label Reference {$resolved->value} (Include Id: {$resolved->scopeId}) to Local Label.\n");
             } else {
-                $this->errorLog("Unable to resolve address for Label Reference {$reference->value} (Include Id: {$reference->includeId}) to a Local Label.\n");
+                $this->errorLog("Unable to resolve address for Label Reference {$reference->value} (Include Id: {$reference->scopeId}) to a Local Label.\n");
             }
         }
     }

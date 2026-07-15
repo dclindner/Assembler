@@ -72,13 +72,13 @@ class ParseResults
         }
 
         $output .= "Imports:\n";
-        foreach ($this->imports as $includeId => $import) {
-            $output .= "- " . $import . " (Include Id: " . $includeId . ")\n";
+        foreach ($this->imports as $scopeId => $import) {
+            $output .= "- " . $import . " (Include Id: " . $scopeId . ")\n";
         }
         
         $flatArray = [];
-        foreach ($this->labels as $type => $includeIdArray) {
-            foreach ($includeIdArray as $labels) {
+        foreach ($this->labels as $type => $scopeIdArray) {
+            foreach ($scopeIdArray as $labels) {
                 foreach ($labels as $label) {
                     $flatArray[] = $label;
                 }

@@ -1,7 +1,7 @@
 // *----------------------------
 // * Keyboard Interrupt Handler
 // *----------------------------
-.extern ttyHandler, rdkbdst, rdkbd
+.extern rdkbdst, rdkbd, wrtty
 
 irq0Service::
 	// Save Ax, as it's the scratch register for this routine.

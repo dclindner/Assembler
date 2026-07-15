@@ -1,6 +1,8 @@
 //
 // First Step in creating a monitor.
 //
+.extern irq0Service
+
 .origin 0x0000
 
 .code 0x0000
@@ -32,7 +34,7 @@ init:
 // Program Begins Here
 .code 0x0200
 start:
-
+    nop
 
 error::
 	halt
