@@ -9,8 +9,8 @@
   "patterns": [
     { "include": "#comments" },
     { "include": "#strings" },
-    { "include": "#directives" },
     { "include": "#define-symbols" },
+    { "include": "#directives" },
     { "include": "#data-labels" },
     { "include": "#labels" },
     { "include": "#opcodes" },
@@ -37,12 +37,12 @@
       "name": "keyword.control.directive.asm"
     },
     "define-symbols": { 
-    "match": "^\\\\s*(\\\\.define)\\\\s+([A-Za-z_.$][A-Za-z0-9_.-]*)\\\\b", 
-    "captures": { 
+      "match": "^\\s*(\\.define)\\s+([A-Za-z_.$][A-Za-z0-9_.-]*)", 
+      "captures": { 
         "1": { "name": "keyword.control.define.asm" },
-        "2": { "name": "entity.name.label.asm" }
-    } 
-},
+        "2": { "name": "entity.name.constant.asm" }
+      } 
+    },
     "data-labels": {
       "match": "^(?!\\s*\\.)(\\s*)([A-Za-z_.$][A-Za-z0-9_.$-]*)(?=\\s*(?:DW|DB|DS|\\.|=))",
       "captures": {

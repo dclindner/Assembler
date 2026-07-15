@@ -29,7 +29,7 @@
         }
       },
       {
-        "scope": "entity.name.label.asm",
+        "scope": ["entity.name.label.asm", "entity.name.constant.asm"],
         "settings": {
           "foreground": "#d19a66"
         }
@@ -47,9 +47,9 @@
         }
       },
       {
-        "scope": "variable.other.define.asm",
+        "scope": "keyword.control.define.asm",
         "settings": {
-          "foreground": "#C586C0"
+          "foreground": "#a6804c"
         }
       },
       {
