@@ -11,17 +11,17 @@ namespace App\Assembler\Types;
 class Label
 {
     public function __construct(
-        public string $value = "",
-        public int $address = 0,
+        public string $name = "",
+        public int $value = 0,
         public LabelType $type = LabelType::Local,
-        public int $scopeId = 0,
-        public int $localId = 0,
+        public int $scopeId = 0,    // Defines where it is relevant
+        public int $localId = 0,    // Defines where it was defined.
     )
     {
     }
 
     public function __toString()
     {
-        return "Label(value: {$this->value}, type: {$this->type->name}, address: 0x" . dechex($this->address) . ", scopeId: {$this->scopeId}, localId: {$this->localId})";
+        return "Label(name: {$this->name}, type: {$this->type->name}, address: 0x" . dechex($this->value) . ", scopeId: {$this->scopeId}, localId: {$this->localId})";
     }
 }

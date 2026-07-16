@@ -3,12 +3,17 @@
 // *----------------------------
 .extern rdkbdst, rdkbd, wrtty
 
+// I/O Address Locations
+.define     rdkbd		= 0x7000
+.define		rdkbdst		= 0x7001
+.define		GIEBit		= 0xFFFE
+
 irq0Service::
 	// Save Ax, as it's the scratch register for this routine.
 	push Ax
 	// Disable GIE
 	lcr Ax
-	and Ax, #0xFFFE
+	and Ax, GIEBit
 	scr Ax
 
 chkKbd:

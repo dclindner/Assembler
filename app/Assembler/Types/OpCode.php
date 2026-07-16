@@ -152,7 +152,7 @@ class OpCode
             ],
             'jovf' => [
                 'code' => self::JOVF,
-                'modes' => [AddressMode::RegisterIndirect],
+                'modes' => [AddressMode::Immediate],
                 'dreg' => [OperandType::NotApplicable],
                 'sreg' => [OperandType::Immediate],
                 'requiredOperands' => 1,

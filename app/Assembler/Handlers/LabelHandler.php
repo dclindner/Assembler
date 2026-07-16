@@ -70,80 +70,80 @@ class LabelHandler
      * Make Global Label
      * This function will create a new global label, residing in scopeId of 0.
      *
-     * @param string $label
-     * @param integer $address
+     * @param string $name
+     * @param integer $value
      * @return Label
      */
-    public function makeGlobalLabel(string $label, int $address, int $scopeId = 0): Label
+    public function makeGlobalLabel(string $name, int $value, int $scopeId = 0): Label
     {
-        $this->makeNewLabel($label, $address, LabelType::Global, 0, $scopeId);
+        $this->makeNewLabel($name, $value, LabelType::Global, 0, $scopeId);
 
         // Create a local label to be used for addressing.
-        return $this->makeLocalLabel($label, $address, $scopeId);
+        return $this->makeLocalLabel($name, $value, $scopeId);
     }
 
     /**
      * Make Local Label
      * This function will create a new local label, residing in the current scopeId.
      *
-     * @param string $label
-     * @param integer $address
+     * @param string $name
+     * @param integer $value
      * @return Label
      */
-    public function makeLocalLabel(string $label, int $address, int $scopeId = 0): Label
+    public function makeLocalLabel(string $name, int $value, int $scopeId = 0): Label
     {
-        return $this->makeNewLabel($label, $address, LabelType::Local, $scopeId, $scopeId);
+        return $this->makeNewLabel($name, $value, LabelType::Local, $scopeId, $scopeId);
     }
 
     /**
      * Make Unresolved Label
      * This function will create a new unresolved label.
      *
-     * @param string $label
-     * @param integer $address
+     * @param string $name
+     * @param integer $value
      * @return Label
      */
-    public function makeUnresolvedLabel(string $label, int $address, int $scopeId = 0): Label
+    public function makeUnresolvedLabel(string $name, int $value, int $scopeId = 0): Label
     {
-        return $this->makeNewLabel($label, $address, LabelType::Unresolved, $scopeId, $scopeId);
+        return $this->makeNewLabel($name, $value, LabelType::Unresolved, $scopeId, $scopeId);
     }
 
     /**
      * Make Extern Label
      * This function will create a new extern label.
      *
-     * @param string $label
+     * @param string $name
      * @return Label
      */
-    public function makeExternLabel(string $label, int $scopeId = 0): Label
+    public function makeExternLabel(string $name, int $scopeId = 0): Label
     {
-        return $this->makeNewLabel($label, 0, LabelType::Extern, $scopeId, $scopeId);
+        return $this->makeNewLabel($name, 0, LabelType::Extern, $scopeId, $scopeId);
     }
 
     /**
      * Make Label Reference
      * This function will create a new label reference.
      *
-     * @param string $label
+     * @param string $name
      * @return Label
      */
-    public function makeLabelReference(string $label, int $scopeId = 0): Label
+    public function makeLabelReference(string $name, int $scopeId = 0): Label
     {
-        return $this->makeNewLabel($label, 0, LabelType::Reference, $scopeId);
+        return $this->makeNewLabel($name, 0, LabelType::Reference, $scopeId);
     }
 
     /**
      * Make New Label
      * This function will create a new label.
      *
-     * @param string $label
-     * @param integer $address
+     * @param string $name
+     * @param integer $value
      * @param LabelType $type
      * @return Label
      */
-    private function makeNewLabel(string $label, int $address, LabelType $type, int $scopeId = 0, int $localId = 0): Label
+    private function makeNewLabel(string $name, int $value, LabelType $type, int $scopeId = 0, int $localId = 0): Label
     {
-        if ($foundLabel = $this->findLabelByString($label, $type, $scopeId)) {
+        if ($foundLabel = $this->findLabelByString($name, $type, $scopeId)) {
             return $foundLabel;
         }
 
@@ -154,9 +154,9 @@ class LabelHandler
          *           [labelName] => Label
          */
 
-        $newLabel = new Label($label, $address, $type, $scopeId, $localId);
+        $newLabel = new Label($name, $value, $type, $scopeId, $localId);
 
-        $this->labels[$type->value][$scopeId][$label] = $newLabel;
+        $this->labels[$type->value][$scopeId][$name] = $newLabel;
 
         return $newLabel;
     }
@@ -165,20 +165,20 @@ class LabelHandler
      * Find Label By String
      * This function will find a label by its string value and type.
      *
-     * @param string $label
+     * @param string $name
      * @param LabelType|null $type
      * @return Label|null
      */
-    public function findLabelByString(string $label, LabelType|array|null $type, int $scopeId = 0): ?Label
+    public function findLabelByString(string $name, LabelType|array|null $type, int $scopeId = 0): ?Label
     {
         if (is_array($type)) {
             foreach ($type as $t) {
-                if ($foundLabel = $this->findLabelByString($label, $t, $scopeId)) {
+                if ($foundLabel = $this->findLabelByString($name, $t, $scopeId)) {
                     return $foundLabel;
                 }
             }
         } else {
-            return $this->labels[$type->value][$scopeId][$label] ?? null;
+            return $this->labels[$type->value][$scopeId][$name] ?? null;
         }
 
         return null;
@@ -195,15 +195,15 @@ class LabelHandler
     {
         foreach ([LabelType::Extern, LabelType::Local] as $t) {
             // Check for a valid Local or Extern label already defined for this unresolved Label.
-            if ($foundLabel = $this->labels[$t->value][$updatedLabel->scopeId][$updatedLabel->value] ?? null) {
+            if ($foundLabel = $this->labels[$t->value][$updatedLabel->scopeId][$updatedLabel->name] ?? null) {
                 // Remove the unresolved label from the list of labels, and update it to a reference type.
-                unset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->value]);
+                unset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name]);
                 $updatedLabel->type = LabelType::Reference;
-                $updatedLabel->address = $foundLabel->address;
+                $updatedLabel->value = $foundLabel->value;
 
                 // Check for a valid Reference label already defined.  If it's not defined, add it to the list of Resolved labels.
-                if (!isset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->value])) {
-                    $this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->value] = $updatedLabel;
+                if (!isset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name])) {
+                    $this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name] = $updatedLabel;
                 }
                 return $updatedLabel;
             }
@@ -213,17 +213,17 @@ class LabelHandler
     }
 
     /**
-     * Set Address for Label
+     * Set Value for Label
      * This function will set the address for a given label.
      *
      * @param Label $label
      * @return Label|null
      */
-    public function setAddressForLabel(Label $label): ?Label
+    public function setValueForLabel(Label $label): ?Label
     {
         foreach ([LabelType::Extern, LabelType::Local] as $t) {
-            if ($foundLabel = $this->labels[$t->value][$label->scopeId][$label->value] ?? null) {
-                $label->address = $foundLabel->address;
+            if ($foundLabel = $this->labels[$t->value][$label->scopeId][$label->name] ?? null) {
+                $label->value = $foundLabel->value;
                 return $label;
             }
         }
@@ -260,9 +260,9 @@ class LabelHandler
      */
     public function updateLabel(Label $destLabel, Label $srcLabel): ?Label
     {
-        if ($this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->value] ?? null) {
-            $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->value]->address = $srcLabel->address;
-            return $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->value];
+        if ($this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name] ?? null) {
+            $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name]->value = $srcLabel->value;
+            return $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name];
         }
 
         return null;

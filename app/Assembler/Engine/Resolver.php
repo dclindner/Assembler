@@ -79,16 +79,17 @@ class Resolver
         $globals = $this->labelHandler->getLabelsByType(LabelType::Global);
 
         foreach($globals as $global) {
-            if ($global->address !== 0) {
-                $this->debugLog("Global Label {$global->value} (Include Id: {$global->scopeId}) already has an address of 0x" . dechex($global->address) . ".\n");
+            if ($global->value !== 0) {
+                // .defines are handled as global labels, with pre-defined values.
+                $this->debugLog("Global Label {$global->name} (Include Id: {$global->scopeId}) already has a value of 0x" . dechex($global->value) . ".\n");
                 continue;
             }
 
-            if ($candidate = $this->labelHandler->findLabelByString($global->value, LabelType::Local, $global->localId)) {
+            if ($candidate = $this->labelHandler->findLabelByString($global->name, LabelType::Local, $global->localId)) {
                 $this->labelHandler->updateLabel($global, $candidate);
-                $this->debugLog("Resolved Global Label {$global->value} (Include Id: {$global->scopeId}) to Local Label.\n");
+                $this->debugLog("Resolved Global Label {$global->name} (Include Id: {$global->scopeId}) to Local Label.\n");
             } else {
-                $this->errorLog("Unable to resolve Global Label {$global->value} (Include Id: {$global->scopeId}) to a Local Label.\n");
+                $this->errorLog("Unable to resolve Global Label {$global->name} (Include Id: {$global->scopeId}) to a Local Label.\n");
             }
         }
     }
@@ -107,11 +108,11 @@ class Resolver
         $externs = $this->labelHandler->getLabelsByType(LabelType::Extern);
 
         foreach($externs as $extern) {
-            if ($candidate = $this->labelHandler->findLabelByString($extern->value, LabelType::Global)) {
+            if ($candidate = $this->labelHandler->findLabelByString($extern->name, LabelType::Global)) {
                 $this->labelHandler->updateLabel($extern, $candidate);
-                $this->debugLog("Resolved .extern label {$extern->value} (Include Id: {$extern->scopeId}) to Global Label.\n");
+                $this->debugLog("Resolved .extern label {$extern->name} (Include Id: {$extern->scopeId}) to Global Label.\n");
             } else {
-                $this->errorLog("Unable to resolve .extern label {$extern->value} (Include Id: {$extern->scopeId}) to a Global Label.\n");
+                $this->errorLog("Unable to resolve .extern label {$extern->name} (Include Id: {$extern->scopeId}) to a Global Label.\n");
             }
         }
     }
@@ -129,9 +130,9 @@ class Resolver
 
         foreach($unresolvedReferences as $unresolved) {
             if ($resolved = $this->labelHandler->resolveLabel($unresolved)) {
-                $this->debugLog("Resolved Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->scopeId}) to Local Label.\n");
+                $this->debugLog("Resolved Unresolved Label Reference {$unresolved->name} (Include Id: {$unresolved->scopeId}) to Local Label.\n");
             } else {
-                $this->errorLog("Unable to resolve Unresolved Label Reference {$unresolved->value} (Include Id: {$unresolved->scopeId}) to a Local Label.\n");
+                $this->errorLog("Unable to resolve Unresolved Label Reference {$unresolved->name} (Include Id: {$unresolved->scopeId}) to a Local Label.\n");
             }
         }
 
@@ -140,10 +141,10 @@ class Resolver
         $references = $this->labelHandler->getLabelsByType(LabelType::Reference);
 
         foreach($references as $reference) {
-            if ($resolved = $this->labelHandler->setAddressForLabel($reference)) {
-                $this->debugLog("Resolved Address for Label Reference {$resolved->value} (Include Id: {$resolved->scopeId}) to Local Label.\n");
+            if ($resolved = $this->labelHandler->setValueForLabel($reference)) {
+                $this->debugLog("Resolved Address for Label Reference {$resolved->name} (Include Id: {$resolved->scopeId}) to Local Label.\n");
             } else {
-                $this->errorLog("Unable to resolve address for Label Reference {$reference->value} (Include Id: {$reference->scopeId}) to a Local Label.\n");
+                $this->errorLog("Unable to resolve address for Label Reference {$reference->name} (Include Id: {$reference->scopeId}) to a Local Label.\n");
             }
         }
     }
@@ -206,7 +207,7 @@ class Resolver
                     $instruction->address = $this->currentAddress;
                     $this->debugLog("Updating Instruction Address: {$instruction}\n");
                     if ($instruction->operands[0]->type === OperandType::Label) {
-                        $instruction->operands[0]->value->address = $this->currentAddress;
+                        $instruction->operands[0]->value->value = $this->currentAddress;
                         $this->updateLabel($instruction->operands[0]->value);
                     }
                     continue;
@@ -244,7 +245,7 @@ class Resolver
 
             if ($instruction->type === InstructionType::DATA) {
                 $instruction->address = $this->currentDataAddress;
-                $instruction->operands[0]->value->address = $this->currentDataAddress;
+                $instruction->operands[0]->value->value = $this->currentDataAddress;
                 $this->debugLog('Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
                 $this->updateLabel($instruction->operands[0]->value);
 
@@ -257,11 +258,11 @@ class Resolver
 
     private function updateLabel(Label $label): void
     {
-        if ($this->labelHandler->setAddressForLabel($label)) {
-            $this->debugLog("Updating Label {$label->value} with address 0x".dechex($label->address)."\n");
+        if ($this->labelHandler->setValueForLabel($label)) {
+            $this->debugLog("Updating Label {$label->value} with value 0x".dechex($label->value)."\n");
             return;
         }
 
-        $this->debugLog("Unable to update Label {$label->value} with address 0x".dechex($label->address)."\n");
+        $this->debugLog("Unable to update Label {$label->value} with value 0x".dechex($label->value)."\n");
     }
 }

@@ -1,7 +1,7 @@
 //
 // First Step in creating a monitor.
 //
-.extern irq0Service
+.extern irq0Service, outStr
 
 .origin 0x0000
 
@@ -13,10 +13,6 @@
 .define		stack		= 0x9100
 .define 	ram_start 	= 0x9200
 .define		irq0		= 0xFFF0
-// I/O Address Locations
-.define     rdkbd		= 0x7000
-.define		rdkbdst		= 0x7001
-.define		wrtty		= 0x7002
 
 // Boot Base Registers
 .code 0x0020
@@ -34,6 +30,8 @@ init:
 // Program Begins Here
 .code 0x0200
 start:
+	load Ax, boot_msg
+	jsr outStr
     nop
 
 error::
@@ -49,6 +47,9 @@ clear_registers::
 	load Ix, TD
 	rsr
 
-.include ./tests/Files/asm/wozmon/keyboard.asm
+.include ./tests/Files/asm/Dmon/keyboard.asm
+.include ./tests/Files/asm/Dmon/tty.asm
 
+.data 0x0100
+	boot_msg	DS	"*------", 0x0a, "* Booting DMON v0.0.1", 0x0a, "*------", 0x00
 .end

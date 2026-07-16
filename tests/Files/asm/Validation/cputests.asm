@@ -38,19 +38,19 @@ init:
 .code 0x0200
 start:
 
-.include ./tests/Files/asm/addTests.asm
+.include ./tests/Files/asm/Validation/addTests.asm
 
-.include ./tests/Files/asm/subTests.asm
+.include ./tests/Files/asm/Validation/subTests.asm
 
-.include ./tests/Files/asm/loadStoreTests.asm
+.include ./tests/Files/asm/Validation/loadStoreTests.asm
 
-.include ./tests/Files/asm/logicTests.asm
+.include ./tests/Files/asm/Validation/logicTests.asm
 
-.include ./tests/Files/asm/jmpTests.asm
+.include ./tests/Files/asm/Validation/jmpTests.asm
 
-.include ./tests/Files/asm/flagTests.asm
+.include ./tests/Files/asm/Validation/flagTests.asm
 
-.include ./tests/Files/asm/multdivTests.asm
+.include ./tests/Files/asm/Validation/multdivTests.asm
 
 // Push a Register, Pop to a Register
 testPushPop:

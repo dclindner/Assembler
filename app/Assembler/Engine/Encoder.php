@@ -83,7 +83,7 @@ class Encoder
                     if (!\array_key_exists(1, $instruction->operands)) {
                         $opcode |= self::MODE_IMMEDIATE << self::MODE;
                     }
-                    $secondOperand = $instruction->operands[0]->value->address;
+                    $secondOperand = $instruction->operands[0]->value->value;
                 }
 
                 if (\in_array($instruction->operands[0]->type, [OperandType::Immediate, OperandType::MemoryDirect])) {
@@ -138,7 +138,7 @@ class Encoder
                 }
 
                 if ($instruction->operands[1]->type === OperandType::LabelIndirect) {
-                    $secondOperand = $instruction->operands[1]->value->address;
+                    $secondOperand = $instruction->operands[1]->value->value;
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
                 }
@@ -164,7 +164,7 @@ class Encoder
                     if (!is_null($instruction->opcode->scode)) {
                         $opcode |= $instruction->opcode->scode << self::SREG;
                     }
-                    $secondOperand = $instruction->operands[1]->value->address;
+                    $secondOperand = $instruction->operands[1]->value->value;
                 }
             } else {
                 if (!is_null($instruction->opcode->scode)) {

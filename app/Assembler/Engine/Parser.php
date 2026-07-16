@@ -1423,7 +1423,7 @@ class Parser implements ParserCommands
 
         $new_label = $this->labelHandler->makeGlobalLabel($label, $address, $this->include_nest[0] ?? 0);
 
-        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $new_label->address)]);
+        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $new_label->value)]);
 
         return;
     }

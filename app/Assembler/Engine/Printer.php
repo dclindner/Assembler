@@ -89,7 +89,7 @@ class Printer
 
         if($instruction->opcode->mnemonic === '.define') {
             $this->printBlankAddress();
-            echo ".define " . $instruction->operands[0]->value->value . " = ";
+            echo ".define " . $instruction->operands[0]->value->name . " = ";
             echo "0x" . sprintf('%04x', $instruction->operands[1]->value) . "\n";
             return;
         }
@@ -97,7 +97,7 @@ class Printer
         if($instruction->opcode->mnemonic === '.label') {
             $this->printAddress($instruction);
             $label = $instruction->operands[0]->value;
-            echo $label->value . ($label->type === LabelType::Global ? "::" : ":") . "\n";
+            echo $label->name . ($label->type === LabelType::Global ? "::" : ":") . "\n";
             return;
         }
 
@@ -128,7 +128,7 @@ class Printer
     private function handleData(Instruction $instruction): void
     {
         $this->printAddress($instruction);
-        echo "{$instruction->operands[0]->value->value}: ";
+        echo "{$instruction->operands[0]->value->name}: ";
 
         $data = array_slice($instruction->operands, 1);
 
@@ -233,8 +233,8 @@ class Printer
                     break;
                 
                 case OperandType::Label:
-                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->address);
-                    echo " (" . $instruction->operands[$nextOperandIndex]->value->value . ")";
+                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->value);
+                    echo " (" . $instruction->operands[$nextOperandIndex]->value->name . ")";
 
                     $nextOperandIndex += 1;
                     break;
@@ -245,8 +245,8 @@ class Printer
                     break;
 
                 case OperandType::LabelIndirect:
-                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->address) ."]";
-                    echo " (" . $instruction->operands[$nextOperandIndex]->value->value . ")";
+                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->value) ."]";
+                    echo " (" . $instruction->operands[$nextOperandIndex]->value->name . ")";
 
                     $nextOperandIndex += 1;
                     break;
