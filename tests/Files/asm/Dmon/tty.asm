@@ -5,13 +5,11 @@
 
 .define		wrtty		= 0x7002
 .define     FF          = 12        // Clear Screen
-.define     LF          = 10        // Advance Line
-.define     CR          = 13        // Advance Line
-.define     BS          = 8         // Backspace
 
 // Function: Output a single charater to TTY.
 // PARAM: Character in Register Ax
 outChar::
+    store [wrtty], Ax
     rsr
 
 // Function: Output a null-terminated string to TTY.

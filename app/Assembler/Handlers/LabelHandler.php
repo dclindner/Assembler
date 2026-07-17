@@ -40,14 +40,7 @@ use App\Assembler\Types\LabelType;
  */
 class LabelHandler
 {
-    /** @var array{
-     *     LabelType : array{
-     *         int : array{
-     *             string : Label
-     *         }
-     *     },
-     *  }
-     */
+    /** @var array<LabelType,array<int,array<string,Label>>>  */
     private array $labels;
 
     public function __construct(array &$labelMap)
@@ -193,7 +186,7 @@ class LabelHandler
      */
     public function resolveLabel(Label $updatedLabel): ?Label
     {
-        foreach ([LabelType::Extern, LabelType::Local] as $t) {
+        foreach ([LabelType::Local, LabelType::Extern] as $t) {
             // Check for a valid Local or Extern label already defined for this unresolved Label.
             if ($foundLabel = $this->labels[$t->value][$updatedLabel->scopeId][$updatedLabel->name] ?? null) {
                 // Remove the unresolved label from the list of labels, and update it to a reference type.
@@ -214,18 +207,16 @@ class LabelHandler
 
     /**
      * Set Value for Label
-     * This function will set the address for a given label.
+     * This function will set the value for a given label.
      *
      * @param Label $label
      * @return Label|null
      */
     public function setValueForLabel(Label $label): ?Label
     {
-        foreach ([LabelType::Extern, LabelType::Local] as $t) {
-            if ($foundLabel = $this->labels[$t->value][$label->scopeId][$label->name] ?? null) {
-                $label->value = $foundLabel->value;
-                return $label;
-            }
+        if ($this->labels[LabelType::Local->value][$label->scopeId][$label->name] ?? null) {
+            $this->labels[LabelType::Local->value][$label->scopeId][$label->name]->value = $label->value;
+            return $label;
         }
 
         return null;

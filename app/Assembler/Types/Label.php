@@ -22,6 +22,6 @@ class Label
 
     public function __toString()
     {
-        return "Label(name: {$this->name}, type: {$this->type->name}, address: 0x" . dechex($this->value) . ", scopeId: {$this->scopeId}, localId: {$this->localId})";
+        return "Label(name: {$this->name}, type: {$this->type->name}, value: 0x" . dechex($this->value) . ", scopeId: {$this->scopeId}, localId: {$this->localId})";
     }
 }
