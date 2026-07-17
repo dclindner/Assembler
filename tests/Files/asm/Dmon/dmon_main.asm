@@ -2,7 +2,7 @@
 // DMON - Basic Monitor
 //
 .extern irq0Service, outStr
-.extern processCommandInput
+.extern processCommandInput, clearKbdBuffer
 
 .origin 0x0000
 
@@ -28,6 +28,7 @@ init:
 	load Cx, irq0Service			// Set Interrupt Service Routine for IRQ0
 	store [irq0], Cx
 	scr #0x0001						// Enable GIE
+	jsr clearKbdBuffer
 	jsr clear_registers
 	jmp start
 

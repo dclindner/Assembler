@@ -41,6 +41,8 @@ clrScr::
 
 printWord::
     push Ax
+    load Ax, #0x0a          // New Line
+    jsr outChar
     load Ax, #0x30          // '0'
     jsr outChar
     load Ax, #0x78          // 'x'
@@ -60,7 +62,7 @@ printWord::
     pop Ax
     jsr printNibble         // Last digit
     rsr
-    
+
 printNibble::
     and Ax, #0x0f
     add Ax, #0x30           // Add Ascii Number Offset

@@ -12,27 +12,24 @@
 
 irq0Service::
 	push Ax
+	// Disable GIE
 	lcr Ax
 	and Ax, GIEBitMask
 	scr Ax
 	push Bx
 	push Ix
-	// Disable GIE
-
 chkKbd:
-	loadb Al, [rdkbdst]
-	and Ax, #0x01		// Keyboard Data Ready Indicator
-	jz skipRead
-	load Ax, [rdkbd]	// Get Character
-	// Write to kbdBuffer
-	load Ix, [kbdWrIndex]
-	cmp Ix, #0x00ff
-	jgt buffOverflow
-	load Bx, kbdBuffer
-	storei [Bx + Ix], Ax
-	inc Ix
-	store [kbdWrIndex], Ix
-
+	loadb Al, [rdkbdst]			// Load Keyboard Status
+	and Ax, #0x01				// Keyboard Data Ready Indicator
+	jz skipRead					// Skip if no char available
+	load Ax, [rdkbd]			// Get Character
+	load Ix, [kbdWrIndex]		// Retrieve current Write Index
+	cmp Ix, #0x00ff				// Test for Buffer OVF
+	jge buffOverflow
+	load Bx, kbdBuffer			// Buffer Base Address
+	storei [Bx + Ix], Ax		// Store Character to current Write Position
+	inc Ix						// Increment Write Index
+	store [kbdWrIndex], Ix		// Store new Write Index
 skipRead:
 	// Enable GIE
 	lcr Ax
@@ -42,24 +39,23 @@ skipRead:
 	pop Bx
 	pop Ax
 	rti
-
 buffOverflow:
 	load Ax, kbdOVFMsg
 	jsr outStr
 	jmp skipRead
 
 handleBS::
-    load Ax, [kbdWrIndex]
-    cmp Ax, #0
-    jeq endHandleBS
-    dec Ax
-	jsr printWord
-    store [kbdWrIndex], Ax
-    load Bx, [kbdRdIndex]
-    cmp Ax, Bx
-    jge outBS
-    store [kbdRdIndex], Ax
-	jsr printWord
+    load Ax, [kbdWrIndex]		// Retrieve Current Write Index
+    cmp Ax, #0					// Is it empty?
+    jeq endHandleBS				// Skip if empty
+    dec Ax						// Decrement Write Index
+	jsr printWord				// Print current Write Index
+    store [kbdWrIndex], Ax		// Store new Write Index
+    load Bx, [kbdRdIndex]		// Retrieve current Read Index
+    cmp Ax, Bx					// If the Write Index is ahead of the Read Index
+    jge outBS					// Output BS
+    store [kbdRdIndex], Ax		// Otherwise Set Read to Write
+	jsr printWord				// Print Read Index
 outBS:
     load Ax, BS
     jsr outChar
