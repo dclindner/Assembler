@@ -10,13 +10,14 @@
     { "include": "#comments" },
     { "include": "#strings" },
     { "include": "#define-symbols" },
-    { "include": "#directives" },
+    { "include": "#directive-lines" },
+    { "include": "#registers" },
+    { "include": "#numbers" },
     { "include": "#data-labels" },
     { "include": "#labels" },
     { "include": "#opcodes" },
-    { "include": "#registers" },
-    { "include": "#label-refs" },
-    { "include": "#numbers" }
+    { "include": "#bracketed-expressions" },
+    { "include": "#label-refs" }
   ],
   "repository": {
     "comments": {
@@ -32,9 +33,20 @@
         { "match": "'(?:\\\\.|[^'\\\\])*'", "name": "string.quoted.single.asm" }
       ]
     },
-    "directives": {
-      "match": "(?<!\\w)(\\.[A-Za-z_][A-Za-z0-9_-]*)(?!\\w)",
-      "name": "keyword.control.directive.asm"
+    "directive-lines": {
+      "begin": "(?<!\\w)(\\.[A-Za-z_][A-Za-z0-9_-]*)(?!\\w)",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.directive.asm" }
+      },
+      "end": "(?=$|//|;)",
+      "patterns": [
+        { "match": "(?<=\\s)\\.[A-Za-z0-9_./-]+", "name": "string.unquoted.path.asm" },
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#registers" },
+        { "include": "#numbers" },
+        { "include": "#label-refs" }
+      ]
     },
     "define-symbols": { 
       "match": "^\\s*(\\.define)\\s+([A-Za-z_.$][A-Za-z0-9_.-]*)", 
@@ -60,47 +72,45 @@
         }
       ]
     },
+    "bracketed-expressions": {
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.brackets.begin.asm" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.brackets.end.asm" }
+      },
+      "patterns": [
+        { "include": "#registers" },
+        { "include": "#numbers" },
+        {
+          "match": "\\b[A-Za-z_][A-Za-z0-9_.$-]*\\b",
+          "name": "entity.other.reference.label.asm"
+        }
+      ]
+    },
+    "label-refs": {
+      "patterns": [
+        {
+          "match": "(?i)(?<=,\\s*|jmp\\s+|jsr\\s+|jeq\\s+|jne\\s+|jlt\\s+|jgt\\s+|jle\\s+|jge\\s+|jneg\\s+|jpos\\s+|jovf\\s+|jno\\s+|jc\\s+|jnc\\s+|jb\\s+|jnb\\s+|jz\\s+|jnz\\s+)([A-Za-z_][A-Za-z0-9_.$-]*)\\b",
+          "captures": {
+            "1": { "name": "entity.other.reference.label.asm" }
+          }
+        },
+        {
+          "match": "(?i)\\b[A-Za-z_][A-Za-z0-9_.$-]*\\b(?=\\s*$|\\s*[,\\);])",
+          "name": "entity.other.reference.label.asm"
+        }
+      ]
+    },
     "opcodes": {
-      "match": "(?i)\\b(?:store|storei|storeb|load|loadi|loadb|loadbi|swap|inc|dec|add|adc|sub|sbb|mul|div|cmp|push|pop|nop|halt|rsr|and|or|xor|not|ror|rol|shl|shr|ret|clc|stc|ldf|stf|lcr|scr|int|rti|jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz)\\b",
+      "match": "(?i)\\b(?:store|storei|storeb|load|loadi|loadb|loadbi|swap|inc|dec|add|adc|sub|sbb|mul|div|cmp|push|pop|nop|halt|rsr|and|or|xor|not|ror|rol|shl|shr|ret|clc|stc|ldf|stf|lcr|scr|int|rti|jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz|ds|dw|db)\\b",
       "name": "keyword.operator.mnemonic.asm"
     },
     "registers": {
       "match": "(?i)\\b(?:ah|al|ax|bh|bl|bx|cx|dx|ex|fx|sbp|td|ix|sp)\\b",
       "name": "variable.language.register.asm"
-    },
-    "label-refs": {
-      "patterns": [
-        {
-          "match": "(?i)\\b(?:jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz)\\s+([A-Za-z_][A-Za-z0-9_.$-]*)\\b",
-          "captures": {
-            "1": { "name": "entity.other.reference.label.asm" }
-          }
-        },
-        {
-          "match": "(?i)\\bload\\b[^\\n]*?,\\s*(?!#|\\[)(?![A-Za-z_]*(?:al|ah|ax|bl|bh|bx|cx|dx|ex|fx|sbp|td|ix|sp)\\b)([A-Za-z_][A-Za-z0-9_.$-]*)\\b",
-          "captures": {
-            "1": { "name": "entity.other.reference.label.asm" }
-          }
-        },
-        {
-          "match": "(?i)\\[(?!#)([A-Za-z_][A-Za-z0-9_.$-]*)\\]",
-          "captures": {
-            "1": { "name": "entity.other.reference.label.asm" }
-          }
-        },
-        {
-          "match": "(?i),\\s*(?!#|\\[)(?![A-Za-z_]*(?:al|ah|ax|bl|bh|bx|cx|dx|ex|fx|sbp|td|ix|sp)\\b)(?!\\b(?:store|storei|storeb|load|loadi|loadb|loadbi|swap|inc|dec|add|adc|sub|sbb|mul|div|cmp|push|pop|nop|halt|rsr|and|or|xor|not|ror|rol|shl|shr|ret|clc|stc|ldf|stf|lcr|scr|int|rti|jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz|db|dw|ds)\\b)([A-Za-z_][A-Za-z0-9_.$-]*)\\b",
-          "captures": {
-            "1": { "name": "entity.other.reference.label.asm" }
-          }
-        },
-        {
-          "match": "(?i)(?!\\b(?:store|storei|storeb|load|loadi|loadb|loadbi|swap|inc|dec|add|adc|sub|sbb|mul|div|cmp|push|pop|nop|halt|rsr|and|or|xor|not|ror|rol|shl|shr|ret|clc|stc|ldf|stf|lcr|scr|int|rti|jmp|jsr|jeq|jne|jlt|jgt|jle|jge|jneg|jpos|jovf|jno|jc|jnc|jb|jnb|jz|jnz|db|dw|ds)\\b)(?<![\\w.])([A-Za-z_][A-Za-z0-9_.$-]*)\\b(?=\\s*$|\\s*[,\\);])",
-          "captures": {
-            "1": { "name": "entity.other.reference.label.asm" }
-          }
-        }
-      ]
     },
     "numbers": {
       "patterns": [

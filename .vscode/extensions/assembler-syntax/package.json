@@ -2,7 +2,7 @@
   "name": "assembler-syntax",
   "displayName": "Assembler Syntax",
   "description": "VS Code syntax highlighting for the Assembler VM assembly language",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "local",
   "engines": {
     "vscode": "^1.85.0"
@@ -18,20 +18,21 @@
   "contributes": {
     "languages": [
       {
-        "id": "assembler",
+        "id": "asm",
         "aliases": [
           "Assembler",
-          "assembler"
+          "asm"
         ],
         "extensions": [
-          ".asm"
+          ".asm",
+          ".s"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./syntaxes/language-configuration.json"
       }
     ],
     "grammars": [
       {
-        "language": "assembler",
+        "language": "asm",
         "scopeName": "source.asm",
         "path": "./syntaxes/assembler.tmLanguage.json"
       }
@@ -48,7 +49,7 @@
   "scripts": {
     "package": "vsce package",
     "kill-code": "taskkill /F /IM Code.exe /T || exit 0",
-    "install-ext": "code --install-extension ./assembler-syntax-0.0.1.vsix --force",
+    "install-ext": "code --install-extension ./assembler-syntax-0.0.2.vsix --force",
     "deploy": "npm run package && npm run install-ext"
   }
 }

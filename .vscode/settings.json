@@ -1,6 +1,7 @@
 {
   "files.associations": {
-    "*.asm": "assembler"
+    "*.asm": "asm",
+    "*.s": "asm"
   },
   "editor.tokenColorCustomizations": {
     "textMateRules": [
