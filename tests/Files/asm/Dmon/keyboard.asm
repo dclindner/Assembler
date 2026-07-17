@@ -1,8 +1,9 @@
 // *----------------------------
 // * Keyboard Interrupt Handler
 // *----------------------------
-.extern error, rdkbdst, rdkbd, wrtty
-.extern kbdBuffer, kbdWrIndex, kbdOVFMsg, outStr
+.extern error, rdkbdst, rdkbd, wrtty, BS
+.extern kbdBuffer, kbdWrIndex, kbdRdIndex, kbdOVFMsg, outStr
+.extern printWord
 
 // I/O Address Locations
 .define     rdkbd		= 0x7000
@@ -46,3 +47,30 @@ buffOverflow:
 	load Ax, kbdOVFMsg
 	jsr outStr
 	jmp skipRead
+
+handleBS::
+    load Ax, [kbdWrIndex]
+    cmp Ax, #0
+    jeq endHandleBS
+    dec Ax
+	jsr printWord
+    store [kbdWrIndex], Ax
+    load Bx, [kbdRdIndex]
+    cmp Ax, Bx
+    jge outBS
+    store [kbdRdIndex], Ax
+	jsr printWord
+outBS:
+    load Ax, BS
+    jsr outChar
+endHandleBS:
+	rsr
+
+clearKbdBuffer::
+	push Ax
+    load Ax, #0x00              // Clear Read and Write Indexes
+    store [kbdWrIndex], Ax
+    store [kbdRdIndex], Ax
+	pop Ax
+	rsr
+

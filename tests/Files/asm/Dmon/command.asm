@@ -2,7 +2,7 @@
 // Command Processor
 //
 .extern comProMsg, outStr, outChar
-.extern kbdWrIndex, kbdRdIndex
+.extern kbdWrIndex, kbdRdIndex, clearKbdBuffer, handleBS
 
 .define     LF          = 10        // Advance Line
 .define     CR          = 13        // Advance Line
@@ -26,26 +26,13 @@ gotLF:
 gotCR:
     load Ax, comProMsg
     jsr outStr
-    load Ax, #0x00              // Clear Read and Write Indexes
-    store [kbdWrIndex], Ax
-    store [kbdRdIndex], Ax
+    jsr clearKbdBuffer
     load Ax, #1                 // Return "Command Processed" = true
     jmp return
 
 gotBS:
-    load Ax, [kbdWrIndex]
-    cmp Ax, #0
-    jeq return
-    dec Ax
-    store [kbdWrIndex], Ax
-    load Bx, [kbdRdIndex]
-    cmp Ax, Bx
-    jge outBS
-    store [kbdRdIndex], Ax
+    jsr handleBS
 
-outBS:
-    load Ax, BS
-    jsr outChar
 return:
     pop Bx
     rsr

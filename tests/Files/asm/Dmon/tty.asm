@@ -38,3 +38,36 @@ clrScr::
     store [wrtty], Ax
     pop Ax
     rsr
+
+printWord::
+    push Ax
+    load Ax, #0x30          // '0'
+    jsr outChar
+    load Ax, #0x78          // 'x'
+    jsr outChar
+    pop Ax
+    push Ax
+    shr Ax, #12
+    jsr printNibble         // First digit
+    pop Ax
+    push Ax
+    shr Ax, #8
+    jsr printNibble         // Second digit
+    pop Ax
+    push Ax
+    shr Ax, #4
+    jsr printNibble         // Third digit
+    pop Ax
+    jsr printNibble         // Last digit
+    rsr
+    
+printNibble::
+    and Ax, #0x0f
+    add Ax, #0x30           // Add Ascii Number Offset
+    cmp Ax, #0x3a           // Is it a HEX digit or letter
+    jlt printDigit
+    add Ax, #0x06           // Letter offset
+
+printDigit:
+    jsr outChar
+    rsr
