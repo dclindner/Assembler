@@ -19,14 +19,13 @@ irq0Service::
 	// Disable GIE
 
 chkKbd:
-	load Ax, #0
 	loadb Al, [rdkbdst]
-	and Ax, #0x01		// Keyboard Data Ready Indicator 
+	and Ax, #0x01		// Keyboard Data Ready Indicator
 	jz skipRead
 	load Ax, [rdkbd]	// Get Character
 	// Write to kbdBuffer
 	load Ix, [kbdWrIndex]
-	cmp Ix, #0x80ff
+	cmp Ix, #0x00ff
 	jgt buffOverflow
 	load Bx, kbdBuffer
 	storei [Bx + Ix], Ax

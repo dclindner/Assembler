@@ -19,17 +19,17 @@ processCommandInput::
     cmp Ax, BS
     jeq gotBS
     jsr outChar
-    load Ax, #0     // Sent Character to TTY
+    load Ax, #0                 // Sent Character to TTY
     jmp return
 
 gotLF:
 gotCR:
     load Ax, comProMsg
     jsr outStr
-    load Ax, #0x00
+    load Ax, #0x00              // Clear Read and Write Indexes
     store [kbdWrIndex], Ax
     store [kbdRdIndex], Ax
-    load Ax, #1     // Command Processed
+    load Ax, #1                 // Return "Command Processed" = true
     jmp return
 
 gotBS:

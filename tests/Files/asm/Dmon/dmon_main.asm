@@ -1,5 +1,5 @@
 //
-// First Step in creating a monitor.
+// DMON - Basic Monitor
 //
 .extern irq0Service, outStr
 .extern processCommandInput
@@ -23,13 +23,11 @@
 // Boot Base Registers
 .code 0x0020
 init:
-	load SP, stack
+	load SP, stack					// Set-up Stack Pointers
 	load SBP, stack
-	// Set Interrupt Service Routine for IRQ0
-	load Cx, irq0Service
+	load Cx, irq0Service			// Set Interrupt Service Routine for IRQ0
 	store [irq0], Cx
-	// Enable GIE
-	scr #0x0001
+	scr #0x0001						// Enable GIE
 	jsr clear_registers
 	jmp start
 
@@ -46,10 +44,8 @@ outPrompt:
 waitForKbdInput:
 	load Cx, [kbdWrIndex]
 	load Ix, [kbdRdIndex]
-
-chkKbdIndexes:
-	cmp Cx, Ix
-	jne gotKbdData
+	cmp Cx, Ix						// Check Keyboard buffer Indexes
+	jgt gotKbdData					// If Read is behind Write, got data in buffer
 	jmp waitForKbdInput
 
 gotKbdData:
@@ -58,7 +54,7 @@ gotKbdData:
 	inc Ix
 	store [kbdRdIndex], Ix
 	jsr processCommandInput
-	cmp Ax, #1					// Command Processed
+	cmp Ax, #1						// Command Processed
 	jeq outPrompt
 	jmp waitForKbdInput
 
@@ -71,7 +67,9 @@ clear_registers:
 	load Bx, Ax
 	load Cx, Bx
 	load Dx, Cx
-	load TD, Dx
+	load Ex, Dx
+	load Fx, Ex
+	load TD, Fx
 	load Ix, TD
 	rsr
 
@@ -80,7 +78,7 @@ clear_registers:
 .include ./tests/Files/asm/Dmon/command.asm
 
 .data 0x0100
-	bootMsg		DS	"*--------------------", 0x0a, "* Booting DMON v0.0.1", 0x0a, "*--------------------", 0x0a, 0x00
+	bootMsg		DS	"*----------------", 0x0a, "* DMON v0.0.1", 0x0a, "*----------------", 0x0a, 0x00
 	prompt		DS	"> ", 0x00
 	kbdOVFMsg	DS	"Kbd Buffer Overflow...", 0x0a, 0x00
 	comProMsg	DS	"Received CR", 0x0a, 0x00
