@@ -18,7 +18,16 @@ use App\Assembler\Types\LabelType;
  * - Global labels are stored with an scopeId of 0, and are accessible from any 
  *   file.
  * - For every Global label defined, there is a Local label with the same name, 
- *   but with an scopeId of the current file.
+ *   but with a scopeId of the current file. Specific cases are defined below:
+ *      1) When a Global Label is created through a .define directive that is local,
+ *         it will be handled as above.
+ *      2) When a .define directive is "imported" through a .import directive, then
+ *         an Extern label is created (rather than a local Label) with the same 
+ *         scopeId of the file that is importing it.  Imports are ideal for 
+ *         definition files, files that contain standard constant definitions with 
+ *         global scope.
+ *      3) When a .define directive is encounted in a file through a .include directive,
+ *         the Local label created will be scoped to the included file.
  * - Extern definitions (.extern) must be used in any file where there is a need
  *   to access a Global label that is defined in another file.
  * - When a Label is referenced (i.e., used in an instruction to reference a 
@@ -26,7 +35,7 @@ use App\Assembler\Types\LabelType;
  * - Label References must be resolvable through either a local label in the same
  *   file (scopeId) or through an Extern definition in the same file.
  * - A reference label is not resolveable to a Global label, directly.
- * - Local labels are stored with an scopeId of the file they are defined in, 
+ * - Local labels are stored with a scopeId of the file they are defined in, 
  *   and are only accessible from that file. As such, any label name only needs 
  *   to be unique within the file it is defined in -- label names have local scope,
  *   only.
