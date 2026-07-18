@@ -2,23 +2,13 @@
 // DMON - Basic Monitor
 //
 .extern irq0Service, outStr
-.extern processCommandInput, clearKbdBuffer
+.extern processCommandInput, clearKbdBuffer, getChar
 
 .origin 0x0000
 
 .code 0x0000
 	jmp init
 
-// Variable Address Definitions - Define Word values
-// Considered Global
-.define		stack		= 0x9100
-.define 	ram_start 	= 0x9200
-.define		irq0		= 0xFFF0
-
-// Variables
-.define		kbdBuffer	= 0x8000	// 256 Byte Buffer
-.define		kbdWrIndex	= 0x8100	// Buffer Write Index
-.define		kbdRdIndex	= 0x8102	// Buffer Read Index
 
 // Boot Base Registers
 .code 0x0020
@@ -43,17 +33,11 @@ outPrompt:
 	jsr outStr
 
 waitForKbdInput:
-	load Cx, [kbdWrIndex]
-	load Ix, [kbdRdIndex]
-	cmp Cx, Ix						// Check Keyboard buffer Indexes
-	jgt gotKbdData					// If Read is behind Write, got data in buffer
-	jmp waitForKbdInput
+	jsr getChar
+	cmp Ax, #0						// 0 = no character, otherwise character value
+	jeq waitForKbdInput
 
 gotKbdData:
-	load Dx, kbdBuffer
-	loadi Ax, [Dx + Ix]
-	inc Ix
-	store [kbdRdIndex], Ix
 	jsr processCommandInput
 	cmp Ax, #1						// Command Processed
 	jeq outPrompt
@@ -77,10 +61,11 @@ clear_registers:
 .include ./tests/Files/asm/Dmon/keyboard.asm
 .include ./tests/Files/asm/Dmon/tty.asm
 .include ./tests/Files/asm/Dmon/command.asm
+.include ./tests/Files/asm/Dmon/definitions.asm
 
 .data 0x0100
 	bootMsg		DS	"*----------------", 0x0a, "* DMON v0.0.1", 0x0a, "*----------------", 0x0a, 0x00
 	prompt		DS	"> ", 0x00
-	kbdOVFMsg	DS	"Kbd Buffer Overflow...", 0x0a, 0x00
+	kbdOVFMsg	DS	"Kbd Buffer Full...", 0x0a, 0x00
 	comProMsg	DS	0x0a, "Received CR", 0x0a, 0x00
 .end
