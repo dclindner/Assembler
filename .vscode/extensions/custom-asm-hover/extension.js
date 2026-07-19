@@ -5,9 +5,7 @@ const path = require('path');
 function activate(context) {
     console.log("=== CUSTOM ASM HOVER & JUMP EXTENSION ACTIVE ===");
 
-    const selector = [
-        { scheme: 'file', language: 'asm' }
-    ];
+    const selector = [{ scheme: 'file', language: 'asm' }];
 
     // --- 1. HOVER PROVIDER ---
     const hoverProvider = vscode.languages.registerHoverProvider(selector, {
@@ -31,7 +29,7 @@ function activate(context) {
             let result = findDefinitionInText(fileText, hoveredWord);
             if (result) return createHoverWindow(hoveredWord, result);
 
-            // If not found, look for .include directives
+            // Look for .include directives
             const includeRegex = /\.include\s+(\S+)/gi;
             let match;
             const searchedFiles = new Set([document.fileName]);
@@ -39,46 +37,65 @@ function activate(context) {
             while ((match = includeRegex.exec(fileText)) !== null) {
                 let relativePath = match[1].replace(/['"]/g, '');
                 const currentDir = path.dirname(document.fileName);
-                const absolutePath = path.resolve(currentDir, relativePath);
+                let absolutePath = path.resolve(currentDir, relativePath);
+
+                // PATH FIX: Fallback to workspace root if file isn't found locally
+                if (!fs.existsSync(absolutePath)) {
+                    const workspaceFolders = vscode.workspace.workspaceFolders;
+                    if (workspaceFolders && workspaceFolders.length > 0) {
+                        const fallback = path.resolve(workspaceFolders[0].uri.fsPath, relativePath);
+                        if (fs.existsSync(fallback)) absolutePath = fallback;
+                    }
+                }
 
                 const foundData = searchExternalFile(absolutePath, hoveredWord, searchedFiles);
                 if (foundData) {
-                    return createHoverWindow(hoveredWord, foundData, path.basename(absolutePath));
+                    return createHoverWindow(hoveredWord, foundData, absolutePath);
                 }
             }
-
             return null;
         }
     });
 
-    // --- 2. JUMP TO DEFINITION PROVIDER ---
+    // --- 2. DEFINITION PROVIDER (JUMP) ---
     const definitionProvider = vscode.languages.registerDefinitionProvider(selector, {
         provideDefinition(document, position, token) {
             const range = document.getWordRangeAtPosition(position);
             if (!range) return null;
 
-            const targetWord = document.getText(range);
-            const lines = document.getText().split(/\r?\n/);
+            const hoveredWord = document.getText(range);
+            const fileText = document.getText();
 
-            // Scan lines to look for the definition location in the current file
-            for (let i = 0; i < lines.length; i++) {
-                const lineText = lines[i];
-
-                // Check for directives (.define, DS, DB, DW)
-                const defineMatch = lineText.match(new RegExp(`\\.define\\s+${targetWord}\\s*=`, 'i'));
-                const dataMatch = lineText.match(new RegExp(`(?:^|\\b)${targetWord}\\s+(?:DS|DB|DW)\\b`, 'i'));
-                
-                // Check for code labels (start: or main::)
-                const labelMatch = lineText.match(new RegExp(`^\\s*${targetWord}\\s*(::|:)`));
-
-                if (defineMatch || dataMatch || labelMatch) {
-                    // Return the exact file location. VS Code handles the jump logic automatically.
-                    return new vscode.Location(document.uri, new vscode.Position(i, 0));
-                }
+            // Check local file
+            const localResult = findDefinitionInText(fileText, hoveredWord);
+            if (localResult) {
+                return new vscode.Location(document.uri, new vscode.Position(localResult.line, localResult.character));
             }
 
-            // Note: Expanding this to scan inside .include files requires returning 
-            // vscode.Uri.file(absolutePath) instead of document.uri if you want cross-file jumping.
+            // Search includes
+            const includeRegex = /\.include\s+(\S+)/gi;
+            let match;
+            const searchedFiles = new Set([document.fileName]);
+
+            while ((match = includeRegex.exec(fileText)) !== null) {
+                let relativePath = match[1].replace(/['"]/g, '');
+                const currentDir = path.dirname(document.fileName);
+                let absolutePath = path.resolve(currentDir, relativePath);
+
+                // PATH FIX: Fallback to workspace root if file isn't found locally
+                if (!fs.existsSync(absolutePath)) {
+                    const workspaceFolders = vscode.workspace.workspaceFolders;
+                    if (workspaceFolders && workspaceFolders.length > 0) {
+                        const fallback = path.resolve(workspaceFolders[0].uri.fsPath, relativePath);
+                        if (fs.existsSync(fallback)) absolutePath = fallback;
+                    }
+                }
+
+                const foundData = searchExternalFile(absolutePath, hoveredWord, searchedFiles);
+                if (foundData) {
+                    return new vscode.Location(foundData.uri, new vscode.Position(foundData.line, foundData.character));
+                }
+            }
             return null;
         }
     });
@@ -86,39 +103,7 @@ function activate(context) {
     context.subscriptions.push(hoverProvider, definitionProvider);
 }
 
-// Helper to look for definitions inside a raw string block
-function findDefinitionInText(text, word) {
-    // Check for code labels (e.g., start: or main::)
-    // Matches start of line or space, followed by the word, followed by 1 or 2 colons
-    const labelRegex = new RegExp(`(?:^|\\s)${word}\\s*(::|:)`);
-    const labelMatch = text.match(labelRegex);
-    if (labelMatch) {
-        const scope = labelMatch[1] === '::' ? 'Global Scope' : 'Local Scope';
-        return { type: 'label', scope: scope, fullLine: labelMatch[0].trim() };
-    }
-
-    // Check .define structure
-    const defineRegex = new RegExp(`\\.define\\s+${word}\\s*=\\s*(\\S+)`, 'i');
-    const defineMatch = text.match(defineRegex);
-    if (defineMatch) {
-        return { type: 'define', value: defineMatch[1] };
-    }
-
-    // Check Data Directives (DS, DB, DW) structure
-    const dsRegex = new RegExp(`(?:^|\\b)${word}\\s+(DS|DB|DW)\\s+(.+)`, 'i');
-    const dsMatch = text.match(dsRegex);
-    if (dsMatch) {
-        return { 
-            type: 'data', 
-            directive: dsMatch[1].toUpperCase(), 
-            value: dsMatch[2].trim() 
-        };
-    }
-
-    return null;
-}
-
-// Recursive helper to safely traverse and scan imported include paths
+// --- RECURSIVE FILE SCANNER ---
 function searchExternalFile(filePath, word, searchedFiles) {
     if (searchedFiles.has(filePath)) return null;
     searchedFiles.add(filePath);
@@ -127,14 +112,25 @@ function searchExternalFile(filePath, word, searchedFiles) {
     try {
         const fileContent = fs.readFileSync(filePath, 'utf8');
         const result = findDefinitionInText(fileContent, word);
-        if (result) return result;
+        if (result) {
+            return { ...result, uri: vscode.Uri.file(filePath) };
+        }
 
         const includeRegex = /\.include\s+(\S+)/gi;
         let match;
         while ((match = includeRegex.exec(fileContent)) !== null) {
             let relativePath = match[1].replace(/['"]/g, '');
             const currentDir = path.dirname(filePath);
-            const absolutePath = path.resolve(currentDir, relativePath);
+            let absolutePath = path.resolve(currentDir, relativePath);
+
+            // PATH FIX: Fallback to workspace root if nested includes break
+            if (!fs.existsSync(absolutePath)) {
+                const workspaceFolders = vscode.workspace.workspaceFolders;
+                if (workspaceFolders && workspaceFolders.length > 0) {
+                    const fallback = path.resolve(workspaceFolders[0].uri.fsPath, relativePath);
+                    if (fs.existsSync(fallback)) absolutePath = fallback;
+                }
+            }
 
             const foundData = searchExternalFile(absolutePath, word, searchedFiles);
             if (foundData) return foundData;
@@ -145,10 +141,11 @@ function searchExternalFile(filePath, word, searchedFiles) {
     return null;
 }
 
-// Helper to clean up formatting and output the Markdown block
+// --- FORMAT CONSOLE OUTPUT ---
 function createHoverWindow(word, data, originFile = null) {
     const markdown = new vscode.MarkdownString();
-    const sourceLabel = originFile ? ` *(from ${originFile})*` : '';
+    const displayFile = originFile ? path.basename(originFile) : null;
+    const sourceLabel = displayFile ? ` *(from ${displayFile})*` : '';
 
     if (data.type === 'label') {
         markdown.appendMarkdown(`**Code Label (${data.scope})**${sourceLabel}\n\n`);
@@ -164,6 +161,55 @@ function createHoverWindow(word, data, originFile = null) {
     }
 
     return new vscode.Hover(markdown);
+}
+
+// --- LINE-BY-LINE DEFINITION PARSER ---
+function findDefinitionInText(text, word) {
+    const lines = text.split(/\r?\n/);
+
+    for (let i = 0; i < lines.length; i++) {
+        const currentLine = lines[i];
+
+        const labelRegex = new RegExp(`(?:^|\\s)${word}\\s*(::|:)`);
+        const labelMatch = currentLine.match(labelRegex);
+        if (labelMatch) {
+            const scope = labelMatch[1] === '::' ? 'Global Scope' : 'Local Scope';
+            const charIndex = currentLine.indexOf(word);
+            return { 
+                type: 'label', 
+                scope: scope, 
+                fullLine: currentLine.trim(),
+                line: i,
+                character: charIndex >= 0 ? charIndex : 0
+            };
+        }
+
+        const defineRegex = new RegExp(`\\.define\\s+${word}\\s*=\\s*(\\S+)`, 'i');
+        const defineMatch = currentLine.match(defineRegex);
+        if (defineMatch) {
+            const charIndex = currentLine.indexOf(word);
+            return { 
+                type: 'define', 
+                value: defineMatch[1],
+                line: i,
+                character: charIndex >= 0 ? charIndex : 0
+            };
+        }
+
+        const dsRegex = new RegExp(`(?:^|\\b)${word}\\s+(DS|DB|DW)\\s+(.+)`, 'i');
+        const dsMatch = currentLine.match(dsRegex);
+        if (dsMatch) {
+            const charIndex = currentLine.indexOf(word);
+            return { 
+                type: 'data', 
+                directive: dsMatch[1].toUpperCase(), 
+                value: dsMatch[2].trim(),
+                line: i,
+                character: charIndex >= 0 ? charIndex : 0
+            };
+        }
+    }
+    return null;
 }
 
 function deactivate() {}
