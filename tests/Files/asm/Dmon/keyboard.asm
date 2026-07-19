@@ -2,8 +2,7 @@
 // * Keyboard Handler
 // *------------------
 .extern wrtty, outStr
-// .extern kbdBuffer, kbdWrIndex, kbdRdIndex, kbdOVFMsg
-// .extern bufferSize, bufferMask, bufferCount
+.extern kbdOVFMsg
 .include ./tests/Files/asm/Dmon/definitions.asm
 
 //
