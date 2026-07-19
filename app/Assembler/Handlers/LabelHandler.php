@@ -76,10 +76,14 @@ class LabelHandler
      * @param integer $value
      * @return Label
      */
-    public function makeGlobalLabel(string $name, int $value, int $scopeId = 0): Label
+    public function makeGlobalLabel(string $name, int $value, int $scopeId = 0, bool $import = false): Label
     {
         $this->makeNewLabel($name, $value, LabelType::Global, 0, $scopeId);
 
+        if ($import) {
+            return $this->makeExternLabel($name, $scopeId);
+        }
+        
         // Create a local label to be used for addressing.
         return $this->makeLocalLabel($name, $value, $scopeId);
     }

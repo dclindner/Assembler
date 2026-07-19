@@ -4,38 +4,40 @@ namespace App\Assembler\Types;
 
 enum Directive: string
 {
-    case DATA = '.data';
-    case RODATA = '.rodata';
-    case TEXT = '.text';
     case BSS = '.bss';
+    case CODE = '.code';
+    case DATA = '.data';
     case DEFINE = '.define';
+    case END = '.end';
     case EXTERNAL = '.extern';
     case GLOBAL = '.global';
-    case ORIGIN = '.origin';
+    case IMPORT = '.import';
     case INCLUDE = '.include';
     case INCLUDE_BEGIN = '.include_begin';
     case INCLUDE_END = '.include_end';
-    case CODE = '.code';
-    case END = '.end';
     case LABEL = '.label';
+    case ORIGIN = '.origin';
+    case RODATA = '.rodata';
+    case TEXT = '.text';
 
     public function handler(): string
     {
         return match($this) {
-            self::DATA => 'handleDataDirective',
-            self::RODATA => 'handleDataDirective',
-            self::TEXT => 'handleTextDirective',
             self::BSS => 'handleBssDirective',
+            self::CODE => 'handleCodeDirective',
+            self::DATA => 'handleDataDirective',
             self::DEFINE => 'handleDefineDirective',
+            self::END => 'handleEndDirective',
             self::EXTERNAL => 'handleExternDirective',
             self::GLOBAL => 'handleGlobalDirective',
-            self::ORIGIN => 'handleOriginDirective',
+            self::IMPORT => 'handleImportDirective',
             self::INCLUDE => 'handleIncludeDirective',
             self::INCLUDE_BEGIN => 'handleIncludeBeginDirective',
             self::INCLUDE_END => 'handleIncludeEndDirective',
-            self::CODE => 'handleCodeDirective',
-            self::END => 'handleEndDirective',
             self::LABEL => 'handleLabelDirective',
+            self::ORIGIN => 'handleOriginDirective',
+            self::RODATA => 'handleDataDirective',
+            self::TEXT => 'handleTextDirective',
         };
     }
 }

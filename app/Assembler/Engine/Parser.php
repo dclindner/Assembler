@@ -43,6 +43,7 @@ class Parser implements ParserCommands
     
     private array $include_nest;
     private int $include_num;
+    private bool $import_active;
 
 
     private LabelHandler $labelHandler;
@@ -61,6 +62,7 @@ class Parser implements ParserCommands
         $this->debug = $this->config->debug;
         $this->include_nest = [];
         $this->include_num = 0;
+        $this->import_active = false;
         $this->dataState = false;
         $this->print_results = $this->config->printResults;
         $this->srcListing = $this->config->srcListing;
@@ -1196,6 +1198,37 @@ class Parser implements ParserCommands
     }
 
     /**
+     * Handle Import Directive
+     * 
+     * This function is intended to designate that Global Labels should be managed 
+     * as if they were defined within the file importing them.  It is ignored when
+     * the file is not being included in another file.  This only affects .define
+     * directives.
+     *
+     * @param Directive $directive
+     * @param array $tokens
+     * @return void
+     */
+    private function handleImportDirective(Directive $directive, array $tokens): void
+    {
+        if (count($tokens) > 0) {
+            $this->errorLog(".import directives do not require any operands.\n");
+            return;
+        }
+
+        // Ignore directive when not part of an included file.
+        if (count($this->include_nest) === 0) {
+            return;
+        }
+
+        $this->import_active = true;
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
+
+        $this->results->instructions[] = $instruction;
+        $this->results->directives[] = $this->currentLine;
+    }
+
+    /**
      * Handle Include Directive
      *
      * @param Directive $directive
@@ -1255,6 +1288,7 @@ class Parser implements ParserCommands
     private function handleIncludeBeginDirective(Directive $directive, array $tokens): void
     {
         \array_unshift($this->include_nest, $this->include_num);
+        $this->import_active = false;
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
 
@@ -1272,6 +1306,7 @@ class Parser implements ParserCommands
     private function handleIncludeEndDirective(Directive $directive, array $tokens): void
     {
         \array_shift($this->include_nest);
+        $this->import_active = false;
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
 
@@ -1421,7 +1456,9 @@ class Parser implements ParserCommands
             return;
         }
 
-        $new_label = $this->labelHandler->makeGlobalLabel($label, $address, $this->include_nest[0] ?? 0);
+        $id = $this->import_active ? (\key_exists(1, $this->include_nest) ? $this->include_nest[1] : 0) : ($this->include_nest[0] ?? 0);
+        $this->debugLog(".define being created with ID: {$id}\n");
+        $new_label = $this->labelHandler->makeGlobalLabel($label, $address, $id, $this->import_active);
 
         $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $new_label->value)]);
 
