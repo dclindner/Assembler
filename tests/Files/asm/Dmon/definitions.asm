@@ -1,3 +1,5 @@
+.import                             // Handle these definitions as imported externals.
+
 // Variables
 .define		kbdBuffer	= 0x8000	// 256 Byte Buffer
 .define		kbdWrIndex	= 0x8100	// Buffer Write Index
