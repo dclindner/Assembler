@@ -6,13 +6,13 @@
 .define		wrtty		= 0x7002
 .define     FF          = 12        // Clear Screen
 
-// Function: Output a single charater to TTY.
+// FUNCTION: Output a single charater to TTY.
 // PARAM: Character in Register Ax
 outChar::
     store [wrtty], Ax
     rsr
 
-// Function: Output a null-terminated string to TTY.
+// FUNCTION: Output a null-terminated string to TTY.
 // PARAM: Pointer to message in Register Ax
 outStr::
     push Ix
@@ -20,7 +20,7 @@ outStr::
     load Ix, #0
     load Bx, Ix
 nextChar:
-    loadbi Bl, [Ax + Ix]    // Load character from string (indexed by Ix)
+    loadi Bl, [Ax + Ix]     // Load character from string (indexed by Ix)
     cmp Bx, #0              // Check for Terminating Character in String
     jeq endOutStr           // No more to do
     store [wrtty], Bx       // Write Character to TTY
@@ -31,7 +31,7 @@ endOutStr:
     pop Ix
     rsr
 
-// Function: Clear TTY Screen.
+// FUNCTION: Clear TTY Screen.
 clrScr::
     push Ax
     load Ax, FF
@@ -39,37 +39,38 @@ clrScr::
     pop Ax
     rsr
 
+// FUNCTION: Print HEX Word
+// PARAM: Ax = Word to print
 printWord::
-    push Ax
-    load Ax, #0x0a          // New Line
+    push Bx
+    load Bx, Ax             // Copy Ax
     jsr outChar
     load Ax, #0x30          // '0'
     jsr outChar
     load Ax, #0x78          // 'x'
     jsr outChar
-    pop Ax
-    push Ax
+    load Ax, Bx
     shr Ax, #12
     jsr printNibble         // First digit
-    pop Ax
-    push Ax
+    load Ax, Bx
     shr Ax, #8
     jsr printNibble         // Second digit
-    pop Ax
-    push Ax
+    load Ax, Bx
     shr Ax, #4
     jsr printNibble         // Third digit
-    pop Ax
+    load Ax, Bx
     jsr printNibble         // Last digit
+    pop Bx
     rsr
 
+// FUNCTION: Print HEX Digit
+// PARAM: Ax = Nibble to print
 printNibble::
     and Ax, #0x0f
     add Ax, #0x30           // Add Ascii Number Offset
     cmp Ax, #0x3a           // Is it a HEX digit or letter
     jlt printDigit
     add Ax, #0x06           // Letter offset
-
 printDigit:
     jsr outChar
     rsr

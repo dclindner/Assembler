@@ -100,8 +100,8 @@ testStoreIndex2:
 testByteRegister:
 	inc Dx
 	load Ax, #0x7337
-	loadb Bh, Ah
-	loadb Bl, Al
+	load Bh, Ah
+	load Bl, Al
 	cmp Bx, Ax
 	jeq testByteRegister2
 	load Ix, testByteRegister
@@ -111,8 +111,8 @@ testByteRegister:
 testByteRegister2:
 	inc Dx
 	load Ax, #0x7337
-	loadb Bh, Al
-	loadb Bl, Ah
+	load Bh, Al
+	load Bl, Ah
 	load Ax, #0x3773
 	cmp Bx, Ax
 	jeq testByteRegister3
@@ -123,8 +123,8 @@ testByteRegister2:
 testByteRegister3:
 	inc Dx
 	load Ax, #0x0037
-	loadb Bh, Al
-	loadb Bl, Ah
+	load Bh, Al
+	load Bl, Ah
 	load Ax, #0x3700
 	cmp Bx, Ax
 	jeq testByteLoad
@@ -133,8 +133,8 @@ testByteRegister3:
 
 testByteLoad:
 	inc Dx
-	loadb Al, #0x3e
-	loadb Ah, #0x7f
+	load Al, #0x3e
+	load Ah, #0x7f
 	load Cx, #0x7f3e
 	cmp Ax, Cx
 	jeq testByteString
@@ -146,12 +146,12 @@ testByteString:
 	load Bx, #0x0048
 	load Cx, my_string
 	load Ax, #0
-	loadb Al, [Cx]
+	load Al, [Cx]
 	cmp Ax, Bx
 	load Bx, #0x6500
 	inc Cx
 	load Ax, #0
-	loadb Ah, [Cx]
+	load Ah, [Cx]
 	cmp Ax, Bx
 	jeq testByteLoadIndex
 	load Ix, testByteString
@@ -163,9 +163,9 @@ testByteLoadIndex:
 	store [ram_start], Ex
 	load Bx, ram_start
 	load Ix, #0
-	loadbi Ah, [Bx + Ix]
+	loadi Ah, [Bx + Ix]
 	inc Ix
-	loadbi Al, [Bx + Ix]
+	loadi Al, [Bx + Ix]
 	load Ex, #0x1122
 	cmp Ax, Ex
 	jeq loadStoreFinish

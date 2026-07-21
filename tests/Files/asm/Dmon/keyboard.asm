@@ -1,7 +1,7 @@
 // *------------------
 // * Keyboard Handler
 // *------------------
-.extern wrtty, outStr
+.extern wrtty, outStr, outChar
 .extern kbdOVFMsg
 .include ./tests/Files/asm/Dmon/definitions.asm
 
@@ -18,25 +18,25 @@ irq0Service::
 	//
 	// CHECK KEYBOARD - Check status for character waiting
 	//
-	loadb Al, [rdkbdst]			// Load Keyboard Status
+	load Al, [rdkbdst]			// Load Keyboard Status
 	and Ax, #0x01				// Keyboard Data Ready Indicator
 	jz skipRead					// Skip if no char available
 	//
 	// STORE CHAR - Write to circular buffer.
 	//
-	load Bx, [bufferCount]		// Assess Current Buffer use
-	cmp Bx, bufferSize			// Compare to buffer size.
+	load Bx, [kbdCount]		// Assess Current Buffer use
+	cmp Bx, kbdBuffSize			// Compare to buffer size.
 	jeq bufferFull				// Already Full
 	load Ix, [kbdWrIndex]		// Retrieve current Write Index
 	load Bx, kbdBuffer			// Buffer Base Address
-	load Ax, [rdkbd]			// Get Character
-	storei [Bx + Ix], Ax		// Store Character to current Write Position
+	load Al, [rdkbd]			// Get Character
+	storei [Bx + Ix], Al		// Store Character to current Write Position
 	inc Ix						// Increment Write Index
-	and Ix, bufferMask			// Manage Buffer Wrap
+	and Ix, kbdBuffMask			// Manage Buffer Wrap
 	store [kbdWrIndex], Ix		// Store new Write Index
-	load Bx, [bufferCount]		// Increment Buffer Count
+	load Bx, [kbdCount]			// Increment Buffer Count
 	inc Bx
-	store [bufferCount], Bx
+	store [kbdCount], Bx
 	//
 	// FINISH UP
 	//
@@ -54,48 +54,34 @@ bufferFull:
 	jsr outStr
 	jmp skipRead
 
-// Function: Retrieve one character from buffer.
+// FUNCTION: Retrieve one character from buffer.
 // PARAM: None
 // RETURN: Character in Ax, null if no character.
 getChar::
 	push Bx
-	push Ix
-	load Ax, [bufferCount]		// Get current buffer count.
-	cmp Ax, #0					// Check if empty
+	push Ix	
+	load Bx, [kbdCount]			// Get current buffer count.
+	cmp Bx, #0					// Check if empty
 	jeq bufferEmpty
 	dec Bx						// Reduce Count
-	store [bufferCount], Bx		// Store updated count
+	store [kbdCount], Bx		// Store updated count
 	load Bx, kbdBuffer
 	load Ix, [kbdRdIndex]
-	loadi Ax, [Bx + Ix]			// Retrieve character
+	xor Ax, Ax					// Clear Ax
+	loadi Al, [Bx + Ix]			// Retrieve character
 	inc Ix
-	and Ix, bufferMask			// Wrap Index
+	and Ix, kbdBuffMask			// Wrap Index
 	store [kbdRdIndex], Ix		// Save new Read Index
 	pop Ix
 	pop Bx
 	rsr							// Return Character 
 bufferEmpty:
 	xor Ax, Ax					// Return null.
+	lcr Bx
+	or	Bx, #1					// Enable GIE
+	scr Bx
 	pop Ix
 	pop Bx
-	rsr
-//
-// Function: Handle a Back Space
-//
-handleBS::
-	load Bx, [bufferCount]		// Assess Current Buffer use
-	cmp Bx, #0					// Compare to empty.
-    jeq endHandleBS				// Skip if empty
-	dec Bx						// Decrement Count
-	store [bufferCount], Bx
-	load Ax, [kbdWrIndex]		// Retrieve Write Index
-    dec Ax						// Decrement Write Index
-	and Ax, bufferMask
-    store [kbdWrIndex], Ax		// Store new Write Index
-outBS:
-    load Ax, BS
-    jsr outChar
-endHandleBS:
 	rsr
 
 clearKbdBuffer::
@@ -103,7 +89,7 @@ clearKbdBuffer::
     xor Ax, Ax					// Clear Read, Write and Count Variables
     store [kbdWrIndex], Ax
     store [kbdRdIndex], Ax
-	store [bufferCount], Ax
+	store [kbdCount], Ax
 	pop Ax
 	rsr
 

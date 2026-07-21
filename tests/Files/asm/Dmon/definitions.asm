@@ -1,16 +1,32 @@
 .import                             // Handle these definitions as imported externals.
 
-// Variables
+// VARIABLES / DEFINITIONS
+//
+// Keyboard Buffer - Circular Input Buffer
+//
 .define		kbdBuffer	= 0x8000	// 256 Byte Buffer
 .define		kbdWrIndex	= 0x8100	// Buffer Write Index
 .define		kbdRdIndex	= 0x8102	// Buffer Read Index
-.define		bufferSize	= 0x0100	// Buffer Size in bytes
-.define		bufferMask	= 0x00FF	// Mask to handle allocation
-.define		bufferCount = 0x8104	// Number of items in buffer
-
-.define     LF          = 10        // Advance Line
-.define     CR          = 13        // Advance Line
-.define     BS          = 8         // Backspace
+.define		kbdCount    = 0x8104	// Number of items in buffer
+.define		kbdBuffSize = 0x0020	// Buffer Size in bytes
+.define		kbdBuffMask	= 0x001F	// Mask to handle allocation
+//
+// Command Buffer - Linear Buffer
+//
+.define     comBuf      = 0x8120    // Command Buffer
+.define     comCount    = 0x8106    // Count of characters in Command buffer
+.define     comBuffSize = 0x0080    // Command Buffer Size
+//
+// ASCII Character Definitions
+//
+.define     BS          = 0x08      // Backspace
+.define     LF          = 0x0A      // Advance Line
+.define     CR          = 0x0D      // Advance Line
+.define     ESC         = 0x1B      // Escape
+.define     FF          = 0x0C      // Form Feed / Clear Screen
+.define     DEL         = 0x7F      // Delete
+.define     ASCPRS      = 0x20      // ASCII Printable Range - Start
+.define     ASCPRE      = 0x7F      // ASCII Printable Range - End
 
 // I/O Address Locations
 .define     rdkbd		= 0x7000

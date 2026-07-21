@@ -58,7 +58,7 @@ irq0Service:
 
 chkKbd:
 	load Ax, #0
-	loadb Al, [rdkbdst]
+	load Al, [rdkbdst]
 	and Ax, #0x01
 	jz skipRead
 	load Ax, [rdkbd]

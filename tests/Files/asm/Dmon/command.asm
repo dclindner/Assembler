@@ -2,7 +2,7 @@
 // Command Processor
 //
 .extern comProMsg, outStr, outChar
-.extern clearKbdBuffer, handleBS
+.extern clearKbdBuffer
 
 // Function Process Command Input
 // PARAM: Ax contains character to process.
@@ -33,5 +33,24 @@ gotBS:
 return:
     pop Bx
     rsr
+
+//
+// FUNCTION: Handle a Back Space - TODO MUST UPDATE FOR COMMAND BUFFER
+//
+handleBS::
+	load Bx, [kbdCount]		// Assess Current Buffer use
+	cmp Bx, #0					// Compare to empty.
+    jeq endHandleBS				// Skip if empty
+	dec Bx						// Decrement Count
+	store [kbdCount], Bx
+	load Ax, [kbdWrIndex]		// Retrieve Write Index
+    dec Ax, #2					// Decrement Write Index
+	and Ax, kbdBuffMask
+    store [kbdWrIndex], Ax		// Store new Write Index
+outBS:
+    load Ax, BS
+    jsr outChar
+endHandleBS:
+	rsr
 
 .include ./tests/Files/asm/Dmon/definitions.asm
