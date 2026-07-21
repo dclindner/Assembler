@@ -106,14 +106,10 @@ parseCommand:
     load Dx, Cx
     jeq finishParseCommand
     load Bx, comBuff
-    // xor Ix, Ix
     xor Ax, Ax
     load Al, [Bx]
-    cmp Ax, #0x6D       // 'm'
+    cmp Ax, #0x6D           // 'm'
     jne syntaxError
-    // cmp Cx, Dx
-    // jeq finishParseCommand
-    // For now, show 256 bytes of RAM, then Wait for more
     load Bx, #0x8000        // Start of Memory
     xor Ix, Ix
     load Dx, #16
