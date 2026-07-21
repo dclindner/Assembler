@@ -99,8 +99,113 @@ function activate(context) {
             return null;
         }
     });
+    
+    // --- 3. DOCUMENT SYMBOL PROVIDER (OUTLINE VIEW WITH COMMENT FILTERING) ---
+    const documentSymbolProvider = vscode.languages.registerDocumentSymbolProvider(selector, {
+        provideDocumentSymbols(document, token) {
+            const symbols = [];
+            const lineCount = document.lineCount;
+            const fullText = document.getText();
 
-    context.subscriptions.push(hoverProvider, definitionProvider);
+            // Find ranges of all block comments /* ... */ to ignore them safely
+            const blockCommentRegex = /\/\*[\s\S]*?\*\//g;
+            const blockCommentRanges = [];
+            let blockMatch;
+
+            while ((blockMatch = blockCommentRegex.exec(fullText)) !== null) {
+                blockCommentRanges.push({
+                    start: blockMatch.index,
+                    end: blockMatch.index + blockMatch[0].length
+                });
+            }
+
+            // Target regex patterns for symbol matching
+            const labelRegex = /(?:^|\s)([a-zA-Z_][a-zA-Z0-9_]*)\s*(::|:)/;
+            const defineRegex = /\.define\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(\S+)/i;
+            const dataRegex = /(?:^|\b)([a-zA-Z_][a-zA-Z0-9_]*)\s+(DS|DB|DW)\s+(.+)/i;
+
+            for (let i = 0; i < lineCount; i++) {
+                const currentLine = document.lineAt(i);
+                let text = currentLine.text;
+
+                // 1. Skip inline comments completely (; or //)
+                const inlineCommentIdx = text.search(/;| \/\/|\/\//);
+                if (inlineCommentIdx !== -1) {
+                    text = text.substring(0, inlineCommentIdx);
+                }
+
+                // If line is blank or just comment whitespace, save execution cycles
+                if (!text.trim()) continue;
+
+                // 2. Map line index bounds to skip text buried in global multi-line block comments
+                const lineOffsetStart = document.offsetAt(new vscode.Position(i, 0));
+                const isInBlockComment = blockCommentRanges.some(range => 
+                    lineOffsetStart >= range.start && lineOffsetStart <= range.end
+                );
+                if (isInBlockComment) continue;
+
+                // Match Code Labels
+                const labelMatch = text.match(labelRegex);
+                if (labelMatch) {
+                    const name = labelMatch[1];
+                    const isGlobal = labelMatch[2] === '::';
+                    const charIndex = text.indexOf(name);
+                    const position = new vscode.Position(i, charIndex >= 0 ? charIndex : 0);
+                    const range = currentLine.range;
+
+                    symbols.push(new vscode.DocumentSymbol(
+                        name,
+                        isGlobal ? 'Global Label' : 'Local Label',
+                        isGlobal ? vscode.SymbolKind.Function : vscode.SymbolKind.Method,
+                        range,
+                        new vscode.Range(position, position)
+                    ));
+                    continue;
+                }
+
+                // Match Defines
+                const defineMatch = text.match(defineRegex);
+                if (defineMatch) {
+                    const name = defineMatch[1];
+                    const val = defineMatch[2];
+                    const charIndex = text.indexOf(name);
+                    const position = new vscode.Position(i, charIndex >= 0 ? charIndex : 0);
+                    const range = currentLine.range;
+
+                    symbols.push(new vscode.DocumentSymbol(
+                        name,
+                        `= ${val}`,
+                        vscode.SymbolKind.Constant,
+                        range,
+                        new vscode.Range(position, position)
+                    ));
+                    continue;
+                }
+
+                // Match Data Directives
+                const dataMatch = text.match(dataRegex);
+                if (dataMatch) {
+                    const name = dataMatch[1];
+                    const type = dataMatch[2].toUpperCase();
+                    const charIndex = text.indexOf(name);
+                    const position = new vscode.Position(i, charIndex >= 0 ? charIndex : 0);
+                    const range = currentLine.range;
+
+                    symbols.push(new vscode.DocumentSymbol(
+                        name,
+                        `${type} allocation`,
+                        vscode.SymbolKind.Variable,
+                        range,
+                        new vscode.Range(position, position)
+                    ));
+                }
+            }
+            return symbols;
+        }
+    });
+
+    context.subscriptions.push(hoverProvider, definitionProvider, documentSymbolProvider);
+
 }
 
 // --- RECURSIVE FILE SCANNER ---
