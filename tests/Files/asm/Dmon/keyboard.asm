@@ -24,7 +24,7 @@ irq0Service::
 	//
 	// STORE CHAR - Write to circular buffer.
 	//
-	load Bx, [kbdCount]		// Assess Current Buffer use
+	load Bx, [kbdCount]			// Assess Current Buffer use
 	cmp Bx, kbdBuffSize			// Compare to buffer size.
 	jeq bufferFull				// Already Full
 	load Ix, [kbdWrIndex]		// Retrieve current Write Index

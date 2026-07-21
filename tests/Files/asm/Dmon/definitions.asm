@@ -13,7 +13,7 @@
 //
 // Command Buffer - Linear Buffer
 //
-.define     comBuf      = 0x8120    // Command Buffer
+.define     comBuff     = 0x8120    // Command Buffer
 .define     comCount    = 0x8106    // Count of characters in Command buffer
 .define     comBuffSize = 0x0080    // Command Buffer Size
 //
