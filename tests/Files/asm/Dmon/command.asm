@@ -1,7 +1,7 @@
 //
 // Command Processor
 //
-.extern comProMsg, outStr, outChar
+.extern comProMsg, outStr, outChar, printWord
 .extern clearKbdBuffer
 
 // Function Process Command Input
@@ -15,6 +15,7 @@ processCommandInput::
     cmp Ax, BS
     jeq gotBS
     jsr outChar
+	jsr	printWord
     xor Ax, Ax                 // Sent Character to TTY
     jmp return
 
@@ -22,7 +23,6 @@ gotLF:
 gotCR:
     load Ax, comProMsg
     jsr outStr
-    jsr clearKbdBuffer
     load Ax, #1                 // Return "Command Processed" = true
     jmp return
 

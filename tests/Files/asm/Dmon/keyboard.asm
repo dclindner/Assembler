@@ -77,9 +77,6 @@ getChar::
 	rsr							// Return Character 
 bufferEmpty:
 	xor Ax, Ax					// Return null.
-	lcr Bx
-	or	Bx, #1					// Enable GIE
-	scr Bx
 	pop Ix
 	pop Bx
 	rsr

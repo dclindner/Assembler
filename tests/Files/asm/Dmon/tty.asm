@@ -44,7 +44,6 @@ clrScr::
 printWord::
     push Bx
     load Bx, Ax             // Copy Ax
-    jsr outChar
     load Ax, #0x30          // '0'
     jsr outChar
     load Ax, #0x78          // 'x'
@@ -70,7 +69,7 @@ printNibble::
     add Ax, #0x30           // Add Ascii Number Offset
     cmp Ax, #0x3a           // Is it a HEX digit or letter
     jlt printDigit
-    add Ax, #0x06           // Letter offset
+    add Ax, #0x07           // Letter offset
 printDigit:
     jsr outChar
     rsr

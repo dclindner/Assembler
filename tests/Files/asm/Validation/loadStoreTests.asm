@@ -92,8 +92,36 @@ testStoreIndex2:
 	storei [Bx + Ix], Ax
 	load Cx, [0x9202]
 	cmp Cx, Ax
-	jeq testByteRegister
+	jeq testStoreByteIndex
 	load Ix, testStoreIndex2
+	jmp error
+
+// Test Store Index Addressing
+testStoreByteIndex:
+	inc Dx
+	xor Ax, Ax
+	store [ram_start], Ax
+	load Ax, #0x2211
+	load Bx, ram_start
+	load Ix, #0
+	storei [Bx + Ix] , Al
+	load Cx, [0x9200]
+	cmp Cx, #0x0011
+	jeq testStoreByteIndex2
+	load Ix, testStoreByteIndex
+	jmp error
+
+testStoreByteIndex2:
+	inc Dx
+	load Ax, #0x3344
+	load Bx, ram_start
+	inc Ix
+	storei [Bx + Ix], Ah
+	xor Bx, Bx
+	load Bl, [0x9201]
+	cmp Bx, #0x0033
+	jeq testByteRegister
+	load Ix, testStoreByteIndex2
 	jmp error
 
 // Test Byte Load Instructions
@@ -153,8 +181,34 @@ testByteString:
 	load Ax, #0
 	load Ah, [Cx]
 	cmp Ax, Bx
-	jeq testByteLoadIndex
+	jeq testByteString21
 	load Ix, testByteString
+	jmp error
+
+testByteString21:
+	inc Dx
+	load Cx, my_string
+	load Ex, ram_start
+	xor Ax, Ax
+	xor Bx, Bx
+	load Al, [Cx]
+	store [Ex], Al
+	load Bl, [Ex]
+	cmp Ax, Bx
+	jeq testByteString22
+	load Ix, testByteString21
+	jmp error
+testByteString22:
+	inc Cx
+	inc Ex
+	xor Ax, Ax
+	xor Bx, Bx
+	load Al, [Cx]
+	store [Ex], Al
+	load Bl, [Ex]
+	cmp Ax, Bx
+	jeq testByteLoadIndex
+	load Ix, testByteString22
 	jmp error
 
 testByteLoadIndex:
