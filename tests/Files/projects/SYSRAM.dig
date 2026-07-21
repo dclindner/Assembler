@@ -176,15 +176,24 @@
         <entry>
           <string>Testdata</string>
           <testData>
-            <dataString>A	CLK	MS	EN	DI	D
-0x0100	C	1	0	21	Z
-0x0100	0	0	1	X	21
-0x0200	C	1	0	22	Z
-0x0200	0	0	1	X	22
-0x0300	C	1	0	23	Z
-0x0300	0	0	1	X	23
-0x0400	C	1	0	24	Z
-0x0400	0	0	1	X	24</dataString>
+            <dataString>A	CLK	B/~W	MS	EN	DI	D
+0x0100	C	0	1	0	21	Z
+0x0100	0	0	0	1	0	21
+0x0200	C	0	1	0	22	Z
+0x0200	0	0	0	1	0	22
+0x0300	C	0	1	0	23	Z
+0x0300	0	0	0	1	0	23
+0x0400	C	0	1	0	24	Z
+0x0400	0	0	0	1	0	24
+0x0000	C	0	1	0	0x1745	Z
+0x0000	0	1	0	1	0	0x1745
+0x0001	0	1	0	1	0	0x1745
+0x0000	C	1	1	0	0x2832	Z
+0x0000	0	1	0	1	0	0x1732
+0x0001	0	1	0	1	0	0x1732
+0x0001	C	1	1	0	0x2832	Z
+0x0000	0	1	0	1	0	0x2832
+0x0001	0	1	0	1	0	0x2832</dataString>
           </testData>
         </entry>
       </elementAttributes>
