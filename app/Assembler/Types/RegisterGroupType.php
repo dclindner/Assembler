@@ -6,5 +6,6 @@ enum RegisterGroupType
 {
     case BYTE;
     case WORD;
+    case BYTEWORD;
     case SPECIAL;
 }

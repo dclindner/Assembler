@@ -236,24 +236,24 @@ class OpCode
                 'requiredOperands' => 2,
                 'handler' => 'handleLoadIndexed'
             ],
-            'loadbi' => [
-                'code' => self::LOADBI,
-                'modes' => [AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::RegisterIndirect],
-                'requiredOperands' => 2,
-                'handler' => 'handleLoadBIndexed'
-            ],
-            'loadb' => [
-                'code' => self::LOADB,
-                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::Register],
-                'sreg' => [
-                    OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect
-                ],
-                'requiredOperands' => 2,
-                'handler' => 'handleLoadB'
-            ],
+            // 'loadbi' => [
+            //     'code' => self::LOADBI,
+            //     'modes' => [AddressMode::RegisterIndirect],
+            //     'dreg' => [OperandType::Register],
+            //     'sreg' => [OperandType::RegisterIndirect],
+            //     'requiredOperands' => 2,
+            //     'handler' => 'handleLoadBIndexed'
+            // ],
+            // 'loadb' => [
+            //     'code' => self::LOADB,
+            //     'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            //     'dreg' => [OperandType::Register],
+            //     'sreg' => [
+            //         OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect
+            //     ],
+            //     'requiredOperands' => 2,
+            //     'handler' => 'handleLoadB'
+            // ],
             'store' => [
                 'code' => self::STORE,
                 'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
@@ -270,14 +270,14 @@ class OpCode
                 'requiredOperands' => 2,
                 'handler' => 'handleStoreIndexed'
             ],
-            'storeb' => [
-                'code' => self::STOREB,
-                'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::MemoryDirect, OperandType::RegisterIndirect],
-                'sreg' => [OperandType::Register],
-                'requiredOperands' => 2,
-                'handler' => 'handleStoreB'
-            ],
+            // 'storeb' => [
+            //     'code' => self::STOREB,
+            //     'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            //     'dreg' => [OperandType::MemoryDirect, OperandType::RegisterIndirect],
+            //     'sreg' => [OperandType::Register],
+            //     'requiredOperands' => 2,
+            //     'handler' => 'handleStoreB'
+            // ],
             'swap' => [
                 'code' => self::SWAP,
                 'modes' => [AddressMode::Register],
@@ -614,9 +614,9 @@ class OpCode
     public const STORE  = 0x0a;
     public const STOREI = 0x0b;
     // Byte Operations
-    public const LOADB  = 0x20;
-    public const STOREB = 0x21;
-    public const LOADBI = 0x22;
+    // public const LOADB  = 0x20;
+    // public const STOREB = 0x21;
+    // public const LOADBI = 0x22;
     // Swap Registers
     public const SWAP   = 0x0c;
 

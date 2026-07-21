@@ -627,6 +627,14 @@ class Parser implements ParserCommands
             $this->errorLog("Invalid Word register: {$token}\n");
         }
 
+        if ($registerGroup === RegisterGroupType::BYTEWORD) {
+            if (RegisterType::validRegisterStringForType($token, $registerGroup)) {
+                return new Operand(OperandType::Register, $token);
+            }
+
+            $this->errorLog("Invalid Word register: {$token}\n");
+        }
+
         if ($registerGroup === RegisterGroupType::SPECIAL) {
             if (RegisterType::validSpecialRegisterString($token)) {
                 return new Operand(OperandType::Register, $token);
@@ -833,7 +841,7 @@ class Parser implements ParserCommands
      */
     private function handleLoad(OpCode $opcode, array $tokens): void
     {
-        $this->handleGenericLoad($opcode, $tokens);
+        $this->handleGenericLoad($opcode, $tokens, RegisterGroupType::BYTEWORD);
     }
 
     /**
@@ -892,7 +900,7 @@ class Parser implements ParserCommands
      * @param array<string> $tokens
      * @return void
      */
-    private function handleLoadIndexed(OpCode $opcode, array $tokens, RegisterGroupType $type = RegisterGroupType::WORD): void
+    private function handleLoadIndexed(OpCode $opcode, array $tokens, RegisterGroupType $type = RegisterGroupType::BYTEWORD): void
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
@@ -1023,7 +1031,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $srcOperand = $this->parseRegister($newTokens[2], RegisterGroupType::WORD);
+        $srcOperand = $this->parseRegister($newTokens[2], RegisterGroupType::BYTEWORD);
 
         if ($srcOperand->type !== OperandType::Register) {
             $this->errorLog("{$ocName} instruction destination operand must be a register.\n");
@@ -1073,7 +1081,7 @@ class Parser implements ParserCommands
         }
 
         // Parse the source operand (must be a register)
-        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg);
+        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg, RegisterGroupType::BYTEWORD);
 
         if (!in_array($srcOperand->type, [OperandType::Register])) {
             $this->errorLog("STORE instruction source operand must be a register.\n");
@@ -1090,7 +1098,7 @@ class Parser implements ParserCommands
      * @param array<string> $tokens
      * @return void
      */
-    private function handleGenericInstruction(OpCode $opcode, array $tokens, RegisterGroupType $registerGoup = RegisterGroupType::WORD): void
+    private function handleGenericInstruction(OpCode $opcode, array $tokens, RegisterGroupType $registerGroup = RegisterGroupType::WORD): void
     {
         $ocName = \strtoupper($opcode->mnemonic);
         $currentToken = 1;
@@ -1126,7 +1134,7 @@ class Parser implements ParserCommands
 
         if (!in_array(OperandType::NotApplicable, $opcode->dreg)) {
             // Parse the destination operand
-            $destOperand = $this->parseDestinationOperand($token, $opcode->dreg, $registerGoup);
+            $destOperand = $this->parseDestinationOperand($token, $opcode->dreg, $registerGroup);
 
             if ($destOperand->type !== OperandType::Register) {
                 $this->errorLog("{$opcode->mnemonic} instruction destination operand must be a register.\n");
@@ -1271,7 +1279,7 @@ class Parser implements ParserCommands
 
         $this->debugLog("Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
-        \array_splice($this->lines, $this->currentRow + 1, 0, $lines);
+        \array_splice($this->lines, $this->currentRow, 0, $lines);
 
         $this->debugLog("Imported file ({$filename}) into program at line {$this->currentRow}.\n");
 
