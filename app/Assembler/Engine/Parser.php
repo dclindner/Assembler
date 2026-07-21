@@ -1457,18 +1457,18 @@ class Parser implements ParserCommands
             return;
         }
 
-        $address = $this->parseNumberValue($tokens[2]);
+        $number = $this->parseNumberValue($tokens[2]);
 
-        if (\is_null($address)) {
-            $this->errorLog("The .define directive contains an invalid address definition.\n");
+        if (\is_null($number)) {
+            $this->errorLog("The .define directive contains an invalid number definition.\n");
             return;
         }
 
         $id = $this->import_active ? (\key_exists(1, $this->include_nest) ? $this->include_nest[1] : 0) : ($this->include_nest[0] ?? 0);
         $this->debugLog(".define being created with ID: {$id}\n");
-        $new_label = $this->labelHandler->makeGlobalLabel($label, $address, $id, $this->import_active);
+        $new_label = $this->labelHandler->makeGlobalLabel($label, $number, $id, $this->import_active);
 
-        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $new_label->value)]);
+        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $number)]);
 
         return;
     }
