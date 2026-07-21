@@ -62,6 +62,19 @@ printWord::
     pop Bx
     rsr
 
+    
+// FUNCTION: Print HEX Byte
+// PARAM: Ax = Word to print
+printByte::
+    push Bx
+    load Bx, Ax             // Copy Ax
+    shr Ax, #4
+    jsr printNibble         // Third digit
+    load Ax, Bx
+    jsr printNibble         // Last digit
+    pop Bx
+    rsr
+
 // FUNCTION: Print HEX Digit
 // PARAM: Ax = Nibble to print
 printNibble::

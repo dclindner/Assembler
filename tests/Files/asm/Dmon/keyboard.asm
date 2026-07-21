@@ -54,9 +54,10 @@ bufferFull:
 	jsr outStr
 	jmp skipRead
 
-// FUNCTION: Retrieve one character from buffer.
-// PARAM: None
-// RETURN: Character in Ax, null if no character.
+// FUNCTION - getChar
+//	Retrieve one character from buffer.
+// PARAM - None
+// RETURN - Character in Ax, null if no character.
 getChar::
 	push Bx
 	push Ix	

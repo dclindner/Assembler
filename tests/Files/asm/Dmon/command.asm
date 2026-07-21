@@ -1,7 +1,7 @@
 //
 // Command Processor
 //
-.extern comProMsg, outStr, outChar, printWord
+.extern comProMsg, outStr, outChar, printWord, printByte
 .extern clearKbdBuffer
 
 .include ./tests/Files/asm/Dmon/definitions.asm
@@ -31,6 +31,7 @@ gotCR:
     xor Ax, Ax
     load Al, LF
     jsr outChar
+    jsr parseCommand
     xor Ax, Ax
     store [comCount], Ax
     load Ax, #1                 // Return "Command Processed" = true
@@ -92,6 +93,58 @@ outComBuffChar:
     inc Ix
     jmp outComBuffChar
 finishOutComBuff:
+    pop Cx
+    pop Ix
+    rsr
+
+parseCommand:
+    push Ix
+    push Cx
+    push Dx
+    load Cx, [comCount]
+    cmp Cx, #0
+    load Dx, Cx
+    jeq finishParseCommand
+    load Bx, comBuff
+    // xor Ix, Ix
+    xor Ax, Ax
+    load Al, [Bx]
+    cmp Ax, #0x6D       // 'm'
+    jne syntaxError
+    // cmp Cx, Dx
+    // jeq finishParseCommand
+    // For now, show 256 bytes of RAM, then Wait for more
+    load Bx, #0x8000        // Start of Memory
+    xor Ix, Ix
+    load Dx, #16
+printMemAddress:
+    cmp Dx, #0
+    jeq finishParseCommand
+    load Ax, Bx
+    jsr printWord
+    load Al, #0x3A
+    jsr outChar
+    load Al, #0x20
+    jsr outChar
+    load Cx, #16
+    dec Dx
+printMemLoop:
+    loadi Al, [Bx + Ix]
+    jsr printByte
+    load Al, #0x20
+    jsr outChar
+    dec Cx
+    jz nextLine
+    inc Ix
+    jmp printMemLoop
+nextLine:
+    add Bx, #16
+    load Al, LF
+    jsr outChar
+    jmp printMemAddress
+syntaxError:
+finishParseCommand:
+    pop Dx
     pop Cx
     pop Ix
     rsr
