@@ -22,7 +22,7 @@ use Exception;
  * Parser - Constructs Recursive Descent Tree
  * 
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
- * @copyright 2026 All Rights Reserved.>
+ * @copyright 2026 All Rights Reserved.
  */
 class Parser {
     /** @var array<int,Token> */

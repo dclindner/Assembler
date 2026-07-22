@@ -9,7 +9,7 @@ use Exception;
  * General service class to support Intel Hex File creation.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
- * @copyright 2026 All Rights Reserved.>
+ * @copyright 2026 All Rights Reserved.
  */
 class IntelHex 
 {

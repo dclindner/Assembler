@@ -34,9 +34,8 @@ while (true) {
 
         if ($tree === null) continue;
 
-        $interpreter = new Interpreter();
-        $interpreter->printTree($tree);
-        $value = $interpreter->visit($tree);
+        $interpreter = new Interpreter($tree);
+        $value = $interpreter->interpret();
 
         echo $value->__toString() . PHP_EOL;
     } catch (Exception $e) {
