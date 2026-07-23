@@ -11,7 +11,7 @@
 irq0Service::
 	push Ax
 	lcr Ax
-	and Ax, GIEBitMask
+	and Ax, GIEBitClear
 	scr Ax						// Disable GIE
 	push Bx
 	push Ix
@@ -44,7 +44,7 @@ skipRead:
 	pop Ix
 	pop Bx
 	lcr Ax
-	or	Ax, #1					// Enable GIE
+	or	Ax, GIEBitSet			// Enable GIE
 	scr Ax
 	pop Ax
 	rti

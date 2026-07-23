@@ -16,14 +16,17 @@
 .define     comBuff     = 0x8120    // Command Buffer
 .define     comCount    = 0x8106    // Count of characters in Command buffer
 .define     comBuffSize = 0x0080    // Command Buffer Size
+.define     lastMemAddr = 0x8108    // For Mem Display: Starting address for page
 //
 // ASCII Character Definitions
 //
 .define     BS          = 0x08      // Backspace
 .define     LF          = 0x0A      // Advance Line
+.define     FF          = 0x0C      // Form Feed / Clear Screen
 .define     CR          = 0x0D      // Advance Line
 .define     ESC         = 0x1B      // Escape
-.define     FF          = 0x0C      // Form Feed / Clear Screen
+.define     DOT         = 0x2E      // Period
+.define     COLON       = 0x3A      // Colon
 .define     DEL         = 0x7F      // Delete
 .define     ASCPRS      = 0x20      // ASCII Printable Range - Start
 .define     ASCPRE      = 0x7F      // ASCII Printable Range - End
@@ -31,7 +34,8 @@
 // I/O Address Locations
 .define     rdkbd		= 0x7000
 .define		rdkbdst		= 0x7001
-.define		GIEBitMask	= 0xFFFE
+.define		GIEBitClear	= 0xFFFE
+.define		GIEBitSet	= 0x0001
 
 // Variable Address Definitions - Define Word values
 // Considered Global
