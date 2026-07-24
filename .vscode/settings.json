@@ -1,10 +1,38 @@
 {
   "files.associations": {
     "*.asm": "asm",
-    "*.s": "asm"
+    "*.s": "asm",
+    "*.aout": "alog"
   },
   "editor.tokenColorCustomizations": {
     "textMateRules": [
+      {
+        "scope": "entity.name.class.alog",
+        "settings": { "foreground": "#a6804c", "fontStyle": "bold" }
+      },
+      {
+        "scope": "entity.name.label.value.alog",
+        "settings": {
+          "foreground": "#D19A66",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "scope": "entity.name.section.alog",
+        "settings": { "foreground": "#a6804c", "fontStyle": "bold italic underline" }
+      },
+      {
+        "scope": "variable.parameter.alog",
+        "settings": { "foreground": "#569CD6" }
+      },
+      {
+        "scope": ["constant.numeric.hex.alog", "constant.numeric.decimal.alog"],
+        "settings": { "foreground": "#9d67ae" }
+      },
+      {
+        "scope": "keyword.control.visibility.alog",
+        "settings": { "foreground": "#36c702" }
+      },
       {
         "scope": "comment.line.double-slash.asm",
         "settings": {
@@ -60,5 +88,73 @@
         }
       }
     ]
-  }
+  },
+  // "highlight.regexes": {
+  //   "Instruction(?=\\()|OpCode(?=\\()|Operand(?=\\()": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#a6804c",
+  //         "fontWeight": "bold"
+  //       }
+  //     ]
+  //   },
+  //   "Label(?=\\()": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#039114",
+  //         "fontWeight": "bold"
+  //       }
+  //     ]
+  //   },
+  //   "\\b(code|dreg|sreg)(?=:)": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#569CD6"
+  //       }
+  //     ]
+  //   },
+  //   "\\b(type|mnemonic)(?=:)": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#569CD6"
+  //       }
+  //     ]
+  //   },
+  //   "\\b(operands|value)(?=:)": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#569CD6"
+  //       }
+  //     ]
+  //   },
+  //   "\\b(address|size|encoding)(?=:)": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#569CD6"
+  //       }
+  //     ]
+  //   },
+  //   "\\b(Global|Reference|Extern|Local|Unresolved)\\b": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#c502e3"
+  //       }
+  //     ]
+  //   },
+  //   "0x[0-9a-fA-F]+|[0-9]+": {
+  //     "filterLanguageRegex": "ini",
+  //     "decorations": [
+  //       {
+  //         "color": "#B5CEA8"
+  //       }
+  //     ]
+  //   }
+  // }
 }

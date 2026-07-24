@@ -1,0 +1,49 @@
+{
+  "$schema": "https://githubusercontent.com",
+  "name": "AOUT Assembly Log Syntax",
+  "scopeName": "source.alog",
+  "patterns": [
+    {
+      "comment": "Format both the name: key and its following value",
+      "match": "\\b(name:)\\s*([A-Za-z0-9_]+)",
+      "captures": {
+        "1": {
+          "name": "variable.parameter.alog"
+        },
+        "2": {
+          "name": "entity.name.label.value.alog"
+        }
+      }
+    },
+    {
+      "comment": "1. Structural Keywords (Instruction, OpCode, etc.)",
+      "match": "\\b(Instruction|OpCode|Operand|Label)(?=\\()",
+      "name": "entity.name.class.alog"
+    },
+    {
+      "comment": "1A. Sectional Keywords",
+      "match": "\\b(Instructions|Directives|Imports|Labels)(?=:)",
+      "name": "entity.name.section.alog"
+    },
+    {
+      "comment": "2. Data Attributes/Keys (type:, code:, address:)",
+      "match": "\\b(type|mnemonic|code|dreg|sreg|operands|value|address|size|encoding|name|scopeId|localId|requiredOperands)(?=:)",
+      "name": "variable.parameter.alog"
+    },
+    {
+      "comment": "3. Hexadecimal Numbers",
+      "match": "\\b0x[0-9a-fA-F]+\\b",
+      "name": "constant.numeric.hex.alog"
+    },
+    {
+      "comment": "4. Decimal integers",
+      "match": "\\b[0-9]+\\b",
+      "name": "constant.numeric.decimal.alog"
+    },
+    {
+      "comment": "5. Exact words NOT followed by colons (Global, Reference, etc.)",
+      "match": "\\b(Global|Reference|Extern|Local|Unresolved)\\b",
+      "name": "keyword.control.visibility.alog"
+    }
+  ]
+}
