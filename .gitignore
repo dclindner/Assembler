@@ -8,4 +8,5 @@
 *.o
 *.lst
 *.out
+*.aout
 *.vsix
