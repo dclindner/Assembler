@@ -10,4 +10,5 @@
 *.src
 *.out
 *.bin
+*.aout
 *.vsix
