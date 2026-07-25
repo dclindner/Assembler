@@ -26,8 +26,18 @@
       "name": "entity.name.section.alog"
     },
     {
+      "comment": "1B. Trace Keywords",
+      "match": "\\b(DEBUG|WARNING|ERROR)(?=:)",
+      "name": "entity.name.trace.alog"
+    },
+    {
+      "comment": "1C. Source Keywords",
+      "match": "\\b(Parser|Encoder|Resolver|Output)(?=:)",
+      "name": "entity.name.source.alog"
+    },
+    {
       "comment": "2. Data Attributes/Keys (type:, code:, address:)",
-      "match": "\\b(type|mnemonic|code|dreg|sreg|operands|value|address|size|encoding|name|scopeId|localId|requiredOperands)(?=:)",
+      "match": "\\b(Line|line|type|mnemonic|code|dreg|sreg|operands|value|address|size|encoding|name|scopeId|localId|requiredOperands)(?=:)",
       "name": "variable.parameter.alog"
     },
     {

@@ -16,6 +16,7 @@ use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Assembler\Types\RegisterGroupType;
 use App\Assembler\Types\RegisterType;
+use Closure;
 
 /**
  * Parser Class
@@ -70,22 +71,23 @@ class Parser implements ParserCommands
         $this->labelHandler = new LabelHandler($this->results->labels);
     }
 
-    private function debugLog(string $message): void
+    private function debugLog(Closure $provider): void
     {
         if ($this->debug) {
-            echo 'DEBUG: Line: ' . $this->currentRow . ': ' . $message;
+            $message = $provider();
+            echo 'DEBUG: Parser: Line: ' . $this->currentRow . ': ' . $message;
         }
     }
 
-    private function errorLog(string $message): void
+    private function errorLog(string $message, int $line): void
     {
         $this->results->errors++;
-        echo 'ERROR: Line: ' . $this->currentRow . ': ' . $message;
+        echo 'ERROR: Line: ' . $line . ': ' . $message;
     }
 
-    private function warningLog(string $message): void
+    private function warningLog(string $message, int $line): void
     {
-        echo 'WARNING: Line: ' . $this->currentRow . ': ' . $message;
+        echo 'WARNING: Line: ' . $line . ': ' . $message;
     }
 
     /**
@@ -127,21 +129,33 @@ class Parser implements ParserCommands
                 }
             }
                         
-            $this->debugLog("{$this->currentLine}\n");
+            $this->debugLog(fn() => "{$this->currentLine}\n");
 
             $this->parseInstruction($this->currentLine);
             $this->currentRow++;
         }
 
-        $this->debugLog("Parsing complete.\n");
-        $this->debugLog("Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
+        $this->debugLog(fn() => "Parsing complete.\n");
+        $this->debugLog(fn() => "Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
 
         if ($this->srcListing) {
-            echo "\n----------------------\n";
+            \ob_start();
+
+            echo "\n----------------------------\n";
             echo "Source Program Listing\n";
-            echo "----------------------\n";
-            echo implode("\n", $this->lines);
+            echo "Date: " . date("F d, Y H:i:s") . "\n";
+            echo "----------------------------\n";
+
+            foreach($this->lines as $index => $line) {
+                echo sprintf("%06d", $index + 1) . ": " . $line . "\n";
+            }
+
             echo "\n----------------------\n\n";
+
+            $listing = \ob_get_clean();
+
+            // Save this listing to the output directory.
+            file_put_contents($this->config->workingDirectory . DIRECTORY_SEPARATOR . $this->config->outputFileName . ".src", $listing);
         }
 
         if ($this->print_results) {
@@ -173,7 +187,7 @@ class Parser implements ParserCommands
     {
         // Handle Global Labels
         if (str_ends_with($line, '::')) {
-            $this->debugLog("Global Label found: {$line}\n");
+            $this->debugLog(fn() => "Global Label found: {$line}\n");
 
             $label = $this->parseLabel($line);
 
@@ -185,7 +199,7 @@ class Parser implements ParserCommands
 
                 // Make a Global Label to use for External references.  The label returned is a Local Label to be used for addressing.
                 $new_label = $this->labelHandler->makeGlobalLabel($label, 0, $this->include_nest[0] ?? 0);
-                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)]);
+                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)], 0, $this->currentRow);
             }
 
             return true;
@@ -193,7 +207,7 @@ class Parser implements ParserCommands
 
         // Handle Local Labels
         if (str_ends_with($line, ':')) {
-            $this->debugLog("Local Label found: {$line}\n");
+            $this->debugLog(fn() => "Local Label found: {$line}\n");
 
             $label = $this->parseLabel($line);
 
@@ -206,7 +220,7 @@ class Parser implements ParserCommands
                 }
 
                 $new_label = $this->labelHandler->makeLocalLabel($label, 0,$this->include_nest[0] ?? 0);
-                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)]);
+                $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)], 0, $this->currentRow);
             }
 
             return true;
@@ -226,7 +240,7 @@ class Parser implements ParserCommands
         /** @var array<int,string> */
         $tokens = $this->tokenizeString($line);
 
-        $this->debugLog("Processing Data: " . implode("|", $tokens) . "\n");
+        $this->debugLog(fn() => "Processing Data: " . implode("|", $tokens) . "\n");
 
         if (!$this->labelHandler->validateLabelString($tokens[0])) {
             $this->errorLog("The text label for this .data segment contains invalid characters.\n");
@@ -238,7 +252,7 @@ class Parser implements ParserCommands
         $dataType = DataType::tryFrom($tokens[1]);
         
         if (!$dataType) {
-            $this->debugLog("Token List: " . implode("|", $tokens) . "\n");
+            $this->debugLog(fn() => "Token List: " . implode("|", $tokens) . "\n");
             $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
             return true;
         }
@@ -254,7 +268,7 @@ class Parser implements ParserCommands
 
             $dataFields = \array_slice($tokens, 2);
             $values = [];
-            $this->debugLog("Data Values: " . \implode("|", $values));
+            $this->debugLog(fn() => "Data Values: " . \implode("|", $values));
 
             foreach($dataFields as $data) {
                 if (\str_starts_with($data, "'") && \str_ends_with($data, "'")) {
@@ -296,7 +310,7 @@ class Parser implements ParserCommands
             $regex = $dataType->validFormat();
             $lastByteValue = null;
 
-            $this->debugLog("String Values: " . implode("|", $tokens) . "\n");
+            $this->debugLog(fn() => "String Values: " . implode("|", $tokens) . "\n");
 
             foreach($tokens as $token) {
                 if (\is_string($token) && \is_null($this->parseNumberValue($token))) {
@@ -331,7 +345,7 @@ class Parser implements ParserCommands
             }
         }
         
-        $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands, $size);
+        $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands, $size, $this->currentRow);
 
         return true;
     }
@@ -392,7 +406,7 @@ class Parser implements ParserCommands
             return true;
         }
 
-        $this->debugLog("Directive found: {$line}\n");
+        $this->debugLog(fn() => "Directive found: {$line}\n");
         
         $operands = array_slice($tokens, 1);
 
@@ -409,7 +423,7 @@ class Parser implements ParserCommands
             }
         }
 
-        $this->results->instructions[] = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands));
+        $this->results->instructions[] = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $operands), 0, $this->currentRow);
 
         $this->results->directives[] = $line;
         return true;
@@ -449,7 +463,7 @@ class Parser implements ParserCommands
             while (!str_contains($this->currentLine, '*/')) {
                 $this->currentRow++;
                 if ($this->currentRow > $this->lineCount) {
-                    $this->debugLog("Unclosed multiline comment.\n");
+                    $this->debugLog(fn() => "Unclosed multiline comment.\n");
                     return true;
                 }
                 $this->currentLine = $this->lines[$this->currentRow - 1];
@@ -471,7 +485,7 @@ class Parser implements ParserCommands
      */
     private function parseInstruction(string $line): void
     {
-        $this->debugLog("Parsing instruction: {$line}\n");
+        $this->debugLog(fn() => "Parsing instruction: {$line}\n");
 
         $tokens = $this->tokenizeString($line, false);
 
@@ -494,7 +508,7 @@ class Parser implements ParserCommands
             return;
         }   
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, []);
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], 0, $this->currentRow);
     }
 
     /**
@@ -558,13 +572,13 @@ class Parser implements ParserCommands
 
         if ($candidate = $this->labelHandler->findLabelByString($validatedLabel, [LabelType::Local, LabelType::Extern], $this->include_nest[0] ?? 0)) {
             // Found a Local reference
-            $this->debugLog("Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
+            $this->debugLog(fn() => "Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
             $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
             return new Operand(OperandType::Label, $newLabel);
         }
         
         // If it's not a defined label, treat it as text for now as it could be a forward label reference.
-        $this->debugLog("Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
+        $this->debugLog(fn() => "Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
         $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
         return new Operand(OperandType::Label, $newLabel);
     }
@@ -609,7 +623,7 @@ class Parser implements ParserCommands
      */
     private function parseRegister(string $token, RegisterGroupType $registerGroup): Operand
     {
-        $this->debugLog("Parsing register: '{$token}'\n");
+        $this->debugLog(fn() => "Parsing register: '{$token}'\n");
 
         if ($registerGroup === RegisterGroupType::BYTE) {
             if (RegisterType::validByteRegisterString($token)) {
@@ -655,7 +669,7 @@ class Parser implements ParserCommands
      */
     private function parseDestinationOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
-        $this->debugLog("Parsing destination operand: '{$token}'\n");
+        $this->debugLog(fn() => "Parsing destination operand: '{$token}'\n");
 
         // Check for register indirect or memory direct addressing (e.g., [0x8000] or [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
@@ -720,7 +734,7 @@ class Parser implements ParserCommands
      */
     private function parseSourceOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
-        $this->debugLog("Parsing source operand: '{$token}'\n");
+        $this->debugLog(fn() => "Parsing source operand: '{$token}'\n");
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
@@ -732,8 +746,8 @@ class Parser implements ParserCommands
             $token = substr($token, 1);
             $immediateOperand = $this->parseImmediateValue($token);
 
-            $this->debugLog("Parsed immediate operand: {$immediateOperand}\n");
-            $this->debugLog("Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
+            $this->debugLog(fn() => "Parsed immediate operand: {$immediateOperand}\n");
+            $this->debugLog(fn() => "Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
 
             if ($immediateOperand->type !== OperandType::Unknown && in_array(OperandType::Immediate->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
                 return new Operand(OperandType::Immediate, $immediateOperand->value);
@@ -829,7 +843,7 @@ class Parser implements ParserCommands
             }
         }
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$operand], OpCode::OPCODE_SIZE_TWO);
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$operand], OpCode::OPCODE_SIZE_TWO, $this->currentRow);
     }
 
     /**
@@ -885,7 +899,7 @@ class Parser implements ParserCommands
             }
         }
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
     }
 
     private function handleLoadBIndexed(OpCode $opcode, array $tokens): void
@@ -915,7 +929,7 @@ class Parser implements ParserCommands
         $srcOperand = $this->parseIndexedRegisterOperand(implode(' ', array_slice($tokens, 2)), RegisterGroupType::WORD); // Pass the original token with comma for accurate error messages
 
         if (is_array($srcOperand)) {
-            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, ...$srcOperand], OpCode::OPCODE_SIZE_ONE);
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, ...$srcOperand], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
         } else {
             $this->errorLog("{$ocName} instruction source operand must be an indexed register.\n");
             return;
@@ -934,7 +948,7 @@ class Parser implements ParserCommands
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
-        $this->debugLog("Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
+        $this->debugLog(fn() => "Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
 
         if (count($tokens) < 3) {
             $this->errorLog("{$ocName} instructions require at least three operands. " . count($tokens) . " provided.\n");
@@ -970,7 +984,7 @@ class Parser implements ParserCommands
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
-        $this->debugLog("Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
+        $this->debugLog(fn() => "Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
 
         if (count($tokens) < 3) {
             $this->errorLog("{$ocName} instructions require at least three operands. " . count($tokens) . " provided.\n");
@@ -1021,10 +1035,10 @@ class Parser implements ParserCommands
             $this->errorLog("Could not locate the indexed operand '{$tokens[1]}'.\n");
             return;
         } else {
-            $this->debugLog("Found Index Operand " . implode(" ", $indexToken) . ".\n");
+            $this->debugLog(fn() => "Found Index Operand " . implode(" ", $indexToken) . ".\n");
         }
 
-        $this->debugLog("New Tokens List: [" . implode(", ", $newTokens) . "].\n");
+        $this->debugLog(fn() => "New Tokens List: [" . implode(", ", $newTokens) . "].\n");
 
         if (!$commaFound) {
             $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
@@ -1043,7 +1057,7 @@ class Parser implements ParserCommands
         $destOperand = $this->parseIndexedRegisterOperand($newTokens[1], RegisterGroupType::WORD);
 
         if (is_array($destOperand)) {
-            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [...$destOperand, $srcOperand], OpCode::OPCODE_SIZE_ONE);
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [...$destOperand, $srcOperand], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
         } else {
             $this->errorLog("{$ocName} instruction destination operand must be an indexed register.\n");
             return;
@@ -1075,7 +1089,7 @@ class Parser implements ParserCommands
         $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
 
         if (!in_array($destOperand->type, [OperandType::LabelIndirect, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
-            $this->debugLog("STORE instruction destination operand not valid. " . $destOperand . "\n");
+            $this->debugLog(fn() => "STORE instruction destination operand not valid. " . $destOperand . "\n");
             $this->errorLog("STORE instruction destination operand must be either a memory reference or register.\n");
             return;
         }
@@ -1088,7 +1102,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($destOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($destOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
     }
 
     /**
@@ -1117,7 +1131,7 @@ class Parser implements ParserCommands
         }
 
         if ($opcode->requiredOperands === 0) {
-            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE);
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
             return;
         }
 
@@ -1155,7 +1169,7 @@ class Parser implements ParserCommands
 
             $operands[] = $srcOperand;
 
-            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO);
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
             return;
         } else {
             if (\in_array(OperandType::Immediate, $opcode->sreg)) {
@@ -1178,7 +1192,7 @@ class Parser implements ParserCommands
             }
         }
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, OpCode::OPCODE_SIZE_ONE);
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, OpCode::OPCODE_SIZE_ONE, $this->currentRow);
     }
 
     /**
@@ -1230,7 +1244,7 @@ class Parser implements ParserCommands
         }
 
         $this->import_active = true;
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, [], 0, $this->currentRow);
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;
@@ -1257,7 +1271,7 @@ class Parser implements ParserCommands
 
         $filename = $tokens[0];
 
-        $this->debugLog("Include file ({$filename}) located.\n");
+        $this->debugLog(fn() => "Include file ({$filename}) located.\n");
 
         $fileContents = file_get_contents($filename);
 
@@ -1277,11 +1291,11 @@ class Parser implements ParserCommands
         $this->include_num++;
         $this->results->imports[$this->include_num] = $filename;
 
-        $this->debugLog("Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
+        $this->debugLog(fn() => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
         \array_splice($this->lines, $this->currentRow, 0, $lines);
 
-        $this->debugLog("Imported file ({$filename}) into program at line {$this->currentRow}.\n");
+        $this->debugLog(fn() => "Imported file ({$filename}) into program at line {$this->currentRow}.\n");
 
         $this->lineCount += $lineCount;
     }
@@ -1298,7 +1312,7 @@ class Parser implements ParserCommands
         \array_unshift($this->include_nest, $this->include_num);
         $this->import_active = false;
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, [], 0, $this->currentRow);
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;
@@ -1316,7 +1330,7 @@ class Parser implements ParserCommands
         \array_shift($this->include_nest);
         $this->import_active = false;
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, [], 0, $this->currentRow);
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;
@@ -1336,7 +1350,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens));
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens), 0, $this->currentRow);
 
         $instruction->address = $instruction->operands[0]->value;
 
@@ -1363,7 +1377,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens));
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens), 0, $this->currentRow);
 
         if (\key_exists(0, $tokens)) {
             $instruction->address = $instruction->operands[0]->value;
@@ -1387,7 +1401,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE);
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, [], 0, $this->currentRow);
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;
@@ -1404,7 +1418,7 @@ class Parser implements ParserCommands
      */
     private function handleExternDirective(Directive $directive, array $tokens): void
     {
-        $this->debugLog("Processing Tokens: " . implode("|", $tokens) . "\n");
+        $this->debugLog(fn() => "Processing Tokens: " . implode("|", $tokens) . "\n");
 
         if (empty($tokens)) {
             $this->errorLog("The .external directive requires a directive and at least one operand.\n");
@@ -1437,7 +1451,7 @@ class Parser implements ParserCommands
     private function handleDefineDirective(Directive $directive, array $tokens): void
     {
         if (count($tokens) != 3) {
-            $this->debugLog("Processing Tokens: " . implode("|", $tokens) . "\n");
+            $this->debugLog(fn() => "Processing Tokens: " . implode("|", $tokens) . "\n");
             $this->errorLog("The .define directive requires a formatted assigment statement.\n");
             return;
         }
@@ -1465,10 +1479,10 @@ class Parser implements ParserCommands
         }
 
         $id = $this->import_active ? (\key_exists(1, $this->include_nest) ? $this->include_nest[1] : 0) : ($this->include_nest[0] ?? 0);
-        $this->debugLog(".define being created with ID: {$id}\n");
+        $this->debugLog(fn() => ".define being created with ID: {$id}\n");
         $new_label = $this->labelHandler->makeGlobalLabel($label, $number, $id, $this->import_active);
 
-        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $number)]);
+        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $number)], 0, $this->currentRow);
 
         return;
     }
@@ -1496,7 +1510,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens));
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens), 0, $this->currentRow);
 
         $instruction->address = $instruction->operands[0]->value;
 

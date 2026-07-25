@@ -7,5 +7,7 @@
 *.hex
 *.o
 *.lst
+*.src
 *.out
+*.bin
 *.vsix

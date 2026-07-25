@@ -14,8 +14,10 @@ class Instruction
 
     /** @var array<int, int> */
     public array $encoding;
+    // Source Line
+    public int $line;
 
-    public function __construct(OpCode $opcode, InstructionType $type, array $operands = [], int $size = 0)
+    public function __construct(OpCode $opcode, InstructionType $type, array $operands = [], int $size = 0, int $line = 1)
     {
         $this->opcode = $opcode;
         $this->type = $type;
@@ -23,6 +25,7 @@ class Instruction
         $this->address = null;
         $this->size = $size;
         $this->encoding = [];
+        $this->line = $line;
     }
 
     public function __toString()
@@ -30,6 +33,6 @@ class Instruction
         $operandsStr = implode(",\n\t\t", array_map(fn($op) => (string)$op, $this->operands));
         \strlen($operandsStr) === 0 ?: $operandsStr = "\n\t\t" . $operandsStr . "\n\t";
         $encoding = \implode(" ", array_map(fn($value) => sprintf("0x%04x", $value), $this->encoding));
-        return "Instruction(\n\ttype: {$this->type->name},\n\t{$this->opcode},\n\toperands: [{$operandsStr}],\n\taddress: " . sprintf("0x%04x", $this->address) . ", size: {$this->size}, encoding: {$encoding}\n)";
+        return "Instruction(\n\ttype: {$this->type->name},\n\tline: {$this->line},\n\t{$this->opcode},\n\toperands: [{$operandsStr}],\n\taddress: " . sprintf("0x%04x", $this->address) . ", size: {$this->size}, encoding: {$encoding}\n)";
     }
 }

@@ -22,7 +22,7 @@ class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'asm {filename} {--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results} {--L|listing}';
+    protected $signature = 'asm {filename} {--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results} {--S|source}';
 
     /**
      * The console command description.
@@ -68,8 +68,8 @@ class Asm extends Command implements PromptsForMissingInput
             $this->info('Print Results option enabled.');
         }
 
-        if ($this->option('listing')) {
-            $this->info('Listing option enabled.');
+        if ($this->option('source')) {
+            $this->info('Source listing option enabled.');
         }
 
         // Open the file and read its contents.
@@ -94,7 +94,7 @@ class Asm extends Command implements PromptsForMissingInput
             $config->raw = $this->option("raw");
             $config->debug = $this->option("debug");
             $config->printResults = $this->option("print_results");
-            $config->srcListing = $this->option("listing");
+            $config->srcListing = $this->option("source");
 
             $assembler = new Assembler($fileContents, $config);
             $assembler->assemble();
@@ -103,7 +103,7 @@ class Asm extends Command implements PromptsForMissingInput
         }
 
         $this->info('Assembly completed.');
-        $this->info('Total time: ' . round(microtime(true) - $this->startTime, 4) . ' seconds.');
+        $this->info('Total assembly time: ' . round(microtime(true) - $this->startTime, 4) . ' seconds.');
         return 0;
     }
     

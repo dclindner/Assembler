@@ -18,6 +18,14 @@
         }
       },
       {
+        "scope": "entity.name.trace.alog",
+        "settings": { "foreground": "#c23e8d", "fontStyle": "bold italic" }
+      },
+      {
+        "scope": "entity.name.source.alog",
+        "settings": { "foreground": "#d46b0f" }
+      },
+      {
         "scope": "entity.name.section.alog",
         "settings": { "foreground": "#a6804c", "fontStyle": "bold italic underline" }
       },

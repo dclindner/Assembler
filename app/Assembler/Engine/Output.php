@@ -7,6 +7,7 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Services\IntelHex;
+use Closure;
 use Exception;
 
 /**
@@ -23,15 +24,21 @@ class Output
         $this->results->state = "Outputting";
     }
 
-    private function debugLog(string $message): void
+    private function debugLog(Closure $provider): void
     {
         if ($this->config->debug) {
+            $message = $provider();
             echo 'DEBUG: Output: ' . $message;
         }
     }
 
     public function output(): ParseResults
     {
+        //
+        // Coalesce encoded instructions & data into an array, sorted by address.
+        //
+        $this->debugLog(fn() => "Beginning Output Array Process.\n");
+
         foreach($this->results->instructions as $instruction) {
 
             if ($instruction->type === InstructionType::INSTRUCTION) {
@@ -43,7 +50,7 @@ class Output
 
             if ($instruction->type === InstructionType::DATA) {
                 $data = array_slice($instruction->operands, 1);
-                $this->debugLog("Processing Data Operands: " . \implode(", ", $data) . "\n");
+                $this->debugLog(fn() => "Processing Data Operands: " . \implode(", ", $data) . "\n");
                 $current_address = $instruction->address;
                 $funnel = [];
 
@@ -66,7 +73,7 @@ class Output
                     }
                 }
 
-                $this->debugLog("Byte Funnel: " . implode("|", $funnel) . "\n");
+                $this->debugLog(fn() => "Byte Funnel: " . implode("|", $funnel) . "\n");
 
                 for ($i = 0; $i < count($funnel); $i++) {
                     if (array_key_exists($i + 1, $funnel)) {
@@ -75,23 +82,29 @@ class Output
                         throw new Exception("Odd number of bytes in data operands.");
                     }
 
-                    $this->debugLog("Outputting Byte Value: " . \dechex($word) . " to address/index: " . dechex($instruction->address + $i) . "\n");
+                    $this->debugLog(fn() => "Writing Word value: " . \sprintf("0x%04x", $word) . " to address: " . \sprintf("0x%04x", $instruction->address + $i) . "\n");
                     $this->results->hexout[$current_address + $i] = $word;
                     $i++;
                 }
             }
         }
 
-        // Open HEX output file and truncate it.
-        $hexfile = fopen($this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.o", "wb");
+        //
+        // Open target object file, truncating it should it be an existing file.
+        //
+        $targetObjectFile = $this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.bin";
+        $hexfile = fopen($targetObjectFile, "wb");
 
         if (!$hexfile) {
-            throw new Exception("File ({$this->config->outputFileName}_16.o) could not be created.");
+            $this->debugLog(fn() => "Unable to open target file: " . $targetObjectFile . "\n");
+            throw new Exception("File ({$this->config->outputFileName}_16.bin) could not be created.");
         }
 
         ksort ($this->results->hexout);
 
         $nextAddress = 0;
+        
+        $this->debugLog(fn() => "Creating BIN File: {$targetObjectFile}\n");
 
         foreach($this->results->hexout as $address => $code) {
             if ($this->config->debug) {
@@ -125,6 +138,7 @@ class Output
 
         fclose($hexfile);
 
+        $this->debugLog(fn() => "Creating HEX Output File: " . $this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.hex\n");
         IntelHex::convertBinFile($this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.o", $this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.hex");
 
         return $this->results;

@@ -7,6 +7,7 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Assembler\Types\RegisterType;
+use Closure;
 
 /**
  * Encoder Class
@@ -36,10 +37,11 @@ class Encoder
         $this->parseResults->state = "Encoding";
     }
     
-    private function debugLog(string $message): void
+    private function debugLog(Closure $provider): void
     {
         if ($this->config->debug) {
-            echo 'DEBUG: Line: ' . $this->currentInstruction . ': ' . $message;
+            $message = $provider();
+            echo 'DEBUG: Encoder: Line: ' .$this->parseResults->instructions[$this->currentInstruction]->line . ': ' . $message;
         }
     }
 
@@ -51,8 +53,8 @@ class Encoder
      */
     public function encode(): ParseResults
     {
-        foreach($this->parseResults->instructions as $instruction ) {
-            $this->currentInstruction++;
+        foreach($this->parseResults->instructions as $index => $instruction ) {
+            $this->currentInstruction = $index;
 
             if ($instruction->type !== InstructionType::INSTRUCTION) {
                 continue;
@@ -185,7 +187,7 @@ class Encoder
                 $instruction->encoding[] = $secondOperand;
             }
             
-            $this->debugLog("Encoded Instruction: {$instruction}\n");
+            $this->debugLog(fn() => "Encoded Instruction: \n{$instruction}\n");
             continue;
         }
 
