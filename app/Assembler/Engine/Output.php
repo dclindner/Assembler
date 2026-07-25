@@ -139,7 +139,7 @@ class Output
         fclose($hexfile);
 
         $this->debugLog(fn() => "Creating HEX Output File: " . $this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.hex\n");
-        IntelHex::convertBinFile($this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.o", $this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.hex");
+        IntelHex::convertBinFile($this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.bin", $this->config->workingDirectory . "/" . $this->config->outputFileName . "_16.hex");
 
         return $this->results;
     }
