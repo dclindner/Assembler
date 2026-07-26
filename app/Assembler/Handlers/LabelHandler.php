@@ -271,4 +271,16 @@ class LabelHandler
 
         return null;
     }
+
+    /**
+     * Is Global Label
+     * Returns true when a global label with the same name is present.
+     *
+     * @param string $name
+     * @return boolean
+     */
+    public function isGlobalLabel(string $name): bool
+    {
+        return isset($this->labels[LabelType::Global->value][0][$name]);
+    }
 }

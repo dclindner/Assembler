@@ -2,10 +2,10 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
-use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 
@@ -18,9 +18,12 @@ use App\Assembler\Types\ParseResults;
  */
 class Printer
 {
+    private LabelHandler $labelHandler;
+
     public function __construct(private ParseResults $results, private Config $config)
     {
         $this->results->state = "Printing";
+        $this->labelHandler = new LabelHandler($this->results->labels);
     }
 
     /**
@@ -97,7 +100,7 @@ class Printer
         if($instruction->opcode->mnemonic === '.label') {
             $this->printAddress($instruction);
             $label = $instruction->operands[0]->value;
-            echo $label->name . ($label->type === LabelType::Global ? "::" : ":") . "\n";
+            echo $label->name . ($this->labelHandler->isGlobalLabel($label->name) ? "::\t(Global Label)" : ":") . "\n";
             return;
         }
 
