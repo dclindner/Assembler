@@ -41,7 +41,7 @@ class Encoder
     {
         if ($this->config->debug) {
             $message = $provider();
-            echo 'DEBUG: Encoder: Line: ' .$this->parseResults->instructions[$this->currentInstruction]->line . ': ' . $message;
+            echo 'DEBUG: Encoder: Line: ' . $this->parseResults->instructions[$this->currentInstruction]->line . ': ' . $message;
         }
     }
 
