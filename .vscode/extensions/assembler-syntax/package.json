@@ -2,7 +2,7 @@
   "name": "assembler-syntax",
   "displayName": "Assembler Syntax",
   "description": "VS Code syntax highlighting for the Assembler VM assembly language",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "local",
   "engines": {
     "vscode": "^1.85.0"

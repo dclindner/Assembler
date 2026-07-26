@@ -3,7 +3,9 @@ const fs = require('fs');
 const path = require('path');
 
 function activate(context) {
-    console.log("=== CUSTOM ASM HOVER & JUMP EXTENSION ACTIVE ===");
+    // const myLogChannel = vscode.window.createOutputChannel("My Extension Logs");
+    // myLogChannel.appendLine("=== CUSTOM ASM HOVER & JUMP EXTENSION ACTIVE ===");
+    // myLogChannel.show(true);
 
     const selector = [{ scheme: 'file', language: 'asm' }];
 
@@ -50,7 +52,9 @@ function activate(context) {
 
                 const foundData = searchExternalFile(absolutePath, hoveredWord, searchedFiles);
                 if (foundData) {
-                    return createHoverWindow(hoveredWord, foundData, absolutePath);
+                    // myLogChannel.appendLine("Found Data Path: " + foundData.uri.fsPath);
+                    // myLogChannel.appendLine("Absolute Path: " + absolutePath);
+                    return createHoverWindow(hoveredWord, foundData, foundData.uri.fsPath);
                 }
             }
             return null;
@@ -209,42 +213,87 @@ function activate(context) {
 }
 
 // --- RECURSIVE FILE SCANNER ---
+// function searchExternalFile(filePath, word, searchedFiles) {
+//     if (searchedFiles.has(filePath)) return null;
+//     searchedFiles.add(filePath);
+//     if (!fs.existsSync(filePath)) return null;
+
+//     try {
+//         const fileContent = fs.readFileSync(filePath, 'utf8');
+//         const result = findDefinitionInText(fileContent, word);
+//         if (result) {
+//             return { ...result, uri: vscode.Uri.file(filePath) };
+//         }
+
+//         const includeRegex = /\.include\s+(\S+)/gi;
+//         let match;
+//         while ((match = includeRegex.exec(fileContent)) !== null) {
+//             let relativePath = match[1].replace(/['"]/g, '');
+//             const currentDir = path.dirname(filePath);
+//             let absolutePath = path.resolve(currentDir, relativePath);
+
+//             // PATH FIX: Fallback to workspace root if nested includes break
+//             if (!fs.existsSync(absolutePath)) {
+//                 const workspaceFolders = vscode.workspace.workspaceFolders;
+//                 if (workspaceFolders && workspaceFolders.length > 0) {
+//                     const fallback = path.resolve(workspaceFolders[0].uri.fsPath, relativePath);
+//                     if (fs.existsSync(fallback)) absolutePath = fallback;
+//                 }
+//             }
+
+//             const foundData = searchExternalFile(absolutePath, word, searchedFiles);
+//             if (foundData) return foundData;
+//         }
+//     } catch (err) {
+//         console.error(`Error reading include file ${filePath}:`, err);
+//     }
+//     return null;
+// }
 function searchExternalFile(filePath, word, searchedFiles) {
-    if (searchedFiles.has(filePath)) return null;
-    searchedFiles.add(filePath);
-    if (!fs.existsSync(filePath)) return null;
+  if (searchedFiles.has(filePath)) return null;
+  searchedFiles.add(filePath);
 
-    try {
-        const fileContent = fs.readFileSync(filePath, 'utf8');
-        const result = findDefinitionInText(fileContent, word);
-        if (result) {
-            return { ...result, uri: vscode.Uri.file(filePath) };
-        }
+  if (!fs.existsSync(filePath)) return null;
 
-        const includeRegex = /\.include\s+(\S+)/gi;
-        let match;
-        while ((match = includeRegex.exec(fileContent)) !== null) {
-            let relativePath = match[1].replace(/['"]/g, '');
-            const currentDir = path.dirname(filePath);
-            let absolutePath = path.resolve(currentDir, relativePath);
-
-            // PATH FIX: Fallback to workspace root if nested includes break
-            if (!fs.existsSync(absolutePath)) {
-                const workspaceFolders = vscode.workspace.workspaceFolders;
-                if (workspaceFolders && workspaceFolders.length > 0) {
-                    const fallback = path.resolve(workspaceFolders[0].uri.fsPath, relativePath);
-                    if (fs.existsSync(fallback)) absolutePath = fallback;
-                }
-            }
-
-            const foundData = searchExternalFile(absolutePath, word, searchedFiles);
-            if (foundData) return foundData;
-        }
-    } catch (err) {
-        console.error(`Error reading include file ${filePath}:`, err);
+  try {
+    const fileContent = fs.readFileSync(filePath, 'utf8');
+    
+    // 1. Check local file first
+    const result = findDefinitionInText(fileContent, word);
+    if (result) {
+      return { ...result, uri: vscode.Uri.file(filePath) };
     }
-    return null;
+
+    // 2. Localize regex to prevent state bleed across recursion
+    const includeRegex = /\.include\s+(\S+)/gi; 
+    let match;
+
+    while ((match = includeRegex.exec(fileContent)) !== null) {
+      let relativePath = match[1].replace(/['"]/g, '');
+      const currentDir = path.dirname(filePath);
+      let absolutePath = path.resolve(currentDir, relativePath);
+
+      if (!fs.existsSync(absolutePath)) {
+        const workspaceFolders = vscode.workspace.workspaceFolders;
+        if (workspaceFolders && workspaceFolders.length > 0) {
+          const fallback = path.resolve(workspaceFolders[0].uri.fsPath, relativePath);
+          if (fs.existsSync(fallback)) absolutePath = fallback;
+        }
+      }
+
+      // 3. Drill down into the child file
+      const foundData = searchExternalFile(absolutePath, word, searchedFiles);
+      
+      // 4. Explicitly pass the child's valid result up the call stack
+      if (foundData) return foundData; 
+    }
+  } catch (err) {
+    console.error(`Error reading include file ${filePath}:`, err);
+  }
+
+  return null;
 }
+
 
 // --- FORMAT CONSOLE OUTPUT ---
 function createHoverWindow(word, data, originFile = null) {

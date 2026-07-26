@@ -1,7 +1,7 @@
 {
   "name": "custom-asm-hover",
   "displayName": "Custom ASM Hover Support",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "local-developer",
   "engines": { "vscode": "^1.70.0" },
   "categories": ["Programming Languages"],
@@ -10,6 +10,6 @@
     "onLanguage:assembler",
     "onLanguage:asm"
   ],
-  "main": "./extension.js",
+  "main": "./extension.js", 
   "contributes": {}
 }
