@@ -1,7 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <circuit>
   <version>2</version>
-  <attributes/>
+  <attributes>
+    <entry>
+      <string>Description</string>
+      <string>A 16-bit CPU with 14 registers, with an integrated 16-bit ALU.</string>
+    </entry>
+    <entry>
+      <string>Label</string>
+      <string>CPU</string>
+    </entry>
+    <entry>
+      <string>romContent</string>
+      <romList>
+        <roms/>
+      </romList>
+    </entry>
+    <entry>
+      <string>Width</string>
+      <int>7</int>
+    </entry>
+  </attributes>
   <visualElements>
     <visualElement>
       <elementName>16-bitPC.dig</elementName>
@@ -3255,6 +3274,10 @@
           <boolean>true</boolean>
         </entry>
         <entry>
+          <string>Description</string>
+          <string>Clock Enable</string>
+        </entry>
+        <entry>
           <string>Label</string>
           <string>Enable</string>
         </entry>
@@ -3269,6 +3292,10 @@
           <boolean>true</boolean>
         </entry>
         <entry>
+          <string>Description</string>
+          <string>Manual Clock Pulse</string>
+        </entry>
+        <entry>
           <string>Label</string>
           <string>Pulse</string>
         </entry>
@@ -3281,6 +3308,10 @@
         <entry>
           <string>runRealTime</string>
           <boolean>true</boolean>
+        </entry>
+        <entry>
+          <string>Label</string>
+          <string>CLK</string>
         </entry>
         <entry>
           <string>Frequency</string>
@@ -3629,7 +3660,12 @@
     </visualElement>
     <visualElement>
       <elementName>Reset</elementName>
-      <elementAttributes/>
+      <elementAttributes>
+        <entry>
+          <string>Label</string>
+          <string>SYSRESET</string>
+        </entry>
+      </elementAttributes>
       <pos x="-1340" y="-380"/>
     </visualElement>
     <visualElement>
@@ -3738,7 +3774,7 @@
           <string>Clock Control</string>
         </entry>
       </elementAttributes>
-      <pos x="-1380" y="-160"/>
+      <pos x="-1340" y="-160"/>
     </visualElement>
     <visualElement>
       <elementName>Text</elementName>
