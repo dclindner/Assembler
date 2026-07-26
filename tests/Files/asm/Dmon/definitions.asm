@@ -4,7 +4,7 @@
 //
 // Keyboard Buffer - Circular Input Buffer
 //
-.define		kbdBuffer	= 0x8000	// 256 Byte Buffer
+.define		kbdBuffer	= 0x8000	// 32 Byte Buffer
 .define		kbdWrIndex	= 0x8100	// Buffer Write Index
 .define		kbdRdIndex	= 0x8102	// Buffer Read Index
 .define		kbdCount    = 0x8104	// Number of items in buffer
