@@ -32,7 +32,7 @@ endOutStr:
     rsr
 
 // FUNCTION: Clear TTY Screen.
-clrScr::
+clearScreen::
     push Ax
     load Ax, FF
     store [wrtty], Ax

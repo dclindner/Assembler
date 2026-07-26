@@ -45,6 +45,13 @@ return:
     pop Bx
     rsr
 
+clearComBuffer::
+    push Ax
+    xor Ax, Ax
+    store [comCount], Ax
+    pop Ax
+    rsr
+
 //
 // FUNCTION: Handle a Back Space
 //

@@ -236,24 +236,6 @@ class OpCode
                 'requiredOperands' => 2,
                 'handler' => 'handleLoadIndexed'
             ],
-            // 'loadbi' => [
-            //     'code' => self::LOADBI,
-            //     'modes' => [AddressMode::RegisterIndirect],
-            //     'dreg' => [OperandType::Register],
-            //     'sreg' => [OperandType::RegisterIndirect],
-            //     'requiredOperands' => 2,
-            //     'handler' => 'handleLoadBIndexed'
-            // ],
-            // 'loadb' => [
-            //     'code' => self::LOADB,
-            //     'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            //     'dreg' => [OperandType::Register],
-            //     'sreg' => [
-            //         OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect
-            //     ],
-            //     'requiredOperands' => 2,
-            //     'handler' => 'handleLoadB'
-            // ],
             'store' => [
                 'code' => self::STORE,
                 'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
@@ -270,14 +252,6 @@ class OpCode
                 'requiredOperands' => 2,
                 'handler' => 'handleStoreIndexed'
             ],
-            // 'storeb' => [
-            //     'code' => self::STOREB,
-            //     'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            //     'dreg' => [OperandType::MemoryDirect, OperandType::RegisterIndirect],
-            //     'sreg' => [OperandType::Register],
-            //     'requiredOperands' => 2,
-            //     'handler' => 'handleStoreB'
-            // ],
             'swap' => [
                 'code' => self::SWAP,
                 'modes' => [AddressMode::Register],
@@ -583,6 +557,8 @@ class OpCode
     //*-------------------*
     //
     // OPCODE DEFINITIONS
+    // 44 Opcodes Used
+    // 20 Unused
     //
     //*-------------------*
 
@@ -613,10 +589,6 @@ class OpCode
     public const LOADI  = 0x09;
     public const STORE  = 0x0a;
     public const STOREI = 0x0b;
-    // Byte Operations
-    // public const LOADB  = 0x20;
-    // public const STOREB = 0x21;
-    // public const LOADBI = 0x22;
     // Swap Registers
     public const SWAP   = 0x0c;
 
@@ -642,7 +614,7 @@ class OpCode
     public const SHR = 0x1a;
     public const CMP = 0x1b;
 
-    // Flag Controls
+    // Flag & System Controls
     public const CLC = 0x1c;
     public const STC = 0x1d;
     public const LDF = 0x1e;
@@ -650,7 +622,7 @@ class OpCode
     public const LCR = 0x34;
     public const SCR = 0x35;
 
-    // Stack Operations
+    // Stack & Call Operations
     public const PUSH = 0x30;
     public const POP  = 0x31;
     public const JSR  = 0x32;

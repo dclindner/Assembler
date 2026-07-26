@@ -2,7 +2,7 @@
 // DMON - Basic Monitor
 //
 .extern irq0Service, outStr
-.extern processCommandInput, clearKbdBuffer, getChar
+.extern processCommandInput, clearKbdBuffer, getChar, clearComBuffer, clearScreen
 
 .origin 0x0000
 
@@ -19,7 +19,9 @@ init:
 	store [irq0], Cx
 	scr #0x0001						// Enable GIE
 	jsr clearKbdBuffer
-	jsr clear_registers
+	jsr clearComBuffer
+	jsr clearRegisters
+	jsr clearScreen
 	jmp start
 
 // Program Begins Here
@@ -47,7 +49,7 @@ error::
 	halt
 
 // Subroutine to clear working registers.
-clear_registers:
+clearRegisters:
 	load Ax, #0
 	load Bx, Ax
 	load Cx, Bx
