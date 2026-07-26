@@ -79,15 +79,15 @@ class Parser implements ParserCommands
         }
     }
 
-    private function errorLog(string $message, int $line): void
+    private function errorLog(string $message): void
     {
         $this->results->errors++;
-        echo 'ERROR: Line: ' . $line . ': ' . $message;
+        echo 'ERROR: Line: ' . $this->currentRow . ': ' . $message;
     }
 
-    private function warningLog(string $message, int $line): void
+    private function warningLog(string $message): void
     {
-        echo 'WARNING: Line: ' . $line . ': ' . $message;
+        echo 'WARNING: Line: ' . $this->currentRow . ': ' . $message;
     }
 
     /**
