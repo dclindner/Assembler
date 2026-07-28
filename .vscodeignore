@@ -1,0 +1,13 @@
+.vscode/**
+.vscode-test/**
+.git/**
+.gitignore
+.vscodignore
+vsc-extension-quickstart.md
+README.md
+CHANGELOG.md
+tsconfig.json
+knexfile.js
+src/**
+node_modules/**
+**/*.map
