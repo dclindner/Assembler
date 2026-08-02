@@ -135,7 +135,7 @@ class LabelHandler
      */
     public function makeLabelReference(string $name, int $scopeId = 0): Label
     {
-        return $this->makeNewLabel($name, 0, LabelType::Reference, $scopeId);
+        return $this->makeNewLabel($name, 0, LabelType::Reference, $scopeId, $scopeId);
     }
 
     /**
