@@ -124,13 +124,14 @@ function activate(context) {
             }
 
             // Target regex patterns for symbol matching
-            const labelRegex = /(?:^|\s)([a-zA-Z_][a-zA-Z0-9_]*)\s*(::|:)/;
-            const defineRegex = /\.define\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(\S+)/i;
-            const dataRegex = /(?:^|\b)([a-zA-Z_][a-zA-Z0-9_]*)\s+(DS|DB|DW)\s+(.+)/i;
+            const labelRegex = /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*(::|:)/;
+            const defineRegex = /\.define\s+([a-zA-Z_\-][a-zA-Z0-9_\-]*)\s*=\s*(\S+)/i;
+            const dataRegex = /(?:^|\b)([a-zA-Z_\-][a-zA-Z0-9_\-]*)\s+(DS|DB|DW)\s+(.+)/i;
 
             for (let i = 0; i < lineCount; i++) {
                 const currentLine = document.lineAt(i);
                 let text = currentLine.text;
+                const cleanLineText = text.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*'/g, (match) => " ".repeat(match.length));
 
                 // 1. Skip inline comments completely (; or //)
                 const inlineCommentIdx = text.search(/;| \/\/|\/\//);
@@ -149,18 +150,24 @@ function activate(context) {
                 if (isInBlockComment) continue;
 
                 // Match Code Labels
-                const labelMatch = text.match(labelRegex);
+                
+                const labelMatch = cleanLineText.match(labelRegex);
                 if (labelMatch) {
                     const name = labelMatch[1];
                     const isGlobal = labelMatch[2] === '::';
-                    const charIndex = text.indexOf(name);
-                    const position = new vscode.Position(i, charIndex >= 0 ? charIndex : 0);
+                    
+                    // 3. Find the exact starting position of the label on the clean line
+                    const matchIndex = cleanLineText.search(labelRegex);
+                    const relativeCharIndex = cleanLineText.substring(matchIndex).indexOf(name);
+                    const charIndex = matchIndex + (relativeCharIndex >= 0 ? relativeCharIndex : 0);
+
+                    const position = new vscode.Position(i, charIndex);
                     const range = currentLine.range;
 
                     symbols.push(new vscode.DocumentSymbol(
                         name,
                         isGlobal ? 'Global Label' : 'Local Label',
-                        isGlobal ? vscode.SymbolKind.Function : vscode.SymbolKind.Method,
+                        isGlobal ? vscode.SymbolKind.Function : vscode.SymbolKind.Event,
                         range,
                         new vscode.Range(position, position)
                     ));
@@ -198,7 +205,7 @@ function activate(context) {
                     symbols.push(new vscode.DocumentSymbol(
                         name,
                         `${type} allocation`,
-                        vscode.SymbolKind.Variable,
+                        type === "DS" ? vscode.SymbolKind.String : vscode.SymbolKind.Array,
                         range,
                         new vscode.Range(position, position)
                     ));
@@ -212,43 +219,6 @@ function activate(context) {
 
 }
 
-// --- RECURSIVE FILE SCANNER ---
-// function searchExternalFile(filePath, word, searchedFiles) {
-//     if (searchedFiles.has(filePath)) return null;
-//     searchedFiles.add(filePath);
-//     if (!fs.existsSync(filePath)) return null;
-
-//     try {
-//         const fileContent = fs.readFileSync(filePath, 'utf8');
-//         const result = findDefinitionInText(fileContent, word);
-//         if (result) {
-//             return { ...result, uri: vscode.Uri.file(filePath) };
-//         }
-
-//         const includeRegex = /\.include\s+(\S+)/gi;
-//         let match;
-//         while ((match = includeRegex.exec(fileContent)) !== null) {
-//             let relativePath = match[1].replace(/['"]/g, '');
-//             const currentDir = path.dirname(filePath);
-//             let absolutePath = path.resolve(currentDir, relativePath);
-
-//             // PATH FIX: Fallback to workspace root if nested includes break
-//             if (!fs.existsSync(absolutePath)) {
-//                 const workspaceFolders = vscode.workspace.workspaceFolders;
-//                 if (workspaceFolders && workspaceFolders.length > 0) {
-//                     const fallback = path.resolve(workspaceFolders[0].uri.fsPath, relativePath);
-//                     if (fs.existsSync(fallback)) absolutePath = fallback;
-//                 }
-//             }
-
-//             const foundData = searchExternalFile(absolutePath, word, searchedFiles);
-//             if (foundData) return foundData;
-//         }
-//     } catch (err) {
-//         console.error(`Error reading include file ${filePath}:`, err);
-//     }
-//     return null;
-// }
 function searchExternalFile(filePath, word, searchedFiles) {
   if (searchedFiles.has(filePath)) return null;
   searchedFiles.add(filePath);
