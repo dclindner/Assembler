@@ -60,7 +60,7 @@ class OpCode
     {
         $srcModes = implode(', ', array_map(fn($mode) => $mode->name, $this->sreg));
         $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dreg));
-        $requiredOperands = \is_array($this->requiredOperands) ? \implode(", ", $this->requiredOperands) : $this->requiredOperands;
+        $requiredOperands = \is_array($this->requiredOperands) ? "[" . \implode(", ", $this->requiredOperands) . "]" : $this->requiredOperands;
 
         return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: [{$destModes}], sreg: [{$srcModes}], requiredOperands: {$requiredOperands})";
     }
@@ -226,14 +226,14 @@ class OpCode
                     OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect
                 ],
                 'requiredOperands' => 2,
-                'handler' => 'handleLoad'
+                'handler' => 'handleGenericLoad'
             ],
             'loadi' => [
                 'code' => self::LOADI,
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::Register],
                 'sreg' => [OperandType::RegisterIndirect],
-                'requiredOperands' => 2,
+                'requiredOperands' => 3,
                 'handler' => 'handleLoadIndexed'
             ],
             'store' => [
@@ -249,7 +249,7 @@ class OpCode
                 'modes' => [AddressMode::RegisterIndirect],
                 'dreg' => [OperandType::RegisterIndirect],
                 'sreg' => [OperandType::Register],
-                'requiredOperands' => 2,
+                'requiredOperands' => 3,
                 'handler' => 'handleStoreIndexed'
             ],
             'swap' => [

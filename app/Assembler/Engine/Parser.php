@@ -4,6 +4,7 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
 use App\Assembler\Handlers\LabelHandler;
+use App\Assembler\Types\CommaLocale;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\DataType;
 use App\Assembler\Types\Directive;
@@ -497,18 +498,19 @@ class Parser implements ParserCommands
         }
 
         // Execute the OpCode Handler
-        if ($opcode->handler) {
-            $handlerMethod = $opcode->handler;
-
-            if (method_exists($this, $handlerMethod)) {
-                $this->$handlerMethod($opcode, $tokens);
-            } else {
-                $this->errorLog("Handler method {$handlerMethod} not implemented for instruction {$opcode->mnemonic}\n");
-            }
+        if (!$opcode->handler) {
+            $this->errorLog("Handler method not defined for instruction {$opcode->mnemonic}\n");
             return;
-        }   
+        }
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], 0, $this->currentRow);
+        $handlerMethod = $opcode->handler;
+
+        if (!method_exists($this, $handlerMethod)) {
+            $this->errorLog("Handler method {$handlerMethod} not implemented for instruction {$opcode->mnemonic}\n");
+            return;
+        }
+
+        $this->$handlerMethod($opcode, $tokens);
     }
 
     /**
@@ -847,49 +849,36 @@ class Parser implements ParserCommands
     }
 
     /**
-     * Handle Load Instructions
-     *
-     * @param OpCode $opcode
-     * @param array<string> $tokens
-     * @return void
-     */
-    private function handleLoad(OpCode $opcode, array $tokens): void
-    {
-        $this->handleGenericLoad($opcode, $tokens, RegisterGroupType::BYTEWORD);
-    }
-
-    /**
-     * Handle LoadB Instructions
-     *
-     * @param OpCode $opcode
-     * @param array<string> $tokens
-     * @return void
-     */
-    private function handleLoadB(OpCode $opcode, array $tokens): void
-    {
-        $this->handleGenericLoad($opcode, $tokens, RegisterGroupType::BYTE);
-    }
-
-    /**
      * Handle Generic Load Instructions
      *
      * @param OpCode $opcode
-     * @param array $tokens
-     * @param RegisterGroupType $type
+     * @param array<string> $tokens
      * @return void
      */
-    private function handleGenericLoad(OpCode $opcode, array $tokens, RegisterGroupType $type = RegisterGroupType::WORD)
+    private function handleGenericLoad(OpCode $opcode, array $tokens)
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
-        $destOperand = $this->handleLoadInstructionDestination($opcode, $tokens, $type);
+        $this->debugLog(fn() => "Handling {$ocName} instruction with tokens: " . implode('|', $tokens) . "\n");
 
-        if (!$destOperand) {
+        $destToken = $tokens[1];
+
+        if (!str_ends_with($destToken, ',')) {
+            $this->errorLog("A comma must follow the destination operand '{$destToken}'.\n");
+            return;
+        }
+
+        $destToken = str_replace(',', '', $destToken); // Remove any trailing commas from the token
+
+        $destOperand = $this->parseRegister($destToken, RegisterGroupType::BYTEWORD);
+
+        if ($destOperand->type !== OperandType::Register) {
+            $this->errorLog("{$ocName} instruction destination operand must be a register.\n");
             return;
         }
 
         // Parse the source operand (can be a register, immediate value, or memory reference)
-        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg, $type);
+        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg, RegisterGroupType::BYTEWORD);
 
         if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
             if (!$srcOperand->type === OperandType::Label) {
@@ -900,11 +889,6 @@ class Parser implements ParserCommands
         }
 
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
-    }
-
-    private function handleLoadBIndexed(OpCode $opcode, array $tokens): void
-    {
-        $this->handleLoadIndexed($opcode, $tokens, RegisterGroupType::BYTE);
     }
 
     /**
@@ -918,88 +902,98 @@ class Parser implements ParserCommands
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
-        $destOperand = $this->handleLoadInstructionDestination($opcode, $tokens, $type);
+        $this->debugLog(fn() => "Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
 
-        if (!$destOperand) {
+        [$newTokens, $commaFound] = $this->handleIndexedInstructionRetokenization($tokens);
+
+        if (is_null($newTokens)) {
+            $this->errorLog("Invalid indexed register operand format for {$opcode->mnemonic} instruction.\n");
+            return;
+        }
+
+        if (!$this->checkRequiredOperands($opcode, count($newTokens))) {
+            return;
+        }
+
+        if ($commaFound !== CommaLocale::DESTINATION) {
+            $this->errorLog("{$ocName} instruction destination operand must be followed by a comma.\n");
+            return;
+        }
+
+        $destOperand = $this->parseRegister($newTokens[1], RegisterGroupType::BYTEWORD);
+
+        if ($destOperand->type !== OperandType::Register) {
+            $this->errorLog("{$ocName} instruction destination operand must be a register.\n");
             return;
         }
 
         // Parse the source operand (must be an indexed register operand)
 
-        $srcOperand = $this->parseIndexedRegisterOperand(implode(' ', array_slice($tokens, 2)), RegisterGroupType::WORD); // Pass the original token with comma for accurate error messages
+        $srcOperand = $this->parseIndexedRegisterOperand(implode(' ', array_slice($newTokens, 2)), RegisterGroupType::WORD); // Pass the original token with comma for accurate error messages
 
         if (is_array($srcOperand)) {
             $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, ...$srcOperand], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
         } else {
-            $this->errorLog("{$ocName} instruction source operand must be an indexed register.\n");
+            $this->errorLog(\strtoupper($opcode->mnemonic) . " instruction source operand must be an indexed register.\n");
             return;
         }
     }
 
     /**
-     * Perform General Destination Operand Validation Processing for Load Instructions
-     *
-     * @param Opcode $opcode
-     * @param array $tokens
-     * @param RegisterGroupType $type
-     * @return Operand|null
-     */
-    private function handleLoadInstructionDestination(Opcode $opcode, array $tokens, RegisterGroupType $type = RegisterGroupType::WORD): ?Operand
-    {
-        $ocName = \strtoupper($opcode->mnemonic);
-
-        $this->debugLog(fn() => "Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
-
-        if (count($tokens) < 3) {
-            $this->errorLog("{$ocName} instructions require at least three operands. " . count($tokens) . " provided.\n");
-            return null;
-        }
-
-        if (!str_ends_with($tokens[1], ',')) {
-            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
-            return null;
-        }
-
-        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
-
-        // Parse the destination operand (must be a register)
-        $destOperand = $this->parseRegister($token, $type);
-
-        if ($destOperand->type !== OperandType::Register) {
-            $this->errorLog("{$ocName} instruction destination operand must be a register.\n");
-            return null;
-        }
-
-        return $destOperand;
-    }
-
-    /**
-     * Handle Store Index Instructions
+     * Check Required Operands
+     * Validates that the number of tokens is sufficient to support the required Operands.
+     * This function returns true if further processing is allowed/required.
      *
      * @param OpCode $opcode
-     * @param array<string> $tokens
-     * @return void
+     * @param integer $numOfTokens
+     * @return boolean
      */
-    private function handleStoreIndexed(OpCode $opcode, array $tokens): void
+    private function checkRequiredOperands(OpCode $opcode, int $numOfTokens): bool
     {
         $ocName = \strtoupper($opcode->mnemonic);
 
-        $this->debugLog(fn() => "Handling {$ocName} instruction with tokens: " . implode(' ', $tokens) . "\n");
-
-        if (count($tokens) < 3) {
-            $this->errorLog("{$ocName} instructions require at least three operands. " . count($tokens) . " provided.\n");
-            return;
+        if (is_array($opcode->requiredOperands) && !in_array($numOfTokens, $opcode->requiredOperands)) {
+            $string = "[" . implode(", ", $opcode->requiredOperands) . "]";
+            $this->errorLog("{$ocName} instructions require {$string} operands. Operands found: {$numOfTokens}\n");
+            return false;
+        }
+            
+        if (\is_int($opcode->requiredOperands) && $numOfTokens != ($opcode->requiredOperands)) {
+            $this->errorLog("{$ocName} instructions require exactly {$opcode->requiredOperands} operands. Operands found: {$numOfTokens}\n");
+            return false;
         }
 
+        if ($opcode->requiredOperands === 0) {
+            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Handle Indexed Instruction Retokenization
+     * Given a set of tokens for an Indexed Instruction, retokenize the list
+     * into the three parts of the instruction.
+     *
+     * @param array $tokens
+     * @return array
+     */
+    private function handleIndexedInstructionRetokenization(array $tokens): array
+    {
         // Extract the indexed register pair and rebuild tokens array
         $foundOpen = false;
         $foundEnd = false;
-        $commaFound = false;
+        $commaFound = CommaLocale::NONE;
         $indexToken = [];
         $newTokens = [];
 
         foreach($tokens as $value) {
             if (!$foundOpen && !str_starts_with($value, '[')) {
+                if (\str_ends_with($value, ',')) {
+                    $commaFound = CommaLocale::DESTINATION;
+                    $value = str_replace(',', '', $value);
+                }
                 $newTokens[] = $value;
                 continue;
             }
@@ -1013,10 +1007,13 @@ class Parser implements ParserCommands
             if ($foundOpen && !$foundEnd) {
                 if (\str_ends_with($value, '],')) {
                     $foundEnd = true;
-                    $commaFound = true;
+                    $commaFound = CommaLocale::INDEXED;
                     $value = str_replace(',', '', $value);
                 } elseif (\str_ends_with($value, ']')) {
                     $foundEnd = true;
+                } elseif (\str_ends_with($value, ',')) {
+                    $commaFound = CommaLocale::DESTINATION;
+                    $value = str_replace(',', '', $value);
                 }
 
                 $indexToken[] = $value;
@@ -1032,23 +1029,50 @@ class Parser implements ParserCommands
         }
 
         if (!$foundEnd) {
-            $this->errorLog("Could not locate the indexed operand '{$tokens[1]}'.\n");
-            return;
+            return [null, 0];
         } else {
             $this->debugLog(fn() => "Found Index Operand " . implode(" ", $indexToken) . ".\n");
         }
 
-        $this->debugLog(fn() => "New Tokens List: [" . implode(", ", $newTokens) . "].\n");
+        $this->debugLog(fn() => "New Tokens List: [" . implode("|", $newTokens) . "].\n");
 
-        if (!$commaFound) {
-            $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
+        return [$newTokens, $commaFound];
+    } 
+
+    /**
+     * Handle Store Index Instructions
+     *
+     * @param OpCode $opcode
+     * @param array<string> $tokens
+     * @return void
+     */
+    private function handleStoreIndexed(OpCode $opcode, array $tokens): void
+    {
+        $ocName = \strtoupper($opcode->mnemonic);
+
+        $this->debugLog(fn() => "Handling {$ocName} instruction with tokens: " . implode('|', $tokens) . "\n");
+
+        [$newTokens, $commaFound] = $this->handleIndexedInstructionRetokenization($tokens);
+
+        if (is_null($newTokens)) {
+            $this->errorLog("Could not locate the indexed operand '{$tokens[1]}'.\n");
+            return;
+        }
+
+        if ($commaFound !== CommaLocale::INDEXED) {
+            $this->errorLog("A comma must follow the destination index operand '{$tokens[1]}'.\n");
+            return;
+        }
+
+        if (!$this->checkRequiredOperands($opcode, count($newTokens))) {
+            $this->debugLog(fn() => "STOREI instruction requires exactly three operands. Found: " . (count($tokens) - 1) . "\n");
             return;
         }
 
         $srcOperand = $this->parseRegister($newTokens[2], RegisterGroupType::BYTEWORD);
 
         if ($srcOperand->type !== OperandType::Register) {
-            $this->errorLog("{$ocName} instruction destination operand must be a register.\n");
+            $this->errorLog("{$ocName} instruction source operand must be a register.\n");
             return;
         }
 
@@ -1073,8 +1097,7 @@ class Parser implements ParserCommands
      */
     private function handleStore(OpCode $opcode, array $tokens): void
     {
-        if (count($tokens) != 3) {
-            $this->errorLog("STORE instructions require exactly two operands.\n");
+        if (!$this->checkRequiredOperands($opcode, count($tokens) - 1)) {
             return;
         }
 
@@ -1114,24 +1137,11 @@ class Parser implements ParserCommands
      */
     private function handleGenericInstruction(OpCode $opcode, array $tokens, RegisterGroupType $registerGroup = RegisterGroupType::WORD): void
     {
-        $ocName = \strtoupper($opcode->mnemonic);
         $currentToken = 1;
         $operands = [];
-        $numOfTokens = count($tokens) - 1;
+        $numOfTokens = count($tokens) - 1;      // Skips OpCode
 
-        if (is_array($opcode->requiredOperands) && !in_array($numOfTokens, $opcode->requiredOperands)) {
-            $string = implode(", ", $opcode->requiredOperands);
-            $this->errorLog("{$ocName} instructions require {$string} operands. Operands found: {$numOfTokens}\n");
-            return;
-        }
-            
-        if (\is_int($opcode->requiredOperands) && $numOfTokens != ($opcode->requiredOperands)) {
-            $this->errorLog("{$ocName} instructions require exactly {$opcode->requiredOperands} operands.\n");
-            return;
-        }
-
-        if ($opcode->requiredOperands === 0) {
-            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
+        if (!$this->checkRequiredOperands($opcode, $numOfTokens)) {
             return;
         }
 
