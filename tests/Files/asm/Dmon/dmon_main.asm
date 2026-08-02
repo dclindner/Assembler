@@ -50,7 +50,7 @@ error::
 
 // Subroutine to clear working registers.
 clearRegisters:
-	load Ax, #0
+	xor Ax, Ax
 	load Bx, Ax
 	load Cx, Bx
 	load Dx, Cx
