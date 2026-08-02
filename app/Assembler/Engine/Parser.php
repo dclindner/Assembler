@@ -868,7 +868,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $destToken = str_replace(',', '', $destToken); // Remove any trailing commas from the token
+        $destToken = str_replace(',', '', $destToken);
 
         $destOperand = $this->parseRegister($destToken, RegisterGroupType::BYTEWORD);
 
@@ -911,10 +911,6 @@ class Parser implements ParserCommands
             return;
         }
 
-        if (!$this->checkRequiredOperands($opcode, count($newTokens))) {
-            return;
-        }
-
         if ($commaFound !== CommaLocale::DESTINATION) {
             $this->errorLog("{$ocName} instruction destination operand must be followed by a comma.\n");
             return;
@@ -932,7 +928,13 @@ class Parser implements ParserCommands
         $srcOperand = $this->parseIndexedRegisterOperand(implode(' ', array_slice($newTokens, 2)), RegisterGroupType::WORD); // Pass the original token with comma for accurate error messages
 
         if (is_array($srcOperand)) {
-            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, ...$srcOperand], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
+            $instruction = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, ...$srcOperand], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
+
+            if (!$this->checkRequiredOperands($opcode, count($instruction->operands))) {
+                return;
+            }
+
+            $this->results->instructions[] = $instruction;
         } else {
             $this->errorLog(\strtoupper($opcode->mnemonic) . " instruction source operand must be an indexed register.\n");
             return;
@@ -1064,11 +1066,6 @@ class Parser implements ParserCommands
             return;
         }
 
-        if (!$this->checkRequiredOperands($opcode, count($newTokens))) {
-            $this->debugLog(fn() => "STOREI instruction requires exactly three operands. Found: " . (count($tokens) - 1) . "\n");
-            return;
-        }
-
         $srcOperand = $this->parseRegister($newTokens[2], RegisterGroupType::BYTEWORD);
 
         if ($srcOperand->type !== OperandType::Register) {
@@ -1081,9 +1078,16 @@ class Parser implements ParserCommands
         $destOperand = $this->parseIndexedRegisterOperand($newTokens[1], RegisterGroupType::WORD);
 
         if (is_array($destOperand)) {
-            $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [...$destOperand, $srcOperand], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
+            $instruction = new Instruction($opcode, InstructionType::INSTRUCTION, [...$destOperand, $srcOperand], OpCode::OPCODE_SIZE_ONE, $this->currentRow);
+
+            $numberOfOperands = count($instruction->operands);
+            if (!$this->checkRequiredOperands($opcode, $numberOfOperands)) {
+                return;
+            }
+
+            $this->results->instructions[] = $instruction;
         } else {
-            $this->errorLog("{$ocName} instruction destination operand must be an indexed register.\n");
+            $this->errorLog("{$ocName} instruction destination operand must be an indexed register expression.\n");
             return;
         }
     }
