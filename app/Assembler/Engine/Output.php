@@ -49,31 +49,10 @@ class Output
             }
 
             if ($instruction->type === InstructionType::DATA) {
-                $data = array_slice($instruction->operands, 1);
-                $this->debugLog(fn() => "Processing Data Operands: " . \implode(", ", $data) . "\n");
                 $current_address = $instruction->address;
-                $funnel = [];
+                $funnel = $instruction->encoding;
 
-                for($i = 0; $i < count($data); $i++) {
-                    $value = $data[$i];
-                    $word = 0;
-
-                    if ($value->type === OperandType::DataByte) {
-                        $byte = $value->value;
-                        $funnel[] = $byte;
-                    } elseif ($value->type === OperandType::DataWord) {
-                        $funnel[] = $value->value & 0xFF;
-                        $funnel[] = ($value->value & 0xFF00) >> 8;
-                    } elseif ($value->type === OperandType::DataString) {
-                        $chunks = str_split($value->value);
-                        
-                        for ($c = 0; $c < count($chunks); $c++) {
-                            $funnel[] = ord($chunks[$c]);
-                        }
-                    }
-                }
-
-                $this->debugLog(fn() => "Byte Funnel: " . implode("|", $funnel) . "\n");
+                $this->debugLog(fn() => "Byte Funnel: " . \implode("|", \array_map(fn($byte) => sprintf("0x%02x", $byte), $funnel)) . "\n");
 
                 for ($i = 0; $i < count($funnel); $i++) {
                     if (array_key_exists($i + 1, $funnel)) {
@@ -82,7 +61,7 @@ class Output
                         throw new Exception("Odd number of bytes in data operands.");
                     }
 
-                    $this->debugLog(fn() => "Writing Word value: " . \sprintf("0x%04x", $word) . " to address: " . \sprintf("0x%04x", $instruction->address + $i) . "\n");
+                    $this->debugLog(fn() => "Writing Word value: " . \sprintf("0x%04x", $word) . " to address: " . \sprintf("0x%04x", $current_address + $i) . "\n");
                     $this->results->hexout[$current_address + $i] = $word;
                     $i++;
                 }

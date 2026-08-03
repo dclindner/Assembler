@@ -56,6 +56,36 @@ class Encoder
         foreach($this->parseResults->instructions as $index => $instruction ) {
             $this->currentInstruction = $index;
 
+
+            if ($instruction->type === InstructionType::DATA) {
+                $data = array_slice($instruction->operands, 1);
+                $this->debugLog(fn() => "Processing Data Operands: " . \implode(", ", $data) . "\n");
+                $funnel = [];
+
+                for($i = 0; $i < count($data); $i++) {
+                    $value = $data[$i];
+
+                    if ($value->type === OperandType::DataByte) {
+                        $byte = $value->value;
+                        $funnel[] = $byte;
+                    } elseif ($value->type === OperandType::DataWord) {
+                        $funnel[] = $value->value & 0xFF;
+                        $funnel[] = ($value->value & 0xFF00) >> 8;
+                    } elseif ($value->type === OperandType::DataString) {
+                        $chunks = str_split($value->value);
+                        
+                        for ($c = 0; $c < count($chunks); $c++) {
+                            $funnel[] = ord($chunks[$c]);
+                        }
+                    }
+                }
+
+                $instruction->encoding = [...$funnel];
+            
+                $this->debugLog(fn() => "Encoded Instruction: \n{$instruction}\n");
+                continue;
+            }
+
             if ($instruction->type !== InstructionType::INSTRUCTION) {
                 continue;
             }
@@ -66,7 +96,7 @@ class Encoder
             $secondOperand = null;
 
             //
-            // Format:
+            // OpCode Format:
             //   MM CCCCCC SSSS DDDD
             //      - 2 bits Address Mode / JMP Conditions
             //      - 6 bits OpCode
