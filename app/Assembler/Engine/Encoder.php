@@ -95,16 +95,19 @@ class Encoder
             $sreg = 0;
             $secondOperand = null;
 
-            //
-            // OpCode Format:
-            //   MM CCCCCC SSSS DDDD
-            //      - 2 bits Address Mode / JMP Conditions
-            //      - 6 bits OpCode
-            //      - 4 bits SREG / INC/DEC/SH/RO Amount
-            //      - 4 bits DREG
-            //
+            /**
+             * OpCode Format:
+             *   MM CCCCCC SSSS DDDD
+             *      - 2 bits Address Mode / JMP Conditions
+             *      - 6 bits OpCode
+             *      - 4 bits SREG / INC/DEC/SH/RO Amount
+             *      - 4 bits DREG
+             */
             $opcode = $instruction->opcode->code << self::OPCODE;
 
+            /**
+             * First Operand Handling
+             */
             if (\array_key_exists(0, $instruction->operands)) {
                 if ($instruction->operands[0]->type === OperandType::Register || $instruction->operands[0]->type === OperandType::RegisterIndirect) {
                     $dreg = RegisterType::getIdFromString($instruction->operands[0]->value);
@@ -139,16 +142,28 @@ class Encoder
                 }
             }
 
+            /**
+             * DCODE - A static value to be encoded into DREG
+             */
             if (!is_null($instruction->opcode->dcode)) {
                 $opcode |= $instruction->opcode->dcode;
             }
 
-            // Second Operand
-
+            /**
+             * Second Operand Handling
+             */
             if (\array_key_exists(1, $instruction->operands)) {
                 if ($instruction->operands[1]->type === OperandType::Register) {
                     if (\array_key_exists(2, $instruction->operands)) {
-                        // Handle Indexed Instructions
+                        // A Third Operand is only used for Indexed Instructions.
+                        // This handling is specifically required for STOREI instructions since
+                        // the order of register operands are reversed from LOADI instructions.
+                        // In the case of LOADI instructions, SREG is actually handled by the
+                        // RegisterIndirect handler below.  As such, order is important in
+                        // Indexed operations.
+                        // For STOREI instructions, the second operand is actually a placeholder 
+                        // for the Index Register Ix, but is not needed for instruction encoding.
+                        // The third operand will be be the true Source register, in this case.
                         $sreg = RegisterType::getIdFromString($instruction->operands[2]->value);
                     } else {
                         $sreg = RegisterType::getIdFromString($instruction->operands[1]->value);
@@ -199,14 +214,19 @@ class Encoder
                     $secondOperand = $instruction->operands[1]->value->value;
                 }
             } else {
+                /**
+                 * SCODE - A static value to be encoded into SREG
+                 */
                 if (!is_null($instruction->opcode->scode)) {
                     $opcode |= $instruction->opcode->scode << self::SREG;
                 }
 
+                /**
+                 * Some instructions will embed immediate values into SREG, but when there
+                 * isn't a Second Operand (no Immediate Value), the default condition
+                 * must be to set this value to 1.  
+                 */
                 if ($instruction->opcode->embed) {
-                    // Special case where the default value should be 1 for 
-                    // embedded instructions when there isn't a 
-                    // second operand included.
                         $opcode |= 1 << self::SREG;
                 }
             }
