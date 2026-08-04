@@ -1064,7 +1064,7 @@
         </entry>
         <entry>
           <string>Description</string>
-          <string>Microcode Decoded</string>
+          <string>Microcode Decoder</string>
         </entry>
       </elementAttributes>
       <pos x="1080" y="-180"/>
@@ -1522,7 +1522,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>JUMP-MODE</string>
+          <string>JUMP-NEG</string>
         </entry>
       </elementAttributes>
       <pos x="860" y="520"/>
@@ -1546,7 +1546,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>JUMP-MODE</string>
+          <string>JUMP-NEG</string>
         </entry>
       </elementAttributes>
       <pos x="780" y="-80"/>
@@ -1642,6 +1642,23 @@
         </entry>
       </elementAttributes>
       <pos x="1160" y="640"/>
+    </visualElement>
+    <visualElement>
+      <elementName>Text</elementName>
+      <elementAttributes>
+        <entry>
+          <string>textFontSize</string>
+          <int>14</int>
+        </entry>
+        <entry>
+          <string>Description</string>
+          <string>0 - Jump / No Jump Value
+1 - FETCH OpCode Value
+2 - INT OpCode Value
+3 - Unused</string>
+        </entry>
+      </elementAttributes>
+      <pos x="400" y="280"/>
     </visualElement>
   </visualElements>
   <wires>
