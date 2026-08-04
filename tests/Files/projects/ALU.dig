@@ -3257,6 +3257,16 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
       </elementAttributes>
       <pos x="60" y="-900"/>
     </visualElement>
+    <visualElement>
+      <elementName>Text</elementName>
+      <elementAttributes>
+        <entry>
+          <string>Description</string>
+          <string>16-bit Operand Value</string>
+        </entry>
+      </elementAttributes>
+      <pos x="440" y="-140"/>
+    </visualElement>
   </visualElements>
   <wires>
     <wire>
