@@ -57,6 +57,13 @@ class Resolver
         return $this->parseResults;
     }
 
+    
+    /**
+     * Debug Log
+     *
+     * @param Closure(): string $provider
+     * @return void
+     */
     private function debugLog(Closure $provider): void
     {
         if ($this->config->debug) {

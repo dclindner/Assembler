@@ -23,6 +23,13 @@ class Output
         $this->results->state = "Outputting";
     }
 
+    
+    /**
+     * Debug Log
+     *
+     * @param Closure(): string $provider
+     * @return void
+     */
     private function debugLog(Closure $provider): void
     {
         if ($this->config->debug) {

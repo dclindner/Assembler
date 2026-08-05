@@ -40,7 +40,7 @@ class Encoder
     }
     
     /**
-     * Undocumented function
+     * Debug Log
      *
      * @param Closure(): string $provider
      * @return void

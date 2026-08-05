@@ -28,7 +28,7 @@ class OpCode
 
     public bool $embed;
 
-    /** @var integer|array<int,int>|null */
+    /** @var integer|int[]|null */
     public int|array|null $requiredOperands;
 
     public ?string $handler;

@@ -45,7 +45,9 @@ class Interpreter {
         $method_name = 'visit_' . (new ReflectionClass($node))->getShortName();
 
         if (method_exists($this, $method_name)) {
-            return $this->{$method_name}($node);
+            /** @var Number $result */
+            $result = $this->{$method_name}($node);
+            return $result;
         }
 
         throw new Exception("No visit_ method for node");

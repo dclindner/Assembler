@@ -76,6 +76,13 @@ class Parser implements ParserCommands
         $this->labelHandler = new LabelHandler($this->results->labels);
     }
 
+    
+    /**
+     * Debug Log
+     *
+     * @param Closure(): string $provider
+     * @return void
+     */
     private function debugLog(Closure $provider): void
     {
         if ($this->debug) {

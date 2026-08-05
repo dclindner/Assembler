@@ -232,29 +232,49 @@ class Printer
             
             $operand = $instruction->operands[$nextOperandIndex];
 
-            if ($operand->type === OperandType::Register) {
+            if ($operand->isRegister()) {
                 echo $operand->value;
                 $nextOperandIndex += 1;
-            } 
-            elseif ($operand->isImmediate()) {
-                echo "#0x" . sprintf('%04x', $operand->value);
-                $nextOperandIndex += 1;
-            } 
-            elseif ($operand->isLabel()) {
-                echo "#0x" . sprintf('%04x', $operand->value->value);
-                echo " (" . $operand->value->name . ")";
-                $nextOperandIndex += 1;
-            } 
-            elseif ($operand->isMemoryDirect()) {
-                echo "[0x" . sprintf('%04x', $operand->value) ."]";
-                $nextOperandIndex += 1;
-            } 
-            elseif ($operand->isLabelIndirect()) {
+                continue;
+            }
+
+            $operand = $instruction->operands[$nextOperandIndex];
+
+            if ($operand->isLabelIndirect()) {
                 echo "[0x" . sprintf('%04x', $operand->value->value) ."]";
                 echo " (" . $operand->value->name . ")";
                 $nextOperandIndex += 1;
-            } 
-            elseif ($operand->type === OperandType::RegisterIndirect) {
+                continue;
+            }
+
+            $operand = $instruction->operands[$nextOperandIndex];
+
+            if ($operand->isLabel()) {
+                echo "#0x" . sprintf('%04x', $operand->value->value);
+                echo " (" . $operand->value->name . ")";
+                $nextOperandIndex += 1;
+                continue;
+            }
+
+            $operand = $instruction->operands[$nextOperandIndex];
+
+            if ($operand->isImmediate()) {
+                echo "#0x" . sprintf('%04x', $operand->value);
+                $nextOperandIndex += 1;
+                continue;
+            }
+
+            $operand = $instruction->operands[$nextOperandIndex];
+
+            if ($operand->isMemoryDirect()) {
+                echo "[0x" . sprintf('%04x', $operand->value) ."]";
+                $nextOperandIndex += 1;
+                continue;
+            }
+            
+            $operand = $instruction->operands[$nextOperandIndex];
+
+            if ($operand->isRegisterIndirect()) {
                 if (count($instruction->operands) === 3) {
                     echo "[" . $operand->value . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value . "]";
                     $nextOperandIndex += 2;
@@ -262,12 +282,11 @@ class Printer
                     echo "[" . $operand->value . "]";
                     $nextOperandIndex += 1;
                 }
-            } 
-            else {
-                echo "Unknown Operand Type: {$operand->type->name}";
-                $nextOperandIndex += 1;
+                continue;
             }
 
+            echo "Unknown Operand Type: {$operand->type->name}";
+            $nextOperandIndex += 1;
         }
     }
 }
