@@ -208,7 +208,7 @@ class ObjectGenerator
     /**
      * General Function to create the output Rom Files.
      *
-     * @param mixed $romFile
+     * @param resource $romFile
      * @param string $word
      * @param array<int,array{
      *       opCode: string,
