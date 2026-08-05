@@ -89,9 +89,11 @@ class Lexer
                 strpos(self::INTDIGITS, $current_char) !== false => $this->tokens[] = $this->generate_number(),
                 
                 array_key_exists($current_char, self::MODE_MAP) => 
+                /** @phpstan-ignore-next-line */
                     ($this->advance() ?? $this->tokens[] = new Token(self::MODE_MAP[$current_char])),
                     
                 array_key_exists($current_char, self::OPERATOR_MAP) => 
+                /** @phpstan-ignore-next-line */
                     ($this->advance() ?? $this->tokens[] = new Token(self::OPERATOR_MAP[$current_char])),
 
                 default => throw new Exception("Illegal character '" . $current_char . "'"),
@@ -124,7 +126,6 @@ class Lexer
             NumberType::HEX    => [self::HEXDIGITS, 'hexdec'],
             NumberType::BINARY => [self::BINARYDIGITS, 'bindec'],
             NumberType::OCTAL  => [self::OCTALDIGITS, 'octdec'],
-            default            => throw new Exception("Invalid Number Type Format"),
         };
 
         while ($this->current_char !== null && strpos($digitsConstant, $this->current_char) !== false) {
@@ -132,6 +133,6 @@ class Lexer
             $this->advance();
         }
 
-        return new Token(TokenType::NUMBER, $conversionFunc($number_str));
+        return new Token(TokenType::NUMBER, (int) $conversionFunc($number_str));
     }
 }

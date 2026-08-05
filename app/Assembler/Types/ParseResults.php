@@ -22,7 +22,7 @@ class ParseResults
 
     public string $state;
 
-    /** @var array<Label> */
+    /** @var array<string,array<int,array<string,Label>>>  */
     public array $labels;
 
     /** @var array<Instruction> */
@@ -37,6 +37,7 @@ class ParseResults
     /** @var array<int, string> */
     public array $imports;
 
+    /** @var array<int,int> */
     public array $hexout;
 
     public int $errors;
@@ -54,7 +55,6 @@ class ParseResults
         $this->instructions = [];
         $this->data = [];
         $this->errors = 0;
-        $this->hexout = [];
     }
 
     public function __toString(): string

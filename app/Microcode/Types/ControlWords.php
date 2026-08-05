@@ -83,6 +83,17 @@ class ControlWords
     public const ALU_DIV = self::ALU_OPCODE_2 | self::ALU_OPCODE_4;
     public const ALU_DIVR = self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_4;
 
+    /**
+     * Control Words
+     *
+     * @var array<string,array{
+     *  opcode: int,
+     *  modes: array<
+     *      int,array{
+     *          steps: array<int,int>
+     *      }>,
+     * }>
+     */
     public static array $controlWords = [
         'fetch' => [
             'opcode' => OpCode::FETCH,

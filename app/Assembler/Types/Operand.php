@@ -4,13 +4,61 @@ namespace App\Assembler\Types;
 
 class Operand
 {
-    public Label|array|string|int $value;
+    public Label|string|int $value;
     public OperandType $type;
 
     public function __construct(OperandType $type, Label|string|int $value)
     {
         $this->type = $type;
         $this->value = $value;
+    }
+
+    /**
+     * @phpstan-assert-if-true Label $this->value
+     */
+    public function isLabel(): bool
+    {
+        return $this->type === OperandType::Label;
+    }
+
+    /**
+     * @phpstan-assert-if-true int $this->value
+     */
+    public function isData(): bool
+    {
+        return $this->type === OperandType::DataByte || $this->type === OperandType::DataWord;
+    }
+
+    /**
+     * @phpstan-assert-if-true Label $this->value
+     */
+    public function isLabelIndirect(): bool
+    {
+        return $this->type === OperandType::LabelIndirect;
+    }
+
+    /**
+     * @phpstan-assert-if-true Label $this->value
+     */
+    public function isDataLabel(): bool
+    {
+        return $this->type === OperandType::DataLabel;
+    }
+    
+    /**
+     * @phpstan-assert-if-true int $this->value
+     */
+    public function isImmediate(): bool
+    {
+        return $this->type === OperandType::Immediate;
+    }
+    
+    /**
+     * @phpstan-assert-if-true int $this->value
+     */
+    public function isMemoryDirect(): bool
+    {
+        return $this->type === OperandType::MemoryDirect;
     }
 
     public function __toString()

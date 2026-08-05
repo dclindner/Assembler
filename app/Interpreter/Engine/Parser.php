@@ -33,7 +33,13 @@ class Parser {
     private bool $printTree;
     private bool $printExpression;
 
-    public function __construct(array $tokens) {
+    /**
+     * Constructor
+     *
+     * @param Token[] $tokens
+     */
+    public function __construct(array $tokens)
+    {
         $this->tokens = array_values($tokens);
         $this->pos = 0;
         $this->current_token = isset($this->tokens[0]) ? $this->tokens[0] : null;
@@ -42,11 +48,12 @@ class Parser {
         $this->printExpression = false;
     }
 
-    private function raise_error() {
+    private function raise_error(): void {
         throw new Exception("Invalid syntax");
     }
 
-    private function advance() {
+    private function advance(): void
+    {
         $this->pos += 1;
         $this->current_token = isset($this->tokens[$this->pos]) ? $this->tokens[$this->pos] : null;
     }
@@ -132,7 +139,12 @@ class Parser {
         return $result;
     }
 
-    private function factor(): Node
+    /**
+     * Factor
+     *
+     * @return Node|null
+     */
+    private function factor(): ?Node
     {
         $token = $this->current_token;
 
@@ -149,7 +161,7 @@ class Parser {
 
         } elseif ($token->type === TokenType::NUMBER) {
             $this->advance();
-            return new NumberNode($token->value);
+            return new NumberNode((int) $token->value);
 
         } elseif ($token->type === TokenType::PLUS) {
             $this->advance();
@@ -161,5 +173,7 @@ class Parser {
         }
 
         $this->raise_error();
+        
+        return null;
     }
 }

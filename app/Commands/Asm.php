@@ -7,7 +7,6 @@ use App\Assembler\Types\Config;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
 
-
 /**
  * Class Asm
  * This class is the CLI command to instantiate the assembler.
@@ -36,7 +35,7 @@ class Asm extends Command implements PromptsForMissingInput
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $this->startTime = microtime(true);
 
@@ -99,7 +98,7 @@ class Asm extends Command implements PromptsForMissingInput
             $assembler = new Assembler($fileContents, $config);
             $assembler->assemble();
         } else {
-            $this->error("Unable to retrieve the contents of file {$this->option('filename')}.");
+            $this->error("Unable to retrieve the contents of file {$this->argument('filename')}.");
         }
 
         $this->info('Assembly completed.');

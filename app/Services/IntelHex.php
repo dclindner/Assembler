@@ -61,6 +61,10 @@ class IntelHex
 
             $byteCount = strlen($chunk);
             $bytes = unpack('C*', $chunk);
+
+            if ($bytes === false) {
+                throw new Exception("IntelHex Output: unpack failure.");
+            }
             
             // Calculate Intel HEX checksum
             $sum = $byteCount + ($currentAddr >> 8) + ($currentAddr & 0xFF) + $recordType + array_sum($bytes);

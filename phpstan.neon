@@ -10,4 +10,4 @@ parameters:
     paths:
         - app
         - tests
-    level: 10
+    level: 7

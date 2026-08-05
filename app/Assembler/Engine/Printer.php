@@ -92,15 +92,19 @@ class Printer
 
         if($instruction->opcode->mnemonic === '.define') {
             $this->printBlankAddress();
-            echo ".define " . $instruction->operands[0]->value->name . " = ";
+            if ($instruction->operands[0]->isLabel()) {
+                echo ".define " . $instruction->operands[0]->value->name . " = ";
+            }
             echo "0x" . sprintf('%04x', $instruction->operands[1]->value) . "\n";
             return;
         }
 
         if($instruction->opcode->mnemonic === '.label') {
             $this->printAddress($instruction);
-            $label = $instruction->operands[0]->value;
-            echo $label->name . ($this->labelHandler->isGlobalLabel($label->name) ? "::\t(Global Label)" : ":") . "\n";
+            if ($instruction->operands[0]->isLabel()) {
+                $label = $instruction->operands[0]->value;
+                echo $label->name . ($this->labelHandler->isGlobalLabel($label->name) ? "::\t(Global Label)" : ":") . "\n";
+            }
             return;
         }
 
@@ -131,7 +135,9 @@ class Printer
     private function handleData(Instruction $instruction): void
     {
         $this->printAddress($instruction);
-        echo "{$instruction->operands[0]->value->name}: ";
+        if ($instruction->operands[0]->isLabel()) {
+            echo "{$instruction->operands[0]->value->name}: ";
+        }
 
         $data = array_slice($instruction->operands, 1);
 
@@ -223,52 +229,45 @@ class Printer
             if ($nextOperandIndex > 0) {
                 echo ', ';
             }
+            
+            $operand = $instruction->operands[$nextOperandIndex];
 
-            switch ($instruction->operands[$nextOperandIndex]->type) {
-                case OperandType::Register:
-                    echo $instruction->operands[$nextOperandIndex]->value;
+            if ($operand->type === OperandType::Register) {
+                echo $operand->value;
+                $nextOperandIndex += 1;
+            } 
+            elseif ($operand->isImmediate()) {
+                echo "#0x" . sprintf('%04x', $operand->value);
+                $nextOperandIndex += 1;
+            } 
+            elseif ($operand->isLabel()) {
+                echo "#0x" . sprintf('%04x', $operand->value->value);
+                echo " (" . $operand->value->name . ")";
+                $nextOperandIndex += 1;
+            } 
+            elseif ($operand->isMemoryDirect()) {
+                echo "[0x" . sprintf('%04x', $operand->value) ."]";
+                $nextOperandIndex += 1;
+            } 
+            elseif ($operand->isLabelIndirect()) {
+                echo "[0x" . sprintf('%04x', $operand->value->value) ."]";
+                echo " (" . $operand->value->name . ")";
+                $nextOperandIndex += 1;
+            } 
+            elseif ($operand->type === OperandType::RegisterIndirect) {
+                if (count($instruction->operands) === 3) {
+                    echo "[" . $operand->value . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value . "]";
+                    $nextOperandIndex += 2;
+                } else {
+                    echo "[" . $operand->value . "]";
                     $nextOperandIndex += 1;
-                    break;
-                
-                case OperandType::Immediate:
-                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value);
-                    $nextOperandIndex += 1;
-                    break;
-                
-                case OperandType::Label:
-                    echo "#0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->value);
-                    echo " (" . $instruction->operands[$nextOperandIndex]->value->name . ")";
-
-                    $nextOperandIndex += 1;
-                    break;
-
-                case OperandType::MemoryDirect:
-                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value) ."]";
-                    $nextOperandIndex += 1;
-                    break;
-
-                case OperandType::LabelIndirect:
-                    echo "[0x" . sprintf('%04x', $instruction->operands[$nextOperandIndex]->value->value) ."]";
-                    echo " (" . $instruction->operands[$nextOperandIndex]->value->name . ")";
-
-                    $nextOperandIndex += 1;
-                    break;
-
-                case OperandType::RegisterIndirect:
-                    if (count($instruction->operands) === 3) {
-                        echo "[" . $instruction->operands[$nextOperandIndex]->value 
-                            . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value."]";
-                        $nextOperandIndex += 2;
-                    } else {
-                        echo "[" . $instruction->operands[$nextOperandIndex]->value ."]";
-                        $nextOperandIndex += 1;
-                    }
-                    break;
-                default:
-                    echo "Unknown Operand Type: {$instruction->operands[$nextOperandIndex]->type->name}";
-                    $nextOperandIndex += 1;
-                    break;
+                }
+            } 
+            else {
+                echo "Unknown Operand Type: {$operand->type->name}";
+                $nextOperandIndex += 1;
             }
+
         }
     }
 }

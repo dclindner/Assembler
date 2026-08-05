@@ -36,7 +36,7 @@ class Calc extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         while (true) {
             try {
@@ -46,7 +46,7 @@ class Calc extends Command
 
                 if ($stringToProcess === 'q') break;
 
-                if ($stringToProcess === null || $stringToProcess === '') {
+                if (empty($stringToProcess)) {
                     continue;
                 }
 

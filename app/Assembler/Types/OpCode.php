@@ -73,6 +73,21 @@ class OpCode
      */
     public static function fromMnemonic(string $mnemonic): ?self
     {
+        /**
+         * @var array<
+         *     string, array{
+         *         code: int,
+         *         modes: array<AddressMode>,
+         *         dreg: array<OperandType>,
+         *         dcode?: int, 
+         *         sreg: array<OperandType>,
+         *         scode?: int,
+         *         embed?: bool,
+         *         requiredOperands: int|array<int>,
+         *         handler?: string
+         *     }
+         * >
+         */
         $mapping = [
             'jmp' => [
                 'code' => self::JMP,
@@ -550,7 +565,7 @@ class OpCode
             $opcode->sreg = $mapping[$mnemonic]['sreg'];
             $opcode->scode = $mapping[$mnemonic]['scode'] ?? null;
             $opcode->embed = $mapping[$mnemonic]['embed'] ?? false;
-            $opcode->requiredOperands = $mapping[$mnemonic]['requiredOperands'] ?? 0;
+            $opcode->requiredOperands = $mapping[$mnemonic]['requiredOperands'];
             $opcode->handler = $mapping[$mnemonic]['handler'] ?? null;
 
             return $opcode;

@@ -12,11 +12,20 @@ class Instruction
     public int|null $address;
     public int $size;
 
-    /** @var array<int, int> */
+    /** @var array<int,int> */
     public array $encoding;
     // Source Line
     public int $line;
 
+    /**
+     * Constructor
+     *
+     * @param OpCode $opcode
+     * @param InstructionType $type
+     * @param Operand[] $operands
+     * @param integer $size
+     * @param integer $line
+     */
     public function __construct(OpCode $opcode, InstructionType $type, array $operands = [], int $size = 0, int $line = 1)
     {
         $this->opcode = $opcode;

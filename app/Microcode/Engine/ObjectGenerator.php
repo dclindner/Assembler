@@ -8,11 +8,36 @@ use Exception;
 
 class ObjectGenerator
 {
+    /** @var array<int,array{
+     *       opCode: string,
+     *       mode: int,
+     *       step: int,
+     *       address: int,
+     *       raw: int,
+     *       highWord: int,
+     *       lowWord: int
+     *   }
+     * >
+     */
     private array $rawOutput;
+    
+    /** @var array<int,array<int,array{
+     *       opCode: string,
+     *       mode: int,
+     *       step: int,
+     *       address: int,
+     *       raw: int,
+     *       highWord: int,
+     *       lowWord: int
+     *   }
+     * >>
+     */
     private array $romMap;
 
-    public function __construct(private string $outputDirectory, private int $romSize, private int $romwidth, private bool $raw, private bool $debug = false)
+    public function __construct(private string $outputDirectory, private int $romSize, private int $romwidth, private bool $debug = false)
     {
+        $this->rawOutput = [];
+        $this->romMap = [];
     }
 
     /**
@@ -49,7 +74,7 @@ class ObjectGenerator
     {
         $files = glob("{$this->outputDirectory}/rom*.hex");
 
-        if (count($files) > 15) {
+        if (!is_array($files) || count($files) > 15) {
             return;
         }
 
@@ -71,7 +96,6 @@ class ObjectGenerator
      */
     private function generateRaw(): void
     {
-        $this->rawOutput = [];
 
         foreach(ControlWords::$controlWords as $mnemonic => $opcode) {
             foreach($opcode['modes'] as $mode => $steps) {
@@ -103,7 +127,6 @@ class ObjectGenerator
      */
     private function generateRom(): void
     {
-        $this->romMap = [];
 
         $bitShifts = strlen(\decbin($this->romSize)) - 1;
 
@@ -187,7 +210,15 @@ class ObjectGenerator
      *
      * @param mixed $romFile
      * @param string $word
-     * @param array $map
+     * @param array<int,array{
+     *       opCode: string,
+     *       mode: int,
+     *       step: int,
+     *       address: int,
+     *       raw: int,
+     *       highWord: int,
+     *       lowWord: int
+     *   }> $map
      * @param integer $romwidth
      * @return void
      */
@@ -202,7 +233,7 @@ class ObjectGenerator
                 if ($address > $nextAddress) {
                     // Fill with Zero's
                     for($i = $nextAddress; $i < $address; $i++) {
-                        fwrite($romFile, "{$i} - " . $romwidth === 16 ? "0000" : "00000000" . "\n");
+                        fwrite($romFile, "{$i} - " . ($romwidth === 16 ? "0000" : "00000000") . "\n");
                     }
                 }
 
@@ -212,11 +243,11 @@ class ObjectGenerator
                 if ($address > $nextAddress) {
                     // Fill with Zero's
                     for($i = $nextAddress; $i < $address; $i++) {
-                        fwrite($romFile, hex2bin($romwidth === 16 ? "0000" : "00000000"));
+                        fwrite($romFile, (string) hex2bin($romwidth === 16 ? "0000" : "00000000"));
                     }
                 }
 
-                $rawOutput = hex2bin(sprintf("%08x", $code[$word]));
+                $rawOutput = (string) hex2bin(sprintf("%08x", $code[$word]));
 
                 for($i = $numBytes - 1; $i >= 0; $i--) {
                     fwrite($romFile, $rawOutput[$i]);
@@ -235,6 +266,8 @@ class ObjectGenerator
     private function generateHexFiles(): void
     {
         $files = glob("{$this->outputDirectory}/rom*.o");
+
+        if (!\is_array($files)) return;
 
         foreach($files as $file) {
             $basename = \pathinfo($file, \PATHINFO_FILENAME);

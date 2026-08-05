@@ -33,19 +33,22 @@ class Micro extends Command implements PromptsForMissingInput
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
+        $romSize = intval($this->argument('romsize'));
+        $romWidth = intval($this->argument('romwidth'));
+
         if (!is_dir($this->argument("output"))) {
             $this->error('The output directory does not exist.');
             return 1;
         }
 
-        if (($this->argument('romsize') % 256) !== 0) {
+        if (($romSize % 256) !== 0) {
             $this->error("The ROM block size must be a multiple of 256.");
             return 1;
         }
 
-        if (($this->argument('romwidth') !== "16") && ($this->argument('romwidth') !== "32")) {
+        if (($romWidth !== 16) && ($romWidth !== 32)) {
             $this->error("The ROM block width must be either 16 or 32. Found {$this->argument('romwidth')}");
             return 1;
         }
@@ -71,7 +74,7 @@ class Micro extends Command implements PromptsForMissingInput
             $this->info('Debug option enabled.');
         }
 
-        $cw = new ObjectGenerator($this->argument('output'), $this->argument('romsize'), $this->argument('romwidth'), $this->option('raw'), $this->option('debug'));
+        $cw = new ObjectGenerator($this->argument('output'), $romSize, $romWidth, $this->option('debug'));
         $cw->generate();
 
         $this->info('Build completed.');

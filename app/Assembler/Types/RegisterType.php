@@ -84,6 +84,7 @@ enum RegisterType: String
             RegisterGroupType::BYTE => \in_array($registerCase, $validByteRegisters, true),
             RegisterGroupType::WORD => \in_array($registerCase, $validWordRegisters, true),
             RegisterGroupType::BYTEWORD => \in_array($registerCase, [...$validByteRegisters, ...$validWordRegisters], true),
+            RegisterGroupType::SPECIAL => false,
         };
     }
 

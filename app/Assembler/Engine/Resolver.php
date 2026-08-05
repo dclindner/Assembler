@@ -174,44 +174,50 @@ class Resolver
              if ($instruction->type === InstructionType::DIRECTIVE) {
                 // Process a Directive
                 if ($instruction->opcode->mnemonic === '.origin') {
-                    $orgAddress = $instruction->operands[0]->value;
-                    if ($this->currentAddress > $orgAddress) {
-                        $this->errorLog('.origin directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
-                        return;
+                    if ($instruction->operands[0]->isImmediate()) {
+                        $orgAddress = $instruction->operands[0]->value;
+                        if ($this->currentAddress > $orgAddress) {
+                            $this->errorLog('.origin directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
+                            return;
+                        }
+                        $this->currentAddress = $orgAddress;
+                        $instruction->address = $orgAddress;
+                        $this->debugLog(fn() => 'Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
                     }
-                    $this->currentAddress = $orgAddress;
-                    $instruction->address = $orgAddress;
-                    $this->debugLog(fn() => 'Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
                     continue;
                 }
 
                 if ($instruction->opcode->mnemonic === '.define') {
-                    $dataAddress = $instruction->operands[1]->value;
-                    $instruction->address = $dataAddress;
-                    $this->debugLog(fn() => "Updating Define Address:\n{$instruction}\n");
+                    if ($instruction->operands[1]->isData()) {
+                        $dataAddress = $instruction->operands[1]->value;
+                        $instruction->address = $dataAddress;
+                        $this->debugLog(fn() => "Updating Define Address:\n{$instruction}\n");
+                    }
                     continue;
                 }
 
-                if ($instruction->opcode->mnemonic === '.data') {
-                    $dataAddress = $instruction->operands[0]->value;
-                    $this->currentDataAddress = $dataAddress;
-                    $instruction->address = $dataAddress;
-                    $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
-                    continue;
-                }
+                // if ($instruction->opcode->mnemonic === '.data') {
+                //     $dataAddress = $instruction->operands[0]->value;
+                //     $this->currentDataAddress = $dataAddress;
+                //     $instruction->address = $dataAddress;
+                //     $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                //     continue;
+                // }
 
                 if ($instruction->opcode->mnemonic === '.rodata') {
-                    $dataAddress = $instruction->operands[0]->value;
-                    $this->currentDataAddress = $dataAddress;
-                    $instruction->address = $dataAddress;
-                    $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                    if ($instruction->operands[0]->isImmediate()) {
+                        $dataAddress = $instruction->operands[0]->value;
+                        $this->currentDataAddress = $dataAddress;
+                        $instruction->address = $dataAddress;
+                        $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                    }
                     continue;
                 }
 
                 if($instruction->opcode->mnemonic === '.label') {
                     $instruction->address = $this->currentAddress;
                     $this->debugLog(fn() => "Updating Instruction Address:\n{$instruction}\n");
-                    if ($instruction->operands[0]->type === OperandType::Label) {
+                    if ($instruction->operands[0]->isLabel()) {
                         $instruction->operands[0]->value->value = $this->currentAddress;
                         $this->updateLabel($instruction->operands[0]->value);
                     }
@@ -250,9 +256,11 @@ class Resolver
 
             if ($instruction->type === InstructionType::DATA) {
                 $instruction->address = $this->currentDataAddress;
-                $instruction->operands[0]->value->value = $this->currentDataAddress;
-                $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
-                $this->updateLabel($instruction->operands[0]->value);
+                if ($instruction->operands[0]->isDataLabel()) {
+                    $instruction->operands[0]->value->value = $this->currentDataAddress;
+                    $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
+                    $this->updateLabel($instruction->operands[0]->value);
+                }
 
                 $this->currentDataAddress += $instruction->size;
                 continue;

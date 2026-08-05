@@ -21,7 +21,7 @@ class Assembler
         //{--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}
     }
 
-    public function assemble()
+    public function assemble(): void
     {
         // Instantiate and Run the Parser
 

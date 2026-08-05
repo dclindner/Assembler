@@ -49,9 +49,14 @@ use App\Assembler\Types\LabelType;
  */
 class LabelHandler
 {
-    /** @var array<LabelType,array<int,array<string,Label>>>  */
+    /** @var array<string,array<int,array<string,Label>>>  */
     private array $labels;
 
+    /**
+     * Constructor
+     *
+     * @param array<string,array<int,array<string,Label>>> $labelMap
+     */
     public function __construct(array &$labelMap)
     {
         $this->labels =& $labelMap;
@@ -65,7 +70,7 @@ class LabelHandler
      */
     public function validateLabelString(string $label): bool
     {
-        return \preg_match("/^[a-zA-Z0-9_-]+$/", $label);
+        return (bool) \preg_match("/^[a-zA-Z0-9_-]+$/", $label);
     }
 
     /**
@@ -172,7 +177,7 @@ class LabelHandler
      * This function will find a label by its string value and type.
      *
      * @param string $name
-     * @param LabelType|null $type
+     * @param LabelType|LabelType[]|null $type
      * @return Label|null
      */
     public function findLabelByString(string $name, LabelType|array|null $type, int $scopeId = 0): ?Label

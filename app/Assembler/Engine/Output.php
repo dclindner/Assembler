@@ -4,7 +4,6 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
-use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Services\IntelHex;
 use Closure;
@@ -42,7 +41,11 @@ class Output
         foreach($this->results->instructions as $instruction) {
 
             if ($instruction->type === InstructionType::INSTRUCTION) {
-                $this->results->hexout[$instruction->address] = $instruction->encoding[0];
+                if (array_key_exists(0, $instruction->encoding) && !\is_null($instruction->address)) {
+                    $this->results->hexout[$instruction->address] = $instruction->encoding[0];
+                } else {
+                    throw new Exception("No Encoding values present.\n" . $instruction);
+                }
                 if (array_key_exists(1, $instruction->encoding)) {
                     $this->results->hexout[$instruction->address + 2] = $instruction->encoding[1];
                 }
@@ -101,11 +104,11 @@ class Output
                 if ($address > $nextAddress) {
                     // Fill with Zero's
                     for($i = $nextAddress; $i < $address; $i += 2) {
-                        fwrite($hexfile, hex2bin("0000"));
+                        fwrite($hexfile, (string) hex2bin("0000"));
                     }
                 }
 
-                $rawOutput = hex2bin(sprintf("%04x", $code));
+                $rawOutput = (string) hex2bin(sprintf("%04x", $code));
 
                 for($i = 1; $i >= 0; $i--) {
                     fwrite($hexfile, $rawOutput[$i]);

@@ -16,13 +16,13 @@ while (true) {
 
         } else {
             echo 'calc > ';
-            $expression = rtrim(fgets(STDIN), "\r\n");
+            $expression = fgets(STDIN);
 
             if ($expression === false) break;
-
+            $expression = rtrim($expression, "\r\n");
         }
 
-        if ($expression === null || $expression === '') {
+        if (empty($expression)) {
             continue;
         }
 
@@ -31,8 +31,6 @@ while (true) {
 
         $parser = new Parser($tokens);
         $tree = $parser->parse();
-
-        if ($tree === null) continue;
 
         $interpreter = new Interpreter($tree);
         $value = $interpreter->interpret();
