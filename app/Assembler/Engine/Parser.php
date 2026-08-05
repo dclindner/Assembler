@@ -395,6 +395,11 @@ class Parser implements ParserCommands
             $label = \preg_replace('/:+$/', '', $label);
         }
 
+        if (empty($label)) {
+            $this->errorLog("The label is not valid and contains no characters.\n");
+            return null;
+        }
+
         if (!$this->labelHandler->validateLabelString($label)) {
             $this->errorLog("The label ({$label}) contains invalid characters.\n");
             return null;
@@ -535,7 +540,7 @@ class Parser implements ParserCommands
         }
 
         // Filter Spaces/Tabs before Commas, and replace all other Tabs with a single space.
-        $this->currentLine = preg_replace(['/\h+(?=,)/', '/\t+/'], ['', ' '], $this->currentLine);
+        $this->currentLine = (string) preg_replace(['/\h+(?=,)/', '/\t+/'], ['', ' '], $this->currentLine);
 
         return self::NOTPROCESSED;
     }

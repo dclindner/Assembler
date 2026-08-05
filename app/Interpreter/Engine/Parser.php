@@ -61,7 +61,7 @@ class Parser {
     public function parse(): Expression
     {
         if ($this->current_token === null) {
-            return new Expression();
+            throw new Exception("Invalid syntax");
         }
 
         $this->setModes();
@@ -142,11 +142,16 @@ class Parser {
     /**
      * Factor
      *
-     * @return Node|null
+     * @return Node
+     * @throws Exception
      */
-    private function factor(): ?Node
+    private function factor(): Node
     {
         $token = $this->current_token;
+
+        if (is_null($token)) {
+            throw new Exception("Invalid syntax.");
+        }
 
         if ($token->type === TokenType::LPAREN) {
             $this->advance();
@@ -172,8 +177,6 @@ class Parser {
             return new MinusNode($this->factor());
         }
 
-        $this->raise_error();
-        
-        return null;
+        throw new Exception("Invalid syntax.");
     }
 }

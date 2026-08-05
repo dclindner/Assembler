@@ -9,6 +9,7 @@ use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Assembler\Types\RegisterType;
 use Closure;
+use Exception;
 
 /**
  * Encoder Class
@@ -169,7 +170,7 @@ class Encoder
              * Second Operand Handling
              */
             if (\array_key_exists(1, $instruction->operands)) {
-                if ($instruction->operands[1]->type === OperandType::Register) {
+                if ($instruction->operands[1]->isRegister()) {
                     if (\array_key_exists(2, $instruction->operands)) {
                         // A Third Operand is only used for Indexed Instructions.
                         // This handling is specifically required for STOREI instructions since
@@ -180,19 +181,21 @@ class Encoder
                         // For STOREI instructions, the second operand is actually a placeholder 
                         // for the Index Register Ix, but is not needed for instruction encoding.
                         // The third operand will be be the true Source register, in this case.
-                        /** @phpstan-ignore-next-line */
-                        $sreg = RegisterType::getIdFromString($instruction->operands[2]->value);
+                        if ($instruction->operands[2]->isRegister()) {
+                            $sreg = RegisterType::getIdFromString($instruction->operands[2]->value) ?? 
+                            throw new Exception("Invalid Register failure during encoding.");
+                        }
                     } else {
-                        /** @phpstan-ignore-next-line */
-                        $sreg = RegisterType::getIdFromString($instruction->operands[1]->value);
+                        $sreg = RegisterType::getIdFromString($instruction->operands[1]->value) ?? 
+                        throw new Exception("Invalid Register failure during encoding.");
                     }
 
                     $opcode |= $sreg << self::SREG;
                 }
 
-                if ($instruction->operands[1]->type === OperandType::RegisterIndirect) {
-                    /** @phpstan-ignore-next-line */
-                    $sreg = RegisterType::getIdFromString($instruction->operands[1]->value);
+                if ($instruction->operands[1]->isRegisterIndirect()) {
+                    $sreg = RegisterType::getIdFromString($instruction->operands[1]->value) ?? 
+                        throw new Exception("Invalid Register failure during encoding.");
                     $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
                 }

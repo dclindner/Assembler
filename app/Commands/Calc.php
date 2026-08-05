@@ -56,8 +56,6 @@ class Calc extends Command
                 $parser = new Parser($tokens);
                 $expression = $parser->parse();
 
-                if ($expression->node === null) continue;
-
                 $interpreter = new Interpreter($expression);
                 $value = $interpreter->interpret();
 

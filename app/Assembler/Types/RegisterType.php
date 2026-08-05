@@ -46,7 +46,7 @@ enum RegisterType: String
         };
     }
 
-    public static function getIdFromString(string $register): int
+    public static function getIdFromString(string $register): ?int
     {
         return self::tryFrom($register)?->id();
     }

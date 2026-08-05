@@ -231,6 +231,10 @@ class Resolver
                             return;
                         }
                         $this->debugLog(fn() => "Updating .code Segment:\n{$instruction}\n");
+                        if (\is_null($instruction->address)) {
+                            $this->errorLog('.code directive contains an invalid address.\n');
+                            return;
+                        }
                         $this->currentAddress = $instruction->address;
                     } else {
                         // The address of this directive should be the current address.

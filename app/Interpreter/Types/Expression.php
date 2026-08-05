@@ -10,7 +10,7 @@ namespace App\Interpreter\Types;
  */
 class Expression
 {
-    public function __construct(public ?Node $node = null, public ?NumberType $mode = null)
+    public function __construct(public Node $node, public ?NumberType $mode = null)
     {
     }
 

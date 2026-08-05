@@ -54,6 +54,22 @@ class Operand
     }
     
     /**
+     * @phpstan-assert-if-true string $this->value
+     */
+    public function isRegisterIndirect(): bool
+    {
+        return $this->type === OperandType::RegisterIndirect;
+    }
+    
+    /**
+     * @phpstan-assert-if-true string $this->value
+     */
+    public function isRegister(): bool
+    {
+        return $this->type === OperandType::Register;
+    }
+    
+    /**
      * @phpstan-assert-if-true int $this->value
      */
     public function isMemoryDirect(): bool

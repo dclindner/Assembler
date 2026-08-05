@@ -177,10 +177,10 @@ class LabelHandler
      * This function will find a label by its string value and type.
      *
      * @param string $name
-     * @param LabelType|LabelType[]|null $type
+     * @param LabelType|LabelType[] $type
      * @return Label|null
      */
-    public function findLabelByString(string $name, LabelType|array|null $type, int $scopeId = 0): ?Label
+    public function findLabelByString(string $name, LabelType|array $type, int $scopeId = 0): ?Label
     {
         if (is_array($type)) {
             foreach ($type as $t) {
