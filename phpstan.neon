@@ -1,0 +1,13 @@
+includes:
+    - ./vendor/larastan/larastan/extension.neon
+
+parameters:
+    editorUrl: 'vscode://file/%%file%%:%%line%%'
+    excludePaths:
+        - ./vendor/
+        - ./tests/Files/
+    noModelMake: false
+    paths:
+        - app
+        - tests
+    level: 10
