@@ -8,6 +8,20 @@ namespace App\Assembler\Types;
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
+ * 
+ * @phpstan-type opCodeDef array<
+ *     string, array{
+ *         code: int,
+ *         modes: array<AddressMode>,
+ *         dreg: array<OperandType>,
+ *         dcode?: int,
+ *         sreg: array<OperandType>,
+ *         scode?: int,
+ *         embed?: bool,
+ *         requiredOperands: int|array<int>,
+ *         handler?: string
+ *     }
+ * >
  */
 class OpCode
 {
@@ -35,6 +49,477 @@ class OpCode
 
     const OPCODE_SIZE_ONE = 2;
     const OPCODE_SIZE_TWO = 4;
+
+    /**
+     * @var opCodeDef $mapping
+     */
+    public static $mapping = [
+        'jmp' => [
+            'code' => self::JMP,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jeq' => [
+            'code' => self::JEQ,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jne' => [
+            'code' => self::JNE,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jlt' => [
+            'code' => self::JLT,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jge' => [
+            'code' => self::JGE,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jgt' => [
+            'code' => self::JGT,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jle' => [
+            'code' => self::JLE,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jneg' => [
+            'code' => self::JNEG,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jpos' => [
+            'code' => self::JPOS,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jovf' => [
+            'code' => self::JOVF,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jno' => [
+            'code' => self::JNO,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jc' => [
+            'code' => self::JC,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jnc' => [
+            'code' => self::JNC,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jb' => [
+            'code' => self::JB,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jnb' => [
+            'code' => self::JNB,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jz' => [
+            'code' => self::JZ,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'jnz' => [
+            'code' => self::JNZ,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 1,
+            'sreg' => [OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleJmp'
+        ],
+        'load' => [
+            'code' => self::LOAD,
+            'modes' => [
+                AddressMode::Immediate, AddressMode::Register, 
+                AddressMode::MemoryDirect, AddressMode::RegisterIndirect
+            ],
+            'dreg' => [OperandType::Register],
+            'sreg' => [
+                OperandType::Register, OperandType::Immediate, 
+                OperandType::MemoryDirect, OperandType::RegisterIndirect, 
+                OperandType::Label, OperandType::LabelIndirect
+            ],
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericLoad'
+        ],
+        'loadi' => [
+            'code' => self::LOADI,
+            'modes' => [AddressMode::RegisterIndirect],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::RegisterIndirect],
+            'requiredOperands' => 3,
+            'handler' => 'handleLoadIndexed'
+        ],
+        'store' => [
+            'code' => self::STORE,
+            'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dreg' => [OperandType::MemoryDirect, OperandType::RegisterIndirect],
+            'sreg' => [OperandType::Register],
+            'requiredOperands' => 2,
+            'handler' => 'handleStore'
+        ],
+        'storei' => [
+            'code' => self::STOREI,
+            'modes' => [AddressMode::RegisterIndirect],
+            'dreg' => [OperandType::RegisterIndirect],
+            'sreg' => [OperandType::Register],
+            'requiredOperands' => 3,
+            'handler' => 'handleStoreIndexed'
+        ],
+        'swap' => [
+            'code' => self::SWAP,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register],
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'add' => [
+            'code' => self::ADD,
+            'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'mul' => [
+            'code' => self::MUL,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'div' => [
+            'code' => self::DIV,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'adc' => [
+            'code' => self::ADC,
+            'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'sub' => [
+            'code' => self::SUB,
+            'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'sbb' => [
+            'code' => self::SBB,
+            'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'inc' => [
+            'code' => self::INC,
+            'modes' => [AddressMode::Immediate, AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
+            'embed' => true,
+            'requiredOperands' => [1, 2],
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'dec' => [
+            'code' => self::DEC,
+            'modes' => [AddressMode::Immediate, AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
+            'embed' => true,
+            'requiredOperands' => [1, 2],
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'and' => [
+            'code' => self::AND,
+            'modes' => [AddressMode::Immediate, AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'or' => [
+            'code' => self::OR,
+            'modes' => [AddressMode::Immediate, AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'xor' => [
+            'code' => self::XOR,
+            'modes' => [AddressMode::Immediate, AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'not' => [
+            'code' => self::NOT,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'rol' => [
+            'code' => self::ROL,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
+            'embed' => true,
+            'requiredOperands' => [1, 2],
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'ror' => [
+            'code' => self::ROR,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
+            'embed' => true,
+            'requiredOperands' => [1, 2],
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'shl' => [
+            'code' => self::SHL,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
+            'embed' => true,
+            'requiredOperands' => [1, 2],
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'shr' => [
+            'code' => self::SHR,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
+            'embed' => true,
+            'requiredOperands' => [1, 2],
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'cmp' => [
+            'code' => self::CMP,
+            'modes' => [AddressMode::Register, AddressMode::Immediate],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::Register, OperandType::Immediate],
+            'scode' => 13,
+            'requiredOperands' => 2,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'clc' => [
+            'code' => self::CLC,
+            'modes' => [AddressMode::NotApplicable],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 0,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'stc' => [
+            'code' => self::STC,
+            'modes' => [AddressMode::NotApplicable],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 0,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'ldf' => [
+            'code' => self::LDF,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericByteInstruction'
+        ],
+        'stf' => [
+            'code' => self::STF,
+            'modes' => [AddressMode::Register, AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Register, OperandType::Immediate],
+            'scode' => 13,
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericByteInstruction'
+        ],
+        'lcr' => [
+            'code' => self::LCR,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'scr' => [
+            'code' => self::SCR,
+            'modes' => [AddressMode::Register, AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Register, OperandType::Immediate],
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'push' => [
+            'code' => self::PUSH,
+            'modes' => [AddressMode::Immediate, AddressMode::Register],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Register, OperandType::Immediate],
+            'scode' => 14,
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'pop' => [
+            'code' => self::POP,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::Register],
+            'scode' => 14,
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'int' => [
+            'code' => self::INT,
+            'modes' => [AddressMode::Register],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 14,
+            'sreg' => [OperandType::Register],
+            'scode' => 15,
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'rti' => [
+            'code' => self::RTI,
+            'modes' => [AddressMode::NotApplicable],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 14,
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 0,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'jsr' => [
+            'code' => self::JSR,
+            'modes' => [AddressMode::Immediate],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 14,
+            'sreg' => [OperandType::Immediate],
+            'scode' => 15,
+            'requiredOperands' => 1,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'rsr' => [
+            'code' => self::RSR,
+            'modes' => [AddressMode::NotApplicable],
+            'dreg' => [OperandType::NotApplicable],
+            'dcode' => 15,
+            'sreg' => [OperandType::NotApplicable],
+            'scode' => 14,
+            'requiredOperands' => 0,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'nop' => [
+            'code' => self::NOP,
+            'modes' => [AddressMode::NotApplicable],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 0,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+        'halt' => [
+            'code' => self::HALT,
+            'modes' => [AddressMode::NotApplicable],
+            'dreg' => [OperandType::NotApplicable],
+            'sreg' => [OperandType::NotApplicable],
+            'requiredOperands' => 0,
+            'handler' => 'handleGenericWordInstruction'
+        ],
+    ];
 
     public function __construct(string $mnemonic)
     {
@@ -73,505 +558,22 @@ class OpCode
      */
     public static function fromMnemonic(string $mnemonic): ?self
     {
-        /**
-         * @var array<
-         *     string, array{
-         *         code: int,
-         *         modes: array<AddressMode>,
-         *         dreg: array<OperandType>,
-         *         dcode?: int, 
-         *         sreg: array<OperandType>,
-         *         scode?: int,
-         *         embed?: bool,
-         *         requiredOperands: int|array<int>,
-         *         handler?: string
-         *     }
-         * >
-         */
-        $mapping = [
-            'jmp' => [
-                'code' => self::JMP,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jeq' => [
-                'code' => self::JEQ,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jne' => [
-                'code' => self::JNE,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jlt' => [
-                'code' => self::JLT,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jge' => [
-                'code' => self::JGE,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jgt' => [
-                'code' => self::JGT,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jle' => [
-                'code' => self::JLE,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jneg' => [
-                'code' => self::JNEG,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jpos' => [
-                'code' => self::JPOS,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jovf' => [
-                'code' => self::JOVF,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jno' => [
-                'code' => self::JNO,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jc' => [
-                'code' => self::JC,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jnc' => [
-                'code' => self::JNC,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jb' => [
-                'code' => self::JB,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jnb' => [
-                'code' => self::JNB,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jz' => [
-                'code' => self::JZ,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'jnz' => [
-                'code' => self::JNZ,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 1,
-                'sreg' => [OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleJmp'
-            ],
-            'load' => [
-                'code' => self::LOAD,
-                'modes' => [
-                    AddressMode::Immediate, AddressMode::Register, 
-                    AddressMode::MemoryDirect, AddressMode::RegisterIndirect
-                ],
-                'dreg' => [OperandType::Register],
-                'sreg' => [
-                    OperandType::Register, OperandType::Immediate, 
-                    OperandType::MemoryDirect, OperandType::RegisterIndirect, 
-                    OperandType::Label, OperandType::LabelIndirect
-                ],
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericLoad'
-            ],
-            'loadi' => [
-                'code' => self::LOADI,
-                'modes' => [AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::RegisterIndirect],
-                'requiredOperands' => 3,
-                'handler' => 'handleLoadIndexed'
-            ],
-            'store' => [
-                'code' => self::STORE,
-                'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::MemoryDirect, OperandType::RegisterIndirect],
-                'sreg' => [OperandType::Register],
-                'requiredOperands' => 2,
-                'handler' => 'handleStore'
-            ],
-            'storei' => [
-                'code' => self::STOREI,
-                'modes' => [AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::RegisterIndirect],
-                'sreg' => [OperandType::Register],
-                'requiredOperands' => 3,
-                'handler' => 'handleStoreIndexed'
-            ],
-            'swap' => [
-                'code' => self::SWAP,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register],
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'add' => [
-                'code' => self::ADD,
-                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'mul' => [
-                'code' => self::MUL,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'div' => [
-                'code' => self::DIV,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'adc' => [
-                'code' => self::ADC,
-                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'sub' => [
-                'code' => self::SUB,
-                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'sbb' => [
-                'code' => self::SBB,
-                'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::Label, OperandType::LabelIndirect],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'inc' => [
-                'code' => self::INC,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
-                'embed' => true,
-                'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'dec' => [
-                'code' => self::DEC,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
-                'embed' => true,
-                'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'and' => [
-                'code' => self::AND,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'or' => [
-                'code' => self::OR,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'xor' => [
-                'code' => self::XOR,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'not' => [
-                'code' => self::NOT,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'rol' => [
-                'code' => self::ROL,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
-                'embed' => true,
-                'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'ror' => [
-                'code' => self::ROR,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
-                'embed' => true,
-                'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'shl' => [
-                'code' => self::SHL,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
-                'embed' => true,
-                'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'shr' => [
-                'code' => self::SHR,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable, OperandType::Immediate],
-                'embed' => true,
-                'requiredOperands' => [1, 2],
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'cmp' => [
-                'code' => self::CMP,
-                'modes' => [AddressMode::Register, AddressMode::Immediate],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
-                'scode' => 13,
-                'requiredOperands' => 2,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'clc' => [
-                'code' => self::CLC,
-                'modes' => [AddressMode::NotApplicable],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 0,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'stc' => [
-                'code' => self::STC,
-                'modes' => [AddressMode::NotApplicable],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 0,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'ldf' => [
-                'code' => self::LDF,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericByteInstruction'
-            ],
-            'stf' => [
-                'code' => self::STF,
-                'modes' => [AddressMode::Register, AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
-                'scode' => 13,
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericByteInstruction'
-            ],
-            'lcr' => [
-                'code' => self::LCR,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::Register],
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'scr' => [
-                'code' => self::SCR,
-                'modes' => [AddressMode::Register, AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'push' => [
-                'code' => self::PUSH,
-                'modes' => [AddressMode::Immediate, AddressMode::Register],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Register, OperandType::Immediate],
-                'scode' => 14,
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'pop' => [
-                'code' => self::POP,
-                'modes' => [AddressMode::Register],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::Register],
-                'scode' => 14,
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'int' => [
-                'code' => self::INT,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 14,
-                'sreg' => [OperandType::Immediate],
-                'scode' => 15,
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'rti' => [
-                'code' => self::RTI,
-                'modes' => [AddressMode::NotApplicable],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 14,
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 0,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'jsr' => [
-                'code' => self::JSR,
-                'modes' => [AddressMode::Immediate],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 14,
-                'sreg' => [OperandType::Immediate],
-                'scode' => 15,
-                'requiredOperands' => 1,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'rsr' => [
-                'code' => self::RSR,
-                'modes' => [AddressMode::NotApplicable],
-                'dreg' => [OperandType::NotApplicable],
-                'dcode' => 15,
-                'sreg' => [OperandType::NotApplicable],
-                'scode' => 14,
-                'requiredOperands' => 0,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'nop' => [
-                'code' => self::NOP,
-                'modes' => [AddressMode::NotApplicable],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 0,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-            'halt' => [
-                'code' => self::HALT,
-                'modes' => [AddressMode::NotApplicable],
-                'dreg' => [OperandType::NotApplicable],
-                'sreg' => [OperandType::NotApplicable],
-                'requiredOperands' => 0,
-                'handler' => 'handleGenericWordInstruction'
-            ],
-        ];
-
-        if (isset($mapping[$mnemonic])) {
+        if (isset(self::$mapping[$mnemonic])) {
             $opcode = new self($mnemonic);
-            $opcode->code = $mapping[$mnemonic]['code'];
-            $opcode->modes = $mapping[$mnemonic]['modes'];
-            $opcode->dreg = $mapping[$mnemonic]['dreg'];
-            $opcode->dcode = $mapping[$mnemonic]['dcode'] ?? null;
-            $opcode->sreg = $mapping[$mnemonic]['sreg'];
-            $opcode->scode = $mapping[$mnemonic]['scode'] ?? null;
-            $opcode->embed = $mapping[$mnemonic]['embed'] ?? false;
-            $opcode->requiredOperands = $mapping[$mnemonic]['requiredOperands'];
-            $opcode->handler = $mapping[$mnemonic]['handler'] ?? null;
+            $opcode->code = self::$mapping[$mnemonic]['code'];
+            $opcode->modes = self::$mapping[$mnemonic]['modes'];
+            $opcode->dreg = self::$mapping[$mnemonic]['dreg'];
+            $opcode->dcode = self::$mapping[$mnemonic]['dcode'] ?? null;
+            $opcode->sreg = self::$mapping[$mnemonic]['sreg'];
+            $opcode->scode = self::$mapping[$mnemonic]['scode'] ?? null;
+            $opcode->embed = self::$mapping[$mnemonic]['embed'] ?? false;
+            $opcode->requiredOperands = self::$mapping[$mnemonic]['requiredOperands'];
+            $opcode->handler = self::$mapping[$mnemonic]['handler'] ?? null;
 
             return $opcode;
         }
 
-        return null; // Return null if the mnemonic is not recognized
+        return null;            // Return null if the mnemonic is not recognized
     }
 
     //*-------------------*

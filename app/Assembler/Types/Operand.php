@@ -14,7 +14,7 @@ class Operand
     }
 
     /**
-     * @phpstan-assert-if-true Label $this->value
+     * @phpstan-assert-if-true =Label $this->value
      */
     public function isLabel(): bool
     {
@@ -22,7 +22,7 @@ class Operand
     }
 
     /**
-     * @phpstan-assert-if-true int $this->value
+     * @phpstan-assert-if-true =int $this->value
      */
     public function isData(): bool
     {
@@ -30,7 +30,7 @@ class Operand
     }
 
     /**
-     * @phpstan-assert-if-true Label $this->value
+     * @phpstan-assert-if-true =Label $this->value
      */
     public function isLabelIndirect(): bool
     {
@@ -38,7 +38,7 @@ class Operand
     }
 
     /**
-     * @phpstan-assert-if-true Label $this->value
+     * @phpstan-assert-if-true =Label $this->value
      */
     public function isDataLabel(): bool
     {
@@ -46,7 +46,7 @@ class Operand
     }
     
     /**
-     * @phpstan-assert-if-true int $this->value
+     * @phpstan-assert-if-true =int $this->value
      */
     public function isImmediate(): bool
     {
@@ -54,7 +54,7 @@ class Operand
     }
     
     /**
-     * @phpstan-assert-if-true string $this->value
+     * @phpstan-assert-if-true =string $this->value
      */
     public function isRegisterIndirect(): bool
     {
@@ -62,7 +62,7 @@ class Operand
     }
     
     /**
-     * @phpstan-assert-if-true string $this->value
+     * @phpstan-assert-if-true =string $this->value
      */
     public function isRegister(): bool
     {
@@ -70,7 +70,7 @@ class Operand
     }
     
     /**
-     * @phpstan-assert-if-true int $this->value
+     * @phpstan-assert-if-true =int $this->value
      */
     public function isMemoryDirect(): bool
     {
