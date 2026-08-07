@@ -1344,16 +1344,16 @@ class Parser implements ParserCommands
             return;
         }
         
+        $this->include_num++;
+        $this->results->imports[$this->include_num] = $filename;
+        
         $lines = explode("\n", $fileContents);
         $lineCount = count($lines);
 
         // Add encapsulating directives & and adjust lineCount.
-        \array_unshift($lines, '.include_begin');
+        \array_unshift($lines, '.include_begin ' . $this->include_num);
         $lines[] = '.include_end';
         $lineCount += 2;
-        
-        $this->include_num++;
-        $this->results->imports[$this->include_num] = $filename;
 
         $this->debugLog(fn() => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
@@ -1376,7 +1376,11 @@ class Parser implements ParserCommands
         \array_unshift($this->include_nest, $this->include_num);
         $this->import_active = false;
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, [], 0, $this->currentRow);
+        $this->debugLog(fn(): string => "Handling Include Begin Directive (scope: {$this->include_num})\n");
+
+        $operand = new Operand(OperandType::Immediate, $this->include_num);
+
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, [$operand], 0, $this->currentRow);
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;
