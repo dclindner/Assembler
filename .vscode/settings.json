@@ -2,6 +2,8 @@
   "files.associations": {
     "*.asm": "asm",
     "*.s": "asm",
+    "*.src": "asm",
+    "*.lst": "asm",
     "*.aout": "alog"
   },
   "editor.tokenColorCustomizations": {
