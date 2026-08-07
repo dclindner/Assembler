@@ -6,8 +6,8 @@ enum OperandType: int
 {
     case Register = 0;
     case Immediate = 1;
-    case MemoryDirect = 2;
-    case RegisterIndirect = 3;
+    case RegisterIndirect = 2;
+    case MemoryDirect = 3;
     case Swap = 4;
     case Label = 5;
     case LabelIndirect = 6;
