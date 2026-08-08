@@ -4,6 +4,7 @@ namespace App\Documentor\Engine;
 
 use App\Assembler\Engine\Encoder;
 use App\Assembler\Types\AddressMode;
+use App\Assembler\Types\Alu;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\RegisterType;
 use App\Microcode\Types\ControlWords;
@@ -34,7 +35,8 @@ use App\Microcode\Types\ControlWords;
  * }
  * @phpstan-type AluOpDef    array{
  *  name: string, 
- *  code: int
+ *  code: int,
+ *  bin: string
  * }
  * @phpstan-type MicrocodeDef array{
  *  cycles: int|string, 
@@ -82,6 +84,7 @@ class Builder
     {
         $mappings = OpCode::$mapping;
         $registers = RegisterType::cases();
+        $aluCodes = Alu::CODES;
 
         foreach($registers as $register) {
             $this->definition['registers'][] = [
@@ -89,6 +92,10 @@ class Builder
                 'code' => $register->id(),
                 'group' => $register->getRegisterGroupType()->name,
             ];
+        }
+
+        foreach ($aluCodes as $aluCode) {
+            $this->definition['aluOps'][] = $aluCode;
         }
 
         foreach($mappings as $name => $mapping) {
