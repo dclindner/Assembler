@@ -2,6 +2,8 @@
 
 namespace App\Documentor\Engine;
 
+use App\Assembler\Engine\Encoder;
+use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\RegisterType;
 use App\Microcode\Types\ControlWords;
@@ -27,14 +29,15 @@ use App\Microcode\Types\ControlWords;
  * 
  * @phpstan-type RegisterDef array{
  *  name: string, 
- *  code: int, 
+ *  code: int,
+ *  group: string 
  * }
  * @phpstan-type AluOpDef    array{
  *  name: string, 
  *  code: int
  * }
  * @phpstan-type MicrocodeDef array{
- *  cycles: int, 
+ *  cycles: int|string, 
  *  address: int,
  *  firstStep: int
  * }
@@ -48,7 +51,7 @@ use App\Microcode\Types\ControlWords;
  * }
  * 
  * @phpstan-type InstructionDef array{
- *     name: string,
+ *     mnemonic: string,
  *     code: int,
  *     addressModes: array<string,MicrocodeDef>,
  *     operands: OperandsDef,
@@ -81,63 +84,22 @@ class Builder
         $registers = RegisterType::cases();
 
         foreach($registers as $register) {
-            $this->definition['registers'][] = ['name' => $register->value, 'code' => $register->id()];
+            $this->definition['registers'][] = [
+                'name' => $register->value, 
+                'code' => $register->id(),
+                'group' => $register->getRegisterGroupType()->name,
+            ];
         }
 
         foreach($mappings as $name => $mapping) {
              $row = [
-                'name' => $name,
+                'mnemonic' => $name,
                 'code' => $mapping['code'],
                 'operands' => [
                     'dreg' => array_map(fn($type):string => $type->name, $mapping['dreg']),
                     'sreg' => array_map(fn($type):string => $type->name, $mapping['sreg']),
                 ],
-                'handler' => $mapping['handler'] ?? "Undefined"
             ];
-
-            $modes = [];
-
-            foreach($mapping['modes'] as $mode) {
-                $cycleCount = 0;
-                $firstStep = 0;
-
-                if (!array_key_exists($name, ControlWords::$controlWords)) {
-                    if ($mapping['code'] < 8) {
-                        $cycleCount = 4;
-
-                        $modes['Immediate'] = [
-                            'cycles' => $cycleCount,
-                            'address' => $this->calculateBaseAddress($mapping['code'], 1, 2),
-                            'firstStep' => 2,
-                        ];
-                    }
-                    break;
-                }
-
-                if (!array_key_exists($mode->value, ControlWords::$controlWords[$name]['modes'])) {
-                    $modes[$mode->name] = [
-                        'cycles' => 0,
-                        'firstStep' => 2,
-                        'address' => $this->calculateBaseAddress($mapping['code'], $mode->value, 2),
-                    ];
-                    continue;
-                }
-
-                $cycleCount = count(ControlWords::$controlWords[$name]['modes'][$mode->value]['steps']);
-
-                if (!array_key_exists(0, ControlWords::$controlWords[$name]['modes'][$mode->value]['steps'])) {
-                    $cycleCount += 2;
-                    $firstStep = 2;
-                }
-
-                $modes[$mode->name] = [
-                    'cycles' => $cycleCount,
-                    'address' => $this->calculateBaseAddress($mapping['code'], $mode->value, $firstStep),
-                    'firstStep' => $firstStep
-                ];
-            }
-
-            $row['addressModes'] = $modes;
             
             if (array_key_exists('dcode', $mapping)) {
                 $row['dcode'] = $mapping['dcode'];
@@ -151,10 +113,86 @@ class Builder
                 $row['embed'] = $mapping['embed'];
             }
 
+            if (array_key_exists('handler', $mapping)) {
+                $row['handler'] = $mapping['handler'];
+            } else {
+                $row['handler'] = "undefined";
+            }
+
+            $modes = [];
+
+            foreach($mapping['modes'] as $mode) {
+                $cycleCount = 0;
+                $firstStep = 2;
+
+                if (!array_key_exists($name, ControlWords::$controlWords)) {
+                    if ($mapping['code'] < 8) {
+                        $modes['Immediate'] = [
+                            'cycles' => 4,
+                            'firstStep' => 2,
+                            'address' => $this->calculateBaseAddress($mapping['code'], 1, 2),
+                        ];
+                    }
+                    break;
+                }
+
+                $use_modeName = $mode->name;
+                $use_modeValue = $mode->value;
+
+                if (!array_key_exists($use_modeValue, ControlWords::$controlWords[$name]['modes'])) {
+                    if ($mode === AddressMode::NotApplicable) {
+                        $use_modeName = "Implied";
+                        $use_modeValue = Encoder::MODE_IMPLIED;
+
+                        $cycleCount = count(ControlWords::$controlWords[$name]['modes'][$use_modeValue]['steps']);
+
+                        if (array_key_exists(0, ControlWords::$controlWords[$name]['modes'][$use_modeValue]['steps'])) {
+                            $firstStep = 0;
+                        } else {
+                            $cycleCount += 2;
+                        }
+
+                        $modes[$use_modeName] = [
+                            'cycles' => $cycleCount,
+                            'firstStep' => $firstStep,
+                            'address' => $this->calculateBaseAddress($mapping['code'], $use_modeValue, 2),
+                        ];
+
+                
+                    } else {
+                        $modes[$use_modeName] = [
+                            'cycles' => "Not Implemented",
+                            'firstStep' => 2,
+                            'address' => $this->calculateBaseAddress($mapping['code'], $use_modeValue, 2),
+                        ];
+                    }
+
+                    continue;
+                }
+
+                $cycleCount = count(ControlWords::$controlWords[$name]['modes'][$use_modeValue]['steps']);
+
+                if (array_key_exists(0, ControlWords::$controlWords[$name]['modes'][$use_modeValue]['steps'])) {
+                    $firstStep = 0;
+                } else {
+                    $cycleCount += 2;
+                }
+
+                $modes[$mode->name] = [
+                    'cycles' => $cycleCount,
+                    'firstStep' => $firstStep,
+                    'address' => $this->calculateBaseAddress($mapping['code'], $use_modeValue, $firstStep),
+                ];
+            }
+
+            $row['addressModes'] = $modes;
+
             $this->definition['instructions'][] = $row;
         }
 
-        dump($this->definition);
+        $json = \json_encode($this->definition, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES);
+
+        \file_put_contents("./docs/outline.json", $json);
     }
 
     private function calculateBaseAddress(int $opcode, int $mode, int $step = 0): int

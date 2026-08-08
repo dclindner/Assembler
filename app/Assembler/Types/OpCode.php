@@ -466,10 +466,10 @@ class OpCode
         ],
         'int' => [
             'code' => self::INT,
-            'modes' => [AddressMode::Register],
+            'modes' => [AddressMode::NotApplicable],
             'dreg' => [OperandType::NotApplicable],
             'dcode' => 14,
-            'sreg' => [OperandType::Register],
+            'sreg' => [OperandType::NotApplicable],
             'scode' => 15,
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'

@@ -26,6 +26,7 @@ class Encoder
     public const SREG = 4;
     public const DREG = 0;
 
+    public const MODE_IMPLIED = 0b00;
     public const MODE_REGISTER2REGISTER = 0b00;
     public const MODE_IMMEDIATE = 0b01;
     public const MODE_REGISTERINDIRECT = 0b10;

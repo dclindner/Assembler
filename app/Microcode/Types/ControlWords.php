@@ -98,7 +98,7 @@ class ControlWords
         'fetch' => [
             'opcode' => OpCode::FETCH,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_0 => self::STORE_ADDRESS | self::OUTPUT_PC,
                         self::STEP_1 => self::STORE_INSTRUCTION | self::OUTPUT_MEMORY | self::PC_COUNT,
@@ -590,7 +590,7 @@ class ControlWords
         'clc' => [
             'opcode' => OpCode::CLC,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_2 => self::ALU_CLC | self::OUTPUT_ALU | self::STEP_CLEAR,
                     ]
@@ -600,7 +600,7 @@ class ControlWords
         'stc' => [
             'opcode' => OpCode::STC,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_2 => self::ALU_STC | self::OUTPUT_ALU | self::STEP_CLEAR,
                     ]
@@ -664,7 +664,7 @@ class ControlWords
         'int' => [
             'opcode' => OpCode::INT,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_0 => self::STORE_ADDRESS | self::OUTPUT_REGISTER,            // Set Address to value of SP
                         self::STEP_1 => self::STORE_MEMORY | self::OUTPUT_ALU_STAT,             // Push FLAGS to Stack
@@ -680,7 +680,7 @@ class ControlWords
         'rti' => [
             'opcode' => OpCode::RTI,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_2 => self::STORE_ADDRESS | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INC2,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY,                   // Pop PC from Stack
@@ -731,7 +731,7 @@ class ControlWords
         'rsr' => [
             'opcode' => OpCode::RSR,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_2 => self::REGISTER_SWITCH | self::STORE_ADDRESS | self::STORE_REGISTER | self::OUTPUT_ALU | self::ALU_INC2,
                         self::STEP_3 => self::STORE_PC | self::OUTPUT_MEMORY | self::STEP_CLEAR,
@@ -742,7 +742,7 @@ class ControlWords
         'nop' => [
             'opcode' => OpCode::NOP,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_2 => self::STEP_CLEAR,
                     ]
@@ -752,7 +752,7 @@ class ControlWords
         'halt' => [
             'opcode' => OpCode::HALT,
             'modes' => [
-                Encoder::MODE_REGISTER2REGISTER => [
+                Encoder::MODE_IMPLIED => [
                     'steps' => [
                         self::STEP_2 => self::HALT,
                     ]

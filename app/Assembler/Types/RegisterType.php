@@ -24,6 +24,33 @@ enum RegisterType: String
     case SP = 'SP';
     case PC = 'PC';
 
+    /** @var array<self> */
+    private const ValidWordRegisters = [
+        self::Ax,
+        self::Bx,
+        self::Cx,
+        self::Dx,
+        self::Ex,
+        self::Fx,
+        self::SBP,
+        self::TD,
+        self::Ix,
+        self::SP,
+    ];
+
+    /** @var array<self> */
+    private const ValidByteRegisters = [
+        self::Ah,
+        self::Al,
+        self::Bh,
+        self::Bl,
+    ];
+
+    /** @var array<self> */
+    private const ValidSpecialRegisters = [
+        self::PC,
+    ];
+
     public function id(): int
     {
         return match($this) {
@@ -51,6 +78,15 @@ enum RegisterType: String
         return self::tryFrom($register)?->id();
     }
 
+    public function getRegisterGroupType(): RegisterGroupType
+    {
+        if (\in_array($this, self::ValidWordRegisters)) return RegisterGroupType::WORD;
+        if (\in_array($this, self::ValidByteRegisters)) return RegisterGroupType::BYTE;
+        if (\in_array($this, self::ValidSpecialRegisters)) return RegisterGroupType::SPECIAL;
+
+        return RegisterGroupType::NONE;
+    }
+
     public static function validRegisterString(string $register): bool
     {
         return self::tryFrom($register) !== null;
@@ -60,31 +96,12 @@ enum RegisterType: String
     {
         $registerCase = self::tryFrom($register);
 
-        $validWordRegisters = [
-            self::Ax,
-            self::Bx,
-            self::Cx,
-            self::Dx,
-            self::Ex,
-            self::Fx,
-            self::SBP,
-            self::TD,
-            self::Ix,
-            self::SP,
-        ];
-
-        $validByteRegisters = [
-            self::Ah,
-            self::Al,
-            self::Bh,
-            self::Bl,
-        ];
-
         return match ($type) {
-            RegisterGroupType::BYTE => \in_array($registerCase, $validByteRegisters, true),
-            RegisterGroupType::WORD => \in_array($registerCase, $validWordRegisters, true),
-            RegisterGroupType::BYTEWORD => \in_array($registerCase, [...$validByteRegisters, ...$validWordRegisters], true),
+            RegisterGroupType::BYTE => \in_array($registerCase, self::ValidByteRegisters, true),
+            RegisterGroupType::WORD => \in_array($registerCase, self::ValidWordRegisters, true),
+            RegisterGroupType::BYTEWORD => \in_array($registerCase, [...self::ValidByteRegisters, ...self::ValidWordRegisters], true),
             RegisterGroupType::SPECIAL => false,
+            RegisterGroupType::NONE => false,
         };
     }
 
@@ -92,44 +109,20 @@ enum RegisterType: String
     {
         $registerCase = self::tryFrom($register);
 
-        $validWordRegisters = [
-            self::Ax,
-            self::Bx,
-            self::Cx,
-            self::Dx,
-            self::Ex,
-            self::Fx,
-            self::SBP,
-            self::TD,
-            self::Ix,
-            self::SP,
-        ];
-
-        return \in_array($registerCase, $validWordRegisters, true);
+        return \in_array($registerCase, self::ValidWordRegisters, true);
     }
 
     public static function validByteRegisterString(string $register): bool
     {
         $registerCase = self::tryFrom($register);
 
-        $validByteRegisters = [
-            self::Ah,
-            self::Al,
-            self::Bh,
-            self::Bl,
-        ];
-
-        return \in_array($registerCase, $validByteRegisters, true);
+        return \in_array($registerCase, self::ValidByteRegisters, true);
     }
 
     public static function validSpecialRegisterString(string $register): bool
     {
         $registerCase = self::tryFrom($register);
 
-        $validWordRegisters = [
-            self::PC,
-        ];
-
-        return \in_array($registerCase, $validWordRegisters, true);
+        return \in_array($registerCase, self::ValidSpecialRegisters, true);
     }
 } 

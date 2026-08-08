@@ -8,4 +8,5 @@ enum RegisterGroupType
     case WORD;
     case BYTEWORD;
     case SPECIAL;
+    case NONE;
 }

@@ -1,0 +1,1345 @@
+{
+    "registers": [
+        {
+            "name": "Ax",
+            "code": 0,
+            "group": "WORD"
+        },
+        {
+            "name": "Bx",
+            "code": 1,
+            "group": "WORD"
+        },
+        {
+            "name": "Cx",
+            "code": 2,
+            "group": "WORD"
+        },
+        {
+            "name": "Dx",
+            "code": 3,
+            "group": "WORD"
+        },
+        {
+            "name": "Ah",
+            "code": 4,
+            "group": "BYTE"
+        },
+        {
+            "name": "Al",
+            "code": 5,
+            "group": "BYTE"
+        },
+        {
+            "name": "Bh",
+            "code": 6,
+            "group": "BYTE"
+        },
+        {
+            "name": "Bl",
+            "code": 7,
+            "group": "BYTE"
+        },
+        {
+            "name": "Ex",
+            "code": 8,
+            "group": "WORD"
+        },
+        {
+            "name": "Fx",
+            "code": 9,
+            "group": "WORD"
+        },
+        {
+            "name": "unused",
+            "code": 10,
+            "group": "NONE"
+        },
+        {
+            "name": "SBP",
+            "code": 11,
+            "group": "WORD"
+        },
+        {
+            "name": "Ix",
+            "code": 12,
+            "group": "WORD"
+        },
+        {
+            "name": "TD",
+            "code": 13,
+            "group": "WORD"
+        },
+        {
+            "name": "SP",
+            "code": 14,
+            "group": "WORD"
+        },
+        {
+            "name": "PC",
+            "code": 15,
+            "group": "SPECIAL"
+        }
+    ],
+    "aluOps": [],
+    "instructions": [
+        {
+            "mnemonic": "jmp",
+            "code": 0,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 514
+                }
+            }
+        },
+        {
+            "mnemonic": "jeq",
+            "code": 1,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 522
+                }
+            }
+        },
+        {
+            "mnemonic": "jne",
+            "code": 1,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 522
+                }
+            }
+        },
+        {
+            "mnemonic": "jlt",
+            "code": 2,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 530
+                }
+            }
+        },
+        {
+            "mnemonic": "jge",
+            "code": 2,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 530
+                }
+            }
+        },
+        {
+            "mnemonic": "jgt",
+            "code": 3,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 538
+                }
+            }
+        },
+        {
+            "mnemonic": "jle",
+            "code": 3,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 538
+                }
+            }
+        },
+        {
+            "mnemonic": "jneg",
+            "code": 4,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 546
+                }
+            }
+        },
+        {
+            "mnemonic": "jpos",
+            "code": 4,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 546
+                }
+            }
+        },
+        {
+            "mnemonic": "jovf",
+            "code": 5,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 554
+                }
+            }
+        },
+        {
+            "mnemonic": "jno",
+            "code": 5,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 554
+                }
+            }
+        },
+        {
+            "mnemonic": "jc",
+            "code": 6,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 562
+                }
+            }
+        },
+        {
+            "mnemonic": "jnc",
+            "code": 6,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 562
+                }
+            }
+        },
+        {
+            "mnemonic": "jb",
+            "code": 6,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 562
+                }
+            }
+        },
+        {
+            "mnemonic": "jnb",
+            "code": 6,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 562
+                }
+            }
+        },
+        {
+            "mnemonic": "jz",
+            "code": 7,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 570
+                }
+            }
+        },
+        {
+            "mnemonic": "jnz",
+            "code": 7,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 1,
+            "handler": "handleJmp",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 570
+                }
+            }
+        },
+        {
+            "mnemonic": "load",
+            "code": 8,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate",
+                    "MemoryDirect",
+                    "RegisterIndirect",
+                    "Label",
+                    "LabelIndirect"
+                ]
+            },
+            "handler": "handleGenericLoad",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 578
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 66
+                },
+                "MemoryDirect": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 1602
+                },
+                "RegisterIndirect": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 1090
+                }
+            }
+        },
+        {
+            "mnemonic": "loadi",
+            "code": 9,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "RegisterIndirect"
+                ]
+            },
+            "handler": "handleLoadIndexed",
+            "addressModes": {
+                "RegisterIndirect": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 1098
+                }
+            }
+        },
+        {
+            "mnemonic": "store",
+            "code": 10,
+            "operands": {
+                "dreg": [
+                    "MemoryDirect",
+                    "RegisterIndirect"
+                ],
+                "sreg": [
+                    "Register"
+                ]
+            },
+            "handler": "handleStore",
+            "addressModes": {
+                "MemoryDirect": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 1618
+                },
+                "RegisterIndirect": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 1106
+                }
+            }
+        },
+        {
+            "mnemonic": "storei",
+            "code": 11,
+            "operands": {
+                "dreg": [
+                    "RegisterIndirect"
+                ],
+                "sreg": [
+                    "Register"
+                ]
+            },
+            "handler": "handleStoreIndexed",
+            "addressModes": {
+                "RegisterIndirect": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 1114
+                }
+            }
+        },
+        {
+            "mnemonic": "swap",
+            "code": 12,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 98
+                }
+            }
+        },
+        {
+            "mnemonic": "add",
+            "code": 13,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate",
+                    "MemoryDirect",
+                    "RegisterIndirect",
+                    "Label",
+                    "LabelIndirect"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 618
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 106
+                },
+                "MemoryDirect": {
+                    "cycles": 6,
+                    "firstStep": 2,
+                    "address": 1642
+                },
+                "RegisterIndirect": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 1130
+                }
+            }
+        },
+        {
+            "mnemonic": "mul",
+            "code": 15,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 122
+                }
+            }
+        },
+        {
+            "mnemonic": "div",
+            "code": 16,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 130
+                }
+            }
+        },
+        {
+            "mnemonic": "adc",
+            "code": 35,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate",
+                    "MemoryDirect",
+                    "RegisterIndirect",
+                    "Label",
+                    "LabelIndirect"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 794
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 282
+                },
+                "MemoryDirect": {
+                    "cycles": 6,
+                    "firstStep": 2,
+                    "address": 1818
+                },
+                "RegisterIndirect": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 1306
+                }
+            }
+        },
+        {
+            "mnemonic": "sub",
+            "code": 14,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate",
+                    "MemoryDirect",
+                    "RegisterIndirect",
+                    "Label",
+                    "LabelIndirect"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 626
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 114
+                },
+                "MemoryDirect": {
+                    "cycles": 6,
+                    "firstStep": 2,
+                    "address": 1650
+                },
+                "RegisterIndirect": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 1138
+                }
+            }
+        },
+        {
+            "mnemonic": "sbb",
+            "code": 36,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate",
+                    "MemoryDirect",
+                    "RegisterIndirect",
+                    "Label",
+                    "LabelIndirect"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 802
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 290
+                },
+                "MemoryDirect": {
+                    "cycles": 6,
+                    "firstStep": 2,
+                    "address": 1826
+                },
+                "RegisterIndirect": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 1314
+                }
+            }
+        },
+        {
+            "mnemonic": "inc",
+            "code": 17,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable",
+                    "Immediate"
+                ]
+            },
+            "embed": true,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 650
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 138
+                }
+            }
+        },
+        {
+            "mnemonic": "dec",
+            "code": 18,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable",
+                    "Immediate"
+                ]
+            },
+            "embed": true,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 658
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 146
+                }
+            }
+        },
+        {
+            "mnemonic": "and",
+            "code": 19,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 666
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 154
+                }
+            }
+        },
+        {
+            "mnemonic": "or",
+            "code": 20,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 674
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 162
+                }
+            }
+        },
+        {
+            "mnemonic": "xor",
+            "code": 21,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 682
+                },
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 170
+                }
+            }
+        },
+        {
+            "mnemonic": "not",
+            "code": 22,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 178
+                }
+            }
+        },
+        {
+            "mnemonic": "rol",
+            "code": 23,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable",
+                    "Immediate"
+                ]
+            },
+            "embed": true,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 186
+                }
+            }
+        },
+        {
+            "mnemonic": "ror",
+            "code": 24,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable",
+                    "Immediate"
+                ]
+            },
+            "embed": true,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 194
+                }
+            }
+        },
+        {
+            "mnemonic": "shl",
+            "code": 25,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable",
+                    "Immediate"
+                ]
+            },
+            "embed": true,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 202
+                }
+            }
+        },
+        {
+            "mnemonic": "shr",
+            "code": 26,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable",
+                    "Immediate"
+                ]
+            },
+            "embed": true,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 210
+                }
+            }
+        },
+        {
+            "mnemonic": "cmp",
+            "code": 27,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 218
+                },
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 730
+                }
+            }
+        },
+        {
+            "mnemonic": "clc",
+            "code": 28,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Implied": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 226
+                }
+            }
+        },
+        {
+            "mnemonic": "stc",
+            "code": 29,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Implied": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 234
+                }
+            }
+        },
+        {
+            "mnemonic": "ldf",
+            "code": 30,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "handler": "handleGenericByteInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 242
+                }
+            }
+        },
+        {
+            "mnemonic": "stf",
+            "code": 31,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate"
+                ]
+            },
+            "scode": 13,
+            "handler": "handleGenericByteInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 250
+                },
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 762
+                }
+            }
+        },
+        {
+            "mnemonic": "lcr",
+            "code": 52,
+            "operands": {
+                "dreg": [
+                    "Register"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 418
+                }
+            }
+        },
+        {
+            "mnemonic": "scr",
+            "code": 53,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 426
+                },
+                "Immediate": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 938
+                }
+            }
+        },
+        {
+            "mnemonic": "push",
+            "code": 48,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Register",
+                    "Immediate"
+                ]
+            },
+            "scode": 14,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": "Not Implemented",
+                    "firstStep": 2,
+                    "address": 898
+                },
+                "Register": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 386
+                }
+            }
+        },
+        {
+            "mnemonic": "pop",
+            "code": 49,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Register"
+                ]
+            },
+            "scode": 14,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Register": {
+                    "cycles": 5,
+                    "firstStep": 2,
+                    "address": 394
+                }
+            }
+        },
+        {
+            "mnemonic": "int",
+            "code": 54,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "dcode": 14,
+            "scode": 15,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Implied": {
+                    "cycles": 7,
+                    "firstStep": 0,
+                    "address": 434
+                }
+            }
+        },
+        {
+            "mnemonic": "rti",
+            "code": 55,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "dcode": 14,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Implied": {
+                    "cycles": 6,
+                    "firstStep": 2,
+                    "address": 442
+                }
+            }
+        },
+        {
+            "mnemonic": "jsr",
+            "code": 50,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "Immediate"
+                ]
+            },
+            "dcode": 14,
+            "scode": 15,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Immediate": {
+                    "cycles": 7,
+                    "firstStep": 2,
+                    "address": 914
+                }
+            }
+        },
+        {
+            "mnemonic": "rsr",
+            "code": 51,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "dcode": 15,
+            "scode": 14,
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Implied": {
+                    "cycles": 4,
+                    "firstStep": 2,
+                    "address": 410
+                }
+            }
+        },
+        {
+            "mnemonic": "nop",
+            "code": 62,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Implied": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 498
+                }
+            }
+        },
+        {
+            "mnemonic": "halt",
+            "code": 63,
+            "operands": {
+                "dreg": [
+                    "NotApplicable"
+                ],
+                "sreg": [
+                    "NotApplicable"
+                ]
+            },
+            "handler": "handleGenericWordInstruction",
+            "addressModes": {
+                "Implied": {
+                    "cycles": 3,
+                    "firstStep": 2,
+                    "address": 506
+                }
+            }
+        }
+    ]
+}
