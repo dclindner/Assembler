@@ -4,7 +4,6 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
-use App\Assembler\Types\Label;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Assembler\Types\RegisterType;
