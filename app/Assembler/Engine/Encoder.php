@@ -65,7 +65,6 @@ class Encoder
         foreach($this->parseResults->instructions as $index => $instruction ) {
             $this->currentInstruction = $index;
 
-
             if ($instruction->type === InstructionType::DATA) {
                 $data = array_slice($instruction->operands, 1);
                 $this->debugLog(fn(): string => "Processing Data Operands: " . \implode(", ", $data) . "\n");
@@ -74,26 +73,22 @@ class Encoder
                 for($i = 0; $i < count($data); $i++) {
                     $value = $data[$i];
 
-                    if ($value->type === OperandType::DataByte) {
-                        $byte = is_string($value->value) ? (int) $value->value : 0;
+                    if ($value->isDataByte()) {
+                        $byte = $value->value;
                         $funnel[] = $byte;
-                    } elseif ($value->type === OperandType::DataWord) {
-                        if (\is_string($value->value)) {
-                            $funnel[] = (int) $value->value & 0xFF;
-                            $funnel[] = ((int) $value->value & 0xFF00) >> 8;
-                        }
-                    } elseif ($value->type === OperandType::DataString) {
-                        if (is_string($value->value)) {
-                            $chunks = str_split($value->value);
-                            
-                            for ($c = 0; $c < count($chunks); $c++) {
-                                $funnel[] = ord($chunks[$c]);
-                            }
+                    } elseif ($value->isDataWord()) {
+                        $funnel[] = $value->value & 0xFF;
+                        $funnel[] = ($value->value & 0xFF00) >> 8;
+                    } elseif ($value->isDataString()) {
+                        $chunks = str_split($value->value);
+                        
+                        for ($c = 0; $c < count($chunks); $c++) {
+                            $funnel[] = ord($chunks[$c]);
                         }
                     }
                 }
 
-                $instruction->encoding = [...$funnel];
+                $instruction->encoding = $funnel;
             
                 $this->debugLog(fn(): string => "Encoded Instruction: \n{$instruction}\n");
                 continue;
@@ -123,20 +118,16 @@ class Encoder
              * First Operand Handling
              */
             if (\array_key_exists(0, $instruction->operands)) {
-                if ($instruction->operands[0]->type === OperandType::Register || $instruction->operands[0]->type === OperandType::RegisterIndirect) {
-                    if (is_string($instruction->operands[0]->value)) {
-                        $dreg = RegisterType::getIdFromString($instruction->operands[0]->value);
-                        $opcode |= $dreg;
-                    }
+                if ($instruction->operands[0]->isRegister() || $instruction->operands[0]->isRegisterIndirect()) {
+                    $dreg = RegisterType::getIdFromString($instruction->operands[0]->value);
+                    $opcode |= $dreg;
                 }
 
                 if ($instruction->operands[0]->isLabel()) {
                     if (!\array_key_exists(1, $instruction->operands)) {
                         $opcode |= self::MODE_IMMEDIATE << self::MODE;
                     }
-                    /** @var Label $label */
-                    $label = $instruction->operands[0]->value;
-                    $secondOperand = $label->value;
+                    $secondOperand = $instruction->operands[0]->value->value;
                 }
 
                 if ($instruction->operands[0]->isMemoryDirect() || $instruction->operands[0]->isImmediate()) {
@@ -151,8 +142,9 @@ class Encoder
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                 }
 
-                if ($instruction->operands[0]->type === OperandType::LabelIndirect) {
+                if ($instruction->operands[0]->isLabelIndirect()) {
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
+                    $secondOperand = $instruction->operands[0]->value->value;
                 }
 
                 if ($instruction->operands[0]->type === OperandType::RegisterIndirect) {
@@ -202,17 +194,15 @@ class Encoder
                 }
 
                 if ($instruction->operands[1]->isMemoryDirect()) {
-                    $secondOperand = $instruction->operands[1]->value;
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
+                    $secondOperand = $instruction->operands[1]->value;
                 }
 
                 if ($instruction->operands[1]->isLabelIndirect()) {
-                    /** @var Label $label */
-                    $label = $instruction->operands[1]->value;
-                    $secondOperand = $label->value;
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
+                    $secondOperand = $instruction->operands[1]->value->value;
                 }
                 
                 if ($instruction->operands[1]->isImmediate()) {
@@ -247,9 +237,9 @@ class Encoder
                 }
 
                 /**
-                 * Some instructions will embed immediate values into SREG, but when there
+                 * Some instructions need to embed immediate values into SREG, but when there
                  * isn't a Second Operand (no Immediate Value), the default condition
-                 * must be to set this value to 1.  
+                 * must be to set this value to 1.
                  */
                 if ($instruction->opcode->embed) {
                         $opcode |= 1 << self::SREG;

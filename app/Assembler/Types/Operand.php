@@ -30,6 +30,30 @@ class Operand
     }
 
     /**
+     * @phpstan-assert-if-true =int $this->value
+     */
+    public function isDataWord(): bool
+    {
+        return $this->type === OperandType::DataWord;
+    }
+
+    /**
+     * @phpstan-assert-if-true =string $this->value
+     */
+    public function isDataString(): bool
+    {
+        return $this->type === OperandType::DataString;
+    }
+
+    /**
+     * @phpstan-assert-if-true =int $this->value
+     */
+    public function isDataByte(): bool
+    {
+        return $this->type === OperandType::DataByte;
+    }
+
+    /**
      * @phpstan-assert-if-true =Label $this->value
      */
     public function isLabelIndirect(): bool
