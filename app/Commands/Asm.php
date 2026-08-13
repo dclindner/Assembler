@@ -56,11 +56,7 @@ class Asm extends Command implements PromptsForMissingInput
         }
 
         if ($this->option('hexdump')) {
-            $this->info('Hexdump option enabled.');
-        }
-
-        if ($this->option('raw')) {
-            $this->info('Raw hex output option enabled.');
+            $this->info(($this->option('raw') ? 'Raw h' : "H") . 'exdump option enabled.');
         }
 
         if ($this->option('debug')) {
@@ -72,7 +68,7 @@ class Asm extends Command implements PromptsForMissingInput
         }
 
         if ($this->option('source')) {
-            $this->info('Source listing option enabled.');
+            $this->info('Source Listing option enabled.');
         }
 
         // Open the file and read its contents.
