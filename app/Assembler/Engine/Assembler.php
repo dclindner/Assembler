@@ -35,7 +35,7 @@ class Assembler
         }
 
         // Resolve Addressing
-        
+
         $loader = new Resolver($results, $this->config);
         $results = $loader->resolver();
 
@@ -70,14 +70,14 @@ class Assembler
             echo "- Printing process completed. \n";
         }
 
-        if ($this->config->outputFileName !== "") {
+        if ($this->config->output) {
             $output = new Output($results, $this->config);
             $results = $output->output();
             echo "- Output process completed. \n";
         }
 
         // Dump the code to output.
-        
+
         if ($this->config->hexdump) {
             $hexdump = new HexDump($results, $this->config->raw);
             $hexdump->hexDump();

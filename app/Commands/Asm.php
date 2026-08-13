@@ -76,23 +76,19 @@ class Asm extends Command implements PromptsForMissingInput
 
         if ($fileContents) {
             $outputFilename = "";
-            $workingDirectory = "";
-
-            if ($this->option("output")) {
-                // extract source filename.
-                $outputFilename = pathinfo($this->argument('filename'), \PATHINFO_FILENAME);
-                $workingDirectory = pathinfo($this->argument('filename'), \PATHINFO_DIRNAME);
-            }
+            $workingDirectory = pathinfo($this->argument('filename'), \PATHINFO_DIRNAME);
+            $outputFilename = pathinfo($this->argument('filename'), \PATHINFO_FILENAME);
 
             $config = new Config();
             $config->inputFile = $this->argument('filename');
             $config->outputFileName = $outputFilename;
             $config->workingDirectory = $workingDirectory;
-            $config->printout = $this->option("printout");
-            $config->hexdump = $this->option("hexdump");
-            $config->raw = $this->option("raw");
             $config->debug = $this->option("debug");
+            $config->hexdump = $this->option("hexdump");
+            $config->output = $this->option("output");
             $config->printResults = $this->option("print_results");
+            $config->printout = $this->option("printout");
+            $config->raw = $this->option("raw");
             $config->srcListing = $this->option("source");
 
             $assembler = new Assembler($fileContents, $config);
@@ -105,7 +101,7 @@ class Asm extends Command implements PromptsForMissingInput
         $this->info('Total assembly time: ' . round(microtime(true) - $this->startTime, 4) . ' seconds.');
         return 0;
     }
-    
+
     /**
      * Prompt for missing input arguments using the returned questions.
      *

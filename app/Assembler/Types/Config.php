@@ -14,10 +14,11 @@ class Config
     public string $inputFile;
     public string $outputFileName;
     public string $workingDirectory;
-    public bool $printout;
-    public bool $hexdump;
-    public bool $raw;
     public bool $debug;
+    public bool $hexdump;
+    public bool $output;
     public bool $printResults;
+    public bool $printout;
+    public bool $raw;
     public bool $srcListing;
 }
