@@ -19,9 +19,11 @@ use App\Assembler\Types\RegisterGroupType;
 use App\Assembler\Types\RegisterType;
 use Closure;
 
+use function PHPUnit\Framework\isNull;
+
 /**
  * Parser Class
- * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels 
+ * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels
  * with their references.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
@@ -46,7 +48,7 @@ class Parser implements ParserCommands
     private bool $srcListing;
 
     private bool $dataState;
-    
+
     /** @var array<int,int> */
     private array $include_nest;
     private int $include_num;
@@ -76,7 +78,7 @@ class Parser implements ParserCommands
         $this->labelHandler = new LabelHandler($this->results->labels);
     }
 
-    
+
     /**
      * Debug Log
      *
@@ -141,7 +143,7 @@ class Parser implements ParserCommands
                     continue;
                 }
             }
-                        
+
             $this->debugLog(fn() => "{$this->currentLine}\n");
 
             $this->parseInstruction($this->currentLine);
@@ -289,7 +291,7 @@ class Parser implements ParserCommands
         $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0, $this->include_nest[0] ?? 0);
 
         $dataType = DataType::tryFrom($tokens[1]);
-        
+
         if (!$dataType) {
             $this->debugLog(fn() => "Token List: " . implode("|", $tokens) . "\n");
             $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
@@ -383,7 +385,7 @@ class Parser implements ParserCommands
                 $operands[] = new Operand(OperandType::DataByte, 0);
             }
         }
-        
+
         $this->results->instructions[] = new Instruction(new OpCode(".data"), InstructionType::DATA, $operands, $size, $this->currentRow);
 
         return self::PROCESSED;
@@ -441,7 +443,7 @@ class Parser implements ParserCommands
     private function tokenizeDirective(string $candidate): array
     {
         $pattern = '/"([^"]*)"|([^\s,]+)/';
-        
+
         return $this->tokenizeString($candidate, $pattern);
     }
 
@@ -454,7 +456,7 @@ class Parser implements ParserCommands
     private function tokenizeInstruction(string $candidate): array
     {
         $pattern = '/"([^"]*)"|([^\s]+)/';
-        
+
         return $this->tokenizeString($candidate, $pattern);
     }
 
@@ -473,7 +475,7 @@ class Parser implements ParserCommands
         $tokens = $this->tokenizeDirective($line);
 
         // Handle Directive
-        
+
         $directive = Directive::tryFrom($tokens[0]);
 
         if (!$directive) {
@@ -482,7 +484,7 @@ class Parser implements ParserCommands
         }
 
         $this->debugLog(fn() => "Directive found: {$line}\n");
-        
+
         $operands = array_slice($tokens, 1);
 
         $this->dataState = false;
@@ -599,15 +601,15 @@ class Parser implements ParserCommands
         if (str_starts_with($token, '0x')) {
             return (int) hexdec($token);
         }
-        
+
         if (str_starts_with($token, '0b')) {
             return (int) bindec($token);
         }
-        
+
         if (str_starts_with($token, '0o')) {
             return (int) octdec($token);
         }
-        
+
         if (is_numeric($token)) {
             return (int) $token;
         }
@@ -633,7 +635,7 @@ class Parser implements ParserCommands
         if (RegisterType::validRegisterString($token)) {
             return new Operand(OperandType::Unknown, 0);
         }
-        
+
         // Check if the token is a valid label
         $validatedLabel = $this->parseLabel($token);
 
@@ -647,7 +649,7 @@ class Parser implements ParserCommands
             $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
             return new Operand(OperandType::Label, $newLabel);
         }
-        
+
         // If it's not a defined label, treat it as text for now as it could be a forward label reference.
         $this->debugLog(fn() => "Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
         $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
@@ -678,9 +680,9 @@ class Parser implements ParserCommands
                     return new Operand(OperandType::Unknown, 0);
                 }
                 return new Operand(OperandType::DataByte, $number);
-            } 
+            }
         }
-        
+
         $this->errorLog("Invalid data value: {$token}\n");
         return new Operand(OperandType::Unknown, 0);
     }
@@ -785,7 +787,7 @@ class Parser implements ParserCommands
 
             if (RegisterType::validWordRegisterString($innerToken)) {
                 $registerOperand = $this->parseRegister($innerToken, $registerGroup);
-                
+
                 if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
                     return new Operand(OperandType::RegisterIndirect, $registerOperand->value);
                 }
@@ -857,7 +859,7 @@ class Parser implements ParserCommands
 
             if ($registerOperand->type === OperandType::Register && $offsetOperand->type === OperandType::Register) {
                 return [
-                    new Operand(OperandType::RegisterIndirect, $regPart), 
+                    new Operand(OperandType::RegisterIndirect, $regPart),
                     new Operand(OperandType::Register, $offsetPart)
                 ];
             }
@@ -990,7 +992,7 @@ class Parser implements ParserCommands
             $this->errorLog("{$ocName} instructions require {$string} operands. Operands found: {$numOfTokens}\n");
             return false;
         }
-            
+
         if (\is_int($opcode->requiredOperands) && $numOfTokens != ($opcode->requiredOperands)) {
             $this->errorLog("{$ocName} instructions require exactly {$opcode->requiredOperands} operands. Operands found: {$numOfTokens}\n");
             return false;
@@ -1070,7 +1072,7 @@ class Parser implements ParserCommands
         $this->debugLog(fn() => "New Tokens List: [" . implode("|", $newTokens) . "].\n");
 
         return [$newTokens, $commaFound];
-    } 
+    }
 
     /**
      * Handle Store Index Instructions
@@ -1245,7 +1247,7 @@ class Parser implements ParserCommands
                         $this->errorLog("{$opcode->mnemonic} instruction source operand must be an immediate value.\n");
                         return;
                     }
-                    
+
                     if ($srcOperand->value < 0 || $srcOperand->value > 15) {
                         $this->errorLog("{$opcode->mnemonic} instruction source operand must be a value between 0 and 15.\n");
                         return;
@@ -1285,8 +1287,8 @@ class Parser implements ParserCommands
 
     /**
      * Handle Import Directive
-     * 
-     * This function is intended to designate that Global Labels should be managed 
+     *
+     * This function is intended to designate that Global Labels should be managed
      * as if they were defined within the file importing them.  It is ignored when
      * the file is not being included in another file.  This only affects .define
      * directives.
@@ -1327,7 +1329,7 @@ class Parser implements ParserCommands
             $this->errorLog(".include directives require one operand.\n");
             return;
         }
-        
+
         if (!file_exists($tokens[0])) {
             $this->errorLog("File not found.\n");
             return;
@@ -1343,10 +1345,10 @@ class Parser implements ParserCommands
             $this->errorLog("Unable to retrieve file contents for .include directive.\n");
             return;
         }
-        
+
         $this->include_num++;
         $this->results->imports[$this->include_num] = $filename;
-        
+
         $lines = explode("\n", $fileContents);
         $lineCount = count($lines);
 
@@ -1536,12 +1538,12 @@ class Parser implements ParserCommands
 
         $label = $this->parseLabel($tokens[0]);
 
-        if (!$label) {
+        if (\is_null($label)) {
             $this->errorLog("The .define directive contains an invalid label.\n");
             return;
         }
 
-        // Validate the next operand is an '='.
+        // Validate that the next operand is an '='.
         if ($tokens[1] !== '=') {
             $this->errorLog("The .define directive is not a valid assignment.\n");
             return;
@@ -1554,13 +1556,28 @@ class Parser implements ParserCommands
             return;
         }
 
-        $id = $this->import_active ? (\key_exists(1, $this->include_nest) ? $this->include_nest[1] : 0) : ($this->include_nest[0] ?? 0);
-        $this->debugLog(fn() => ".define being created with ID: {$id}\n");
+        $id = $this->determineLocalId();
+        $this->debugLog(fn() => ".define being created with localId: {$id}\n");
+
         $new_label = $this->labelHandler->makeGlobalLabel($label, $number, $id, $this->import_active);
 
         $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $number)], 0, $this->currentRow);
 
         return;
+    }
+
+    /**
+     * Determine Local Id
+     *
+     * When an importation is active by a .import directive, and the include_nest list has more than one entry, the localId is of the file that included
+     * the current file.  Otherwise it is set to the current file.  If importation is not active, it returns either the current file inclusion Id or
+     * 0.
+     *
+     * @return integer
+     */
+    private function determineLocalId(): int
+    {
+        return $this->import_active ? (\key_exists(1, $this->include_nest) ? $this->include_nest[1] : 0) : ($this->include_nest[0] ?? 0);
     }
 
     /**

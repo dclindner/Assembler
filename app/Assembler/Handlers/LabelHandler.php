@@ -7,41 +7,41 @@ use App\Assembler\Types\LabelType;
 
 /**
  * LabelHandler
- * 
+ *
  * Labels are managed as follows:
  * - All labels except Global Labels are considered local to the file they are defined in, and are stored in a multi-dimensional array with the following structure:
- * 
- *   [LabelType] => 
+ *
+ *   [LabelType] =>
  *       [scopeId] =>
  *            [labelName] => Label
- * 
- * - Global labels are stored with an scopeId of 0, and are accessible from any 
- *   file.
- * - For every Global label defined, there is a Local label with the same name, 
- *   but with a scopeId of the current file. Specific cases are defined below:
- *      1) When a Global Label is created through a .define directive that is local,
- *         it will be handled as above.
- *      2) When a .define directive is "imported" through a .import directive, then
- *         an Extern label is created (rather than a local Label) with the same 
- *         scopeId of the file that is importing it.  Imports are ideal for 
- *         definition files, files that contain standard constant definitions with 
+ *
+ * - Global labels are stored with a scopeId of 0, and are accessible from any
+ *   file.  The localId is set to the file that the Global Label is defined in.
+ * - For every Global label defined, there is a Local label with the same name,
+ *   but with a localId and scopeId of the current file. Specific cases are defined below:
+ *      1) When a Global Label is created by a .define directive,
+ *         it will be handled as any other Global Label.
+ *      2) When a .define directive is "imported" (by a .import directive), then
+ *         an Extern label is created (rather than a local Label) with the same
+ *         scopeId of the file that is importing it.  Imports are ideal for
+ *         definition files, files that contain standard constant definitions with
  *         global scope.
- *      3) When a .define directive is encounted in a file through a .include directive,
+ *      3) When a .define directive is encountered in a file through a .include directive,
  *         the Local label created will be scoped to the included file.
  * - Extern definitions (.extern) must be used in any file where there is a need
  *   to access a Global label that is defined in another file.
- * - When a Label is referenced (i.e., used in an instruction to reference a 
- *   storage location), a Label Reference is created. 
+ * - When a Label is referenced (i.e., used in an instruction to reference a
+ *   storage location), a Label Reference is created.
  * - Label References must be resolvable through either a local label in the same
  *   file (scopeId) or through an Extern definition in the same file.
  * - A reference label is not resolveable to a Global label, directly.
- * - Local labels are stored with a scopeId of the file they are defined in, 
- *   and are only accessible from that file. As such, any label name only needs 
+ * - Local labels are stored with a scopeId of the file they are defined in,
+ *   and are only accessible from that file. As such, any label name only needs
  *   to be unique within the file it is defined in -- label names have local scope,
  *   only.
- * - Label references that are made to labels that are not defined in the current 
+ * - Label references that are made to labels that are not defined in the current
  *   file, or through an Extern definition, will be marked as Unresolved. This includes
- *   forward references to labels that are defined later in the same file. 
+ *   forward references to labels that are defined later in the same file.
  * - Unresolved labels will/must be resolved during the second pass of the assembler.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
@@ -75,22 +75,24 @@ class LabelHandler
 
     /**
      * Make Global Label
-     * This function will create a new global label, residing in scopeId of 0.
+     * This function will create a new global label, with a scopeId of 0.
      *
      * @param string $name
      * @param integer $value
+     * @param integer $localId
+     * @param bool $import
      * @return Label
      */
-    public function makeGlobalLabel(string $name, int $value, int $scopeId = 0, bool $import = false): Label
+    public function makeGlobalLabel(string $name, int $value, int $localId = 0, bool $import = false): Label
     {
-        $this->makeNewLabel($name, $value, LabelType::Global, 0, $scopeId);
+        $this->makeNewLabel($name, $value, LabelType::Global, 0, $localId);
 
         if ($import) {
-            return $this->makeExternLabel($name, $scopeId);
+            return $this->makeExternLabel($name, $localId);
         }
-        
+
         // Create a local label to be used for addressing.
-        return $this->makeLocalLabel($name, $value, $scopeId);
+        return $this->makeLocalLabel($name, $value, $localId);
     }
 
     /**
@@ -99,11 +101,12 @@ class LabelHandler
      *
      * @param string $name
      * @param integer $value
+     * @param integer $localId
      * @return Label
      */
-    public function makeLocalLabel(string $name, int $value, int $scopeId = 0): Label
+    public function makeLocalLabel(string $name, int $value, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, $value, LabelType::Local, $scopeId, $scopeId);
+        return $this->makeNewLabel($name, $value, LabelType::Local, $localId, $localId);
     }
 
     /**
@@ -112,11 +115,12 @@ class LabelHandler
      *
      * @param string $name
      * @param integer $value
+     * @param integer $localId
      * @return Label
      */
-    public function makeUnresolvedLabel(string $name, int $value, int $scopeId = 0): Label
+    public function makeUnresolvedLabel(string $name, int $value, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, $value, LabelType::Unresolved, $scopeId, $scopeId);
+        return $this->makeNewLabel($name, $value, LabelType::Unresolved, $localId, $localId);
     }
 
     /**
@@ -124,11 +128,12 @@ class LabelHandler
      * This function will create a new extern label.
      *
      * @param string $name
+     * @param integer $localId
      * @return Label
      */
-    public function makeExternLabel(string $name, int $scopeId = 0): Label
+    public function makeExternLabel(string $name, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, 0, LabelType::Extern, $scopeId, $scopeId);
+        return $this->makeNewLabel($name, 0, LabelType::Extern, $localId, $localId);
     }
 
     /**
@@ -136,11 +141,12 @@ class LabelHandler
      * This function will create a new label reference.
      *
      * @param string $name
+     * @param integer $localId
      * @return Label
      */
-    public function makeLabelReference(string $name, int $scopeId = 0): Label
+    public function makeLabelReference(string $name, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, 0, LabelType::Reference, $scopeId, $scopeId);
+        return $this->makeNewLabel($name, 0, LabelType::Reference, $localId, $localId);
     }
 
     /**
@@ -150,6 +156,8 @@ class LabelHandler
      * @param string $name
      * @param integer $value
      * @param LabelType $type
+     * @param integer $scopeId
+     * @param integer $localId
      * @return Label
      */
     private function makeNewLabel(string $name, int $value, LabelType $type, int $scopeId = 0, int $localId = 0): Label
@@ -160,7 +168,7 @@ class LabelHandler
 
         /**
          * ARRAY STRUCTURE
-         * [type] => 
+         * [type] =>
          *      [scopeId] =>
          *           [labelName] => Label
          */
@@ -178,6 +186,7 @@ class LabelHandler
      *
      * @param string $name
      * @param LabelType|LabelType[] $type
+     * @param integer $scopeId
      * @return Label|null
      */
     public function findLabelByString(string $name, LabelType|array $type, int $scopeId = 0): ?Label
@@ -197,7 +206,7 @@ class LabelHandler
 
     /**
      * Resolve Label
-     * Given a Unresolved label, this function finds a local definition and updates it to a reference type. 
+     * Given a Unresolved label, this function finds a local definition and updates it to a reference type.
      *
      * @param Label $updatedLabel
      * @return Label|null
