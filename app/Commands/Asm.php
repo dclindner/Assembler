@@ -51,6 +51,10 @@ class Asm extends Command implements PromptsForMissingInput
             $this->info('Printout option enabled.');
         }
 
+        if ($this->option('output')) {
+            $this->info('Output option enabled.');
+        }
+
         if ($this->option('hexdump')) {
             $this->info('Hexdump option enabled.');
         }
