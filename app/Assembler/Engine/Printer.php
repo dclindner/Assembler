@@ -35,9 +35,10 @@ class Printer
     {
         \ob_start();
 
-        echo "------------------------\n";
-        echo "Assembler Output Listing\n";
-        echo "------------------------\n";
+        echo "--------------------------------\n";
+        echo " Assembler Output Listing\n";
+        echo " Date: " . date("F d, Y H:i:s") . "\n";
+        echo "--------------------------------\n";
 
         foreach($this->results->instructions as $instruction) {
             switch ($instruction->type) {
@@ -55,13 +56,13 @@ class Printer
             }
         }
 
-        echo "------------------------\n";
+        echo "--------------------------------\n";
 
         $listing = \ob_get_clean();
 
         // Save this listing to the output directory.
         file_put_contents($this->config->workingDirectory . DIRECTORY_SEPARATOR . $this->config->outputFileName . ".lst", $listing);
-        
+
     }
 
     /**
@@ -77,13 +78,13 @@ class Printer
             echo ".origin 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
             return;
         }
-        
+
         if ($instruction->opcode->mnemonic === '.data') {
             $this->printAddress($instruction);
             echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
             return;
         }
-        
+
         if ($instruction->opcode->mnemonic === '.rodata') {
             $this->printAddress($instruction);
             echo ".rodata 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
@@ -229,7 +230,7 @@ class Printer
             if ($nextOperandIndex > 0) {
                 echo ', ';
             }
-            
+
             $operand = $instruction->operands[$nextOperandIndex];
 
             if ($operand->isRegister()) {
@@ -263,7 +264,7 @@ class Printer
                 $nextOperandIndex += 1;
                 continue;
             }
-            
+
             if ($operand->isRegisterIndirect()) {
                 if (count($instruction->operands) === 3) {
                     echo "[" . $operand->value . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value . "]";

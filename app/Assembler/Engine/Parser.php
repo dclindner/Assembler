@@ -19,8 +19,6 @@ use App\Assembler\Types\RegisterGroupType;
 use App\Assembler\Types\RegisterType;
 use Closure;
 
-use function PHPUnit\Framework\isNull;
-
 /**
  * Parser Class
  * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels
@@ -174,16 +172,17 @@ class Parser implements ParserCommands
 
         \ob_start();
 
-        echo "\n----------------------------\n";
-        echo "Source Program Listing\n";
-        echo "Date: " . date("F d, Y H:i:s") . "\n";
-        echo "----------------------------\n";
+
+        echo "--------------------------------\n";
+        echo " Source Program Listing\n";
+        echo " Date: " . date("F d, Y H:i:s") . "\n";
+        echo "--------------------------------\n";
 
         foreach($this->lines as $index => $line) {
             echo sprintf("%06d", $index + 1) . ": " . $line . "\n";
         }
 
-        echo "\n----------------------\n\n";
+        echo "\n--------------------------------\n\n";
 
         $listing = \ob_get_clean();
 
