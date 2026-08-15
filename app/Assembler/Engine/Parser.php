@@ -308,7 +308,7 @@ class Parser implements ParserCommands
 
             $dataFields = \array_slice($tokens, 2);
             $values = [];
-            $this->debugLog(fn() => "Data Values: " . \implode("|", $values));
+            $this->debugLog(fn() => "Data Values: " . \implode("|", $dataFields) . "\n");
 
             foreach($dataFields as $data) {
                 if (\str_starts_with($data, "'") && \str_ends_with($data, "'")) {
@@ -1597,18 +1597,27 @@ class Parser implements ParserCommands
         //      - Multiple data elements.
         // This pattern can repeat.
 
-        if (count($tokens) != 1) {
-            $this->errorLog("The .data directive requires one operand.\n");
+        /** @var Operand[] $operands */
+        $operands = array_map([$this, 'parseImmediateValue'], $tokens);
+        $address = 0;
+
+        if (count($operands) === 1) {
+            if ($operands[0]->isImmediate()) {
+                $address = $operands[0]->value;
+            } else {
+                $this->errorLog("Invalid address value for .rodata directive.\n");
+            }
+        } elseif (count($operands) === 0) {
+            // Assume Auto Assignment
+            $this->debugLog(fn(): string => "Auto Address assignment for .rodata directive.\n");
+        } else {
+            $this->errorLog("The .rodata directive accepts only one address.\n");
+
             return;
         }
 
-        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens), 0, $this->currentRow);
-
-        if ($instruction->operands[0]->isImmediate()) {
-            $instruction->address = $instruction->operands[0]->value;
-        } else {
-            $this->errorLog("Invalid address value for .data directive.\n");
-        }
+        $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, $operands, 0, $this->currentRow);
+        $instruction->address = $address;
 
         $this->results->instructions[] = $instruction;
         $this->results->directives[] = $this->currentLine;

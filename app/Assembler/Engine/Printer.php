@@ -87,7 +87,7 @@ class Printer
 
         if ($instruction->opcode->mnemonic === '.rodata') {
             $this->printAddress($instruction);
-            echo ".rodata 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+            echo ".rodata " . (\count($instruction->operands) > 0 ? sprintf('0x%04x', $instruction->operands[0]->value)  : 'auto') . "\n";
             return;
         }
 
@@ -136,7 +136,7 @@ class Printer
     private function handleData(Instruction $instruction): void
     {
         $this->printAddress($instruction);
-        if ($instruction->operands[0]->isLabel()) {
+        if ($instruction->operands[0]->isDataLabel()) {
             echo "{$instruction->operands[0]->value->name}: ";
         }
 

@@ -6,7 +6,6 @@ enum Directive: string
 {
     case BSS = '.bss';
     case CODE = '.code';
-    // case DATA = '.data';
     case DEFINE = '.define';
     case END = '.end';
     case EXTERNAL = '.extern';
@@ -25,7 +24,6 @@ enum Directive: string
         return match($this) {
             self::BSS => 'handleBssDirective',
             self::CODE => 'handleCodeDirective',
-            // self::DATA => 'handleDataDirective',
             self::DEFINE => 'handleDefineDirective',
             self::END => 'handleEndDirective',
             self::EXTERNAL => 'handleExternDirective',

@@ -20,9 +20,17 @@ use Closure;
 class Resolver
 {
     private int $currentAddress = 0x0000;
+
+    private int $currentEndAddress = 0x0000;
+
     private int $currentDataAddress = 0x0000;
+
+    private bool $autoDataAddress = false;
+
     private int $currentInstruction;
+
     private LabelHandler $labelHandler;
+
     private bool $includeLine;
 
     public function __construct(private ParseResults $parseResults, private Config $config)
@@ -56,7 +64,7 @@ class Resolver
         return $this->parseResults;
     }
 
-    
+
     /**
      * Debug Log
      *
@@ -93,13 +101,14 @@ class Resolver
         foreach($globals as $global) {
             if ($global->value !== 0) {
                 // .defines are handled as global labels, with pre-defined values.
-                $this->debugLog(fn() => "Global Label {$global->name} (Include Id: {$global->scopeId}) already has a value of 0x" . dechex($global->value) . ".\n");
+                $this->debugLog(fn(): string => "Global Label {$global->name} (Include Id: {$global->scopeId}) already has a value of 0x" . dechex($global->value) . ".\n");
+
                 continue;
             }
 
             if ($candidate = $this->labelHandler->findLabelByString($global->name, LabelType::Local, $global->localId)) {
                 $this->labelHandler->updateLabel($global, $candidate);
-                $this->debugLog(fn() => "Resolved Global Label {$global->name} (Include Id: {$global->scopeId}) to Local Label.\n");
+                $this->debugLog(fn(): string => "Resolved Global Label {$global->name} (Include Id: {$global->scopeId}) to Local Label.\n");
             } else {
                 $this->errorLog("Unable to resolve Global Label {$global->name} (Include Id: {$global->scopeId}) to a Local Label.\n");
             }
@@ -122,7 +131,7 @@ class Resolver
         foreach($externs as $extern) {
             if ($candidate = $this->labelHandler->findLabelByString($extern->name, LabelType::Global)) {
                 $this->labelHandler->updateLabel($extern, $candidate);
-                $this->debugLog(fn() => "Resolved .extern label {$extern->name} (Include Id: {$extern->scopeId}) to Global Label.\n");
+                $this->debugLog(fn(): string => "Resolved .extern label {$extern->name} (Include Id: {$extern->scopeId}) to Global Label.\n");
             } else {
                 $this->errorLog("Unable to resolve .extern label {$extern->name} (Include Id: {$extern->scopeId}) to a Global Label.\n");
             }
@@ -142,7 +151,7 @@ class Resolver
 
         foreach($unresolvedReferences as $unresolved) {
             if ($resolved = $this->labelHandler->resolveLabel($unresolved)) {
-                $this->debugLog(fn() => "Resolved Unresolved Label Reference {$unresolved->name} (Include Id: {$unresolved->scopeId}) to Local Label.\n");
+                $this->debugLog(fn(): string => "Resolved Unresolved Label Reference {$unresolved->name} (Include Id: {$unresolved->scopeId}) to Local Label.\n");
             } else {
                 $this->errorLog("Unable to resolve Unresolved Label Reference {$unresolved->name} (Include Id: {$unresolved->scopeId}) to a Local Label.\n");
             }
@@ -155,7 +164,7 @@ class Resolver
         foreach($references as $reference) {
             if ($candidate = $this->labelHandler->findLabelByString($reference->name, [LabelType::Local, LabelType::Extern], $reference->scopeId)) {
                 $this->labelHandler->updateLabel($reference, $candidate);
-                $this->debugLog(fn() => "Resolved Address for Label Reference {$candidate->name} (Include Id: {$candidate->scopeId}) to Local Label.\n");
+                $this->debugLog(fn(): string => "Resolved Address for Label Reference {$candidate->name} (Include Id: {$candidate->scopeId}) to Local Label.\n");
             } else {
                 $this->errorLog("Unable to resolve address for Label Reference {$reference->name} (Include Id: {$reference->scopeId}) to a Local Label.\n");
             }
@@ -170,7 +179,7 @@ class Resolver
      */
     private function fillInAddresses(): void
     {
-        $this->debugLog(fn() => "Filling in Addresses for Instructions and Directives\n");
+        $this->debugLog(fn(): string => "Filling in Addresses for Instructions and Directives\n");
 
         $this->currentInstruction = 0;
 
@@ -184,12 +193,14 @@ class Resolver
                         $orgAddress = $instruction->operands[0]->value;
                         if ($this->currentAddress > $orgAddress) {
                             $this->errorLog('.origin directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
+
                             return;
                         }
                         $this->currentAddress = $orgAddress;
                         $instruction->address = $orgAddress;
-                        $this->debugLog(fn() => 'Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
+                        $this->debugLog(fn(): string => 'Setting ORIGIN Address to: 0x' . \dechex($orgAddress) . "\n");
                     }
+
                     continue;
                 }
 
@@ -197,36 +208,34 @@ class Resolver
                     if ($instruction->operands[1]->isData()) {
                         $dataAddress = $instruction->operands[1]->value;
                         $instruction->address = $dataAddress;
-                        $this->debugLog(fn() => "Updating Define Address:\n{$instruction}\n");
+                        $this->debugLog(fn(): string => "Updating Define Address:\n{$instruction}\n");
                     }
+
                     continue;
                 }
 
-                // if ($instruction->opcode->mnemonic === '.data') {
-                //     $dataAddress = $instruction->operands[0]->value;
-                //     $this->currentDataAddress = $dataAddress;
-                //     $instruction->address = $dataAddress;
-                //     $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
-                //     continue;
-                // }
-
                 if ($instruction->opcode->mnemonic === '.rodata') {
-                    if ($instruction->operands[0]->isImmediate()) {
-                        $dataAddress = $instruction->operands[0]->value;
-                        $this->currentDataAddress = $dataAddress;
-                        $instruction->address = $dataAddress;
-                        $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+                    $dataAddress = $instruction->address;
+                    if (is_null($dataAddress) || $dataAddress === 0) {
+                        // Auto Assignment - Store data from .end address onward.
+                        $dataAddress = 0;
+                        $this->autoDataAddress = true;
                     }
+                    $this->currentDataAddress = $dataAddress;
+                    $instruction->address = $dataAddress;
+                    $this->debugLog(fn(): string => 'Setting DATA Address to: 0x' . \dechex($dataAddress) . "\n");
+
                     continue;
                 }
 
                 if($instruction->opcode->mnemonic === '.label') {
                     $instruction->address = $this->currentAddress;
-                    $this->debugLog(fn() => "Updating Instruction Address:\n{$instruction}\n");
+                    $this->debugLog(fn(): string => "Updating Instruction Address:\n{$instruction}\n");
                     if ($instruction->operands[0]->isLabel()) {
                         $instruction->operands[0]->value->value = $this->currentAddress;
                         $this->updateLabel($instruction->operands[0]->value);
                     }
+
                     continue;
                 }
 
@@ -234,11 +243,13 @@ class Resolver
                     if (\key_exists(0, $instruction->operands)) {
                         if ($this->currentAddress > $instruction->address) {
                             $this->errorLog('.code directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
+
                             return;
                         }
-                        $this->debugLog(fn() => "Updating .code Segment:\n{$instruction}\n");
+                        $this->debugLog(fn(): string => "Updating .code Segment:\n{$instruction}\n");
                         if (\is_null($instruction->address)) {
-                            $this->errorLog('.code directive contains an invalid address.\n');
+                            $this->errorLog(".code directive contains an invalid address.\n");
+
                             return;
                         }
                         $this->currentAddress = $instruction->address;
@@ -246,12 +257,15 @@ class Resolver
                         // The address of this directive should be the current address.
                         $instruction->address = $this->currentAddress;
                     }
+
                     continue;
                 }
 
                 if($instruction->opcode->mnemonic === '.end') {
                     $instruction->address = $this->currentAddress;
-                    $this->debugLog(fn() => "Updating .end Segment:\n{$instruction}\n");
+                    $this->currentEndAddress= $this->currentAddress;
+                    $this->debugLog(fn(): string => "Updating .end Segment:\n{$instruction}\n");
+
                     continue;
                 }
             }
@@ -261,30 +275,54 @@ class Resolver
                 $instruction->address = $this->currentAddress;
                 $this->debugLog(fn() => "Updating Instruction Address:\n{$instruction}\n");
                 $this->currentAddress += $instruction->size;
+
                 continue;
             }
 
-            if ($instruction->type === InstructionType::DATA) {
+            // Consider the case where the Data segment is automatically appended after the end of the code space.
+            if ($instruction->type === InstructionType::DATA && ! $this->autoDataAddress) {
                 $instruction->address = $this->currentDataAddress;
                 if ($instruction->operands[0]->isDataLabel()) {
                     $instruction->operands[0]->value->value = $this->currentDataAddress;
-                    $this->debugLog(fn() => 'Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
+                    $this->debugLog(fn(): string => 'Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
                     $this->updateLabel($instruction->operands[0]->value);
                 }
 
                 $this->currentDataAddress += $instruction->size;
+
                 continue;
             }
+        }
+
+        if (! $this->autoDataAddress) return;
+
+        $this->currentDataAddress = $this->currentEndAddress;
+
+        foreach($this->parseResults->instructions as $index => $instruction ) {
+            $this->currentInstruction = $index;
+
+            // Consider the case where the Data segment is automatically appended after the end of the code space.
+            if ($instruction->type !== InstructionType::DATA) continue;
+
+            $instruction->address = $this->currentDataAddress;
+            if ($instruction->operands[0]->isDataLabel()) {
+                $instruction->operands[0]->value->value = $this->currentDataAddress;
+                $this->debugLog(fn(): string => 'Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
+                $this->updateLabel($instruction->operands[0]->value);
+            }
+
+            $this->currentDataAddress += $instruction->size;
         }
     }
 
     private function updateLabel(Label $label): void
     {
         if ($this->labelHandler->setValueForLabel($label)) {
-            $this->debugLog(fn() => "Updating Label {$label->name} with value 0x".dechex($label->value)."\n");
+            $this->debugLog(fn(): string => "Updating Label {$label->name} with value 0x".dechex($label->value)."\n");
+
             return;
         }
 
-        $this->debugLog(fn() => "Unable to update Label {$label->name} with value 0x".dechex($label->value)."\n");
+        $this->debugLog(fn(): string => "Unable to update Label {$label->name} with value 0x".dechex($label->value)."\n");
     }
 }
