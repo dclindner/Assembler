@@ -10,6 +10,9 @@ enum TokenType
     case MULTIPLY;
     case DIVIDE;
     case EXPONENT;
+    case OR;
+    case AND;
+    case XOR;
     case LPAREN;
     case RPAREN;
     case MODULO;

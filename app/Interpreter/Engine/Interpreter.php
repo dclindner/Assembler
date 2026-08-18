@@ -5,6 +5,7 @@ namespace App\Interpreter\Engine;
 use App\Interpreter\Types\MultiplyNode;
 use App\Interpreter\Types\Node;
 use App\Interpreter\Types\AddNode;
+use App\Interpreter\Types\AndNode;
 use App\Interpreter\Types\DivideNode;
 use App\Interpreter\Types\ExponentNode;
 use App\Interpreter\Types\Expression;
@@ -12,8 +13,10 @@ use App\Interpreter\Types\MinusNode;
 use App\Interpreter\Types\ModuloNode;
 use App\Interpreter\Types\Number;
 use App\Interpreter\Types\NumberNode;
+use App\Interpreter\Types\OrNode;
 use App\Interpreter\Types\PlusNode;
 use App\Interpreter\Types\SubtractNode;
+use App\Interpreter\Types\XorNode;
 use Exception;
 use ReflectionClass;
 
@@ -92,6 +95,30 @@ class Interpreter {
         $b = $this->visit($node->node_b);
 
         return new Number($a->value % $b->value);
+    }
+
+    private function visit_OrNode(OrNode $node): Number
+    {
+        $a = $this->visit($node->node_a);
+        $b = $this->visit($node->node_b);
+
+        return new Number($a->value | $b->value);
+    }
+
+    private function visit_AndNode(AndNode $node): Number
+    {
+        $a = $this->visit($node->node_a);
+        $b = $this->visit($node->node_b);
+
+        return new Number($a->value & $b->value);
+    }
+
+    private function visit_XorNode(XorNode $node): Number
+    {
+        $a = $this->visit($node->node_a);
+        $b = $this->visit($node->node_b);
+
+        return new Number($a->value ^ $b->value);
     }
 
     private function visit_ExponentNode(ExponentNode $node): Number

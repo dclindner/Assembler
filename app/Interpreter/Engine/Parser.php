@@ -3,6 +3,7 @@
 namespace App\Interpreter\Engine;
 
 use App\Interpreter\Types\AddNode;
+use App\Interpreter\Types\AndNode;
 use App\Interpreter\Types\DivideNode;
 use App\Interpreter\Types\ExponentNode;
 use App\Interpreter\Types\Expression;
@@ -12,15 +13,17 @@ use App\Interpreter\Types\MultiplyNode;
 use App\Interpreter\Types\Node;
 use App\Interpreter\Types\NumberNode;
 use App\Interpreter\Types\NumberType;
+use App\Interpreter\Types\OrNode;
 use App\Interpreter\Types\PlusNode;
 use App\Interpreter\Types\SubtractNode;
 use App\Interpreter\Types\Token;
 use App\Interpreter\Types\TokenType;
+use App\Interpreter\Types\XorNode;
 use Exception;
 
 /**
  * Parser - Constructs Recursive Descent Tree
- * 
+ *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
@@ -85,7 +88,10 @@ class Parser {
 
     private function setModes(): void
     {
-        while ($this->current_token !== null && in_array($this->current_token->type, [TokenType::HEXNUMBER, TokenType::BINARYNUMBER, TokenType::OCTALNUMBER, TokenType::INTEGERNUMBER, TokenType::PRINTTREE, TokenType::EXPRESSION])) {
+        while ($this->current_token !== null && in_array($this->current_token->type, [
+                TokenType::HEXNUMBER, TokenType::BINARYNUMBER, TokenType::OCTALNUMBER, TokenType::INTEGERNUMBER, TokenType::PRINTTREE, TokenType::EXPRESSION
+            ]
+        )) {
             match($this->current_token->type) {
                 TokenType::HEXNUMBER => $this->mode = NumberType::HEX,
                 TokenType::BINARYNUMBER => $this->mode = NumberType::BINARY,
@@ -120,7 +126,15 @@ class Parser {
     {
         $result = $this->factor();
 
-        while ($this->current_token !== null && in_array($this->current_token->type, [TokenType::MULTIPLY, TokenType::DIVIDE, TokenType::MODULO, TokenType::EXPONENT], true)) {
+        while ($this->current_token !== null && in_array($this->current_token->type, [
+            TokenType::MULTIPLY,
+            TokenType::DIVIDE,
+            TokenType::MODULO,
+            TokenType::EXPONENT,
+            TokenType::AND,
+            TokenType::OR,
+            TokenType::XOR,
+        ], true)) {
             if ($this->current_token->type === TokenType::MULTIPLY) {
                 $this->advance();
                 $result = new MultiplyNode($result, $this->factor());
@@ -133,6 +147,15 @@ class Parser {
             } elseif ($this->current_token->type === TokenType::EXPONENT) {
                 $this->advance();
                 $result = new ExponentNode($result, $this->factor());
+            } elseif ($this->current_token->type === TokenType::AND) {
+                $this->advance();
+                $result = new AndNode($result, $this->factor());
+            } elseif ($this->current_token->type === TokenType::OR) {
+                $this->advance();
+                $result = new OrNode($result, $this->factor());
+            } elseif ($this->current_token->type === TokenType::XOR) {
+                $this->advance();
+                $result = new XorNode($result, $this->factor());
             }
         }
 

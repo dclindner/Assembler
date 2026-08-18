@@ -46,12 +46,15 @@ class Lexer
         '/' => TokenType::DIVIDE,
         '(' => TokenType::LPAREN,
         ')' => TokenType::RPAREN,
-        '^' => TokenType::EXPONENT,
+        '**' => TokenType::EXPONENT,
+        '|' => TokenType::OR,
+        '&' => TokenType::AND,
+        '^' => TokenType::XOR,
     ];
 
     private const FORMAT_MAP = [
-        'x' => NumberType::HEX, 
-        'b' => NumberType::BINARY, 
+        'x' => NumberType::HEX,
+        'b' => NumberType::BINARY,
         'o' => NumberType::OCTAL,
     ];
 
@@ -87,14 +90,14 @@ class Lexer
             match (true) {
                 strpos(self::WHITESPACE, $current_char) !== false => $this->advance(),
                 strpos(self::INTDIGITS, $current_char) !== false => $this->tokens[] = $this->generate_number(),
-                
-                array_key_exists($current_char, self::MODE_MAP) => 
+
+                array_key_exists($current_char, self::MODE_MAP) =>
                 /** @phpstan-ignore-next-line */
                     ($this->advance() ?? $this->tokens[] = new Token(self::MODE_MAP[$current_char])),
-                    
-                array_key_exists($current_char, self::OPERATOR_MAP) => 
-                /** @phpstan-ignore-next-line */
-                    ($this->advance() ?? $this->tokens[] = new Token(self::OPERATOR_MAP[$current_char])),
+
+                array_any(array_keys(self::OPERATOR_MAP),
+                    fn($key) => str_contains($key, $current_char),
+                ) => $this->tokens[] = $this->generate_token(),
 
                 default => throw new Exception("Illegal character '" . $current_char . "'"),
             };
@@ -134,5 +137,30 @@ class Lexer
         }
 
         return new Token(TokenType::NUMBER, (int) $conversionFunc($number_str));
+    }
+
+    /**
+     * Generate Token: Generate a valid token from a series of characters.
+     *
+     * @return Token
+     */
+    private function generate_token(): Token
+    {
+        /** @var string $token_str */
+        $token_str = $this->current_char;
+        $this->advance();
+
+        while ($this->current_char !== null && array_any(array_keys(self::OPERATOR_MAP),
+                    fn($key) => str_contains($key, $token_str . $this->current_char),
+                )) {
+            $token_str .= $this->current_char;
+            $this->advance();
+        }
+
+        if (\array_key_exists($token_str, self::OPERATOR_MAP)) {
+            return new Token(self::OPERATOR_MAP[$token_str]);
+        }
+
+        throw new Exception("Illegal operator '" . $this->current_char . "'");
     }
 }
