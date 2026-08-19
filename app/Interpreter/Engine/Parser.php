@@ -51,8 +51,8 @@ class Parser {
         $this->printExpression = false;
     }
 
-    private function raise_error(): void {
-        throw new Exception("Invalid syntax");
+    private function raise_error(string $message = ""): void {
+        throw new Exception("Invalid syntax. " . $message);
     }
 
     private function advance(): void
@@ -64,7 +64,7 @@ class Parser {
     public function parse(): Expression
     {
         if ($this->current_token === null) {
-            throw new Exception("Invalid syntax");
+            $this->raise_error();
         }
 
         $this->setModes();
@@ -80,18 +80,24 @@ class Parser {
         }
 
         if ($this->printExpression) {
-            echo $result->__toString();
+            echo $result;
         }
 
         return $result;
     }
 
+    const MODETOKENS = [
+        TokenType::HEXNUMBER,
+        TokenType::BINARYNUMBER,
+        TokenType::OCTALNUMBER,
+        TokenType::INTEGERNUMBER,
+        TokenType::PRINTTREE,
+        TokenType::EXPRESSION,
+    ];
+
     private function setModes(): void
     {
-        while ($this->current_token !== null && in_array($this->current_token->type, [
-                TokenType::HEXNUMBER, TokenType::BINARYNUMBER, TokenType::OCTALNUMBER, TokenType::INTEGERNUMBER, TokenType::PRINTTREE, TokenType::EXPRESSION
-            ]
-        )) {
+        while ($this->current_token !== null && in_array($this->current_token->type, self::MODETOKENS, true)) {
             match($this->current_token->type) {
                 TokenType::HEXNUMBER => $this->mode = NumberType::HEX,
                 TokenType::BINARYNUMBER => $this->mode = NumberType::BINARY,
@@ -105,11 +111,16 @@ class Parser {
         }
     }
 
+    const EXPRESSIONTOKENS = [
+        TokenType::PLUS,
+        TokenType::MINUS,
+    ];
+
     private function expression(): Node
     {
         $result = $this->term();
 
-        while ($this->current_token !== null && in_array($this->current_token->type, [TokenType::PLUS, TokenType::MINUS], true)) {
+        while ($this->current_token !== null && in_array($this->current_token->type, self::EXPRESSIONTOKENS, true)) {
             if ($this->current_token->type === TokenType::PLUS) {
                 $this->advance();
                 $result = new AddNode($result, $this->term());
@@ -122,41 +133,57 @@ class Parser {
         return $result;
     }
 
+    const TERMTOKENS = [
+        TokenType::MULTIPLY,
+        TokenType::DIVIDE,
+        TokenType::MODULO,
+        TokenType::EXPONENT,
+        TokenType::AND,
+        TokenType::OR,
+        TokenType::XOR,
+    ];
+
     private function term(): Node
     {
         $result = $this->factor();
 
-        while ($this->current_token !== null && in_array($this->current_token->type, [
-            TokenType::MULTIPLY,
-            TokenType::DIVIDE,
-            TokenType::MODULO,
-            TokenType::EXPONENT,
-            TokenType::AND,
-            TokenType::OR,
-            TokenType::XOR,
-        ], true)) {
-            if ($this->current_token->type === TokenType::MULTIPLY) {
-                $this->advance();
-                $result = new MultiplyNode($result, $this->factor());
-            } elseif ($this->current_token->type === TokenType::DIVIDE) {
-                $this->advance();
-                $result = new DivideNode($result, $this->factor());
-            } elseif ($this->current_token->type === TokenType::MODULO) {
-                $this->advance();
-                $result = new ModuloNode($result, $this->factor());
-            } elseif ($this->current_token->type === TokenType::EXPONENT) {
-                $this->advance();
-                $result = new ExponentNode($result, $this->factor());
-            } elseif ($this->current_token->type === TokenType::AND) {
-                $this->advance();
-                $result = new AndNode($result, $this->factor());
-            } elseif ($this->current_token->type === TokenType::OR) {
-                $this->advance();
-                $result = new OrNode($result, $this->factor());
-            } elseif ($this->current_token->type === TokenType::XOR) {
-                $this->advance();
-                $result = new XorNode($result, $this->factor());
-            }
+        while ($this->current_token !== null && in_array($this->current_token->type, self::TERMTOKENS, true)) {
+            $result = match ($this->current_token->type) {
+                TokenType::MULTIPLY => (function(Node $result): MultiplyNode {
+                    $this->advance();
+                    return new MultiplyNode($result, $this->factor());
+                })($result),
+
+                TokenType::DIVIDE => (function(Node $result): DivideNode   {
+                    $this->advance();
+                    return new DivideNode($result, $this->factor());
+                })($result),
+
+                TokenType::MODULO => (function(Node $result): ModuloNode {
+                    $this->advance();
+                    return new ModuloNode($result, $this->factor());
+                })($result),
+
+                TokenType::EXPONENT => (function(Node $result): ExponentNode {
+                    $this->advance();
+                    return new ExponentNode($result, $this->factor());
+                })($result),
+
+                TokenType::AND => (function(Node $result): AndNode {
+                    $this->advance();
+                    return new AndNode($result, $this->factor());
+                })($result),
+
+                TokenType::OR => (function(Node $result): OrNode {
+                    $this->advance();
+                    return new OrNode($result, $this->factor());
+                })($result),
+
+                TokenType::XOR => (function(Node $result): XorNode {
+                    $this->advance();
+                    return new XorNode($result, $this->factor());
+                })($result),
+            };
         }
 
         return $result;
@@ -173,7 +200,7 @@ class Parser {
         $token = $this->current_token;
 
         if (is_null($token)) {
-            throw new Exception("Invalid syntax.");
+            throw new Exception("Invalid syntax. Expecting a factor.");
         }
 
         if ($token->type === TokenType::LPAREN) {
@@ -181,7 +208,7 @@ class Parser {
             $result = $this->expression();
 
             if ($this->current_token === null || $this->current_token->type !== TokenType::RPAREN) {
-                $this->raise_error();
+                $this->raise_error("Expecting closing parenthesis.");
             }
 
             $this->advance();
@@ -200,6 +227,6 @@ class Parser {
             return new MinusNode($this->factor());
         }
 
-        throw new Exception("Invalid syntax.");
+        throw new Exception("Invalid syntax at character {$token->position}.");
     }
 }

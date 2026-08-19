@@ -91,15 +91,16 @@ class Lexer
                 strpos(self::WHITESPACE, $current_char) !== false => $this->advance(),
                 strpos(self::INTDIGITS, $current_char) !== false => $this->tokens[] = $this->generate_number(),
 
-                array_key_exists($current_char, self::MODE_MAP) =>
-                /** @phpstan-ignore-next-line */
-                    ($this->advance() ?? $this->tokens[] = new Token(self::MODE_MAP[$current_char])),
+                array_key_exists($current_char, self::MODE_MAP) => (function(string $current_char) {
+                    $this->advance();
+                    $this->tokens[] = new Token(self::MODE_MAP[$current_char], position: $this->pos);
+                })($current_char),
 
                 array_any(array_keys(self::OPERATOR_MAP),
                     fn($key) => str_contains($key, $current_char),
                 ) => $this->tokens[] = $this->generate_token(),
 
-                default => throw new Exception("Illegal character '" . $current_char . "'"),
+                default => throw new Exception("Illegal character '" . $current_char . "' " . "at position " . $this->pos + 1 . "."),
             };
         }
 
@@ -136,7 +137,7 @@ class Lexer
             $this->advance();
         }
 
-        return new Token(TokenType::NUMBER, (int) $conversionFunc($number_str));
+        return new Token(TokenType::NUMBER, (int) $conversionFunc($number_str), $this->pos);
     }
 
     /**
@@ -158,9 +159,9 @@ class Lexer
         }
 
         if (\array_key_exists($token_str, self::OPERATOR_MAP)) {
-            return new Token(self::OPERATOR_MAP[$token_str]);
+            return new Token(self::OPERATOR_MAP[$token_str], position: $this->pos);
         }
 
-        throw new Exception("Illegal operator '" . $this->current_char . "'");
+        throw new Exception("Invalid operator '" . $this->current_char . "' " . "at position " . $this->pos + 1 . ".");
     }
 }
