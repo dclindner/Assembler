@@ -16,6 +16,7 @@ enum OperandType: int
     case DataWord = 9;
     case DataByte = 10;
     case DataString = 11;
-    case Unknown = 12;
-    case NotApplicable = 13;
+    case Expression = 12;
+    case Unknown = 13;
+    case NotApplicable = 14;
 }

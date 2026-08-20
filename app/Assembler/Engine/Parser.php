@@ -428,8 +428,9 @@ class Parser implements ParserCommands
     {
         preg_match_all($pattern, $candidate, $matches, PREG_SET_ORDER);
 
+        // $this->debugLog(fn():string => "Tokenizer Extracted: " . implode ("/", array_map(fn(array $match): string => implode("|", $match) . "\n", $matches)));
         return array_map(function($match) {
-            return isset($match[1]) && $match[1] !== '' ? $match[1] : $match[2];
+            return isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2];
         }, $matches);
     }
 
@@ -454,7 +455,8 @@ class Parser implements ParserCommands
      */
     private function tokenizeInstruction(string $candidate): array
     {
-        $pattern = '/"([^"]*)"|([^\s]+)/';
+        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|(,)|([^,\s]+)/';
+        // $pattern = '/"([^"]*)"|([^\s]+)/';
 
         return $this->tokenizeString($candidate, $pattern);
     }
@@ -564,6 +566,8 @@ class Parser implements ParserCommands
         $this->debugLog(fn() => "Parsing instruction: {$line}\n");
 
         $tokens = $this->tokenizeInstruction($line);
+
+        $this->debugLog(fn(): string => "Extracted tokens: " . \implode("|", $tokens) . "\n");
 
         $opcode = OpCode::fromMnemonic($tokens[0]);
 
@@ -812,6 +816,10 @@ class Parser implements ParserCommands
             return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
         }
 
+        if (str_starts_with($token, '(') && str_ends_with($token, ')')) {
+            return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
+        }
+
         // Check for an immediate ('#') operand
         if (str_starts_with($token, '#')) {
             $token = substr($token, 1);
@@ -932,12 +940,10 @@ class Parser implements ParserCommands
 
         $destToken = $tokens[1];
 
-        if (!str_ends_with($destToken, ',')) {
+        if ($tokens[2] !== ',') {
             $this->errorLog("A comma must follow the destination operand: '{$destToken}'.\n");
             return;
         }
-
-        $destToken = str_replace(',', '', $destToken);
 
         $destOperand = $this->parseRegister($destToken, RegisterGroupType::BYTEWORD);
 
@@ -947,7 +953,7 @@ class Parser implements ParserCommands
         }
 
         // Parse the source operand (can be a register, immediate value, or memory reference)
-        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg, RegisterGroupType::BYTEWORD);
+        $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->sreg, RegisterGroupType::BYTEWORD);
 
         if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
             // Special case: Referencing a Label.
@@ -980,11 +986,16 @@ class Parser implements ParserCommands
      *
      * @param OpCode $opcode
      * @param integer $numOfTokens
+     * @param array<string> $tokens
      * @return boolean
      */
-    private function checkRequiredOperands(OpCode $opcode, int $numOfTokens): bool
+    private function checkRequiredOperands(OpCode $opcode, int $numOfTokens, array $tokens): bool
     {
         $ocName = \strtoupper($opcode->mnemonic);
+
+        if (\array_key_exists(2, $tokens) && $tokens[2] === ',') {
+            $numOfTokens -= 1;
+        }
 
         if (is_array($opcode->requiredOperands) && !in_array($numOfTokens, $opcode->requiredOperands)) {
             $string = "[" . implode(", ", $opcode->requiredOperands) . "]";
@@ -992,7 +1003,7 @@ class Parser implements ParserCommands
             return false;
         }
 
-        if (\is_int($opcode->requiredOperands) && $numOfTokens != ($opcode->requiredOperands)) {
+        if (\is_int($opcode->requiredOperands) && ($numOfTokens !== $opcode->requiredOperands)) {
             $this->errorLog("{$ocName} instructions require exactly {$opcode->requiredOperands} operands. Operands found: {$numOfTokens}\n");
             return false;
         }
@@ -1016,57 +1027,32 @@ class Parser implements ParserCommands
     private function handleIndexedInstructionRetokenization(array $tokens): array
     {
         // Extract the indexed register pair and rebuild tokens array
-        $foundOpen = false;
-        $foundEnd = false;
         $commaFound = CommaLocale::NONE;
         $indexToken = [];
         $newTokens = [];
 
-        foreach($tokens as $value) {
-            if (!$foundOpen && !str_starts_with($value, '[')) {
-                if (\str_ends_with($value, ',')) {
-                    $commaFound = CommaLocale::REGISTER;
-                    $value = str_replace(',', '', $value);
-                }
-                $newTokens[] = $value;
-                continue;
-            }
+        $newTokens[] = $tokens[0]; // Opcode
 
-            if (str_starts_with($value, '[')) {
-                $foundOpen = true;
-                $indexToken[] = $value;
-                continue;
-            }
-
-            if ($foundOpen && !$foundEnd) {
-                if (\str_ends_with($value, '],')) {
-                    $foundEnd = true;
-                    $commaFound = CommaLocale::INDEXED;
-                    $value = str_replace(',', '', $value);
-                } elseif (\str_ends_with($value, ']')) {
-                    $foundEnd = true;
-                } elseif (\str_ends_with($value, ',')) {
-                    $commaFound = CommaLocale::REGISTER;
-                    $value = str_replace(',', '', $value);
-                }
-
-                $indexToken[] = $value;
-
-                if ($foundEnd) {
-                    $newTokens[] = implode(" ", $indexToken);
-                }
-
-                continue;
-            }
-
-            $newTokens[] = $value;
-        }
-
-        if (!$foundEnd) {
-            return [[], CommaLocale::NONE];
+        if (\str_starts_with($tokens[1], '[') && \str_ends_with($tokens[1], ']')) {
+            // Destination Operand
+            $commaFound = CommaLocale::INDEXED;
+            $indexToken[] = $tokens[1];
+        } elseif (\str_starts_with($tokens[3], '[') && \str_ends_with($tokens[3], ']')) {
+            // Source Operand
+            $commaFound = CommaLocale::REGISTER;
+            $indexToken[] = $tokens[3];
         } else {
-            $this->debugLog(fn() => "Found Index Operand " . implode(" ", $indexToken) . ".\n");
+            return [[], CommaLocale::NONE];
         }
+
+        if ($tokens[2] !== ',') {
+            return [[], CommaLocale::NONE];
+        }
+
+        $newTokens[] = $tokens[1];
+        $newTokens[] = $tokens[3];
+
+        $this->debugLog(fn() => "Found Index Operand " . implode(" ", $indexToken) . ".\n");
 
         $this->debugLog(fn() => "New Tokens List: [" . implode("|", $newTokens) . "].\n");
 
@@ -1122,16 +1108,16 @@ class Parser implements ParserCommands
             return;
         }
 
-        // Parse the destination operand (must be an indexed register operand)
-
         $indexedOperand = $this->parseIndexedRegisterOperand($newTokens[$IndexedOperandIndex], RegisterGroupType::WORD);
 
         if (is_array($indexedOperand)) {
             $operands = $commaLocation === CommaLocale::REGISTER ? [$registerOperand, ...$indexedOperand] : [...$indexedOperand, $registerOperand];
             $instruction = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, OpCode::OPCODE_SIZE_ONE, $this->currentRow);
 
+            $this->debugLog(fn(): string => "Index Operands: " . \implode("|", $operands) . "\n");
+
             $numberOfOperands = count($instruction->operands);
-            if (!$this->checkRequiredOperands($opcode, $numberOfOperands)) {
+            if (!$this->checkRequiredOperands($opcode, $numberOfOperands, $newTokens)) {
                 return;
             }
         } else {
@@ -1152,19 +1138,17 @@ class Parser implements ParserCommands
      */
     private function handleStore(OpCode $opcode, array $tokens): void
     {
-        if (!$this->checkRequiredOperands($opcode, count($tokens) - 1)) {
+        if (!$this->checkRequiredOperands($opcode, count($tokens) - 1, $tokens)) {
             return;
         }
 
-        if (!str_ends_with($tokens[1], ',')) {
+        if ($tokens[2] !== ',') {
             $this->errorLog("A comma must follow the destination operand '{$tokens[1]}'.\n");
             return;
         }
 
-        $token = str_replace(',', '', $tokens[1]); // Remove any trailing commas from the token
-
         // Parse the destination operand (must be a memory reference)
-        $destOperand = $this->parseDestinationOperand($token, $opcode->dreg);
+        $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dreg);
 
         if (!in_array($destOperand->type, [OperandType::LabelIndirect, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
             $this->debugLog(fn() => "STORE instruction destination operand not valid. " . $destOperand . "\n");
@@ -1173,7 +1157,7 @@ class Parser implements ParserCommands
         }
 
         // Parse the source operand (must be a register)
-        $srcOperand = $this->parseSourceOperand($tokens[2], $opcode->sreg, RegisterGroupType::BYTEWORD);
+        $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->sreg, RegisterGroupType::BYTEWORD);
 
         if (!in_array($srcOperand->type, [OperandType::Register])) {
             $this->errorLog("STORE instruction source operand must be a register.\n");
@@ -1194,21 +1178,19 @@ class Parser implements ParserCommands
     {
         $currentToken = 1;
         $operands = [];
-        $numOfTokens = count($tokens) - 1;      // Skips OpCode
+        $numOfTokens = count($tokens) - 1;  // Skip OpCode
 
-        if (!$this->checkRequiredOperands($opcode, $numOfTokens)) {
+        if (!$this->checkRequiredOperands($opcode, $numOfTokens, $tokens)) {
             return;
         }
 
         $token = $tokens[$currentToken];
 
-        if ($numOfTokens > 1) {
-            if (!str_ends_with($token, ',')) {
+        if ($numOfTokens > 2) {
+            if ($tokens[2] !== ',') {
                 $this->errorLog("A comma must follow the destination operand '{$token}'.\n");
                 return;
             }
-
-            $token = str_replace(',', '', $token); // Remove any trailing commas from the token
         }
 
         if (!in_array(OperandType::NotApplicable, $opcode->dreg)) {
@@ -1219,7 +1201,7 @@ class Parser implements ParserCommands
                 $this->errorLog("{$opcode->mnemonic} instruction destination operand must be a register.\n");
                 return;
             }
-            $currentToken++;
+            $currentToken += 2;
             $operands[] = $destOperand;
         }
 
