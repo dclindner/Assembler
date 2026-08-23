@@ -36,20 +36,27 @@ class Parser implements ParserCommands
     private bool $debug;
 
     private int $currentRow;
+
     private string $currentLine;
 
     /** @var string[] */
     private array $lines;
+
     private int $lineCount;
+
     public ParseResults $results;
+
     private bool $print_results;
+
     private bool $srcListing;
 
     private bool $dataState;
 
     /** @var array<int,int> */
     private array $include_nest;
+
     private int $include_num;
+
     private bool $import_active;
 
     private LabelHandler $labelHandler;
@@ -810,12 +817,14 @@ class Parser implements ParserCommands
     private function parseSourceOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
         $this->debugLog(fn() => "Parsing source operand: '{$token}'\n");
+        $this->debugLog(fn() => "Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
             return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
         }
 
+        // Check for and handle Math & Logical Expressions
         if (str_starts_with($token, '(') && str_ends_with($token, ')')) {
             return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
         }
@@ -826,7 +835,6 @@ class Parser implements ParserCommands
             $immediateOperand = $this->parseImmediateValue($token);
 
             $this->debugLog(fn() => "Parsed immediate operand: {$immediateOperand}\n");
-            $this->debugLog(fn() => "Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
 
             if ($immediateOperand->type !== OperandType::Unknown && in_array(OperandType::Immediate->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
                 return new Operand(OperandType::Immediate, $immediateOperand->value);

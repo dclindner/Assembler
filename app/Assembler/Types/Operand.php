@@ -5,6 +5,7 @@ namespace App\Assembler\Types;
 class Operand
 {
     public Label|string|int $value;
+
     public OperandType $type;
 
     public function __construct(OperandType $type, Label|string|int $value)
@@ -68,7 +69,7 @@ class Operand
     {
         return $this->type === OperandType::DataLabel;
     }
-    
+
     /**
      * @phpstan-assert-if-true =int $this->value
      */
@@ -76,7 +77,7 @@ class Operand
     {
         return $this->type === OperandType::Immediate;
     }
-    
+
     /**
      * @phpstan-assert-if-true =string $this->value
      */
@@ -84,7 +85,7 @@ class Operand
     {
         return $this->type === OperandType::RegisterIndirect;
     }
-    
+
     /**
      * @phpstan-assert-if-true =string $this->value
      */
@@ -92,7 +93,7 @@ class Operand
     {
         return $this->type === OperandType::Register;
     }
-    
+
     /**
      * @phpstan-assert-if-true =int $this->value
      */

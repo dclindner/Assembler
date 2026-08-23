@@ -8,7 +8,6 @@ enum AddressMode: int
     case Immediate = 1;
     case RegisterIndirect = 2;
     case MemoryDirect = 3;
-    case Swap = 4;              // Special case where the swap register is required to perform the operation.
-    case NotApplicable = 5;     // This can be used for instructions that don't require an operand or have a fixed addressing mode.
+    case NotApplicable = 4;
 
 }

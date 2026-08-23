@@ -70,7 +70,7 @@ class LabelHandler
      */
     public function validateLabelString(string $label): bool
     {
-        return (bool) \preg_match("/^[a-zA-Z0-9_-]+$/", $label);
+        return (bool) \preg_match("/^[a-zA-Z_-][a-zA-Z0-9_-]*$/", $label);
     }
 
     /**

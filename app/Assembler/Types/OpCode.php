@@ -8,7 +8,7 @@ namespace App\Assembler\Types;
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
- * 
+ *
  * @phpstan-type opCodeDef array<
  *     string, array{
  *         code: int,
@@ -34,10 +34,12 @@ class OpCode
 
     /** @var array<OperandType> $dreg */
     public array $dreg;
+
     public ?int $dcode;
 
     /** @var array<OperandType> $sreg */
     public array $sreg;
+
     public ?int $scode;
 
     public bool $embed;
@@ -201,13 +203,13 @@ class OpCode
         'load' => [
             'code' => self::LOAD,
             'modes' => [
-                AddressMode::Immediate, AddressMode::Register, 
+                AddressMode::Immediate, AddressMode::Register,
                 AddressMode::MemoryDirect, AddressMode::RegisterIndirect
             ],
             'dreg' => [OperandType::Register],
             'sreg' => [
-                OperandType::Register, OperandType::Immediate, 
-                OperandType::MemoryDirect, OperandType::RegisterIndirect, 
+                OperandType::Register, OperandType::Immediate,
+                OperandType::MemoryDirect, OperandType::RegisterIndirect,
                 OperandType::Label, OperandType::LabelIndirect
             ],
             'requiredOperands' => 2,
@@ -584,8 +586,11 @@ class OpCode
     //
     //*-------------------*
 
-    // JMP Instructions
+    // FETCH - Operations executed
+    // during every new instruction.
     public const FETCH = 0x00;
+
+    // JMP Instructions
     public const JMP   = 0x00;
     public const JEQ   = 0x01;
     public const GJMP  = 0x01;
@@ -611,6 +616,7 @@ class OpCode
     public const LOADI  = 0x09;
     public const STORE  = 0x0a;
     public const STOREI = 0x0b;
+
     // Swap Registers
     public const SWAP   = 0x0c;
 
@@ -637,12 +643,12 @@ class OpCode
     public const CMP = 0x1b;
 
     // Flag & System Controls
-    public const CLC = 0x1c;
-    public const STC = 0x1d;
-    public const LDF = 0x1e;
-    public const STF = 0x1f;
-    public const LCR = 0x34;
-    public const SCR = 0x35;
+    public const CLC = 0x1c;    // Clear Carry
+    public const STC = 0x1d;    // Set Carry
+    public const LDF = 0x1e;    // Load Status Flags
+    public const STF = 0x1f;    // Store Status Flags
+    public const LCR = 0x34;    // Load Control Register
+    public const SCR = 0x35;    // Store Control Register
 
     // Stack & Call Operations
     public const PUSH = 0x30;
