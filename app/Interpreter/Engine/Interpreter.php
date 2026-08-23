@@ -2,6 +2,8 @@
 
 namespace App\Interpreter\Engine;
 
+use App\Assembler\Handlers\LabelHandler;
+use App\Assembler\Types\LabelType;
 use App\Interpreter\Types\MultiplyNode;
 use App\Interpreter\Types\Node;
 use App\Interpreter\Types\AddNode;
@@ -9,6 +11,7 @@ use App\Interpreter\Types\AndNode;
 use App\Interpreter\Types\DivideNode;
 use App\Interpreter\Types\ExponentNode;
 use App\Interpreter\Types\Expression;
+use App\Interpreter\Types\IdentifierNode;
 use App\Interpreter\Types\MinusNode;
 use App\Interpreter\Types\ModuloNode;
 use App\Interpreter\Types\Number;
@@ -28,7 +31,7 @@ use ReflectionClass;
  */
 class Interpreter {
 
-    public function __construct(private Expression $expression)
+    public function __construct(private Expression $expression, private ?LabelHandler $labelHandler = null, private int $scopeId = 0)
     {
     }
 
@@ -59,6 +62,24 @@ class Interpreter {
     //
     // Node Type Evaluators
     //
+
+    private function visit_IdentifierNode(IdentifierNode $node): Number
+    {
+        if ($this->labelHandler) {
+            $label = $this->labelHandler->findLabelByString($node->value, [LabelType::Local, LabelType::Extern], $this->scopeId);
+
+            if (\is_null($label)){
+                throw new Exception("Unable to resolve identifier '{$node->value}'.");
+            }
+
+            $value = $label->value;
+        } else {
+            $value = 0;
+        }
+
+        // Resolve Label reference.
+        return new Number($value);
+    }
 
     private function visit_NumberNode(NumberNode $node): Number
     {

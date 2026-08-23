@@ -98,11 +98,15 @@ class Lexer
 
                 array_any(array_keys(self::OPERATOR_MAP),
                     fn($key) => str_contains($key, $current_char),
-                ) => $this->tokens[] = $this->generate_token(),
+                ) => $this->tokens[] = $this->generate_operator_token(),
+
+                $this->validateIdentifierString($current_char) => $this->tokens[] = $this->generate_identifier(),
 
                 default => throw new Exception("Illegal character '" . $current_char . "' " . "at position " . $this->pos + 1 . "."),
             };
         }
+
+        dump($this->tokens);
 
         return $this->tokens;
     }
@@ -145,7 +149,7 @@ class Lexer
      *
      * @return Token
      */
-    private function generate_token(): Token
+    private function generate_operator_token(): Token
     {
         /** @var string $token_str */
         $token_str = $this->current_char;
@@ -163,5 +167,34 @@ class Lexer
         }
 
         throw new Exception("Invalid operator '" . $this->current_char . "' " . "at position " . $this->pos + 1 . ".");
+    }
+
+    /**
+     * Generate Number: Generate a valid number from a given string.
+     *
+     * @return Token
+     */
+    private function generate_identifier(): Token
+    {
+        $identifier_str = $this->current_char;
+        $this->advance();
+
+        while ($this->current_char !== null && ! empty($identifier_str) && $this->validateIdentifierString($identifier_str)) {
+            $identifier_str .= $this->current_char;
+            $this->advance();
+        }
+
+        return new Token(TokenType::IDENTIFIER, (string) $identifier_str, $this->pos);
+    }
+
+    /**
+     * Validate Identifier String
+     *
+     * @param string $identifier
+     * @return boolean
+     */
+    public function validateIdentifierString(string $identifier): bool
+    {
+        return (bool) \preg_match("/^[a-zA-Z_-][a-zA-Z0-9_-]*$/", $identifier);
     }
 }

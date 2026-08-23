@@ -7,6 +7,7 @@ use App\Interpreter\Types\AndNode;
 use App\Interpreter\Types\DivideNode;
 use App\Interpreter\Types\ExponentNode;
 use App\Interpreter\Types\Expression;
+use App\Interpreter\Types\IdentifierNode;
 use App\Interpreter\Types\MinusNode;
 use App\Interpreter\Types\ModuloNode;
 use App\Interpreter\Types\MultiplyNode;
@@ -217,6 +218,10 @@ class Parser {
         } elseif ($token->type === TokenType::NUMBER) {
             $this->advance();
             return new NumberNode((int) $token->value);
+
+        } elseif ($token->type === TokenType::IDENTIFIER) {
+            $this->advance();
+            return new IdentifierNode((string) $token->value);
 
         } elseif ($token->type === TokenType::PLUS) {
             $this->advance();
