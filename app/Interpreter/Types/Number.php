@@ -2,7 +2,8 @@
 
 namespace App\Interpreter\Types;
 
-class Number {
+class Number
+{
     public function __construct(public int $value)
     {
     }
