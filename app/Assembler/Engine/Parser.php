@@ -124,7 +124,7 @@ class Parser implements ParserCommands
 
             $this->currentLine = $this->lines[$this->currentRow - 1];
 
-            if ($this->skip()) {
+            if ($this->skipWhiteSpace()) {
                 $this->currentRow++;
                 continue;
             }
@@ -435,7 +435,6 @@ class Parser implements ParserCommands
     {
         preg_match_all($pattern, $candidate, $matches, PREG_SET_ORDER);
 
-        // $this->debugLog(fn():string => "Tokenizer Extracted: " . implode ("/", array_map(fn(array $match): string => implode("|", $match) . "\n", $matches)));
         return array_map(function($match) {
             return isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2];
         }, $matches);
@@ -463,7 +462,6 @@ class Parser implements ParserCommands
     private function tokenizeInstruction(string $candidate): array
     {
         $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|(,)|([^,\s]+)/';
-        // $pattern = '/"([^"]*)"|([^\s]+)/';
 
         return $this->tokenizeString($candidate, $pattern);
     }
@@ -515,11 +513,11 @@ class Parser implements ParserCommands
     }
 
     /**
-     * Skip Whitespaces, Inline, Single Line and Multiline Comments.
+     * Skip Whitespaces & Inline, Single Line and Multiline Comments.
      *
      * @return boolean
      */
-    private function skip(): bool
+    private function skipWhiteSpace(): bool
     {
         // Strip Whitespace
         $this->currentLine = trim($this->currentLine);
