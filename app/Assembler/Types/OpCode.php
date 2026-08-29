@@ -7,21 +7,21 @@ namespace App\Assembler\Types;
  * This class defines all assembly instructions and their respective machine code.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
- * @copyright 2026 All Rights Reserved.>
+ * @copyright 2026 All Rights Reserved.
  *
- * @phpstan-type opCodeDef array<
- *     string, array{
- *         code: int,
- *         modes: array<AddressMode>,
- *         dreg: array<OperandType>,
- *         dcode?: int,
- *         sreg: array<OperandType>,
- *         scode?: int,
- *         embed?: bool,
- *         requiredOperands: int|array<int>,
- *         handler?: string
- *     }
- * >
+ * @phpstan-type opCodeItem array{
+ *     code: int,
+ *     modes: array<AddressMode>,
+ *     dreg: array<OperandType>,
+ *     dcode?: int,
+ *     sreg: array<OperandType>,
+ *     scode?: int,
+ *     embed?: bool,
+ *     requiredOperands: int|array<int>,
+ *     handler?: string,
+ * }
+ * 
+ * @phpstan-type opCodeDef array<string, opCodeItem>
  */
 class OpCode
 {
