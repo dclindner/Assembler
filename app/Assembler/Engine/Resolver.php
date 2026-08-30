@@ -189,7 +189,7 @@ class Resolver
              if ($instruction->type === InstructionType::DIRECTIVE) {
                 // Process a Directive
                 if ($instruction->opcode->mnemonic === '.origin') {
-                    if ($instruction->operands[0]->isImmediate()) {
+                    if ($instruction->operands[0]->isImmediate() && $instruction->operands[0]->isNumber()) {
                         $orgAddress = $instruction->operands[0]->value;
                         if ($this->currentAddress > $orgAddress) {
                             $this->errorLog('.origin directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");

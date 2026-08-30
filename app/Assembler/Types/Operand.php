@@ -2,16 +2,19 @@
 
 namespace App\Assembler\Types;
 
+use App\Interpreter\Types\Expression;
+
+/**
+ * Operand -
+ * Container for assembly instruction parameter values.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 class Operand
 {
-    public Label|string|int $value;
-
-    public OperandType $type;
-
-    public function __construct(OperandType $type, Label|string|int $value)
+    public function __construct(public OperandType $type, public Label|Expression|RegisterType|string|int $value, public AddressMode $mode = AddressMode::NotApplicable)
     {
-        $this->type = $type;
-        $this->value = $value;
     }
 
     /**
@@ -20,6 +23,38 @@ class Operand
     public function isLabel(): bool
     {
         return $this->type === OperandType::Label;
+    }
+
+    /**
+     * @phpstan-assert-if-true =RegisterType $this->value
+     */
+    public function isRegister(): bool
+    {
+        return $this->type === OperandType::Register;
+    }
+
+    /**
+     * @phpstan-assert-if-true =string $this->value
+     */
+    public function isString(): bool
+    {
+        return $this->type === OperandType::String;
+    }
+
+    /**
+     * @phpstan-assert-if-true =int $this->value
+     */
+    public function isNumber(): bool
+    {
+        return $this->type === OperandType::Number || $this->isData();
+    }
+
+    /**
+     * @phpstan-assert-if-true =Expression $this->value
+     */
+    public function isExpression(): bool
+    {
+        return $this->type === OperandType::Expression;
     }
 
     /**
@@ -57,10 +92,10 @@ class Operand
     /**
      * @phpstan-assert-if-true =Label $this->value
      */
-    public function isLabelIndirect(): bool
-    {
-        return $this->type === OperandType::LabelIndirect;
-    }
+    // public function isLabelIndirect(): bool
+    // {
+    //     return $this->type === OperandType::LabelIndirect;
+    // }
 
     /**
      * @phpstan-assert-if-true =Label $this->value
@@ -70,40 +105,38 @@ class Operand
         return $this->type === OperandType::DataLabel;
     }
 
-    /**
-     * @phpstan-assert-if-true =int $this->value
-     */
     public function isImmediate(): bool
     {
-        return $this->type === OperandType::Immediate;
+        return $this->mode === AddressMode::Immediate;
     }
 
-    /**
-     * @phpstan-assert-if-true =string $this->value
-     */
     public function isRegisterIndirect(): bool
     {
-        return $this->type === OperandType::RegisterIndirect;
+        return $this->mode === AddressMode::RegisterIndirect;
     }
 
-    /**
-     * @phpstan-assert-if-true =string $this->value
-     */
-    public function isRegister(): bool
+    public function isRegister2Register(): bool
     {
-        return $this->type === OperandType::Register;
+        return $this->mode === AddressMode::Register;
     }
 
-    /**
-     * @phpstan-assert-if-true =int $this->value
-     */
     public function isMemoryDirect(): bool
     {
-        return $this->type === OperandType::MemoryDirect;
+        return $this->mode === AddressMode::MemoryDirect;
     }
 
     public function __toString()
     {
-        return "Operand(type: {$this->type->name}, value: " . (is_string($this->value) ? "'" . $this->value . "'" : (is_numeric($this->value) ? "0x" . dechex($this->value) : $this->value->__toString())) . ")";
+        $value = match (true) {
+            is_string($this->value) => "'" . $this->value . "'",
+            is_numeric($this->value) => "0x" . dechex($this->value),
+            $this->isRegister() => (string) "RegisterType::" . $this->value->value,
+            $this->isLabel() => (string) $this->value,
+            $this->isExpression() => (string) $this->value,
+            /** @phpstan-ignore-next-line */
+            default => $this->value->__toString(),
+        };
+
+        return "Operand(type: {$this->type->name}, mode: {$this->mode->name}, value: {$value})";
     }
 }

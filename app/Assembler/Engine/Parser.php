@@ -4,6 +4,7 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\ParserCommands;
 use App\Assembler\Handlers\LabelHandler;
+use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\CommaLocale;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\DataType;
@@ -636,7 +637,7 @@ class Parser implements ParserCommands
         $value = $this->parseNumberValue($token);
 
         if (!\is_null($value)) {
-            return new Operand(OperandType::Immediate, $value);
+            return new Operand(OperandType::Number, $value, AddressMode::Immediate);
         }
 
         // Skip Registers as registers are not valid for immediate values.
@@ -655,13 +656,13 @@ class Parser implements ParserCommands
             // Found a Local reference
             $this->debugLog(fn() => "Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
             $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
-            return new Operand(OperandType::Label, $newLabel);
+            return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
         }
 
         // If it's not a defined label, treat it as text for now as it could be a forward label reference.
         $this->debugLog(fn() => "Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
         $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
-        return new Operand(OperandType::Label, $newLabel);
+        return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
     }
 
     /**
@@ -681,13 +682,13 @@ class Parser implements ParserCommands
                     $this->errorLog("Data value exceeds maximum Word value: {$token}\n");
                     return new Operand(OperandType::Unknown, 0);
                 }
-                return new Operand(OperandType::DataWord, $number);
+                return new Operand(OperandType::DataWord, $number, AddressMode::Immediate);
             } else {
                 if ($number > 255) {
                     $this->errorLog("Data value exceeds maximum Byte value: {$token}\n");
                     return new Operand(OperandType::Unknown, 0);
                 }
-                return new Operand(OperandType::DataByte, $number);
+                return new Operand(OperandType::DataByte, $number, AddressMode::Immediate);
             }
         }
 
@@ -708,7 +709,9 @@ class Parser implements ParserCommands
 
         if ($registerGroup === RegisterGroupType::BYTE) {
             if (RegisterType::validByteRegisterString($token)) {
-                return new Operand(OperandType::Register, $token);
+                $register = RegisterType::from($token);
+
+                return new Operand(OperandType::Register, $register, AddressMode::Register);
             }
 
             $this->errorLog("Invalid Byte register: {$token}\n");
@@ -716,7 +719,9 @@ class Parser implements ParserCommands
 
         if ($registerGroup === RegisterGroupType::WORD) {
             if (RegisterType::validWordRegisterString($token)) {
-                return new Operand(OperandType::Register, $token);
+                $register = RegisterType::from($token);
+
+                return new Operand(OperandType::Register, $register, AddressMode::Register);
             }
 
             $this->errorLog("Invalid Word register: {$token}\n");
@@ -724,15 +729,19 @@ class Parser implements ParserCommands
 
         if ($registerGroup === RegisterGroupType::BYTEWORD) {
             if (RegisterType::validRegisterStringForType($token, $registerGroup)) {
-                return new Operand(OperandType::Register, $token);
+                $register = RegisterType::from($token);
+
+                return new Operand(OperandType::Register, $register, AddressMode::Register);
             }
 
-            $this->errorLog("Invalid Word register: {$token}\n");
+            $this->errorLog("Invalid Byte/Word register: {$token}\n");
         }
 
         if ($registerGroup === RegisterGroupType::SPECIAL) {
             if (RegisterType::validSpecialRegisterString($token)) {
-                return new Operand(OperandType::Register, $token);
+                $register = RegisterType::from($token);
+
+                return new Operand(OperandType::Register, $register, AddressMode::Register);
             }
 
             $this->errorLog("Invalid Special register: {$token}\n");
@@ -745,21 +754,21 @@ class Parser implements ParserCommands
      * Parse Destination Token, Validating Operand
      *
      * @param string $token
-     * @param OperandType[] $validOperandTypes
+     * @param AddressMode[] $validAddressModes
      * @return Operand
      */
-    private function parseDestinationOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
+    private function parseDestinationOperand(string $token, array $validAddressModes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
         $this->debugLog(fn() => "Parsing destination operand: '{$token}'\n");
 
         // Check for register indirect or memory direct addressing (e.g., [0x8000] or [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
-            return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
+            return $this->extractIndirectOperand($token, $validAddressModes, RegisterGroupType::WORD);
         }
 
         $registerOperand = $this->parseRegister($token, $registerGroup);
 
-        if ($registerOperand->type === OperandType::Register && in_array(OperandType::Register->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
+        if ($registerOperand->type === OperandType::Register && in_array(AddressMode::Register, $validAddressModes)) {
             return $registerOperand;
         }
 
@@ -771,33 +780,25 @@ class Parser implements ParserCommands
      * Extract an Indirect Operand from a Token
      *
      * @param string $token
-     * @param OperandType[] $validOperandTypes
+     * @param AddressMode[] $validAddressModes
      * @return Operand
      */
-    private function extractIndirectOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup): Operand
+    private function extractIndirectOperand(string $token, array $validAddressModes, RegisterGroupType $registerGroup): Operand
     {
             $innerToken = trim($token, '[]');
 
             $immediateOperand = $this->parseImmediateValue($innerToken);
-
-            switch ($immediateOperand->type) {
-                case OperandType::Immediate:
-                    $immediateOperand->type = OperandType::MemoryDirect;
-                    return $immediateOperand;
-
-                case OperandType::Label:
-                    $immediateOperand->type = OperandType::LabelIndirect;
-                    return $immediateOperand;
-
-                case OperandType::Text:
-                    return $immediateOperand;
+            
+            if ($immediateOperand->mode == AddressMode::Immediate) {
+                $immediateOperand->mode = AddressMode::MemoryDirect;
+                return $immediateOperand;
             }
 
             if (RegisterType::validWordRegisterString($innerToken)) {
                 $registerOperand = $this->parseRegister($innerToken, $registerGroup);
 
-                if ($registerOperand->value !== 0 && in_array(OperandType::RegisterIndirect->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
-                    return new Operand(OperandType::RegisterIndirect, $registerOperand->value);
+                if (in_array(AddressMode::RegisterIndirect, $validAddressModes)) {
+                    return new Operand(OperandType::Register, $registerOperand, AddressMode::RegisterIndirect);
                 }
             }
 
@@ -809,22 +810,22 @@ class Parser implements ParserCommands
      * Parse the Source Token, Validating Operand
      *
      * @param string $token
-     * @param OperandType[] $validOperandTypes
+     * @param AddressMode[] $validAddressModes
      * @return Operand
      */
-    private function parseSourceOperand(string $token, array $validOperandTypes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
+    private function parseSourceOperand(string $token, array $validAddressModes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
         $this->debugLog(fn() => "Parsing source operand: '{$token}'\n");
-        $this->debugLog(fn() => "Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validOperandTypes)) . "\n");
+        $this->debugLog(fn() => "Valid address modes for this instruction: " . implode(', ', array_map(fn($mode) => $mode->name, $validAddressModes)) . "\n");
 
         // Check for register indirect addressing (e.g., [Ax])
         if (str_starts_with($token, '[') && str_ends_with($token, ']')) {
-            return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
+            return $this->extractIndirectOperand($token, $validAddressModes, RegisterGroupType::WORD);
         }
 
         // Check for and handle Math & Logical Expressions
         if (str_starts_with($token, '(') && str_ends_with($token, ')')) {
-            return $this->extractIndirectOperand($token, $validOperandTypes, RegisterGroupType::WORD);
+            return $this->extractIndirectOperand($token, $validAddressModes, RegisterGroupType::WORD);
         }
 
         // Check for an immediate ('#') operand
@@ -834,8 +835,8 @@ class Parser implements ParserCommands
 
             $this->debugLog(fn() => "Parsed immediate operand: {$immediateOperand}\n");
 
-            if ($immediateOperand->type !== OperandType::Unknown && in_array(OperandType::Immediate->name, array_map(fn($mode) => $mode->name, $validOperandTypes))) {
-                return new Operand(OperandType::Immediate, $immediateOperand->value);
+            if ($immediateOperand->type !== OperandType::Unknown && in_array(AddressMode::Immediate->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
+                return $immediateOperand;
             }
 
             $this->errorLog("Invalid immediate operand: {$token}\n");
@@ -845,7 +846,7 @@ class Parser implements ParserCommands
         // Check for Program Label
         $immediateOperand = $this->parseImmediateValue($token);
 
-        if (in_array($immediateOperand->type, [OperandType::Label, OperandType::Text])) {
+        if (in_array($immediateOperand->type, [OperandType::Label])) {
             return $immediateOperand;
         }
 
@@ -871,9 +872,10 @@ class Parser implements ParserCommands
             $offsetOperand = $this->validateIndexRegisterOperand($offsetPart);
 
             if ($registerOperand->type === OperandType::Register && $offsetOperand->type === OperandType::Register) {
+                $registerOperand->mode = AddressMode::RegisterIndirect;
                 return [
-                    new Operand(OperandType::RegisterIndirect, $regPart),
-                    new Operand(OperandType::Register, $offsetPart)
+                    $registerOperand,
+                    $offsetOperand
                 ];
             }
 
@@ -894,7 +896,7 @@ class Parser implements ParserCommands
     private function validateIndexRegisterOperand(string $token): Operand
     {
         if (str_starts_with($token, 'Ix')) {
-            return new Operand(OperandType::Register, $token);
+            return new Operand(OperandType::Register, RegisterType::Ix);
         }
 
         $this->errorLog("Invalid index register operand: {$token}\n");
@@ -921,7 +923,7 @@ class Parser implements ParserCommands
 
         $operand = $this->parseImmediateValue($tokens[1]);
 
-        if ($operand->type !== OperandType::Immediate && $operand->type !== OperandType::Label) {
+        if ($operand->type !== OperandType::Number && $operand->type !== OperandType::Label) {
             if ($operand->type !== OperandType::Text) {
                 $this->errorLog("JMP instructions require an immediate value or resolvable label as the operand.\n");
                 return;
@@ -961,16 +963,16 @@ class Parser implements ParserCommands
         // Parse the source operand (can be a register, immediate value, or memory reference)
         $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->sreg, RegisterGroupType::BYTEWORD);
 
-        if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
-            // Special case: Referencing a Label.
-            if ($srcOperand->type !== OperandType::Label && $srcOperand->type !== OperandType::LabelIndirect) {
-                $this->debugLog(fn():string => $srcOperand . "\n");
-                $this->errorLog("{$ocName} instruction source operand must be a register, immediate value, or memory reference.\n");
-                return;
-            }
-        }
+        // if (!in_array($srcOperand->mode, [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
+        //     // Special case: Referencing a Label.
+        //     if ($srcOperand->type !== OperandType::Label && $srcOperand->type !== OperandType::LabelIndirect) {
+        //         $this->debugLog(fn():string => $srcOperand . "\n");
+        //         $this->errorLog("{$ocName} instruction source operand must be a register, immediate value, or memory reference.\n");
+        //         return;
+        //     }
+        // }
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->mode, [AddressMode::Register, AddressMode::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
     }
 
     /**
@@ -1156,7 +1158,7 @@ class Parser implements ParserCommands
         // Parse the destination operand (must be a memory reference)
         $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dreg);
 
-        if (!in_array($destOperand->type, [OperandType::LabelIndirect, OperandType::MemoryDirect, OperandType::RegisterIndirect])) {
+        if (!in_array($destOperand->mode, [AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
             $this->debugLog(fn() => "STORE instruction destination operand not valid. " . $destOperand . "\n");
             $this->errorLog("STORE instruction destination operand must be either a memory reference or register.\n");
             return;
@@ -1170,7 +1172,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($destOperand->type, [OperandType::Register, OperandType::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
+        $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($destOperand->mode, [AddressMode::Register, AddressMode::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
     }
 
     /**
@@ -1199,7 +1201,7 @@ class Parser implements ParserCommands
             }
         }
 
-        if (!in_array(OperandType::NotApplicable, $opcode->dreg)) {
+        if (!in_array(AddressMode::NotApplicable, $opcode->dreg)) {
             // Parse the destination operand
             $destOperand = $this->parseDestinationOperand($token, $opcode->dreg, $registerGroup);
 
@@ -1211,11 +1213,11 @@ class Parser implements ParserCommands
             $operands[] = $destOperand;
         }
 
-        if (!in_array(OperandType::NotApplicable, $opcode->sreg)) {
+        if (!in_array(AddressMode::NotApplicable, $opcode->sreg)) {
             // Parse the source operand (can be a register or immediate value)
             $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
 
-            if (!in_array($srcOperand->type, [OperandType::Register, OperandType::Immediate, OperandType::MemoryDirect, OperandType::RegisterIndirect, OperandType::LabelIndirect, OperandType::Label, OperandType::Text])) {
+            if (!in_array($srcOperand->mode, [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
                 $this->errorLog("{$opcode->mnemonic} instruction source operand must be a register or an immediate value.\n");
                 return;
             }
@@ -1225,12 +1227,12 @@ class Parser implements ParserCommands
             $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
             return;
         } else {
-            if (\in_array(OperandType::Immediate, $opcode->sreg)) {
+            if (\in_array(AddressMode::Immediate, $opcode->sreg)) {
                 // Special case: Increment / Decrement / Shift OPs can include an immediate value for the amount of increment/decrement.
                 if (\array_key_exists($currentToken, $tokens)) {
                     $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
 
-                    if (!in_array($srcOperand->type, [OperandType::Immediate])) {
+                    if (!in_array($srcOperand->mode, [AddressMode::Immediate])) {
                         $this->errorLog("{$opcode->mnemonic} instruction source operand must be an immediate value.\n");
                         return;
                     }
@@ -1367,7 +1369,7 @@ class Parser implements ParserCommands
 
         $this->debugLog(fn(): string => "Handling Include Begin Directive (scope: {$this->include_num})\n");
 
-        $operand = new Operand(OperandType::Immediate, $this->include_num);
+        $operand = new Operand(OperandType::Number, $this->include_num, AddressMode::Immediate);
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, [$operand], 0, $this->currentRow);
 
@@ -1409,7 +1411,7 @@ class Parser implements ParserCommands
 
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens), 0, $this->currentRow);
 
-        if ($instruction->operands[0]->isImmediate()) {
+        if ($instruction->operands[0]->isImmediate() && $instruction->operands[0]->isNumber()) {
             $instruction->address = $instruction->operands[0]->value;
         } else {
             $this->errorLog("Invalid address value for .origin directive.\n");
@@ -1441,7 +1443,7 @@ class Parser implements ParserCommands
         $instruction = new Instruction(new OpCode($directive->value), InstructionType::DIRECTIVE, array_map([$this, 'parseImmediateValue'], $tokens), 0, $this->currentRow);
 
         if (\key_exists(0, $tokens)) {
-            if ($instruction->operands[0]->isImmediate()) {
+            if ($instruction->operands[0]->isImmediate() && $instruction->operands[0]->isNumber()) {
                 $instruction->address = $instruction->operands[0]->value;
             } else {
                 $this->errorLog("Invalid address value for .code directive.\n");
@@ -1590,7 +1592,7 @@ class Parser implements ParserCommands
         $address = 0;
 
         if (count($operands) === 1) {
-            if ($operands[0]->isImmediate()) {
+            if ($operands[0]->isImmediate() && $operands[0]->isNumber()) {
                 $address = $operands[0]->value;
             } else {
                 $this->errorLog("Invalid address value for .rodata directive.\n");

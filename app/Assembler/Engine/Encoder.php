@@ -2,6 +2,7 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
@@ -98,7 +99,6 @@ class Encoder
             }
 
             // Process an Instruction
-            $dreg = 0;
             $sreg = 0;
             /** @var int|null $secondOperand */
             $secondOperand = null;
@@ -117,36 +117,27 @@ class Encoder
              * First Operand Handling
              */
             if (\array_key_exists(0, $instruction->operands)) {
-                if ($instruction->operands[0]->isRegister() || $instruction->operands[0]->isRegisterIndirect()) {
-                    $dreg = RegisterType::getIdFromString($instruction->operands[0]->value);
-                    $opcode |= $dreg;
-                }
-
-                if ($instruction->operands[0]->isLabel()) {
-                    if (!\array_key_exists(1, $instruction->operands)) {
-                        $opcode |= self::MODE_IMMEDIATE << self::MODE;
+                if (($instruction->operands[0]->isRegister2Register() || $instruction->operands[0]->isRegisterIndirect()) && $instruction->operands[0]->isRegister()) {
+                    $opcode |= $instruction->operands[0]->value->id();
+                } elseif ($instruction->operands[0]->isMemoryDirect() || $instruction->operands[0]->isImmediate()) {
+                    if ($instruction->operands[0]->isLabel()) {
+                        $secondOperand = $instruction->operands[0]->value->value;
+                    } elseif ($instruction->operands[0]->isExpression()) {
+                        // Evaluate expression
+                    } elseif ($instruction->operands[0]->isNumber()) {
+                        $secondOperand = $instruction->operands[0]->value;
                     }
-                    $secondOperand = $instruction->operands[0]->value->value;
                 }
 
-                if ($instruction->operands[0]->isMemoryDirect() || $instruction->operands[0]->isImmediate()) {
-                    $secondOperand = $instruction->operands[0]->value;
-                }
-
-                if ($instruction->operands[0]->type === OperandType::Immediate) {
+                if ($instruction->operands[0]->isImmediate()) {
                     $opcode |= self::MODE_IMMEDIATE << self::MODE;
                 }
 
-                if ($instruction->operands[0]->type === OperandType::MemoryDirect) {
+                if ($instruction->operands[0]->isMemoryDirect()) {
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                 }
 
-                if ($instruction->operands[0]->isLabelIndirect()) {
-                    $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
-                    $secondOperand = $instruction->operands[0]->value->value;
-                }
-
-                if ($instruction->operands[0]->type === OperandType::RegisterIndirect) {
+                if ($instruction->operands[0]->mode === AddressMode::RegisterIndirect) {
                     $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
                 }
             }
@@ -162,7 +153,7 @@ class Encoder
              * Second Operand Handling
              */
             if (\array_key_exists(1, $instruction->operands)) {
-                if ($instruction->operands[1]->isRegister()) {
+                if ($instruction->operands[1]->isRegister2Register() && $instruction->operands[1]->isRegister()) {
                     if (\array_key_exists(2, $instruction->operands)) {
                         // A Third Operand is only used for Indexed Instructions.
                         // This handling is specifically required for STOREI instructions since
@@ -174,58 +165,44 @@ class Encoder
                         // for the Index Register Ix, but is not needed for instruction encoding.
                         // The third operand will be be the true Source register, in this case.
                         if ($instruction->operands[2]->isRegister()) {
-                            $sreg = RegisterType::getIdFromString($instruction->operands[2]->value) ?? 
-                            throw new Exception("Invalid Register failure during encoding.");
+                            $sreg = $instruction->operands[2]->value->id();
                         }
                     } else {
-                        $sreg = RegisterType::getIdFromString($instruction->operands[1]->value) ?? 
-                        throw new Exception("Invalid Register failure during encoding.");
+                        $sreg = $instruction->operands[1]->value->id();
                     }
 
                     $opcode |= $sreg << self::SREG;
-                }
-
-                if ($instruction->operands[1]->isRegisterIndirect()) {
-                    $sreg = RegisterType::getIdFromString($instruction->operands[1]->value) ?? 
-                        throw new Exception("Invalid Register failure during encoding.");
+                } elseif ($instruction->operands[1]->isRegisterIndirect() && $instruction->operands[1]->isRegister()) {
+                    $sreg = $instruction->operands[1]->value->id();
                     $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
-                }
-
-                if ($instruction->operands[1]->isMemoryDirect()) {
+                } elseif ($instruction->operands[1]->isMemoryDirect()) {
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
                     $opcode |= $sreg << self::SREG;
-                    $secondOperand = $instruction->operands[1]->value;
-                }
-
-                if ($instruction->operands[1]->isLabelIndirect()) {
-                    $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
-                    $opcode |= $sreg << self::SREG;
-                    $secondOperand = $instruction->operands[1]->value->value;
-                }
-                
-                if ($instruction->operands[1]->isImmediate()) {
-                    $opcode |= self::MODE_IMMEDIATE << self::MODE;
-
-                    if (!is_null($instruction->opcode->scode)) {
-                        $opcode |= $instruction->opcode->scode << self::SREG;
-                    }
-
-                    if ($instruction->opcode->embed) {
-                        // Embed the second operand into SREG.
-                        $opcode |= $instruction->operands[1]->value << self::SREG;
-                    } else {
+                    if ($instruction->operands[1]->isLabel()) {
+                        $secondOperand = $instruction->operands[1]->value->value;
+                    } elseif ($instruction->operands[1]->isExpression()) {
+                        // Evaluate Expression
+                    } elseif ($instruction->operands[1]->isNumber()) {
                         $secondOperand = $instruction->operands[1]->value;
                     }
-                }
-                
-                if ($instruction->operands[1]->isLabel()) {
+                } elseif ($instruction->operands[1]->isImmediate()) {
                     $opcode |= self::MODE_IMMEDIATE << self::MODE;
 
                     if (!is_null($instruction->opcode->scode)) {
                         $opcode |= $instruction->opcode->scode << self::SREG;
                     }
-                    $secondOperand = $instruction->operands[1]->value->value;
+                
+                    if ($instruction->operands[1]->isLabel()) {
+                        $secondOperand = $instruction->operands[1]->value->value;
+                    } elseif ($instruction->operands[1]->isNumber()) {
+                        if ($instruction->opcode->embed) {
+                            // Embed the second operand into SREG.
+                            $opcode |= $instruction->operands[1]->value << self::SREG;
+                        } else {
+                            $secondOperand = (int) $instruction->operands[1]->value;
+                        }
+                    }
                 }
             } else {
                 /**

@@ -75,19 +75,42 @@ class Printer
     {
         if ($instruction->opcode->mnemonic === '.origin') {
             $this->printAddress($instruction);
-            echo ".origin 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+            echo '.origin ';
+            
+            if ($instruction->operands[0]->isNumber()) {
+                echo sprintf('0x%04x', $instruction->operands[0]->value);
+            }
+
+            echo "\n";
+
             return;
         }
 
         if ($instruction->opcode->mnemonic === '.data') {
             $this->printAddress($instruction);
-            echo ".data 0x" . sprintf('%04x', $instruction->operands[0]->value) . "\n";
+            echo ".data ";
+            
+            if ($instruction->operands[0]->isNumber()) {
+                echo sprintf('0x%04x', $instruction->operands[0]->value) . "\n";
+            }
+
+            echo "\n";
+
             return;
         }
 
         if ($instruction->opcode->mnemonic === '.rodata') {
             $this->printAddress($instruction);
-            echo ".rodata " . (\count($instruction->operands) > 0 ? sprintf('0x%04x', $instruction->operands[0]->value)  : 'auto') . "\n";
+            echo ".rodata ";
+            
+            if (\count($instruction->operands) > 0 && $instruction->operands[0]->isNumber()) { 
+                echo sprintf('0x%04x', $instruction->operands[0]->value);
+             } else {
+                echo 'auto';
+            }
+
+            echo "\n";
+
             return;
         }
 
@@ -96,7 +119,13 @@ class Printer
             if ($instruction->operands[0]->isLabel()) {
                 echo ".define " . $instruction->operands[0]->value->name . " = ";
             }
-            echo "0x" . sprintf('%04x', $instruction->operands[1]->value) . "\n";
+
+            if ($instruction->operands[1]->isNumber()) {
+                echo "0x" . sprintf('%04x', $instruction->operands[1]->value);
+            }
+
+            echo "\n";
+
             return;
         }
 
@@ -145,11 +174,11 @@ class Printer
         $numData = count($data);
 
         foreach($data as $index => $value) {
-            if ($value->type === OperandType::DataWord) {
+            if ($value->isDataWord()) {
                 echo "0x" . sprintf("%04x", $value->value);
-            } elseif ($value->type === OperandType::DataString) {
+            } elseif ($value->isDataString()) {
                 echo "'" . $value->value . "'";
-            } elseif ($value->type === OperandType::DataByte) {
+            } elseif ($value->isDataByte()) {
                 echo "0x" . sprintf("%02x", $value->value);
             }
             if ($index < ($numData - 1)) {
@@ -233,44 +262,44 @@ class Printer
 
             $operand = $instruction->operands[$nextOperandIndex];
 
-            if ($operand->isRegister()) {
-                echo $operand->value;
-                $nextOperandIndex += 1;
-                continue;
-            }
-
-            if ($operand->isLabelIndirect()) {
-                echo "[0x" . sprintf('%04x', $operand->value->value) ."]";
-                echo " (" . $operand->value->name . ")";
-                $nextOperandIndex += 1;
-                continue;
-            }
-
-            if ($operand->isLabel()) {
-                echo "#0x" . sprintf('%04x', $operand->value->value);
-                echo " (" . $operand->value->name . ")";
+            if ($operand->isRegister2Register() && $operand->isRegister()) {
+                echo $operand->value->value;
                 $nextOperandIndex += 1;
                 continue;
             }
 
             if ($operand->isImmediate()) {
-                echo "#0x" . sprintf('%04x', $operand->value);
+                if ($operand->isNumber()) {
+                    echo "#0x" . sprintf('%04x', $operand->value);
+                } elseif ($operand->isLabel()) {
+                    echo "#0x" . sprintf('%04x', $operand->value->value);
+                    echo " (" . $operand->value->name . ")";
+                }
+
                 $nextOperandIndex += 1;
                 continue;
             }
 
             if ($operand->isMemoryDirect()) {
-                echo "[0x" . sprintf('%04x', $operand->value) ."]";
+                if ($operand->isNumber()) {
+                    echo "[0x" . sprintf('%04x', $operand->value) . "]";
+                } elseif ($operand->isLabel()) {
+                    echo "[0x" . sprintf('%04x', $operand->value->value) . "]";
+                    echo " (" . $operand->value->name . ")";
+                }
                 $nextOperandIndex += 1;
                 continue;
             }
 
-            if ($operand->isRegisterIndirect()) {
+            if ($operand->isRegisterIndirect() && $operand->isRegister()) {
                 if (count($instruction->operands) === 3) {
-                    echo "[" . $operand->value . ' + ' . $instruction->operands[$nextOperandIndex + 1]->value . "]";
+                    echo "[" . $operand->value->value . ' + ';
+                    if ($instruction->operands[$nextOperandIndex + 1]->isRegister()) {
+                        echo $instruction->operands[$nextOperandIndex + 1]->value->value . "]";
+                    }
                     $nextOperandIndex += 2;
                 } else {
-                    echo "[" . $operand->value . "]";
+                    echo "[" . $operand->value->value . "]";
                     $nextOperandIndex += 1;
                 }
                 continue;
