@@ -18,7 +18,10 @@ use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Assembler\Types\RegisterGroupType;
 use App\Assembler\Types\RegisterType;
+use App\Interpreter\Engine\Lexer;
+use App\Interpreter\Engine\Parser as InterpreterParser;
 use Closure;
+use Exception;
 
 /**
  * Parser Class
@@ -577,20 +580,20 @@ class Parser implements ParserCommands
 
         $opcode = OpCode::fromMnemonic($tokens[0]);
 
-        if (!$opcode) {
+        if (! $opcode) {
             $this->errorLog("Unknown instruction found: {$tokens[0]}\n");
             return;
         }
 
         // Execute the OpCode Handler
-        if (!$opcode->handler) {
+        if (! $opcode->handler) {
             $this->errorLog("Handler method not defined for instruction {$opcode->mnemonic}\n");
             return;
         }
 
         $handlerMethod = $opcode->handler;
 
-        if (!method_exists($this, $handlerMethod)) {
+        if (! method_exists($this, $handlerMethod)) {
             $this->errorLog("Handler method {$handlerMethod} not implemented for instruction {$opcode->mnemonic}\n");
             return;
         }
@@ -634,9 +637,16 @@ class Parser implements ParserCommands
      */
     private function parseImmediateValue(string $token): Operand
     {
+        // TODO: Must check for expressions first.
+        // Check for and handle Math & Logical Expressions
+        if (str_starts_with($token, '(') && str_ends_with($token, ')')) {
+            return $this->extractExpressionOperand($token);
+        }
+
+        // Check for a Number Value.
         $value = $this->parseNumberValue($token);
 
-        if (!\is_null($value)) {
+        if (! \is_null($value)) {
             return new Operand(OperandType::Number, $value, AddressMode::Immediate);
         }
 
@@ -648,7 +658,7 @@ class Parser implements ParserCommands
         // Check if the token is a valid label
         $validatedLabel = $this->parseLabel($token);
 
-        if (!$validatedLabel) {
+        if (! $validatedLabel) {
             return new Operand(OperandType::Unknown, 0);
         }
 
@@ -656,12 +666,14 @@ class Parser implements ParserCommands
             // Found a Local reference
             $this->debugLog(fn() => "Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
             $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
+
             return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
         }
 
-        // If it's not a defined label, treat it as text for now as it could be a forward label reference.
+        // If it's not a defined label, treat it as unresolved for now as it could be a forward label reference.
         $this->debugLog(fn() => "Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
         $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
+
         return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
     }
 
@@ -679,13 +691,13 @@ class Parser implements ParserCommands
         if (!is_null($number)) {
             if ($word) {
                 if ($number > 65535) {
-                    $this->errorLog("Data value exceeds maximum Word value: {$token}\n");
+                    $this->errorLog("Data Word value exceeds maximum word value (65535): {$token}\n");
                     return new Operand(OperandType::Unknown, 0);
                 }
                 return new Operand(OperandType::DataWord, $number, AddressMode::Immediate);
             } else {
                 if ($number > 255) {
-                    $this->errorLog("Data value exceeds maximum Byte value: {$token}\n");
+                    $this->errorLog("Data Byte value exceeds maximum byte value (255): {$token}\n");
                     return new Operand(OperandType::Unknown, 0);
                 }
                 return new Operand(OperandType::DataByte, $number, AddressMode::Immediate);
@@ -707,45 +719,13 @@ class Parser implements ParserCommands
     {
         $this->debugLog(fn() => "Parsing register: '{$token}'\n");
 
-        if ($registerGroup === RegisterGroupType::BYTE) {
-            if (RegisterType::validByteRegisterString($token)) {
-                $register = RegisterType::from($token);
+        if (RegisterType::validRegisterStringForType($token, $registerGroup)) {
+            $register = RegisterType::from($token);
 
-                return new Operand(OperandType::Register, $register, AddressMode::Register);
-            }
-
-            $this->errorLog("Invalid Byte register: {$token}\n");
+            return new Operand(OperandType::Register, $register, AddressMode::Register);
         }
 
-        if ($registerGroup === RegisterGroupType::WORD) {
-            if (RegisterType::validWordRegisterString($token)) {
-                $register = RegisterType::from($token);
-
-                return new Operand(OperandType::Register, $register, AddressMode::Register);
-            }
-
-            $this->errorLog("Invalid Word register: {$token}\n");
-        }
-
-        if ($registerGroup === RegisterGroupType::BYTEWORD) {
-            if (RegisterType::validRegisterStringForType($token, $registerGroup)) {
-                $register = RegisterType::from($token);
-
-                return new Operand(OperandType::Register, $register, AddressMode::Register);
-            }
-
-            $this->errorLog("Invalid Byte/Word register: {$token}\n");
-        }
-
-        if ($registerGroup === RegisterGroupType::SPECIAL) {
-            if (RegisterType::validSpecialRegisterString($token)) {
-                $register = RegisterType::from($token);
-
-                return new Operand(OperandType::Register, $register, AddressMode::Register);
-            }
-
-            $this->errorLog("Invalid Special register: {$token}\n");
-        }
+        $this->errorLog("Invalid " . $registerGroup->name . " register: {$token}\n");
 
         return new Operand(OperandType::Unknown, 0);
     }
@@ -777,6 +757,32 @@ class Parser implements ParserCommands
     }
 
     /**
+     * Extract an Expression Operand from a string.
+     *
+     * @param string $expression
+     * @return Operand
+     */
+    private function extractExpressionOperand(string $expression): Operand
+    {
+        try {
+            $lexer = new Lexer($expression);
+            $tokens = $lexer->generate_tokens();
+
+            $this->debugLog(fn(): string => "Lexed Expression Tokens: ". \implode('|', $tokens) . "\n");
+
+            $parser = new InterpreterParser($tokens);
+            $expression = $parser->parse();
+
+            return new Operand(OperandType::Expression, $expression, AddressMode::Immediate);
+        } catch (Exception $e) {
+                $this->errorLog($e->getMessage() . "\n");
+        }
+
+        $this->errorLog("Invalid Expression operand: {$expression}\n");
+        return new Operand(OperandType::Unknown, 0);
+    }
+
+    /**
      * Extract an Indirect Operand from a Token
      *
      * @param string $token
@@ -789,7 +795,7 @@ class Parser implements ParserCommands
 
             $immediateOperand = $this->parseImmediateValue($innerToken);
             
-            if ($immediateOperand->mode == AddressMode::Immediate) {
+            if ($immediateOperand->mode === AddressMode::Immediate) {
                 $immediateOperand->mode = AddressMode::MemoryDirect;
                 return $immediateOperand;
             }
@@ -825,7 +831,7 @@ class Parser implements ParserCommands
 
         // Check for and handle Math & Logical Expressions
         if (str_starts_with($token, '(') && str_ends_with($token, ')')) {
-            return $this->extractIndirectOperand($token, $validAddressModes, RegisterGroupType::WORD);
+            return $this->extractExpressionOperand($token);
         }
 
         // Check for an immediate ('#') operand
@@ -835,7 +841,7 @@ class Parser implements ParserCommands
 
             $this->debugLog(fn() => "Parsed immediate operand: {$immediateOperand}\n");
 
-            if ($immediateOperand->type !== OperandType::Unknown && in_array(AddressMode::Immediate->name, array_map(fn($mode) => $mode->name, $validAddressModes))) {
+            if ($immediateOperand->type !== OperandType::Unknown && in_array(AddressMode::Immediate, $validAddressModes)) {
                 return $immediateOperand;
             }
 
@@ -846,7 +852,7 @@ class Parser implements ParserCommands
         // Check for Program Label
         $immediateOperand = $this->parseImmediateValue($token);
 
-        if (in_array($immediateOperand->type, [OperandType::Label])) {
+        if ($immediateOperand->type === OperandType::Label) {
             return $immediateOperand;
         }
 
@@ -863,28 +869,29 @@ class Parser implements ParserCommands
     private function parseIndexedRegisterOperand(string $token, RegisterGroupType $registerGroup): Operand|array
     {
         // Check for indexed register addressing (e.g., [Ax + Ix])
-        if (str_starts_with($token, '[') && str_contains($token, '+') && str_ends_with($token, ']')) {
-            $innerToken = trim($token, '[]');
+        if (! (str_starts_with($token, '[') && str_contains($token, '+') && str_ends_with($token, ']'))) {
+            $this->errorLog("Invalid indexed register operand format: {$token}\n");
+            return new Operand(OperandType::Unknown, 0);
+        }
 
-            [$regPart, $offsetPart] = array_map('trim', explode('+', $innerToken));
+        $innerToken = trim($token, '[]');
 
-            $registerOperand = $this->parseRegister($regPart, $registerGroup);
-            $offsetOperand = $this->validateIndexRegisterOperand($offsetPart);
+        [$regPart, $offsetPart] = array_map('trim', explode('+', $innerToken));
 
-            if ($registerOperand->type === OperandType::Register && $offsetOperand->type === OperandType::Register) {
-                $registerOperand->mode = AddressMode::RegisterIndirect;
-                return [
-                    $registerOperand,
-                    $offsetOperand
-                ];
-            }
+        $registerOperand = $this->parseRegister($regPart, $registerGroup);
+        $offsetOperand = $this->validateIndexRegisterOperand($offsetPart);
 
+        if (! ($registerOperand->type === OperandType::Register && $offsetOperand->type === OperandType::Register)) {
             $this->errorLog("Invalid indexed register operand: {$token}\n");
             return new Operand(OperandType::Unknown, 0);
         }
 
-        $this->errorLog("Invalid indexed register operand format: {$token}\n");
-        return new Operand(OperandType::Unknown, 0);
+        $registerOperand->mode = AddressMode::RegisterIndirect;
+
+        return [
+            $registerOperand,
+            $offsetOperand
+        ];
     }
 
     /**
@@ -895,12 +902,12 @@ class Parser implements ParserCommands
      */
     private function validateIndexRegisterOperand(string $token): Operand
     {
-        if (str_starts_with($token, 'Ix')) {
-            return new Operand(OperandType::Register, RegisterType::Ix);
+        if (! str_starts_with($token, 'Ix')) {
+            $this->errorLog("Invalid index register operand: {$token}\n");
+            return new Operand(OperandType::Unknown, 0);
         }
 
-        $this->errorLog("Invalid index register operand: {$token}\n");
-        return new Operand(OperandType::Unknown, 0);
+        return new Operand(OperandType::Register, RegisterType::Ix);
     }
 
     //
@@ -922,6 +929,8 @@ class Parser implements ParserCommands
         }
 
         $operand = $this->parseImmediateValue($tokens[1]);
+
+        // TODO: Handle Expressions
 
         if ($operand->type !== OperandType::Number && $operand->type !== OperandType::Label) {
             if ($operand->type !== OperandType::Text) {

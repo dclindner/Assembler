@@ -12,7 +12,7 @@ class Token
     {
     }
 
-    public function __toString() {
+    public function __toString(): string {
         return $this->type->name . ($this->value !== null ? ": {$this->value}" : "") . ($this->position !== 0 ? ", at position: {$this->position}" : "");
     }
 }

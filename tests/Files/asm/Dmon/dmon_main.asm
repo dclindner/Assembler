@@ -7,6 +7,11 @@
 .origin 0x0000
 
 .code 0x0000
+	load Ax, #(4+4)
+	load Ax, [(4+4)]
+	load Ax, (4-4)
+	load Ax, (ram_start + 4)
+	store [(ram_start + 100)], Ax
 	jmp init
 
 

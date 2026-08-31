@@ -102,11 +102,9 @@ class Lexer
 
                 $this->validateIdentifierString($current_char) => $this->tokens[] = $this->generate_identifier(),
 
-                default => throw new Exception("Illegal character '" . $current_char . "' " . "at position " . $this->pos + 1 . "."),
+                default => throw new Exception("Illegal character in expression '" . $current_char . "' " . "at position " . $this->pos + 1 . "."),
             };
         }
-
-        dump($this->tokens);
 
         return $this->tokens;
     }
@@ -166,7 +164,7 @@ class Lexer
             return new Token(self::OPERATOR_MAP[$token_str], position: $this->pos);
         }
 
-        throw new Exception("Invalid operator '" . $this->current_char . "' " . "at position " . $this->pos + 1 . ".");
+        throw new Exception("Invalid expression operator '" . $this->current_char . "' " . "at position " . $this->pos + 1 . ".");
     }
 
     /**
@@ -178,13 +176,14 @@ class Lexer
     {
         $identifier_str = $this->current_char;
         $this->advance();
+        $starting_position = $this->pos;
 
         while ($this->current_char !== null && ! empty($identifier_str) && $this->validateIdentifierString($identifier_str)) {
             $identifier_str .= $this->current_char;
             $this->advance();
         }
 
-        return new Token(TokenType::IDENTIFIER, (string) $identifier_str, $this->pos);
+        return new Token(TokenType::IDENTIFIER, (string) trim($identifier_str ?? ''), $starting_position);
     }
 
     /**

@@ -16,6 +16,6 @@ class Expression
 
     public function __toString(): string
     {
-        return $this->node . " = ";
+        return $this->node;
     }
 }

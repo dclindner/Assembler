@@ -61,19 +61,19 @@ class Calc extends Command
 
                 switch($expression->mode) {
                     case NumberType::INT:
-                        echo $value->__toString() . PHP_EOL;
+                        echo ' = ' . $value->__toString() . PHP_EOL;
                         break;
                     case NumberType::HEX:
-                        echo sprintf('0x%04x', $value->value) . PHP_EOL;
+                        echo sprintf(' = 0x%04x', $value->value) . PHP_EOL;
                         break;
                     case NumberType::OCTAL:
-                        echo sprintf('0o%03o', $value->value) . PHP_EOL;
+                        echo sprintf(' = 0o%03o', $value->value) . PHP_EOL;
                         break;
                     case NumberType::BINARY:
-                        echo sprintf('0b%08b', $value->value) . PHP_EOL;
+                        echo sprintf(' = 0b%08b', $value->value) . PHP_EOL;
                         break;
                     default:
-                        echo $value->__toString() . PHP_EOL;
+                        echo ' = ' . $value->__toString() . PHP_EOL;
                 }
             } catch (Exception $e) {
                 echo $e->getMessage() . PHP_EOL;
