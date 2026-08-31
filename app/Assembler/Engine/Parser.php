@@ -293,7 +293,7 @@ class Parser implements ParserCommands
 
         $this->debugLog(fn() => "Processing Data: " . implode("|", $tokens) . "\n");
 
-        if (!$this->labelHandler->validateLabelString($tokens[0])) {
+        if (! $this->labelHandler->validateLabelString($tokens[0])) {
             $this->errorLog("The text label for this .data segment contains invalid characters.\n");
             return self::PROCESSED;
         }
@@ -302,7 +302,7 @@ class Parser implements ParserCommands
 
         $dataType = DataType::tryFrom($tokens[1]);
 
-        if (!$dataType) {
+        if (! $dataType) {
             $this->debugLog(fn() => "Token List: " . implode("|", $tokens) . "\n");
             $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
             return self::PROCESSED;
@@ -327,7 +327,7 @@ class Parser implements ParserCommands
                     $regex = '/^[a-zA-Z0-9]$/';
                     // Handle single quoted characters.
 
-                    if (!preg_match($regex, $data)) {
+                    if (! preg_match($regex, $data)) {
                         $this->errorLog("Invalid {$dataType->value} character value ({$data}).\n");
                         return self::PROCESSED;
                     }
@@ -335,12 +335,15 @@ class Parser implements ParserCommands
                     $data = "0x" . \dechex(ord($data));
 
                 } else {
-                    // Handle single data values.
-                    $regex = $dataType->validFormat();
-
-                    if (!preg_match($regex, $data)) {
-                        $this->errorLog("Invalid {$dataType->value} data value ({$data}).\n");
-                        return self::PROCESSED;
+                    if (! (\str_starts_with($data, "(") && \str_ends_with($data, ")"))) {
+                        $data = trim($data, "'");
+                        // Handle single data values.
+                        $regex = $dataType->validFormat();
+    
+                        if (! preg_match($regex, $data)) {
+                            $this->errorLog("Invalid {$dataType->value} data value ({$data}).\n");
+                            return self::PROCESSED;
+                        }
                     }
                 }
 
@@ -452,7 +455,8 @@ class Parser implements ParserCommands
      */
     private function tokenizeDirective(string $candidate): array
     {
-        $pattern = '/"([^"]*)"|([^\s,]+)/';
+        // $pattern = '/"([^"]*)"|([^\s,]+)/';
+        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|(,)|([^,\s]+)/';
 
         return $this->tokenizeString($candidate, $pattern);
     }
@@ -686,6 +690,11 @@ class Parser implements ParserCommands
      */
     private function parseDataValue(string $token, bool $word = true ): Operand
     {
+        if (\str_starts_with($token, "(") && \str_ends_with($token, ")")) {
+            // Handle Expression
+            return $this->extractExpressionOperand($token);
+        }
+
         $number = $this->parseNumberValue($token);
 
         if (!is_null($number)) {
@@ -1502,6 +1511,8 @@ class Parser implements ParserCommands
         }
 
         foreach($tokens as $token) {
+            if ($token === ',') continue;
+            
             $label = $this->parseLabel($token);
 
             if (!$label) {

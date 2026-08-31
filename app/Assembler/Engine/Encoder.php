@@ -2,12 +2,14 @@
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Assembler\Types\RegisterType;
+use App\Interpreter\Engine\Interpreter;
 use Closure;
 use Exception;
 
@@ -21,6 +23,8 @@ use Exception;
  */
 class Encoder
 {
+    private LabelHandler $label_handler;
+
     public const MODE = 14;
     public const OPCODE = 8;
     public const SREG = 4;
@@ -38,6 +42,7 @@ class Encoder
     {
         $this->currentInstruction = 0;
         $this->parseResults->state = "Encoding";
+        $this->label_handler = new LabelHandler($this->parseResults->labels);
     }
     
     /**
@@ -85,6 +90,12 @@ class Encoder
                         for ($c = 0; $c < count($chunks); $c++) {
                             $funnel[] = ord($chunks[$c]);
                         }
+                    } elseif ($value->isExpression()) {
+                        $interpreter = new Interpreter($value->value, $this->label_handler);
+                        $result = $interpreter->interpret()->value;
+
+                        $funnel[] = $result & 0xFF;
+                        $funnel[] = ($result & 0xFF00) >> 8;
                     }
                 }
 
@@ -124,6 +135,8 @@ class Encoder
                         $secondOperand = $instruction->operands[0]->value->value;
                     } elseif ($instruction->operands[0]->isExpression()) {
                         // Evaluate expression
+                        $interpreter = new Interpreter($instruction->operands[0]->value, $this->label_handler);
+                        $secondOperand = $interpreter->interpret()->value;
                     } elseif ($instruction->operands[0]->isNumber()) {
                         $secondOperand = $instruction->operands[0]->value;
                     }
@@ -145,7 +158,7 @@ class Encoder
             /**
              * DCODE - A static value to be encoded into DREG
              */
-            if (!is_null($instruction->opcode->dcode)) {
+            if (! is_null($instruction->opcode->dcode)) {
                 $opcode |= $instruction->opcode->dcode;
             }
 
@@ -183,6 +196,8 @@ class Encoder
                         $secondOperand = $instruction->operands[1]->value->value;
                     } elseif ($instruction->operands[1]->isExpression()) {
                         // Evaluate Expression
+                        $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
+                        $secondOperand = $interpreter->interpret()->value;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         $secondOperand = $instruction->operands[1]->value;
                     }
@@ -195,6 +210,10 @@ class Encoder
                 
                     if ($instruction->operands[1]->isLabel()) {
                         $secondOperand = $instruction->operands[1]->value->value;
+                    } elseif ($instruction->operands[1]->isExpression()) {
+                        // Evaluate Expression
+                        $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
+                        $secondOperand = $interpreter->interpret()->value;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         if ($instruction->opcode->embed) {
                             // Embed the second operand into SREG.
@@ -224,7 +243,7 @@ class Encoder
 
             $instruction->encoding[] = $opcode;
 
-            if (!is_null($secondOperand)) {
+            if (! is_null($secondOperand)) {
                 $instruction->encoding[] = $secondOperand;
             }
             

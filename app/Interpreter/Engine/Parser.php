@@ -81,7 +81,7 @@ class Parser {
         }
 
         if ($this->printExpression) {
-            echo $result;
+            echo $result . " = ";
         }
 
         return $result;

@@ -75,5 +75,5 @@ clearRegisters:
 	prompt		DS	"> ", 0x00
 	kbdOVFMsg	DS	"Kbd Buffer Full...", 0x0a, 0x00
 	comProMsg	DS	0x0a, "Executing Command: ", 0x00
-	testData	DW	0x4123
+	testData	DW	(7 + 0x4123)
 .end
