@@ -180,7 +180,10 @@ class Printer
                 echo "'" . $value->value . "'";
             } elseif ($value->isDataByte()) {
                 echo "0x" . sprintf("%02x", $value->value);
+            } elseif ($value->isExpression()) {
+                echo $value->value;
             }
+
             if ($index < ($numData - 1)) {
                 echo ", ";
             }
@@ -274,6 +277,8 @@ class Printer
                 } elseif ($operand->isLabel()) {
                     echo "#0x" . sprintf('%04x', $operand->value->value);
                     echo " (" . $operand->value->name . ")";
+                } elseif ($operand->isExpression()) {
+                    echo $operand->value;
                 }
 
                 $nextOperandIndex += 1;
@@ -286,6 +291,8 @@ class Printer
                 } elseif ($operand->isLabel()) {
                     echo "[0x" . sprintf('%04x', $operand->value->value) . "]";
                     echo " (" . $operand->value->name . ")";
+                } elseif ($operand->isExpression()) {
+                    echo "[" . $operand->value . "]";
                 }
                 $nextOperandIndex += 1;
                 continue;
