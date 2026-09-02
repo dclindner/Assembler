@@ -34,6 +34,9 @@ class Resolver
 
     private bool $includeLine;
 
+    /** @var Label[] $unresolvedLabels */
+    private array $unresolvedLabels = [];
+
     public function __construct(private ParseResults $parseResults, private Config $config)
     {
         $this->currentInstruction = 0;
@@ -109,7 +112,7 @@ class Resolver
                 // Only an expression that must be resolved first is handled here.
             }
 
-            $candidate = $this->labelHandler->findLabelByString($global->name, LabelType::Local, $global->localId);
+            $candidate = $this->labelHandler->findLabelByString($global->name, LabelType::Local, $global->scopeId);
 
             if (\is_null($candidate)) {
                 $this->errorLog("Unable to resolve Global Label '{$global->name}' (Include Id: {$global->scopeId}) to a Local Label.\n");
@@ -117,7 +120,8 @@ class Resolver
             }
 
             if ($candidate->state === LabelState::Unresolved) {
-                $this->errorLog("Unable to find a resolved Local Label '{$global->name}' (Include Id: {$global->scopeId}) for a Global Label.\n");
+                $this->unresolvedLabels[] = $candidate;
+                $this->debugLog(fn(): string => "Unable to find a resolved Local Label '{$global->name}' (Include Id: {$global->scopeId}) for a Global Label.\n");
                 continue;
             }
 
@@ -147,7 +151,8 @@ class Resolver
             }
 
             if ($candidate->state === LabelState::Unresolved) {
-                $this->errorLog("Unable to find a resolved Global Label '{$extern->name}' (Include Id: {$extern->scopeId}) for Extern Label.\n");
+                $this->unresolvedLabels[] = $candidate;
+                $this->debugLog(fn(): string => "Unable to find a resolved Global Label '{$extern->name}' (Include Id: {$extern->scopeId}) for Extern Label.\n");
                 continue;
             }
 
@@ -164,17 +169,6 @@ class Resolver
      */
     private function resolveLabelReferences(): void
     {
-        // $this->debugLog(fn() => "Resolving Unresolved Label References\n");
-        // $unresolvedReferences = $this->labelHandler->getLabelsByType(LabelType::Unresolved);
-
-        // foreach($unresolvedReferences as $unresolved) {
-        //     if ($resolved = $this->labelHandler->resolveLabel($unresolved)) {
-        //         $this->debugLog(fn(): string => "Resolved Unresolved Label Reference {$unresolved->name} (Include Id: {$unresolved->scopeId}) to Local Label.\n");
-        //     } else {
-        //         $this->errorLog("Unable to resolve Unresolved Label Reference {$unresolved->name} (Include Id: {$unresolved->scopeId}) to a Local Label.\n");
-        //     }
-        // }
-
         $this->debugLog(fn() => "Resolving Label Reference Addresses\n");
 
         $references = $this->labelHandler->getLabelsByType(LabelType::Reference);

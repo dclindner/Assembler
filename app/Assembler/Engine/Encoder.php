@@ -6,9 +6,7 @@ use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\InstructionType;
-use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
-use App\Assembler\Types\RegisterType;
 use App\Interpreter\Engine\Interpreter;
 use Closure;
 use Exception;
@@ -137,6 +135,7 @@ class Encoder
                         // Evaluate expression
                         $interpreter = new Interpreter($instruction->operands[0]->value, $this->label_handler);
                         $secondOperand = $interpreter->interpret()->value;
+                        /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
                         $instruction->operands[0]->value->value = $secondOperand;
                     } elseif ($instruction->operands[0]->isNumber()) {
                         $secondOperand = $instruction->operands[0]->value;
@@ -199,6 +198,7 @@ class Encoder
                         // Evaluate Expression
                         $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
                         $secondOperand = $interpreter->interpret()->value;
+                        /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
                         $instruction->operands[1]->value->value = $secondOperand;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         $secondOperand = $instruction->operands[1]->value;
@@ -216,6 +216,7 @@ class Encoder
                         // Evaluate Expression
                         $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
                         $secondOperand = $interpreter->interpret()->value;
+                        /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
                         $instruction->operands[1]->value->value = $secondOperand;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         if ($instruction->opcode->embed) {

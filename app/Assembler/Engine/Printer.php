@@ -6,8 +6,8 @@ use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
-use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
+use App\Interpreter\Types\Expression;
 
 /**
  * Printer Class
@@ -35,10 +35,10 @@ class Printer
     {
         \ob_start();
 
-        echo "--------------------------------\n";
-        echo " Assembler Output Listing\n";
-        echo " Date: " . date("F d, Y H:i:s") . "\n";
-        echo "--------------------------------\n";
+        echo ";----------------------------------\n";
+        echo "; Assembler Output Listing\n";
+        echo "; Date: " . date("F d, Y H:i:s") . "\n";
+        echo ";----------------------------------\n";
 
         foreach($this->results->instructions as $instruction) {
             switch ($instruction->type) {
@@ -56,7 +56,7 @@ class Printer
             }
         }
 
-        echo "--------------------------------\n";
+        echo ";----------------------------------\n";
 
         $listing = \ob_get_clean();
 
@@ -123,7 +123,7 @@ class Printer
             if ($instruction->operands[1]->isNumber()) {
                 echo "0x" . sprintf('%04x', $instruction->operands[1]->value);
             } elseif ($instruction->operands[1]->isExpression()) {
-                echo $instruction->operands[1]->value . " {" . ($instruction->operands[1]->value->value ?? "null") . "}";
+                echo $this->printExpression($instruction->operands[1]->value);
             }
 
             echo "\n";
@@ -183,7 +183,7 @@ class Printer
             } elseif ($value->isDataByte()) {
                 echo "0x" . sprintf("%02x", $value->value);
             } elseif ($value->isExpression()) {
-                echo $value->value;
+                echo $this->printExpression($value->value);
             }
 
             if ($index < ($numData - 1)) {
@@ -251,6 +251,18 @@ class Printer
     }
 
     /**
+     * Print Expression
+     *
+     * @param Expression $expression
+     * @return string
+     */
+    private function printExpression(Expression $expression): string
+    {
+        return $expression . " {" . ($expression->value ? sprintf("0x%04x", $expression->value) : "null") . "}";
+
+    }
+
+    /**
      * Handle Printing of All Operands with coded Instructions.
      *
      * @param Instruction $instruction
@@ -280,7 +292,7 @@ class Printer
                     echo "#0x" . sprintf('%04x', $operand->value->value);
                     echo " (" . $operand->value->name . ")";
                 } elseif ($operand->isExpression()) {
-                    echo $operand->value . " {" . ($operand->value->value ?? "null") . "}";
+                    echo $this->printExpression($operand->value);
                 }
 
                 $nextOperandIndex += 1;
@@ -294,7 +306,7 @@ class Printer
                     echo "[0x" . sprintf('%04x', $operand->value->value) . "]";
                     echo " (" . $operand->value->name . ")";
                 } elseif ($operand->isExpression()) {
-                    echo "[" . $operand->value . "]" . " {" . ($operand->value->value ?? "null") . "}";
+                    echo "[" . $this->printExpression($operand->value) . "]";
                 }
                 $nextOperandIndex += 1;
                 continue;

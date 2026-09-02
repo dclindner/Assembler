@@ -4,7 +4,7 @@
 //
 // Keyboard Buffer - Circular Input Buffer
 //
-// .define     array_3 = (ram_start + ASCPRS)
+.define     array_3 = (ram_start + ASCPRS)
 .define		kbdBuffer	= 0x8000	// 32 Byte Buffer
 .define		kbdWrIndex	= 0x8100	// Buffer Write Index
 .define		kbdRdIndex	= 0x8102	// Buffer Read Index
