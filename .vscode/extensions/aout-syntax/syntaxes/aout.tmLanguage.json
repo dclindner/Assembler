@@ -37,7 +37,7 @@
     },
     {
       "comment": "2. Data Attributes/Keys (type:, code:, address:)",
-      "match": "\\b(Line|line|type|mnemonic|code|dreg|sreg|operands|value|address|size|encoding|name|scopeId|localId|requiredOperands)(?=:)",
+      "match": "\\b(Line|line|type|mnemonic|code|dreg|sreg|operands|value|state|address|size|encoding|name|scopeId|localId|requiredOperands)(?=:)",
       "name": "variable.parameter.alog"
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "comment": "5. Exact words NOT followed by colons (Global, Reference, etc.)",
-      "match": "\\b(Global|Reference|Extern|Local|Unresolved)\\b",
+      "match": "\\b(Global|Reference|Extern|Local|Unresolved|Resolved)\\b",
       "name": "keyword.control.visibility.alog"
     }
   ]
