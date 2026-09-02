@@ -643,7 +643,6 @@ class Parser implements ParserCommands
      */
     private function parseImmediateValue(string $token): Operand
     {
-        // TODO: Must check for expressions first.
         // Check for and handle Math & Logical Expressions
         if (str_starts_with($token, '(') && str_ends_with($token, ')')) {
             return $this->extractExpressionOperand($token);
@@ -1575,6 +1574,7 @@ class Parser implements ParserCommands
 
         $id = $this->determineLocalId();
         $this->debugLog(fn() => ".define of type {$operand->type->name} being created with localId: {$id}\n");
+        
         $is_number = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value)) ? "TRUE" : "FALSE"; 
         $this->debugLog(fn() => "IS_NUMBER: {$is_number}, for type: {$operand->type->name}.\n");
 

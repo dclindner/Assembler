@@ -133,10 +133,12 @@ class Encoder
                         $secondOperand = $instruction->operands[0]->value->value;
                     } elseif ($instruction->operands[0]->isExpression()) {
                         // Evaluate expression
-                        $interpreter = new Interpreter($instruction->operands[0]->value, $this->label_handler);
-                        $secondOperand = $interpreter->interpret()->value;
-                        /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
-                        $instruction->operands[0]->value->value = $secondOperand;
+                        if (is_null($instruction->operands[0]->value->value)) {
+                            $interpreter = new Interpreter($instruction->operands[0]->value, $this->label_handler);
+                            /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
+                            $instruction->operands[0]->value->value = $interpreter->interpret()->value;
+                        }
+                        $secondOperand = $instruction->operands[0]->value->value;
                     } elseif ($instruction->operands[0]->isNumber()) {
                         $secondOperand = $instruction->operands[0]->value;
                     }
@@ -196,10 +198,12 @@ class Encoder
                         $secondOperand = $instruction->operands[1]->value->value;
                     } elseif ($instruction->operands[1]->isExpression()) {
                         // Evaluate Expression
-                        $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
-                        $secondOperand = $interpreter->interpret()->value;
-                        /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
-                        $instruction->operands[1]->value->value = $secondOperand;
+                        if (is_null($instruction->operands[1]->value->value)) {
+                            $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
+                            /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
+                            $instruction->operands[1]->value->value = $interpreter->interpret()->value;
+                        }
+                        $secondOperand = $instruction->operands[1]->value->value;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         $secondOperand = $instruction->operands[1]->value;
                     }
@@ -214,10 +218,12 @@ class Encoder
                         $secondOperand = $instruction->operands[1]->value->value;
                     } elseif ($instruction->operands[1]->isExpression()) {
                         // Evaluate Expression
-                        $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
-                        $secondOperand = $interpreter->interpret()->value;
-                        /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
-                        $instruction->operands[1]->value->value = $secondOperand;
+                        if (is_null($instruction->operands[1]->value->value)) {
+                            $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
+                            /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
+                            $instruction->operands[1]->value->value = $interpreter->interpret()->value;
+                        }
+                        $secondOperand = $instruction->operands[1]->value->value;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         if ($instruction->opcode->embed) {
                             // Embed the second operand into SREG.

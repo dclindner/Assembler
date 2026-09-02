@@ -258,7 +258,7 @@ class Printer
      */
     private function printExpression(Expression $expression): string
     {
-        return $expression . " {" . ($expression->value ? sprintf("0x%04x", $expression->value) : "null") . "}";
+        return $expression . " {" . (is_null($expression->value) ? "null" : sprintf("0x%04x", $expression->value)) . "}";
 
     }
 

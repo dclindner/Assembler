@@ -222,31 +222,32 @@ class LabelHandler
 
     /**
      * Resolve Label
-     * Given a Unresolved label, this function finds a local definition and updates it to a reference type.
+     * Given a newly resolved label, this function finds a local definition and updates it to resolved, and 
+     * updates any other references, such as globals and references.
      *
      * @param Label $updatedLabel
      * @return Label|null
      */
-    public function resolveLabel(Label $updatedLabel): ?Label
-    {
-        foreach ([LabelType::Local, LabelType::Extern] as $t) {
-            // Check for a valid Local or Extern label already defined for this unresolved Label.
-            if ($foundLabel = $this->labels[$t->value][$updatedLabel->scopeId][$updatedLabel->name] ?? null) {
-                // Remove the unresolved label from the list of labels, and update it to a reference type.
-                unset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name]);
-                $updatedLabel->type = LabelType::Reference;
-                $updatedLabel->value = $foundLabel->value;
+    // public function resolveLabel(Label $updatedLabel): ?Label
+    // {
+    //     foreach ([LabelType::Local, LabelType::Extern] as $t) {
+    //         // Check for a valid Local or Extern label already defined for this unresolved Label.
+    //         if ($foundLabel = $this->labels[$t->value][$updatedLabel->scopeId][$updatedLabel->name] ?? null) {
+    //             // Remove the unresolved label from the list of labels, and update it to a reference type.
+    //             unset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name]);
+    //             $updatedLabel->type = LabelType::Reference;
+    //             $updatedLabel->value = $foundLabel->value;
 
-                // Check for a valid Reference label already defined.  If it's not defined, add it to the list of Resolved labels.
-                if (!isset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name])) {
-                    $this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name] = $updatedLabel;
-                }
-                return $updatedLabel;
-            }
-        }
+    //             // Check for a valid Reference label already defined.  If it's not defined, add it to the list of Resolved labels.
+    //             if (!isset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name])) {
+    //                 $this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name] = $updatedLabel;
+    //             }
+    //             return $updatedLabel;
+    //         }
+    //     }
 
-        return null;
-    }
+    //     return null;
+    // }
 
     /**
      * Set Value for Label

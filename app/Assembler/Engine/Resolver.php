@@ -9,6 +9,7 @@ use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
+use App\Interpreter\Engine\Interpreter;
 use Closure;
 
 /**
@@ -34,9 +35,6 @@ class Resolver
 
     private bool $includeLine;
 
-    /** @var Label[] $unresolvedLabels */
-    private array $unresolvedLabels = [];
-
     public function __construct(private ParseResults $parseResults, private Config $config)
     {
         $this->currentInstruction = 0;
@@ -59,6 +57,7 @@ class Resolver
         $this->resolveGlobalLabels();
         $this->resolveExternReferences();
         $this->resolveLabelReferences();
+        $this->resolveExpressions();
 
         if ($this->config->printResults) {
             echo $this->parseResults;
@@ -90,6 +89,37 @@ class Resolver
         echo 'ERROR: Line: ' . $this->parseResults->instructions[$this->currentInstruction]->line . ': ' . $message;
     }
 
+    private function resolveExpressions(): void
+    {
+        $this->debugLog(fn(): string => "Filling in Addresses for Instructions and Directives\n");
+
+        $this->currentInstruction = 0;
+
+        foreach($this->parseResults->instructions as $index => $instruction ) {
+            $this->currentInstruction = $index;
+
+            if ($instruction->type !== InstructionType::DIRECTIVE) continue;
+
+            if ($instruction->opcode->mnemonic !== '.define') continue;
+
+            if (! $instruction->operands[1]->isExpression()) continue;
+
+            if (! $instruction->operands[0]->isLabel()) continue;
+        
+            if (is_null($instruction->operands[1]->value->value)) {
+                $interpreter = new Interpreter($instruction->operands[1]->value, $this->labelHandler);
+                $result = $interpreter->interpret()->value;
+                /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
+                $instruction->operands[1]->value->value = $result;
+            }
+            
+            /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
+            $instruction->operands[0]->value->value = $instruction->operands[1]->value->value;
+            $instruction->operands[0]->value->state = LabelState::Resolved;
+            $this->debugLog(fn(): string => "Updating Define Expression:\n{$instruction}\n");
+        }
+    }
+
     /**
      * Resolve Global Labels
      * This function resolves Global Label addressing to its local source.  For each Global label, there must
@@ -106,7 +136,6 @@ class Resolver
             if ($global->state === LabelState::Resolved) {
                 // .defines are handled as global labels, with pre-defined values.
                 $this->debugLog(fn(): string => "Global Label '{$global->name}' (Include Id: {$global->scopeId}) already has a value of 0x" . dechex($global->value) . ".\n");
-
                 continue;
             } else {
                 // Only an expression that must be resolved first is handled here.
@@ -120,7 +149,6 @@ class Resolver
             }
 
             if ($candidate->state === LabelState::Unresolved) {
-                $this->unresolvedLabels[] = $candidate;
                 $this->debugLog(fn(): string => "Unable to find a resolved Local Label '{$global->name}' (Include Id: {$global->scopeId}) for a Global Label.\n");
                 continue;
             }
@@ -151,7 +179,6 @@ class Resolver
             }
 
             if ($candidate->state === LabelState::Unresolved) {
-                $this->unresolvedLabels[] = $candidate;
                 $this->debugLog(fn(): string => "Unable to find a resolved Global Label '{$extern->name}' (Include Id: {$extern->scopeId}) for Extern Label.\n");
                 continue;
             }
@@ -216,15 +243,15 @@ class Resolver
                     continue;
                 }
 
-                if ($instruction->opcode->mnemonic === '.define') {
-                    if ($instruction->operands[1]->isData()) {
-                        $dataAddress = $instruction->operands[1]->value;
-                        $instruction->address = $dataAddress;
-                        $this->debugLog(fn(): string => "Updating Define Address:\n{$instruction}\n");
-                    }
+                // if ($instruction->opcode->mnemonic === '.define') {
+                //     if ($instruction->operands[1]->isData()) {
+                //         $dataAddress = $instruction->operands[1]->value;
+                //         $instruction->address = $dataAddress;
+                //         $this->debugLog(fn(): string => "Updating Define Address:\n{$instruction}\n");
+                //     }
 
-                    continue;
-                }
+                //     continue;
+                // }
 
                 if ($instruction->opcode->mnemonic === '.rodata') {
                     $dataAddress = $instruction->address;
