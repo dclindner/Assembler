@@ -178,12 +178,12 @@ class Lexer
         $this->advance();
         $starting_position = $this->pos;
 
-        while ($this->current_char !== null && ! empty($identifier_str) && $this->validateIdentifierString($identifier_str)) {
+        while ($this->current_char !== null && ! empty($identifier_str) && $this->validateIdentifierString($identifier_str . $this->current_char)) {
             $identifier_str .= $this->current_char;
             $this->advance();
         }
 
-        return new Token(TokenType::IDENTIFIER, (string) trim($identifier_str ?? ''), $starting_position);
+        return new Token(TokenType::IDENTIFIER, $identifier_str, $starting_position);
     }
 
     /**
