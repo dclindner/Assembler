@@ -3,6 +3,7 @@
 namespace App\Interpreter\Engine;
 
 use App\Assembler\Handlers\LabelHandler;
+use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Interpreter\Types\MultiplyNode;
 use App\Interpreter\Types\Node;
@@ -72,9 +73,13 @@ class Interpreter {
                 throw new Exception("Unable to resolve identifier '{$node->value}'.");
             }
 
+            if ($label->state === LabelState::Unresolved) {
+                throw new Exception("Label is still pending resolution: '{$node->value}'.");
+            }
+
             $value = $label->value;
         } else {
-            $value = 0;
+            throw new Exception("Labels are not supported without a Label Handler.");
         }
 
         // Resolve Label reference.
