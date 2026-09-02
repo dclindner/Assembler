@@ -9,6 +9,6 @@ class ExponentNode extends Node
     }
 
     public function __toString() {
-        return "({$this->node_a} ^ {$this->node_b})";
+        return "({$this->node_a} ** {$this->node_b})";
     }
 }
