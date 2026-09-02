@@ -137,6 +137,7 @@ class Encoder
                         // Evaluate expression
                         $interpreter = new Interpreter($instruction->operands[0]->value, $this->label_handler);
                         $secondOperand = $interpreter->interpret()->value;
+                        $instruction->operands[0]->value->value = $secondOperand;
                     } elseif ($instruction->operands[0]->isNumber()) {
                         $secondOperand = $instruction->operands[0]->value;
                     }
@@ -198,6 +199,7 @@ class Encoder
                         // Evaluate Expression
                         $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
                         $secondOperand = $interpreter->interpret()->value;
+                        $instruction->operands[1]->value->value = $secondOperand;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         $secondOperand = $instruction->operands[1]->value;
                     }
@@ -214,6 +216,7 @@ class Encoder
                         // Evaluate Expression
                         $interpreter = new Interpreter($instruction->operands[1]->value, $this->label_handler);
                         $secondOperand = $interpreter->interpret()->value;
+                        $instruction->operands[1]->value->value = $secondOperand;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         if ($instruction->opcode->embed) {
                             // Embed the second operand into SREG.

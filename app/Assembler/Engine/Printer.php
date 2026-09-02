@@ -118,10 +118,12 @@ class Printer
             $this->printBlankAddress();
             if ($instruction->operands[0]->isLabel()) {
                 echo ".define " . $instruction->operands[0]->value->name . " = ";
-            }
-
+            } 
+            
             if ($instruction->operands[1]->isNumber()) {
                 echo "0x" . sprintf('%04x', $instruction->operands[1]->value);
+            } elseif ($instruction->operands[1]->isExpression()) {
+                echo $instruction->operands[1]->value . " {" . ($instruction->operands[1]->value->value ?? "null") . "}";
             }
 
             echo "\n";
@@ -278,7 +280,7 @@ class Printer
                     echo "#0x" . sprintf('%04x', $operand->value->value);
                     echo " (" . $operand->value->name . ")";
                 } elseif ($operand->isExpression()) {
-                    echo $operand->value;
+                    echo $operand->value . " {" . ($operand->value->value ?? "null") . "}";
                 }
 
                 $nextOperandIndex += 1;
@@ -292,7 +294,7 @@ class Printer
                     echo "[0x" . sprintf('%04x', $operand->value->value) . "]";
                     echo " (" . $operand->value->name . ")";
                 } elseif ($operand->isExpression()) {
-                    echo "[" . $operand->value . "]";
+                    echo "[" . $operand->value . "]" . " {" . ($operand->value->value ?? "null") . "}";
                 }
                 $nextOperandIndex += 1;
                 continue;

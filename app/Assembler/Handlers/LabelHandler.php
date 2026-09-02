@@ -3,6 +3,7 @@
 namespace App\Assembler\Handlers;
 
 use App\Assembler\Types\Label;
+use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 
 /**
@@ -43,6 +44,12 @@ use App\Assembler\Types\LabelType;
  *   file, or through an Extern definition, will be marked as Unresolved. This includes
  *   forward references to labels that are defined later in the same file.
  * - Unresolved labels will/must be resolved during the second pass of the assembler.
+ * 
+ * DEPENDENCY RESOLUTION
+ * LOCAL LABELS - No Dependencies
+ * GLOBAL LABELS - Local Labels
+ * EXTERN LABELS - Global Labels
+ * REFERENCES - Local | Extern Labels
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -76,20 +83,29 @@ class LabelHandler
     /**
      * Make Global Label
      * This function will create a new global label, with a scopeId of 0.
+     * 
+     * A global label must have a corresponding local label, or during an import of global labels an external label
+     * is created instead.  
      *
      * @param string $name
      * @param integer $value
+     * @param LabelState $state
      * @param integer $localId
      * @param bool $import
      * @return Label
      */
-    public function makeGlobalLabel(string $name, int $value, int $localId = 0, bool $import = false): Label
+    public function makeGlobalLabel(string $name, int $value, LabelState $state, int $localId = 0, bool $import = false): Label
     {
-        $this->makeNewLabel($name, $value, LabelType::Global, 0, $localId);
-
         if ($import) {
+            if (! $this->findLabelByString($name, LabelType::Global)) {
+                $this->makeNewLabel($name, $value, LabelType::Global, $state, 0, $localId);
+                $this->makeNewLabel($name, $value, LabelType::Local, $state, 0, $localId);
+            }
+            
             return $this->makeExternLabel($name, $localId);
         }
+
+        $this->makeNewLabel($name, $value, LabelType::Global, $state, 0, $localId);
 
         // Create a local label to be used for addressing.
         return $this->makeLocalLabel($name, $value, $localId);
@@ -106,7 +122,7 @@ class LabelHandler
      */
     public function makeLocalLabel(string $name, int $value, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, $value, LabelType::Local, $localId, $localId);
+        return $this->makeNewLabel($name, $value, LabelType::Local, LabelState::Resolved, $localId, $localId);
     }
 
     /**
@@ -120,7 +136,7 @@ class LabelHandler
      */
     public function makeUnresolvedLabel(string $name, int $value, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, $value, LabelType::Unresolved, $localId, $localId);
+        return $this->makeNewLabel($name, $value, LabelType::Reference, LabelState::Unresolved, $localId, $localId);
     }
 
     /**
@@ -133,7 +149,7 @@ class LabelHandler
      */
     public function makeExternLabel(string $name, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, 0, LabelType::Extern, $localId, $localId);
+        return $this->makeNewLabel($name, 0, LabelType::Extern, LabelState::Unresolved, $localId, $localId);
     }
 
     /**
@@ -146,7 +162,7 @@ class LabelHandler
      */
     public function makeLabelReference(string $name, int $localId = 0): Label
     {
-        return $this->makeNewLabel($name, 0, LabelType::Reference, $localId, $localId);
+        return $this->makeNewLabel($name, 0, LabelType::Reference, LabelState::Resolved, $localId, $localId);
     }
 
     /**
@@ -160,7 +176,7 @@ class LabelHandler
      * @param integer $localId
      * @return Label
      */
-    private function makeNewLabel(string $name, int $value, LabelType $type, int $scopeId = 0, int $localId = 0): Label
+    private function makeNewLabel(string $name, int $value, LabelType $type, LabelState $state, int $scopeId = 0, int $localId = 0): Label
     {
         if ($foundLabel = $this->findLabelByString($name, $type, $scopeId)) {
             return $foundLabel;
@@ -173,7 +189,7 @@ class LabelHandler
          *           [labelName] => Label
          */
 
-        $newLabel = new Label($name, $value, $type, $scopeId, $localId);
+        $newLabel = new Label($name, $value, $type, $state, $scopeId, $localId);
 
         $this->labels[$type->value][$scopeId][$name] = $newLabel;
 
@@ -270,7 +286,7 @@ class LabelHandler
 
     /**
      * Update Label
-     * This function will update a label ($destLabel) with the values of a label ($srcLabel).
+     * This function will update a label ($destLabel) with the values of another label ($srcLabel).
      *
      * @param Label $destLabel
      * @param Label $srcLabel
@@ -280,6 +296,7 @@ class LabelHandler
     {
         if ($this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name] ?? null) {
             $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name]->value = $srcLabel->value;
+            $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name]->state = LabelState::Resolved;
             return $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name];
         }
 

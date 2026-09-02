@@ -11,6 +11,7 @@ use App\Assembler\Types\DataType;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
+use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\Operand;
@@ -18,6 +19,7 @@ use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
 use App\Assembler\Types\RegisterGroupType;
 use App\Assembler\Types\RegisterType;
+use App\Interpreter\Engine\Interpreter;
 use App\Interpreter\Engine\Lexer;
 use App\Interpreter\Engine\Parser as InterpreterParser;
 use Closure;
@@ -249,7 +251,7 @@ class Parser implements ParserCommands
                 }
 
                 // Make a Global Label to use for External references.  The label returned is a Local Label to be used for addressing.
-                $new_label = $this->labelHandler->makeGlobalLabel($label, 0, $this->include_nest[0] ?? 0);
+                $new_label = $this->labelHandler->makeGlobalLabel($label, 0, LabelState::Resolved, $this->include_nest[0] ?? 0);
                 $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)], 0, $this->currentRow);
             }
 
@@ -298,7 +300,7 @@ class Parser implements ParserCommands
             return self::PROCESSED;
         }
 
-        $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0, $this->include_nest[0] ?? 0);
+        $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0, LabelState::Resolved, $this->include_nest[0] ?? 0);
 
         $dataType = DataType::tryFrom($tokens[1]);
 
@@ -670,13 +672,11 @@ class Parser implements ParserCommands
             // Found a Local reference
             $this->debugLog(fn() => "Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
             $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
-
-            return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
+        } else {
+            // If it's not a defined label, treat it as unresolved for now as it could be a forward label reference.
+            $this->debugLog(fn() => "Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
+            $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
         }
-
-        // If it's not a defined label, treat it as unresolved for now as it could be a forward label reference.
-        $this->debugLog(fn() => "Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
-        $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
 
         return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
     }
@@ -781,14 +781,22 @@ class Parser implements ParserCommands
 
             $parser = new InterpreterParser($tokens);
             $expression = $parser->parse();
-
-            return new Operand(OperandType::Expression, $expression, AddressMode::Immediate);
         } catch (Exception $e) {
-                $this->errorLog($e->getMessage() . "\n");
+            $this->errorLog($e->getMessage() . "\n");
+            $this->errorLog("Invalid Expression operand: {$expression}\n");
+            return new Operand(OperandType::Unknown, 0);
         }
 
-        $this->errorLog("Invalid Expression operand: {$expression}\n");
-        return new Operand(OperandType::Unknown, 0);
+        try {
+            // Evaluate the expression if it can be evaluated.
+            $interpreter = new Interpreter($expression, $this->labelHandler);
+            $expression->value = $interpreter->interpret()->value;
+            $this->debugLog(fn(): string => "Expression was evaluated to: ". $expression->value . "\n");
+        } catch (Exception $e) {
+            $this->debugLog(fn(): string => $e->getMessage() . "\n");
+        }
+
+        return new Operand(OperandType::Expression, $expression, AddressMode::Immediate);
     }
 
     /**
@@ -1558,19 +1566,31 @@ class Parser implements ParserCommands
             return;
         }
 
-        $number = $this->parseNumberValue($tokens[2]);
+        $operand = $this->parseImmediateValue($tokens[2]);
 
-        if (\is_null($number)) {
-            $this->errorLog("The .define directive contains an invalid number definition.\n");
+        if (! $operand->isImmediate()) {
+            $this->errorLog("The .define directive contains an invalid value definition.\n");
             return;
         }
 
         $id = $this->determineLocalId();
-        $this->debugLog(fn() => ".define being created with localId: {$id}\n");
+        $this->debugLog(fn() => ".define of type {$operand->type->name} being created with localId: {$id}\n");
+        $is_number = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value)) ? "TRUE" : "FALSE"; 
+        $this->debugLog(fn() => "IS_NUMBER: {$is_number}, for type: {$operand->type->name}.\n");
 
-        $new_label = $this->labelHandler->makeGlobalLabel($label, $number, $id, $this->import_active);
+        $new_label = $this->labelHandler->makeGlobalLabel($label, 
+            $operand->isNumber() ? $operand->value : ($operand->isExpression() ? $operand->value->value ?? 0 : 0), 
+            $is_number === "TRUE" ? LabelState::Resolved : LabelState::Unresolved, 
+            $id, $this->import_active);
 
-        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label), new Operand(OperandType::DataWord, $number)], 0, $this->currentRow);
+        $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), 
+            InstructionType::DIRECTIVE, 
+            [
+                new Operand(OperandType::Label, $new_label), 
+                $operand
+            ],
+            0, $this->currentRow
+        );
 
         return;
     }
