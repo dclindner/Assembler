@@ -995,7 +995,7 @@ class Parser implements ParserCommands
         }
 
         // Parse the source operand (can be a register, immediate value, or memory reference)
-        $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->sreg, RegisterGroupType::BYTEWORD);
+        $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->smode, RegisterGroupType::BYTEWORD);
 
         // if (!in_array($srcOperand->mode, [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
         //     // Special case: Referencing a Label.
@@ -1190,7 +1190,7 @@ class Parser implements ParserCommands
         }
 
         // Parse the destination operand (must be a memory reference)
-        $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dreg);
+        $destOperand = $this->parseDestinationOperand($tokens[1], $opcode->dmode);
 
         if (!in_array($destOperand->mode, [AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
             $this->debugLog(fn() => "STORE instruction destination operand not valid. " . $destOperand . "\n");
@@ -1199,7 +1199,7 @@ class Parser implements ParserCommands
         }
 
         // Parse the source operand (must be a register)
-        $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->sreg, RegisterGroupType::BYTEWORD);
+        $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->smode, RegisterGroupType::BYTEWORD);
 
         if (!in_array($srcOperand->type, [OperandType::Register])) {
             $this->errorLog("STORE instruction source operand must be a register.\n");
@@ -1235,9 +1235,9 @@ class Parser implements ParserCommands
             }
         }
 
-        if (!in_array(AddressMode::NotApplicable, $opcode->dreg)) {
+        if (!in_array(AddressMode::NotApplicable, $opcode->dmode)) {
             // Parse the destination operand
-            $destOperand = $this->parseDestinationOperand($token, $opcode->dreg, $registerGroup);
+            $destOperand = $this->parseDestinationOperand($token, $opcode->dmode, $registerGroup);
 
             if ($destOperand->type !== OperandType::Register) {
                 $this->errorLog("{$opcode->mnemonic} instruction destination operand must be a register.\n");
@@ -1247,9 +1247,9 @@ class Parser implements ParserCommands
             $operands[] = $destOperand;
         }
 
-        if (!in_array(AddressMode::NotApplicable, $opcode->sreg)) {
+        if (!in_array(AddressMode::NotApplicable, $opcode->smode)) {
             // Parse the source operand (can be a register or immediate value)
-            $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
+            $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->smode);
 
             if (!in_array($srcOperand->mode, [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
                 $this->errorLog("{$opcode->mnemonic} instruction source operand must be a register or an immediate value.\n");
@@ -1261,10 +1261,10 @@ class Parser implements ParserCommands
             $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, $operands, $srcOperand->type === OperandType::Register ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
             return;
         } else {
-            if (\in_array(AddressMode::Immediate, $opcode->sreg)) {
+            if (\in_array(AddressMode::Immediate, $opcode->smode)) {
                 // Special case: Increment / Decrement / Shift OPs can include an immediate value for the amount of increment/decrement.
                 if (\array_key_exists($currentToken, $tokens)) {
-                    $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->sreg);
+                    $srcOperand = $this->parseSourceOperand($tokens[$currentToken], $opcode->smode);
 
                     if (!in_array($srcOperand->mode, [AddressMode::Immediate])) {
                         $this->errorLog("{$opcode->mnemonic} instruction source operand must be an immediate value.\n");

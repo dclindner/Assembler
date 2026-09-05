@@ -6,6 +6,7 @@ use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionType;
+use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
 use App\Interpreter\Types\Expression;
 
@@ -35,10 +36,10 @@ class Printer
     {
         \ob_start();
 
-        echo ";----------------------------------\n";
+        echo ";--------------------------------------\n";
         echo "; Assembler Output Listing\n";
-        echo "; Date: " . date("F d, Y H:i:s") . "\n";
-        echo ";----------------------------------\n";
+        echo "; Date: " . date("F d, Y H:i:s") . " UTC\n";
+        echo ";--------------------------------------\n";
 
         foreach($this->results->instructions as $instruction) {
             switch ($instruction->type) {
@@ -56,7 +57,7 @@ class Printer
             }
         }
 
-        echo ";----------------------------------\n";
+        echo ";--------------------------------------\n";
 
         $listing = \ob_get_clean();
 
@@ -117,8 +118,15 @@ class Printer
         if($instruction->opcode->mnemonic === '.define') {
             $this->printBlankAddress();
             if ($instruction->operands[0]->isLabel()) {
-                echo ".define " . $instruction->operands[0]->value->name . " = ";
-            } 
+                echo ".define " . $instruction->operands[0]->value->name;
+
+                if ($instruction->operands[0]->value->type !== LabelType::Local) {
+                    echo " => .extern\n";
+                    return;
+                }
+            }
+
+            echo " = ";
             
             if ($instruction->operands[1]->isNumber()) {
                 echo "0x" . sprintf('%04x', $instruction->operands[1]->value);

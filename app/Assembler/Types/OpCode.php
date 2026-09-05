@@ -12,9 +12,9 @@ namespace App\Assembler\Types;
  * @phpstan-type opCodeItem array{
  *     code: int,
  *     modes: array<AddressMode>,
- *     dreg: array<AddressMode>,
+ *     dmode: array<AddressMode>,
  *     dcode?: int,
- *     sreg: array<AddressMode>,
+ *     smode: array<AddressMode>,
  *     scode?: int,
  *     embed?: bool,
  *     requiredOperands: int|array<int>,
@@ -32,13 +32,13 @@ class OpCode
 
     public int $code;
 
-    /** @var array<AddressMode> $dreg */
-    public array $dreg;
+    /** @var array<AddressMode> $dmode */
+    public array $dmode;
 
     public ?int $dcode;
 
-    /** @var array<AddressMode> $sreg */
-    public array $sreg;
+    /** @var array<AddressMode> $smode */
+    public array $smode;
 
     public ?int $scode;
 
@@ -59,144 +59,144 @@ class OpCode
         'jmp' => [
             'code' => self::JMP,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jeq' => [
             'code' => self::JEQ,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jne' => [
             'code' => self::JNE,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jlt' => [
             'code' => self::JLT,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jge' => [
             'code' => self::JGE,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jgt' => [
             'code' => self::JGT,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jle' => [
             'code' => self::JLE,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jneg' => [
             'code' => self::JNEG,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jpos' => [
             'code' => self::JPOS,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jovf' => [
             'code' => self::JOVF,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jno' => [
             'code' => self::JNO,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jc' => [
             'code' => self::JC,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jnc' => [
             'code' => self::JNC,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jb' => [
             'code' => self::JB,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jnb' => [
             'code' => self::JNB,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jz' => [
             'code' => self::JZ,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
         'jnz' => [
             'code' => self::JNZ,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 1,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleJmp'
         ],
@@ -206,8 +206,8 @@ class OpCode
                 AddressMode::Immediate, AddressMode::Register,
                 AddressMode::MemoryDirect, AddressMode::RegisterIndirect
             ],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [
+            'dmode' => [AddressMode::Register],
+            'smode' => [
                 AddressMode::Register, AddressMode::Immediate,
                 AddressMode::MemoryDirect, AddressMode::RegisterIndirect,
             ],
@@ -217,40 +217,40 @@ class OpCode
         'loadi' => [
             'code' => self::LOADI,
             'modes' => [AddressMode::RegisterIndirect],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::RegisterIndirect],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::RegisterIndirect],
             'requiredOperands' => 3,
             'handler' => 'handleLoadIndexed'
         ],
         'store' => [
             'code' => self::STORE,
             'modes' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            'dreg' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            'sreg' => [AddressMode::Register],
+            'dmode' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'smode' => [AddressMode::Register],
             'requiredOperands' => 2,
             'handler' => 'handleStore'
         ],
         'storei' => [
             'code' => self::STOREI,
             'modes' => [AddressMode::RegisterIndirect],
-            'dreg' => [AddressMode::RegisterIndirect],
-            'sreg' => [AddressMode::Register],
+            'dmode' => [AddressMode::RegisterIndirect],
+            'smode' => [AddressMode::Register],
             'requiredOperands' => 3,
             'handler' => 'handleStoreIndexed'
         ],
         'swap' => [
             'code' => self::SWAP,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register],
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
         ],
         'add' => [
             'code' => self::ADD,
             'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -258,8 +258,8 @@ class OpCode
         'mul' => [
             'code' => self::MUL,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -267,8 +267,8 @@ class OpCode
         'div' => [
             'code' => self::DIV,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -276,8 +276,8 @@ class OpCode
         'adc' => [
             'code' => self::ADC,
             'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -285,8 +285,8 @@ class OpCode
         'sub' => [
             'code' => self::SUB,
             'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -294,8 +294,8 @@ class OpCode
         'sbb' => [
             'code' => self::SBB,
             'modes' => [AddressMode::Immediate, AddressMode::Register, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -303,8 +303,8 @@ class OpCode
         'inc' => [
             'code' => self::INC,
             'modes' => [AddressMode::Immediate, AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
             'handler' => 'handleGenericWordInstruction'
@@ -312,8 +312,8 @@ class OpCode
         'dec' => [
             'code' => self::DEC,
             'modes' => [AddressMode::Immediate, AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
             'handler' => 'handleGenericWordInstruction'
@@ -321,8 +321,8 @@ class OpCode
         'and' => [
             'code' => self::AND,
             'modes' => [AddressMode::Immediate, AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -330,8 +330,8 @@ class OpCode
         'or' => [
             'code' => self::OR,
             'modes' => [AddressMode::Immediate, AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -339,8 +339,8 @@ class OpCode
         'xor' => [
             'code' => self::XOR,
             'modes' => [AddressMode::Immediate, AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -348,16 +348,16 @@ class OpCode
         'not' => [
             'code' => self::NOT,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'
         ],
         'rol' => [
             'code' => self::ROL,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
             'handler' => 'handleGenericWordInstruction'
@@ -365,8 +365,8 @@ class OpCode
         'ror' => [
             'code' => self::ROR,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
             'handler' => 'handleGenericWordInstruction'
@@ -374,8 +374,8 @@ class OpCode
         'shl' => [
             'code' => self::SHL,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
             'handler' => 'handleGenericWordInstruction'
@@ -383,8 +383,8 @@ class OpCode
         'shr' => [
             'code' => self::SHR,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
             'handler' => 'handleGenericWordInstruction'
@@ -392,8 +392,8 @@ class OpCode
         'cmp' => [
             'code' => self::CMP,
             'modes' => [AddressMode::Register, AddressMode::Immediate],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
             'handler' => 'handleGenericWordInstruction'
@@ -401,32 +401,32 @@ class OpCode
         'clc' => [
             'code' => self::CLC,
             'modes' => [AddressMode::NotApplicable],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
             'handler' => 'handleGenericWordInstruction'
         ],
         'stc' => [
             'code' => self::STC,
             'modes' => [AddressMode::NotApplicable],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
             'handler' => 'handleGenericWordInstruction'
         ],
         'ldf' => [
             'code' => self::LDF,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 1,
             'handler' => 'handleGenericByteInstruction'
         ],
         'stf' => [
             'code' => self::STF,
             'modes' => [AddressMode::Register, AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 1,
             'handler' => 'handleGenericByteInstruction'
@@ -434,24 +434,24 @@ class OpCode
         'lcr' => [
             'code' => self::LCR,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::Register],
-            'sreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::Register],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'
         ],
         'scr' => [
             'code' => self::SCR,
             'modes' => [AddressMode::Register, AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Register, AddressMode::Immediate],
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'
         ],
         'push' => [
             'code' => self::PUSH,
             'modes' => [AddressMode::Immediate, AddressMode::Register],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Register, AddressMode::Immediate],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 14,
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'
@@ -459,8 +459,8 @@ class OpCode
         'pop' => [
             'code' => self::POP,
             'modes' => [AddressMode::Register],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::Register],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::Register],
             'scode' => 14,
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'
@@ -468,9 +468,9 @@ class OpCode
         'int' => [
             'code' => self::INT,
             'modes' => [AddressMode::NotApplicable],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 14,
-            'sreg' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::NotApplicable],
             'scode' => 15,
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'
@@ -478,18 +478,18 @@ class OpCode
         'rti' => [
             'code' => self::RTI,
             'modes' => [AddressMode::NotApplicable],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 14,
-            'sreg' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
             'handler' => 'handleGenericWordInstruction'
         ],
         'jsr' => [
             'code' => self::JSR,
             'modes' => [AddressMode::Immediate],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 14,
-            'sreg' => [AddressMode::Immediate],
+            'smode' => [AddressMode::Immediate],
             'scode' => 15,
             'requiredOperands' => 1,
             'handler' => 'handleGenericWordInstruction'
@@ -497,9 +497,9 @@ class OpCode
         'rsr' => [
             'code' => self::RSR,
             'modes' => [AddressMode::NotApplicable],
-            'dreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
             'dcode' => 15,
-            'sreg' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::NotApplicable],
             'scode' => 14,
             'requiredOperands' => 0,
             'handler' => 'handleGenericWordInstruction'
@@ -507,16 +507,16 @@ class OpCode
         'nop' => [
             'code' => self::NOP,
             'modes' => [AddressMode::NotApplicable],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
             'handler' => 'handleGenericWordInstruction'
         ],
         'halt' => [
             'code' => self::HALT,
             'modes' => [AddressMode::NotApplicable],
-            'dreg' => [AddressMode::NotApplicable],
-            'sreg' => [AddressMode::NotApplicable],
+            'dmode' => [AddressMode::NotApplicable],
+            'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
             'handler' => 'handleGenericWordInstruction'
         ],
@@ -530,9 +530,9 @@ class OpCode
         $this->handler = null;
 
         // Initialize register modes
-        $this->dreg = [AddressMode::NotApplicable];
+        $this->dmode = [AddressMode::NotApplicable];
         $this->dcode = null;
-        $this->sreg = [AddressMode::NotApplicable];
+        $this->smode = [AddressMode::NotApplicable];
         $this->scode = null;
         $this->embed = false;
 
@@ -544,11 +544,11 @@ class OpCode
 
     public function __toString()
     {
-        $srcModes = implode(', ', array_map(fn($mode) => $mode->name, $this->sreg));
-        $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dreg));
+        $srcModes = implode(', ', array_map(fn($mode) => $mode->name, $this->smode));
+        $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dmode));
         $requiredOperands = \is_array($this->requiredOperands) ? "[" . \implode(", ", $this->requiredOperands) . "]" : $this->requiredOperands;
 
-        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dreg: [{$destModes}], sreg: [{$srcModes}], requiredOperands: {$requiredOperands})";
+        return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dmode: [{$destModes}], smode: [{$srcModes}], requiredOperands: {$requiredOperands})";
     }
 
     /**
@@ -563,9 +563,9 @@ class OpCode
             $opcode = new self($mnemonic);
             $opcode->code = self::$mapping[$mnemonic]['code'];
             $opcode->modes = self::$mapping[$mnemonic]['modes'];
-            $opcode->dreg = self::$mapping[$mnemonic]['dreg'];
+            $opcode->dmode = self::$mapping[$mnemonic]['dmode'];
             $opcode->dcode = self::$mapping[$mnemonic]['dcode'] ?? null;
-            $opcode->sreg = self::$mapping[$mnemonic]['sreg'];
+            $opcode->smode = self::$mapping[$mnemonic]['smode'];
             $opcode->scode = self::$mapping[$mnemonic]['scode'] ?? null;
             $opcode->embed = self::$mapping[$mnemonic]['embed'] ?? false;
             $opcode->requiredOperands = self::$mapping[$mnemonic]['requiredOperands'];

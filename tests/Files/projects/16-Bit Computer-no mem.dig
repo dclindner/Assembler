@@ -473,7 +473,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="500" y="-840"/>
@@ -483,7 +483,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="500" y="-820"/>
@@ -539,7 +539,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="-320" y="-820"/>
@@ -553,7 +553,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="-320" y="-800"/>
@@ -1170,7 +1170,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="-800" y="-200"/>
@@ -1184,7 +1184,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="-800" y="-180"/>

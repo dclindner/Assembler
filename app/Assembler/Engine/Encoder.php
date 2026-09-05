@@ -25,8 +25,8 @@ class Encoder
 
     public const MODE = 14;
     public const OPCODE = 8;
-    public const SREG = 4;
-    public const DREG = 0;
+    public const SMODE = 4;
+    public const DMODE = 0;
 
     public const MODE_IMPLIED = 0b00;
     public const MODE_REGISTER2REGISTER = 0b00;
@@ -108,7 +108,7 @@ class Encoder
             }
 
             // Process an Instruction
-            $sreg = 0;
+            $smode = 0;
             /** @var int|null $secondOperand */
             $secondOperand = null;
 
@@ -117,8 +117,8 @@ class Encoder
              *   MM CCCCCC SSSS DDDD
              *      - 2 bits Address Mode / JMP Conditions
              *      - 6 bits OpCode
-             *      - 4 bits SREG / INC/DEC/SH/RO Amount
-             *      - 4 bits DREG
+             *      - 4 bits SMODE / INC/DEC/SH/RO Amount
+             *      - 4 bits DMODE
              */
             $opcode = $instruction->opcode->code << self::OPCODE;
 
@@ -158,7 +158,7 @@ class Encoder
             }
 
             /**
-             * DCODE - A static value to be encoded into DREG
+             * DCODE - A static value to be encoded into DMODE
              */
             if (! is_null($instruction->opcode->dcode)) {
                 $opcode |= $instruction->opcode->dcode;
@@ -173,27 +173,27 @@ class Encoder
                         // A Third Operand is only used for Indexed Instructions.
                         // This handling is specifically required for STOREI instructions since
                         // the order of register operands are reversed from LOADI instructions.
-                        // In the case of LOADI instructions, SREG is actually handled by the
+                        // In the case of LOADI instructions, SMODE is actually handled by the
                         // RegisterIndirect handler below.  As such, order is important in
                         // Indexed operations.
                         // For STOREI instructions, the second operand is actually a placeholder 
                         // for the Index Register Ix, but is not needed for instruction encoding.
                         // The third operand will be be the true Source register, in this case.
                         if ($instruction->operands[2]->isRegister()) {
-                            $sreg = $instruction->operands[2]->value->id();
+                            $smode = $instruction->operands[2]->value->id();
                         }
                     } else {
-                        $sreg = $instruction->operands[1]->value->id();
+                        $smode = $instruction->operands[1]->value->id();
                     }
 
-                    $opcode |= $sreg << self::SREG;
+                    $opcode |= $smode << self::SMODE;
                 } elseif ($instruction->operands[1]->isRegisterIndirect() && $instruction->operands[1]->isRegister()) {
-                    $sreg = $instruction->operands[1]->value->id();
+                    $smode = $instruction->operands[1]->value->id();
                     $opcode |= self::MODE_REGISTERINDIRECT << self::MODE;
-                    $opcode |= $sreg << self::SREG;
+                    $opcode |= $smode << self::SMODE;
                 } elseif ($instruction->operands[1]->isMemoryDirect()) {
                     $opcode |= self::MODE_MEMORYDIRECT << self::MODE;
-                    $opcode |= $sreg << self::SREG;
+                    $opcode |= $smode << self::SMODE;
                     if ($instruction->operands[1]->isLabel()) {
                         $secondOperand = $instruction->operands[1]->value->value;
                     } elseif ($instruction->operands[1]->isExpression()) {
@@ -211,7 +211,7 @@ class Encoder
                     $opcode |= self::MODE_IMMEDIATE << self::MODE;
 
                     if (!is_null($instruction->opcode->scode)) {
-                        $opcode |= $instruction->opcode->scode << self::SREG;
+                        $opcode |= $instruction->opcode->scode << self::SMODE;
                     }
                 
                     if ($instruction->operands[1]->isLabel()) {
@@ -226,8 +226,8 @@ class Encoder
                         $secondOperand = $instruction->operands[1]->value->value;
                     } elseif ($instruction->operands[1]->isNumber()) {
                         if ($instruction->opcode->embed) {
-                            // Embed the second operand into SREG.
-                            $opcode |= $instruction->operands[1]->value << self::SREG;
+                            // Embed the second operand into SMODE.
+                            $opcode |= $instruction->operands[1]->value << self::SMODE;
                         } else {
                             $secondOperand = (int) $instruction->operands[1]->value;
                         }
@@ -235,19 +235,19 @@ class Encoder
                 }
             } else {
                 /**
-                 * SCODE - A static value to be encoded into SREG
+                 * SCODE - A static value to be encoded into SMODE
                  */
                 if (!is_null($instruction->opcode->scode)) {
-                    $opcode |= $instruction->opcode->scode << self::SREG;
+                    $opcode |= $instruction->opcode->scode << self::SMODE;
                 }
 
                 /**
-                 * Some instructions need to embed immediate values into SREG, but when there
+                 * Some instructions need to embed immediate values into SMODE, but when there
                  * isn't a Second Operand (no Immediate Value), the default condition
                  * must be to set this value to 1.
                  */
                 if ($instruction->opcode->embed) {
-                        $opcode |= 1 << self::SREG;
+                        $opcode |= 1 << self::SMODE;
                 }
             }
 

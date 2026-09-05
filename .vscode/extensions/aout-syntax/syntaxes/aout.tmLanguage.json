@@ -37,7 +37,7 @@
     },
     {
       "comment": "2. Data Attributes/Keys (type:, code:, address:)",
-      "match": "\\b(Line|line|type|mnemonic|code|dreg|sreg|operands|value|state|mode|address|size|encoding|name|scopeId|localId|requiredOperands)(?=:)",
+      "match": "\\b(Line|line|type|mnemonic|code|dmode|smode|operands|value|state|mode|address|size|encoding|name|scopeId|localId|requiredOperands)(?=:)",
       "name": "variable.parameter.alog"
     },
     {

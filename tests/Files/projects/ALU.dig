@@ -1255,7 +1255,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -1269,7 +1269,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -1381,7 +1381,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="-120" y="-160"/>
@@ -1391,7 +1391,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="-120" y="-100"/>
@@ -1430,7 +1430,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="60" y="-1020"/>
@@ -1444,7 +1444,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="60" y="-1000"/>
@@ -1699,7 +1699,7 @@ assess JMP conditions, for example.</string>
         <entry>
           <string>Testdata</string>
           <testData>
-            <dataString>SREG 	DREG 	Ax	Bx	Cx 	CLK	FS	ALUO 	~RESET 	OC-0 	OC-1	OC-2	OC-3	D	N	FLAGS
+            <dataString>SMODE 	DMODE 	Ax	Bx	Cx 	CLK	FS	ALUO 	~RESET 	OC-0 	OC-1	OC-2	OC-3	D	N	FLAGS
 
 declare N = D &gt;&gt; 15 &amp; 1;
 
@@ -1999,7 +1999,7 @@ declare N = D &gt;&gt; 15 &amp; 1;
         <entry>
           <string>Testdata</string>
           <testData>
-            <dataString>SREG 	DREG 	Ax	Bx	Cx 	CLK	FS	ALUO 	~RESET 	OC-0 	OC-1	OC-2	OC-3	D	N	C	FLAGS
+            <dataString>SMODE 	DMODE 	Ax	Bx	Cx 	CLK	FS	ALUO 	~RESET 	OC-0 	OC-1	OC-2	OC-3	D	N	C	FLAGS
 
 declare N = D &gt;&gt; 15 &amp; 1;
 declare C = FLAGS &gt;&gt; 5 &amp; 1;
@@ -2097,7 +2097,7 @@ declare C = FLAGS &gt;&gt; 5 &amp; 1;
         <entry>
           <string>Testdata</string>
           <testData>
-            <dataString>SREG 	DREG 	Ax	Bx	Cx 	CLK	FS	ALUO 	~RESET 	OC-0 	OC-1	OC-2	OC-3	D	N	C	O	FLAGS
+            <dataString>SMODE 	DMODE 	Ax	Bx	Cx 	CLK	FS	ALUO 	~RESET 	OC-0 	OC-1	OC-2	OC-3	D	N	C	O	FLAGS
 
 declare N = D &gt;&gt; 15 &amp; 1;
 declare C = FLAGS &gt;&gt; 5 &amp; 1;
@@ -2581,7 +2581,7 @@ declare O = FLAGS &gt;&gt; 1 &amp; 1;
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="700" y="40"/>

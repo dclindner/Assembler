@@ -184,7 +184,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -198,7 +198,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -212,7 +212,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="780" y="-100"/>
@@ -222,7 +222,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="780" y="-60"/>
@@ -292,7 +292,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="1140" y="120"/>
@@ -306,7 +306,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="1140" y="200"/>

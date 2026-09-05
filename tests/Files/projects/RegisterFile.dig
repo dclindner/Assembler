@@ -1098,7 +1098,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -1112,7 +1112,7 @@ Dx =&gt; Dh + Dl</string>
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
         <entry>
           <string>Bits</string>

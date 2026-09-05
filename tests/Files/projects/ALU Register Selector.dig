@@ -126,7 +126,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -140,7 +140,7 @@
       <elementAttributes>
         <entry>
           <string>Label</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
         <entry>
           <string>Bits</string>
@@ -224,7 +224,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="460" y="520"/>
@@ -234,7 +234,7 @@
       <elementAttributes>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="460" y="580"/>
@@ -402,7 +402,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>SREG</string>
+          <string>SMODE</string>
         </entry>
       </elementAttributes>
       <pos x="620" y="360"/>
@@ -514,7 +514,7 @@
         </entry>
         <entry>
           <string>NetName</string>
-          <string>DREG</string>
+          <string>DMODE</string>
         </entry>
       </elementAttributes>
       <pos x="620" y="760"/>
@@ -833,7 +833,7 @@
         <entry>
           <string>Testdata</string>
           <testData>
-            <dataString>Ax	Bx	Cx	Dx	Ix	TD	SP	PC	SREG	DREG	REG-SWAP	B	A
+            <dataString>Ax	Bx	Cx	Dx	Ix	TD	SP	PC	SMODE	DMODE	REG-SWAP	B	A
 01	02	03	04	0x55	0x66	0x77	0x88	0	0	0		1	1
 01	02	03	04	0x55	0x66	0x77	0x88	1	0	0		2	1
 01	02	03	04	0x55	0x66	0x77	0x88	1	0	1		1	2

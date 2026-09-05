@@ -20,7 +20,7 @@ use DateTime;
  * - Instruction Encoding:
  *      - Instruction OpCode
  *      - Address Modes
- *      - SREG/DREG
+ *      - SMODE/DMODE
  *      - Number of Steps Required for each address Mode
  *      - Microcode Base Address
  *
@@ -53,8 +53,8 @@ use DateTime;
  * }
  * 
  * @phpstan-type OperandsDef array{
- *  dreg: string[], 
- *  sreg: string[], 
+ *  dmode: string[], 
+ *  smode: string[], 
  *  dcode?: int, 
  *  scode?: int, 
  *  embed?: bool, 
@@ -140,8 +140,8 @@ class Builder
                 'mnemonic' => $name,
                 'code' => $mapping['code'],
                 'operands' => [
-                    'dreg' => array_map(fn($type): string => $type->name, $mapping['dreg']),
-                    'sreg' => array_map(fn($type): string => $type->name, $mapping['sreg']),
+                    'dmode' => array_map(fn($type): string => $type->name, $mapping['dmode']),
+                    'smode' => array_map(fn($type): string => $type->name, $mapping['smode']),
                 ],
             ];
             
