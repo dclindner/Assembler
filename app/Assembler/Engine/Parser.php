@@ -39,6 +39,8 @@ class Parser implements ParserCommands
     const bool PROCESSED = true;
     const bool NOTPROCESSED = false;
 
+    public ParseResults $results;
+
     private bool $debug;
 
     private int $currentRow;
@@ -50,20 +52,18 @@ class Parser implements ParserCommands
 
     private int $lineCount;
 
-    public ParseResults $results;
-
     private bool $print_results;
 
     private bool $srcListing;
 
     private bool $dataState;
 
-    /** @var array<int,int> */
-    private array $include_nest;
+    private bool $import_active;
 
     private int $include_num;
 
-    private bool $import_active;
+    /** @var array<int,int> */
+    private array $include_nest;
 
     private LabelHandler $labelHandler;
 
@@ -80,7 +80,7 @@ class Parser implements ParserCommands
         $this->results->workingDirectory = $this->config->workingDirectory;
         $this->debug = $this->config->debug;
         $this->include_nest = [];
-        $this->include_num = 0;
+        $this->include_num = 1;
         $this->import_active = false;
         $this->dataState = false;
         $this->print_results = $this->config->printResults;
@@ -104,6 +104,12 @@ class Parser implements ParserCommands
         }
     }
 
+    /**
+     * Error Log
+     *
+     * @param string $message
+     * @return void
+     */
     private function errorLog(string $message): void
     {
         $this->results->errors++;
@@ -172,6 +178,7 @@ class Parser implements ParserCommands
 
     /**
      * Print Source
+     * 
      * Creates a combined Source Listing, with generated machine code, and saves
      * this to the output directory.
      *
@@ -251,7 +258,7 @@ class Parser implements ParserCommands
                 }
 
                 // Make a Global Label to use for External references.  The label returned is a Local Label to be used for addressing.
-                $new_label = $this->labelHandler->makeGlobalLabel($label, 0, LabelState::Resolved, $this->include_nest[0] ?? 0);
+                $new_label = $this->labelHandler->makeGlobalLabel($label, 0, LabelState::Unresolved, $this->determineLocalId());
                 $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)], 0, $this->currentRow);
             }
 
@@ -265,14 +272,14 @@ class Parser implements ParserCommands
             $label = $this->parseLabel($line);
 
             if ($label) {
-                $foundLabel = $this->labelHandler->findLabelByString($label, [LabelType::Local, LabelType::Extern], $this->include_nest[0] ?? 0);
+                $foundLabel = $this->labelHandler->findLabelByString($label, [LabelType::Local, LabelType::Extern], $this->determineLocalId());
 
                 if ($foundLabel) {
                     $this->errorLog("Duplicate Local Label Found for label {$label}.\n");
                     return self::PROCESSED;
                 }
 
-                $new_label = $this->labelHandler->makeLocalLabel($label, 0,$this->include_nest[0] ?? 0);
+                $new_label = $this->labelHandler->makeLocalLabel($label, 0, LabelState::Unresolved, $this->determineLocalId());
                 $this->results->instructions[] = new Instruction(new OpCode(Directive::LABEL->value), InstructionType::DIRECTIVE, [new Operand(OperandType::Label, $new_label)], 0, $this->currentRow);
             }
 
@@ -300,20 +307,20 @@ class Parser implements ParserCommands
             return self::PROCESSED;
         }
 
-        $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0, LabelState::Resolved, $this->include_nest[0] ?? 0);
+        $newLabel = $this->labelHandler->makeGlobalLabel($tokens[0], 0, LabelState::Unresolved, $this->determineLocalId());
 
         $dataType = DataType::tryFrom($tokens[1]);
 
         if (! $dataType) {
             $this->debugLog(fn() => "Token List: " . implode("|", $tokens) . "\n");
-            $this->errorLog("Invalid .data segment type definition. Expected DW or DB.\n");
+            $this->errorLog("Invalid .data segment type definition. Expected DS, DW or DB.\n");
             return self::PROCESSED;
         }
 
         $values = [];
         $size = 0;
 
-        /** @var array<int,Operand> */
+        /** @var Operand[] $operands */
         $operands = [];
         $operands[] = new Operand(OperandType::DataLabel, $newLabel);
 
@@ -667,14 +674,14 @@ class Parser implements ParserCommands
             return new Operand(OperandType::Unknown, 0);
         }
 
-        if ($candidate = $this->labelHandler->findLabelByString($validatedLabel, [LabelType::Local, LabelType::Extern], $this->include_nest[0] ?? 0)) {
+        if ($candidate = $this->labelHandler->findLabelByString($validatedLabel, [LabelType::Local, LabelType::Extern], $this->determineLocalId())) {
             // Found a Local reference
             $this->debugLog(fn() => "Found Local/Extern Label ({$candidate->value}) for Immediate reference.\n");
-            $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->include_nest[0] ?? 0);
+            $newLabel = $this->labelHandler->makeLabelReference($validatedLabel, $this->determineLocalId());
         } else {
             // If it's not a defined label, treat it as unresolved for now as it could be a forward label reference.
             $this->debugLog(fn() => "Unable to find Resolvable Label ({$validatedLabel}) for Immediate reference.\n");
-            $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->include_nest[0] ?? 0);
+            $newLabel = $this->labelHandler->makeUnresolvedLabel($validatedLabel, 0, $this->determineLocalId());
         }
 
         return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
@@ -1528,7 +1535,7 @@ class Parser implements ParserCommands
             }
 
             // Should create an extern entry, that ultimately has to be resolved to a global label.
-            $this->labelHandler->makeExternLabel($label, $this->include_nest[0] ?? 0);
+            $this->labelHandler->makeExternLabel($label, $this->determineLocalId());
         }
 
         return;
@@ -1574,13 +1581,13 @@ class Parser implements ParserCommands
 
         $id = $this->determineLocalId();
         $this->debugLog(fn() => ".define of type {$operand->type->name} being created with localId: {$id}\n");
-        
-        $is_number = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value)) ? "TRUE" : "FALSE"; 
-        $this->debugLog(fn() => "IS_NUMBER: {$is_number}, for type: {$operand->type->name}.\n");
+
+        $is_number = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value)); 
+        $this->debugLog(fn() => "IS_NUMBER: " . ($is_number ? "TRUE" : "FALSE") . ", for type: {$operand->type->name}.\n");
 
         $new_label = $this->labelHandler->makeGlobalLabel($label, 
             $operand->isNumber() ? $operand->value : ($operand->isExpression() ? $operand->value->value ?? 0 : 0), 
-            $is_number === "TRUE" ? LabelState::Resolved : LabelState::Unresolved, 
+            $is_number ? LabelState::Resolved : LabelState::Unresolved, 
             $id, $this->import_active);
 
         $this->results->instructions[] = new Instruction(new OpCode(Directive::DEFINE->value), 
@@ -1606,7 +1613,7 @@ class Parser implements ParserCommands
      */
     private function determineLocalId(): int
     {
-        return $this->import_active ? (\key_exists(1, $this->include_nest) ? $this->include_nest[1] : 0) : ($this->include_nest[0] ?? 0);
+        return $this->import_active ? (\key_exists(1, $this->include_nest) ? $this->include_nest[1] : 1) : ($this->include_nest[0] ?? 1);
     }
 
     /**

@@ -12,6 +12,7 @@
 	load Ax, (4-4)
 	load Ax, (ram_start + 4)
 	store [(ram_start + 100)], Ax
+	store [array_3], Ax
 	jmp init
 
 

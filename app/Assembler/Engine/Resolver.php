@@ -53,11 +53,17 @@ class Resolver
     public function resolver(): ParseResults
     {
         $this->fillInAddresses();
+
         $this->includeLine = false;
+
         $this->resolveGlobalLabels();
         $this->resolveExternReferences();
         $this->resolveLabelReferences();
         $this->resolveExpressions();
+        // Now go back through unresolved labels and references.
+        $this->resolveGlobalLabels();
+        $this->resolveExternReferences();
+        $this->resolveLabelReferences();
 
         if ($this->config->printResults) {
             echo $this->parseResults;
@@ -89,6 +95,14 @@ class Resolver
         echo 'ERROR: Line: ' . $this->parseResults->instructions[$this->currentInstruction]->line . ': ' . $message;
     }
 
+    /**
+     * Resolve Expressions
+     * 
+     * Some expressions rely on identifiers (labels) within the expression.  These can only be resolved after
+     * labels resolution is complete.  These expressions are handled here.
+     *
+     * @return void
+     */
     private function resolveExpressions(): void
     {
         $this->debugLog(fn(): string => "Filling in Addresses for Instructions and Directives\n");
@@ -102,9 +116,11 @@ class Resolver
 
             if ($instruction->opcode->mnemonic !== '.define') continue;
 
-            if (! $instruction->operands[1]->isExpression()) continue;
-
             if (! $instruction->operands[0]->isLabel()) continue;
+
+            if ($instruction->operands[0]->value->type !== LabelType::Local) continue;
+
+            if (! $instruction->operands[1]->isExpression()) continue;
         
             if (is_null($instruction->operands[1]->value->value)) {
                 $interpreter = new Interpreter($instruction->operands[1]->value, $this->labelHandler);
@@ -135,26 +151,24 @@ class Resolver
         foreach($globals as $global) {
             if ($global->state === LabelState::Resolved) {
                 // .defines are handled as global labels, with pre-defined values.
-                $this->debugLog(fn(): string => "Global Label '{$global->name}' (Include Id: {$global->scopeId}) already has a value of 0x" . dechex($global->value) . ".\n");
+                $this->debugLog(fn(): string => "Global Label '{$global->name}' (Local Id: {$global->localId}) already has a value of 0x" . dechex($global->value) . ".\n");
                 continue;
-            } else {
-                // Only an expression that must be resolved first is handled here.
             }
 
-            $candidate = $this->labelHandler->findLabelByString($global->name, LabelType::Local, $global->scopeId);
+            $candidate = $this->labelHandler->findLabelByString($global->name, LabelType::Local, $global->localId);
 
             if (\is_null($candidate)) {
-                $this->errorLog("Unable to resolve Global Label '{$global->name}' (Include Id: {$global->scopeId}) to a Local Label.\n");
+                $this->errorLog("Unable to resolve Global Label '{$global->name}' (Local Id: {$global->localId}) to a Local Label.\n");
                 continue;
             }
 
             if ($candidate->state === LabelState::Unresolved) {
-                $this->debugLog(fn(): string => "Unable to find a resolved Local Label '{$global->name}' (Include Id: {$global->scopeId}) for a Global Label.\n");
+                $this->debugLog(fn(): string => "Unable to find a resolved Local Label '{$global->name}' (Local Id: {$global->localId}) for a Global Label.\n");
                 continue;
             }
 
             $this->labelHandler->updateLabel($global, $candidate);
-            $this->debugLog(fn(): string => "Resolved Global Label '{$global->name}' (Include Id: {$global->scopeId}) to Local Label.\n");
+            $this->debugLog(fn(): string => "Resolved Global Label '{$global->name}' (Local Id: {$global->localId}) to Local Label.\n");
         }
     }
 
@@ -171,20 +185,22 @@ class Resolver
         $externs = $this->labelHandler->getLabelsByType(LabelType::Extern);
 
         foreach($externs as $extern) {
+            if ($extern->state === LabelState::Resolved) continue;
+
             $candidate = $this->labelHandler->findLabelByString($extern->name, LabelType::Global);
 
             if (is_null($candidate)) {
-                $this->errorLog("Unable to resolve .extern label '{$extern->name}' (Include Id: {$extern->scopeId}) to a Global Label.\n");
+                $this->errorLog("Unable to resolve .extern label '{$extern->name}' (Local Id: {$extern->localId}) to a Global Label.\n");
                 continue;
             }
 
             if ($candidate->state === LabelState::Unresolved) {
-                $this->debugLog(fn(): string => "Unable to find a resolved Global Label '{$extern->name}' (Include Id: {$extern->scopeId}) for Extern Label.\n");
+                $this->debugLog(fn(): string => "Unable to find a resolved Global Label '{$extern->name}' (Local Id: {$extern->localId}) for Extern Label.\n");
                 continue;
             }
 
             $this->labelHandler->updateLabel($extern, $candidate);
-            $this->debugLog(fn(): string => "Resolved .extern label '{$extern->name}' (Include Id: {$extern->scopeId}) to Global Label.\n");
+            $this->debugLog(fn(): string => "Resolved .extern label '{$extern->name}' (Local Id: {$extern->localId}) to Global Label.\n");
         }
     }
 
@@ -201,12 +217,22 @@ class Resolver
         $references = $this->labelHandler->getLabelsByType(LabelType::Reference);
 
         foreach($references as $reference) {
-            if ($candidate = $this->labelHandler->findLabelByString($reference->name, [LabelType::Local, LabelType::Extern], $reference->scopeId)) {
-                $this->labelHandler->updateLabel($reference, $candidate);
-                $this->debugLog(fn(): string => "Resolved Address for Label Reference '{$candidate->name}' (Include Id: {$candidate->scopeId}) to Local Label.\n");
-            } else {
-                $this->errorLog("Unable to resolve address for Label Reference '{$reference->name}' (Include Id: {$reference->scopeId}) to a Local Label.\n");
+            if ($reference->state === LabelState::Resolved) continue;
+
+            $candidate = $this->labelHandler->findLabelByString($reference->name, [LabelType::Local, LabelType::Extern], $reference->scopeId);
+
+            if (\is_null($candidate)) {
+                $this->errorLog("Unable to resolve a Label Reference '{$reference->name}' (Local Id: {$reference->localId}) to a Local Label.\n");
+                continue;
             }
+
+            if ($candidate->state === LabelState::Unresolved) {
+                $this->debugLog(fn(): string => "Unable to find a resolved Local/Extern Label '{$reference->name}' (Local Id: {$reference->localId}) for Extern Label.\n");
+                continue;
+            }
+
+            $this->labelHandler->updateLabel($reference, $candidate);
+            $this->debugLog(fn(): string => "Resolved Address for Label Reference '{$reference->name}' (Local Id: {$reference->localId}) to Local Label.\n");
         }
     }
 
@@ -246,7 +272,7 @@ class Resolver
                 // if ($instruction->opcode->mnemonic === '.define') {
                 //     if ($instruction->operands[1]->isData()) {
                 //         $dataAddress = $instruction->operands[1]->value;
-                //         $instruction->address = $dataAddress;
+                //         // $instruction->address = $dataAddress;
                 //         $this->debugLog(fn(): string => "Updating Define Address:\n{$instruction}\n");
                 //     }
 
@@ -273,6 +299,7 @@ class Resolver
                     if ($instruction->operands[0]->isLabel()) {
                         /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
                         $instruction->operands[0]->value->value = $this->currentAddress;
+                        $instruction->operands[0]->value->state = LabelState::Resolved;
                         $this->updateLabel($instruction->operands[0]->value);
                     }
 
@@ -325,6 +352,7 @@ class Resolver
                 if ($instruction->operands[0]->isDataLabel()) {
                     /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
                     $instruction->operands[0]->value->value = $this->currentDataAddress;
+                    $instruction->operands[0]->value->state = LabelState::Resolved;
                     $this->debugLog(fn(): string => 'Setting DATA Address to: 0x' . \dechex($this->currentDataAddress) . "\n");
                     $this->updateLabel($instruction->operands[0]->value);
                 }
