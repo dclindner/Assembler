@@ -1,6 +1,7 @@
 const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
+// const myLogChannel = vscode.window.createOutputChannel("My Extension Logs");
 
 function activate(context) {
     // const myLogChannel = vscode.window.createOutputChannel("My Extension Logs");
@@ -18,6 +19,10 @@ function activate(context) {
             const hoveredWord = document.getText(range);
             const fileText = document.getText();
 
+            // Search the current active file for local directives/labels
+            let result = findDefinitionInText(fileText, hoveredWord);
+            if (result) return createHoverWindow(hoveredWord, result);
+
             // Check for .extern declaration first
             const externRegex = new RegExp(`\\.extern\\s+([^\\n\\r]*\\b${hoveredWord}\\b[^\\n\\r]*)`, 'i');
             if (externRegex.test(fileText)) {
@@ -26,10 +31,6 @@ function activate(context) {
                 markdown.appendMarkdown(`This label is declared externally via a \`.extern\` directive.`);
                 return new vscode.Hover(markdown);
             }
-
-            // Search the current active file for local directives/labels
-            let result = findDefinitionInText(fileText, hoveredWord);
-            if (result) return createHoverWindow(hoveredWord, result);
 
             // Look for .include directives
             const includeRegex = /\.include\s+(\S+)/gi;
@@ -308,9 +309,10 @@ function findDefinitionInText(text, word) {
             };
         }
 
-        const defineRegex = new RegExp(`\\.define\\s+${word}\\s*=\\s*(\\S+)`, 'i');
+        const defineRegex = new RegExp(`\\.define\\s+${word}\\s*=\\s*(.+)`, 'i');
         const defineMatch = currentLine.match(defineRegex);
         if (defineMatch) {
+            // myLogChannel.appendLine(".define MATCH: " + defineMatch);
             const charIndex = currentLine.indexOf(word);
             return { 
                 type: 'define', 
