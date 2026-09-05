@@ -78,6 +78,8 @@ class Parser implements ParserCommands
         $this->results->inputFile = $this->config->inputFile;
         $this->results->outputFileName = $this->config->outputFileName;
         $this->results->workingDirectory = $this->config->workingDirectory;
+        $this->results->imports[0] = "<Reserved> - Global Scope";
+        $this->results->imports[1] = $this->config->inputFile;
         $this->debug = $this->config->debug;
         $this->include_nest = [];
         $this->include_num = 1;
@@ -1566,7 +1568,7 @@ class Parser implements ParserCommands
             return;
         }
 
-        // Validate that the next operand is an '='.
+        // Validate that the next token is an '='.
         if ($tokens[1] !== '=') {
             $this->errorLog("The .define directive is not a valid assignment.\n");
             return;
@@ -1586,7 +1588,12 @@ class Parser implements ParserCommands
         $this->debugLog(fn() => "IS_NUMBER: " . ($is_number ? "TRUE" : "FALSE") . ", for type: {$operand->type->name}.\n");
 
         $new_label = $this->labelHandler->makeGlobalLabel($label, 
-            $operand->isNumber() ? $operand->value : ($operand->isExpression() ? $operand->value->value ?? 0 : 0), 
+            $operand->isNumber()
+                ? $operand->value
+                : ($operand->isExpression()
+                    ? $operand->value->value ?? 0
+                    : 0
+                ), 
             $is_number ? LabelState::Resolved : LabelState::Unresolved, 
             $id, $this->import_active);
 
@@ -1605,9 +1612,13 @@ class Parser implements ParserCommands
     /**
      * Determine Local Id
      *
-     * When an importation is active by a .import directive, and the include_nest list has more than one entry, the localId is of the file that included
-     * the current file.  Otherwise it is set to the current file.  If importation is not active, it returns either the current file inclusion Id or
-     * 0.
+     * When an importation of an include file is active by a .import directive,
+     * and the include_nest list has more than one entry, the localId should be
+     * of the file that included the current file.  Otherwise it is set to the 
+     * current file.
+     * 
+     * If an importation is not active, this returns the current file inclusion 
+     * Id, if available, or 1, which is the main file Id.
      *
      * @return integer
      */

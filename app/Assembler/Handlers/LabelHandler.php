@@ -82,10 +82,15 @@ class LabelHandler
 
     /**
      * Make Global Label
+     * 
      * This function will create a new global label, with a scopeId of 0.
      * 
-     * A global label must have a corresponding local label, or during an import of global labels an external label
-     * is created instead.  
+     * A global label must have a corresponding local label to resolve its definition
+     * so a local label is normally created alongside the global label.
+     * 
+     * During an import, however, the global label is verified to exist first.  If it doesn't, a 
+     * new global label and the corresponding local label are created.  If it does exist, then
+     * just an external label is created.  
      *
      * @param string $name
      * @param integer $value
@@ -99,6 +104,7 @@ class LabelHandler
         if ($import) {
             if (! $this->findLabelByString($name, LabelType::Global)) {
                 $this->makeNewLabel($name, $value, LabelType::Global, $state, 0, $localId);
+
                 return $this->makeNewLabel($name, $value, LabelType::Local, $state, $localId, $localId);
             }
             
@@ -107,7 +113,6 @@ class LabelHandler
 
         $this->makeNewLabel($name, $value, LabelType::Global, $state, 0, $localId);
 
-        // Create a local label to be used for addressing.
         return $this->makeLocalLabel($name, $value, $state, $localId);
     }
 
@@ -160,7 +165,7 @@ class LabelHandler
      * @param integer $localId
      * @return Label
      */
-    public function makeLabelReference(string $name, int $localId = 0): Label
+    public function makeLabelReference(string $name, int $localId = 1): Label
     {
         return $this->makeNewLabel($name, 0, LabelType::Reference, LabelState::Unresolved, $localId, $localId);
     }
