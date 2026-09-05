@@ -11,8 +11,10 @@ use App\Microcode\Types\ControlWords;
 use DateTime;
 
 /**
- * This should create essential documentation for DCPU custom processor
- * It should include:
+ * Builder Class
+ * 
+ * This creates essential documentation for DCPU custom processor
+ * It includes:
  * - Register definitions
  * - ALU Operations
  * - Instruction Encoding:
@@ -21,14 +23,9 @@ use DateTime;
  *      - SREG/DREG
  *      - Number of Steps Required for each address Mode
  *      - Microcode Base Address
- */
-
-/**
- * Builder Class
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
- * 
  * 
  * @phpstan-import-type opCodeItem from OpCode
  * 
@@ -101,7 +98,6 @@ class Builder
 
     public function build(): void
     {
-
         $this->buildRegisterList();
 
         $this->buildAluList();
