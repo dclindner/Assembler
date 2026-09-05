@@ -73,11 +73,11 @@
       ]
     },
     "bracketed-expressions": {
-      "begin": "\\[",
+      "begin": "\\[|\\(",
       "beginCaptures": {
         "0": { "name": "punctuation.definition.brackets.begin.asm" }
       },
-      "end": "\\]",
+      "end": "\\]|\\)",
       "endCaptures": {
         "0": { "name": "punctuation.definition.brackets.end.asm" }
       },
