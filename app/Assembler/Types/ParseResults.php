@@ -34,7 +34,7 @@ class ParseResults
     /** @var array<string> */
     public array $directives;
 
-    /** @var array<int, string> */
+    /** @var array<int,string> */
     public array $imports;
 
     /** @var array<int,int> */
@@ -59,21 +59,21 @@ class ParseResults
 
     public function __toString(): string
     {
-        $output = "Assembler Results\n";
+        $output = "\nAssembler Results:\n";
         $output .= "State: {$this->state}\n";
 
         $output .= "Input File: {$this->inputFile}\n";
         $output .= "Output File: {$this->outputFileName}\n";
         $output .= "Working Directory: {$this->workingDirectory}\n";
 
-        $output .= "Directives:\n";
+        $output .= "\nDirectives:\n";
         foreach ($this->directives as $directive) {
             $output .= "- " . $directive . "\n";
         }
 
-        $output .= "Imports:\n";
-        foreach ($this->imports as $scopeId => $import) {
-            $output .= "- " . $import . " (Include Id: " . $scopeId . ")\n";
+        $output .= "\nImport Files:\n";
+        foreach ($this->imports as $localId => $import) {
+            $output .= "- " . $import . " (Local Id: " . $localId . ")\n";
         }
         
         $flatArray = [];
@@ -85,12 +85,12 @@ class ParseResults
             }
         }
 
-        $output .= "Labels:\n";
+        $output .= "\nLabels:\n";
         foreach ($flatArray as $label) {
             $output .= "- " . $label . "\n";
         }
 
-        $output .= "Instructions:\n";
+        $output .= "\nInstructions:\n";
         foreach ($this->instructions as $instruction) {
             $output .= "- " . $instruction . "\n";
         }
