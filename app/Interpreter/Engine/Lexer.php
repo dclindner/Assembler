@@ -119,6 +119,7 @@ class Lexer
         $numberFormat = NumberType::INT;
         $number_str = $this->current_char;
         $this->advance();
+        $current_pos = $this->pos;
 
         if ($number_str === '0' && $this->current_char !== null) {
             if (isset(self::FORMAT_MAP[$this->current_char])) {
@@ -139,7 +140,7 @@ class Lexer
             $this->advance();
         }
 
-        return new Token(TokenType::NUMBER, (int) $conversionFunc($number_str), $this->pos);
+        return new Token(TokenType::NUMBER, (int) $conversionFunc($number_str), $current_pos);
     }
 
     /**
@@ -152,6 +153,7 @@ class Lexer
         /** @var string $token_str */
         $token_str = $this->current_char;
         $this->advance();
+        $current_pos = $this->pos;
 
         while ($this->current_char !== null && array_any(array_keys(self::OPERATOR_MAP),
                     fn($key) => str_contains($key, $token_str . $this->current_char),
@@ -161,10 +163,10 @@ class Lexer
         }
 
         if (\array_key_exists($token_str, self::OPERATOR_MAP)) {
-            return new Token(self::OPERATOR_MAP[$token_str], position: $this->pos);
+            return new Token(self::OPERATOR_MAP[$token_str], position: $current_pos);
         }
 
-        throw new Exception("Invalid expression operator '" . $this->current_char . "' " . "at position " . $this->pos + 1 . ".");
+        throw new Exception("Invalid expression operator '" . $this->current_char . "' " . "at position " . $current_pos . ".");
     }
 
     /**

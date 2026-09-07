@@ -161,10 +161,10 @@ class Interpreter {
         $b = $this->visit($node->node_b);
 
         if ($b->value === 0) {
-            throw new Exception("Runtime math error");
+            throw new Exception("Divide by zero math error");
         }
 
-        return new Number($a->value / $b->value);
+        return new Number(intdiv($a->value,  $b->value));
     }
 
     private function visit_PlusNode(PlusNode $node): Number
