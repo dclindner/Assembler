@@ -50,7 +50,7 @@ class Resolver
      *
      * @return ParseResults
      */
-    public function resolver(): ParseResults
+    public function resolve(): ParseResults
     {
         $this->fillInAddresses();
 

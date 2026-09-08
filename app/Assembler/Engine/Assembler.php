@@ -36,8 +36,8 @@ class Assembler
 
         // Resolve Addressing
 
-        $loader = new Resolver($results, $this->config);
-        $results = $loader->resolver();
+        $resolver = new Resolver($results, $this->config);
+        $results = $resolver->resolve();
 
         echo '- Resolving process completed. ' . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
 
@@ -56,7 +56,7 @@ class Assembler
             return;
         }
 
-        // Handle Printing Results, a listing of parsing, resolving and encoding results.
+        // Handle Displaying Results; a listing of parsing, resolving and encoding results.
         if ($this->config->printResults) {
             echo $results;
             echo "\n";

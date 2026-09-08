@@ -11,23 +11,23 @@ namespace App\Assembler\Types;
  */
 class Config
 {
-    public string $inputFile;
+    public string $inputFile = '';
 
-    public string $outputFileName;
+    public string $outputFileName = '';
     
-    public string $workingDirectory;
+    public string $workingDirectory = '';
     
-    public bool $debug;
+    public bool $debug = false;
     
-    public bool $hexdump;
+    public bool $hexdump = false;
     
-    public bool $output;
+    public bool $output = false;
     
-    public bool $printResults;
+    public bool $printResults = false;
     
-    public bool $printout;
+    public bool $printout = false;
     
-    public bool $raw;
+    public bool $raw = false;
     
-    public bool $srcListing;
+    public bool $srcListing = false;
 }

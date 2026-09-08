@@ -35,7 +35,6 @@ use Exception;
  */
 class Parser implements ParserCommands
 {
-
     const bool PROCESSED = true;
     const bool NOTPROCESSED = false;
 
@@ -78,6 +77,7 @@ class Parser implements ParserCommands
         $this->results->inputFile = $this->config->inputFile;
         $this->results->outputFileName = $this->config->outputFileName;
         $this->results->workingDirectory = $this->config->workingDirectory;
+        // Set-up the first two import spaces.
         $this->results->imports[0] = "<Reserved> - Global Scope";
         $this->results->imports[1] = $this->config->inputFile;
         $this->debug = $this->config->debug;

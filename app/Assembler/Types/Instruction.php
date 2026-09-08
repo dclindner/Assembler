@@ -5,15 +5,19 @@ namespace App\Assembler\Types;
 class Instruction
 {
     public OpCode $opcode;
+
     public InstructionType $type;
 
     /** @var Operand[] */
     public array $operands = [];
+
     public int|null $address;
+
     public int $size;
 
-    /** @var array<int,int> */
+    /** @var int[] */
     public array $encoding;
+
     // Source Line
     public int $line;
 

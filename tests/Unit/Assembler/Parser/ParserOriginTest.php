@@ -1,0 +1,45 @@
+<?php
+
+use App\Assembler\Engine\Parser;
+use App\Assembler\Types\AddressMode;
+use App\Assembler\Types\Config;
+use App\Assembler\Types\InstructionType;
+use App\Assembler\Types\OperandType;
+
+test("Can instantiate the Parser", function() {
+    $config = new Config();
+    $parser = new Parser($config);
+
+    expect($parser)->toBeInstanceOf(Parser::class);
+});
+
+test("Can parse '.origin' directive with starting address", function() {
+    $config = new Config();
+    $parser = new Parser($config);
+
+    $result = $parser->parse('.origin 0x0400');
+    
+    expect($result->instructions)->toHaveCount(1);
+
+    $instruction = $result->instructions[0];
+
+    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
+    expect($instruction->opcode->mnemonic)->toBe(".origin");
+    expect($instruction->operands)->toHaveCount(1);
+
+    $operand = $instruction->operands[0];
+    
+    expect($operand->type)->toBe(OperandType::Number);
+    expect($operand->isNumber())->toBeTrue();
+    expect($operand->mode)->toBe(AddressMode::Immediate);
+});
+
+test("Will issue error when parsing '.origin' directive without starting address", function() {
+    $config = new Config();
+    $parser = new Parser($config);
+
+    $result = $parser->parse('.origin');
+    
+    expect($result->instructions)->toHaveLength(0);
+    expect($result->errors)->toEqual(1);
+});
