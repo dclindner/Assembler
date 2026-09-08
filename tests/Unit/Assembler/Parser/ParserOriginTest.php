@@ -28,7 +28,7 @@ test("Can parse '.origin' directive with starting address", function() {
     expect($instruction->operands)->toHaveCount(1);
 
     $operand = $instruction->operands[0];
-    
+
     expect($operand->type)->toBe(OperandType::Number);
     expect($operand->isNumber())->toBeTrue();
     expect($operand->mode)->toBe(AddressMode::Immediate);
@@ -38,8 +38,13 @@ test("Will issue error when parsing '.origin' directive without starting address
     $config = new Config();
     $parser = new Parser($config);
 
+    ob_start();
+
     $result = $parser->parse('.origin');
     
+    $output = ob_get_clean();
+
+    expect($output)->toBe("ERROR: Line: 1: The .origin directive requires one operand.\n");
     expect($result->instructions)->toHaveLength(0);
     expect($result->errors)->toEqual(1);
 });
