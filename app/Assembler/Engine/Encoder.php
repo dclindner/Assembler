@@ -9,7 +9,6 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\ParseResults;
 use App\Interpreter\Engine\Interpreter;
 use Closure;
-use Exception;
 
 /**
  * Encoder Class
