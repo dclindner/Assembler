@@ -255,7 +255,7 @@ class Parser implements ParserCommands
 
             if ($label) {
                 if ($this->labelHandler->findLabelByString($label, LabelType::Global)) {
-                    $this->errorLog("Duplicate Global Label Found for label {$label}.\n");
+                    $this->errorLog("Duplicate Global Label Found for label '{$label}'.\n");
                     return self::PROCESSED;
                 }
 
@@ -277,7 +277,7 @@ class Parser implements ParserCommands
                 $foundLabel = $this->labelHandler->findLabelByString($label, [LabelType::Local, LabelType::Extern], $this->determineLocalId());
 
                 if ($foundLabel) {
-                    $this->errorLog("Duplicate Local Label Found for label {$label}.\n");
+                    $this->errorLog("Duplicate Local Label Found for label '{$label}'.\n");
                     return self::PROCESSED;
                 }
 
@@ -1481,6 +1481,7 @@ class Parser implements ParserCommands
                 $instruction->address = $instruction->operands[0]->value;
             } else {
                 $this->errorLog("Invalid address value for .code directive.\n");
+                return;
             }
         }
 
