@@ -44,8 +44,8 @@ class OpCode
 
     public bool $embed;
 
-    /** @var integer|int[]|null */
-    public int|array|null $requiredOperands;
+    /** @var integer|int[] */
+    public int|array $requiredOperands;
 
     public ?string $handler;
 
