@@ -379,12 +379,13 @@ class Parser implements ParserCommands
 
             foreach($tokens as $token) {
                 if (\is_null($this->parseNumberValue($token))) {
+                    $token = trim($token, "\"'");
                     if (!\preg_match($regex, $token)) {
                         $this->errorLog("Invalid {$dataType->value} string value ({$token}).\n");
                         return self::PROCESSED;
                     }
 
-                    $operands[] = new Operand(OperandType::DataString, $token);
+                    $operands[] = new Operand(OperandType::DataString, $token, AddressMode::Immediate);
                     $size += strlen($token);
                     $lastByteValue = ord(substr($token, -1));
                 } else {
@@ -406,7 +407,7 @@ class Parser implements ParserCommands
             $size += $num_nulls_needed;
 
             for ($n = $num_nulls_needed; $n > 0; $n--) {
-                $operands[] = new Operand(OperandType::DataByte, 0);
+                $operands[] = new Operand(OperandType::DataByte, 0, AddressMode::Immediate);
             }
         }
 
@@ -466,8 +467,7 @@ class Parser implements ParserCommands
      */
     private function tokenizeDirective(string $candidate): array
     {
-        // $pattern = '/"([^"]*)"|([^\s,]+)/';
-        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|(,)|([^,\s]+)/';
+        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|([^,\s]+)/';
 
         return $this->tokenizeString($candidate, $pattern);
     }
@@ -626,14 +626,17 @@ class Parser implements ParserCommands
     private function parseNumberValue(string $token): ?int
     {
         if (str_starts_with($token, '0x')) {
+            if (! preg_match('/^0x[0-9a-fA-F]+$/', $token)) return null;
             return (int) hexdec($token);
         }
 
         if (str_starts_with($token, '0b')) {
+            if (! preg_match('/^0b[0-1]+$/', $token)) return null;
             return (int) bindec($token);
         }
 
         if (str_starts_with($token, '0o')) {
+            if (! preg_match('/^0o[0-7]+$/', $token)) return null;
             return (int) octdec($token);
         }
 
