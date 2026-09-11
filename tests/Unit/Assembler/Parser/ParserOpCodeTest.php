@@ -249,3 +249,51 @@ test('Can parse ALU-related instructions', function() {
 test('Can parse CONTROL-related instructions', function() {
     execute(CONTROL);
 });
+
+test('Will issue error when encountering invalid instruction', function() {
+    
+    $config = new Config();
+    $parser = new Parser($config);
+
+    ob_start();
+
+    $result = $parser->parse(".code\n" . "loadb Al, #0x0100" . "\n");
+
+    $output = ob_get_clean();
+
+    expect($result->errors)->toBe(1);
+    expect($output)->toBe("ERROR: Line: 2: Unknown instruction found: loadb\n");
+    expect($result->instructions)->toHaveCount(1);
+});
+
+test('Will issue error when encountering invalid register', function() {
+    
+    $config = new Config();
+    $parser = new Parser($config);
+
+    ob_start();
+
+    $result = $parser->parse(".code\n" . "load Ag, #0x0100" . "\n");
+
+    $output = ob_get_clean();
+
+    expect($result->errors)->toBe(2);
+    expect($output)->toBe("ERROR: Line: 2: Invalid BYTEWORD register: Ag\nERROR: Line: 2: LOAD instruction destination operand must be a register.\n");
+    expect($result->instructions)->toHaveCount(1);
+});
+
+test('Will issue error when encountering invalid source immediate operand', function() {
+    
+    $config = new Config();
+    $parser = new Parser($config);
+
+    ob_start();
+
+    $result = $parser->parse(".code\n" . "load Ax, #0c0100" . "\n");
+
+    $output = ob_get_clean();
+
+    expect($result->errors)->toBe(3);
+    expect($output)->toBe("ERROR: Line: 2: The label reference (0c0100) contains invalid characters.\nERROR: Line: 2: Invalid immediate operand: 0c0100\nERROR: Line: 2: LOAD instruction source operand must be a register, immediate value, indirect register, or memory reference.\n");
+    expect($result->instructions)->toHaveCount(1);
+});
