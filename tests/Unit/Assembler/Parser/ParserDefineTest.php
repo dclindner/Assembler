@@ -190,7 +190,7 @@ test("Will issue error when '.define' directive has an invalid value", function(
     $output = ob_get_clean();
     
     expect($result->instructions)->toHaveCount(0);
-    expect($output)->toBe("ERROR: Line: 1: The label (0x123g) contains invalid characters.\nERROR: Line: 1: The .define directive contains an invalid value definition.\n");
+    expect($output)->toBe("ERROR: Line: 1: The label reference (0x123g) contains invalid characters.\nERROR: Line: 1: The .define directive contains an invalid value definition.\n");
     expect($result->instructions)->toHaveLength(0);
     expect($result->errors)->toEqual(2);
 });
@@ -206,7 +206,7 @@ test("Will issue error when '.define' directive has a character value", function
     $output = ob_get_clean();
 
     expect($result->instructions)->toHaveCount(0);
-    expect($output)->toBe("ERROR: Line: 1: The label ('a') contains invalid characters.\nERROR: Line: 1: The .define directive contains an invalid value definition.\n");
+    expect($output)->toBe("ERROR: Line: 1: The label reference ('a') contains invalid characters.\nERROR: Line: 1: The .define directive contains an invalid value definition.\n");
     expect($result->instructions)->toHaveLength(0);
     expect($result->errors)->toEqual(2);
 });
