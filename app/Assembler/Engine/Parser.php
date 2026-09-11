@@ -420,14 +420,11 @@ class Parser implements ParserCommands
      * Parse a Label
      *
      * @param string $label
-     * @param bool $expectColon
      * @return string|null
      */
-    private function parseLabel(string $label, bool $expectColon = true): string|null
+    private function parseLabel(string $label): string|null
     {
-        if ($expectColon) {
-            $label = \preg_replace('/:+$/', '', $label);
-        }
+        $label = \preg_replace('/:+$/', '', $label);
 
         if (empty($label)) {
             $this->errorLog("The label is not valid and contains no characters.\n");
@@ -436,6 +433,27 @@ class Parser implements ParserCommands
 
         if (!$this->labelHandler->validateLabelString($label)) {
             $this->errorLog("The label ({$label}) contains invalid characters.\n");
+            return null;
+        }
+
+        return $label;
+    }
+
+    /**
+     * Parse a Label Reference
+     *
+     * @param string $label
+     * @return string|null
+     */
+    private function parseReference(string $label): string|null
+    {
+        if (empty($label)) {
+            $this->errorLog("An empty label reference is not valid.\n");
+            return null;
+        }
+
+        if (!$this->labelHandler->validateLabelString($label)) {
+            $this->errorLog("The label reference ({$label}) contains invalid characters.\n");
             return null;
         }
 
@@ -672,8 +690,8 @@ class Parser implements ParserCommands
             return new Operand(OperandType::Unknown, 0);
         }
 
-        // Check if the token is a valid label
-        $validatedLabel = $this->parseLabel($token);
+        // Check if the token is a valid label reference
+        $validatedLabel = $this->parseReference($token);
 
         if (! $validatedLabel) {
             return new Operand(OperandType::Unknown, 0);
@@ -1000,14 +1018,10 @@ class Parser implements ParserCommands
         // Parse the source operand (can be a register, immediate value, or memory reference)
         $srcOperand = $this->parseSourceOperand($tokens[3], $opcode->smode, RegisterGroupType::BYTEWORD);
 
-        // if (!in_array($srcOperand->mode, [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
-        //     // Special case: Referencing a Label.
-        //     if ($srcOperand->type !== OperandType::Label && $srcOperand->type !== OperandType::LabelIndirect) {
-        //         $this->debugLog(fn():string => $srcOperand . "\n");
-        //         $this->errorLog("{$ocName} instruction source operand must be a register, immediate value, or memory reference.\n");
-        //         return;
-        //     }
-        // }
+        if (!in_array($srcOperand->mode, [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect])) {
+            $this->errorLog("{$ocName} instruction source operand must be a register, immediate value, indirect register, or memory reference.\n");
+            return;
+        }
 
         $this->results->instructions[] = new Instruction($opcode, InstructionType::INSTRUCTION, [$destOperand, $srcOperand], \in_array($srcOperand->mode, [AddressMode::Register, AddressMode::RegisterIndirect]) ? OpCode::OPCODE_SIZE_ONE : OpCode::OPCODE_SIZE_TWO, $this->currentRow);
     }
