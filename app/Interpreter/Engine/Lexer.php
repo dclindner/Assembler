@@ -85,28 +85,62 @@ class Lexer
     public function generate_tokens(): array
     {
         while ($this->current_char !== null) {
-            $current_char = $this->current_char;
+            $current = $this->current_char;
 
-            match (true) {
-                strpos(self::WHITESPACE, $current_char) !== false => $this->advance(),
-                strpos(self::INTDIGITS, $current_char) !== false => $this->tokens[] = $this->generate_number(),
+            if (strpos(self::WHITESPACE, $current) !== false) {
+                $this->advance();
+                continue;
+            }
 
-                array_key_exists($current_char, self::MODE_MAP) => (function(string $current_char) {
-                    $this->advance();
-                    $this->tokens[] = new Token(self::MODE_MAP[$current_char], position: $this->pos);
-                })($current_char),
+            if (ctype_digit($current)) {
+                $this->tokens[] = $this->generate_number();
+                continue;
+            }
 
-                array_any(array_keys(self::OPERATOR_MAP),
-                    fn($key) => str_contains($key, $current_char),
-                ) => $this->tokens[] = $this->generate_operator_token(),
+            if (array_key_exists($current, self::MODE_MAP)) {
+                $this->advance();
+                $start = $this->pos;
+                $this->tokens[] = new Token(self::MODE_MAP[$current], position: $start);
+                continue;
+            }
 
-                $this->validateIdentifierString($current_char) => $this->tokens[] = $this->generate_identifier(),
+            if (
+                $this->current_char === '*' && $this->peekChar() === '*' ||
+                $this->current_char === '*' ||
+                $this->current_char === '+' ||
+                $this->current_char === '-' ||
+                $this->current_char === '/' ||
+                $this->current_char === '%' ||
+                $this->current_char === '(' ||
+                $this->current_char === ')' ||
+                $this->current_char === '|' ||
+                $this->current_char === '&' ||
+                $this->current_char === '^'
+            ) {
+                $this->tokens[] = $this->generate_operator_token();
+                continue;
+            }
 
-                default => throw new Exception("Illegal character in expression '" . $current_char . "' " . "at position " . $this->pos + 1 . "."),
-            };
+            if ($this->validateIdentifierString($current)) {
+                $this->tokens[] = $this->generate_identifier();
+                continue;
+            }
+
+            throw new Exception("Illegal character in expression '{$current}' at position " . ($this->pos + 1) . ".");
         }
 
         return $this->tokens;
+    }
+
+    private function peekChar(): ?string
+    {
+        $nextPos = $this->pos + 1;
+
+        if ($nextPos >= strlen($this->expression)) {
+            return null;
+        }
+
+        return $this->expression[$nextPos];
     }
 
     /**
@@ -145,28 +179,26 @@ class Lexer
 
     /**
      * Generate Token: Generate a valid token from a series of characters.
-     *
-     * @return Token
      */
     private function generate_operator_token(): Token
     {
-        /** @var string $token_str */
-        $token_str = $this->current_char;
-        $this->advance();
-        $current_pos = $this->pos;
+        $start = $this->pos;
 
-        while ($this->current_char !== null && array_any(array_keys(self::OPERATOR_MAP),
-                    fn($key) => str_contains($key, $token_str . $this->current_char),
-                )) {
-            $token_str .= $this->current_char;
+        if ($this->current_char === '*' && $this->peekChar() === '*') {
             $this->advance();
+            $this->advance();
+            return new Token(TokenType::EXPONENT, position: $start + 1);
         }
 
-        if (\array_key_exists($token_str, self::OPERATOR_MAP)) {
-            return new Token(self::OPERATOR_MAP[$token_str], position: $current_pos);
+        $op = $this->current_char;
+
+        if (is_null($op) || ! array_key_exists($op, self::OPERATOR_MAP)) {
+            throw new Exception("Unsupported operator '{$op}' at position " . ($start + 1) . ".");
         }
 
-        throw new Exception("Invalid expression operator '" . $this->current_char . "' " . "at position " . $current_pos . ".");
+        $this->advance();
+
+        return new Token(self::OPERATOR_MAP[$op], position: $start + 1);
     }
 
     /**
@@ -196,6 +228,6 @@ class Lexer
      */
     public function validateIdentifierString(string $identifier): bool
     {
-        return (bool) \preg_match("/^[a-zA-Z_-][a-zA-Z0-9_-]*$/", $identifier);
+        return preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $identifier) === 1;
     }
 }

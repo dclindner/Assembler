@@ -66,21 +66,21 @@ class Interpreter {
 
     private function visit_IdentifierNode(IdentifierNode $node): Number
     {
-        if ($this->labelHandler) {
-            $label = $this->labelHandler->findLabelByString($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
-
-            if (\is_null($label)){
-                throw new Exception("Unable to resolve identifier '{$node->value}'.");
-            }
-
-            if ($label->state === LabelState::Unresolved) {
-                throw new Exception("Label is still pending resolution: '{$node->value}'.");
-            }
-
-            $value = $label->value;
-        } else {
-            throw new Exception("Labels are not supported without a Label Handler.");
+        if (! $this->labelHandler) {
+            throw new Exception("Identifier '{$node->value}' cannot be resolved without a LabelHandler.");
         }
+
+        $label = $this->labelHandler->findLabelByString($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
+
+        if (\is_null($label)){
+            throw new Exception("Unable to resolve identifier '{$node->value}'.");
+        }
+
+        if ($label->state === LabelState::Unresolved) {
+            throw new Exception("Label is still pending resolution: '{$node->value}'.");
+        }
+
+        $value = $label->value;
 
         // Resolve Label reference.
         return new Number($value);
@@ -120,6 +120,10 @@ class Interpreter {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
 
+        if ($b->value === 0) {
+            throw new Exception("Modulo by zero math error");
+        }
+
         return new Number($a->value % $b->value);
     }
 
@@ -152,7 +156,11 @@ class Interpreter {
         $a = $this->visit($node->node_a);
         $b = $this->visit($node->node_b);
 
-        return new Number($a->value ** $b->value);
+        if ($b->value < 0) {
+            throw new Exception("Negative exponents are not supported for integer arithmetic.");
+        }
+
+        return new Number((int) ($a->value ** $b->value));
     }
 
     private function visit_DivideNode(DivideNode $node): Number

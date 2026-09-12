@@ -59,3 +59,50 @@ test("Test expression", function() {
 		new Token(TokenType::NUMBER, 51, 23),
 	]);
 });
+
+test("Test exponent and bitwise operators", function() {
+    $tokens = (new Lexer("2 ** 3 & 4 | 5 ^ 6"))->generate_tokens();
+
+    expect($tokens)->toMatchArray([
+        new Token(TokenType::NUMBER, 2, 1),
+        new Token(TokenType::EXPONENT, null, 3),
+        new Token(TokenType::NUMBER, 3, 6),
+        new Token(TokenType::AND, null, 8),
+        new Token(TokenType::NUMBER, 4, 10),
+        new Token(TokenType::OR, null, 12),
+        new Token(TokenType::NUMBER, 5, 14),
+        new Token(TokenType::XOR, null, 16),
+        new Token(TokenType::NUMBER, 6, 18),
+    ]);
+});
+
+test("Test mode prefixes are tokenized", function() {
+    $tokens = (new Lexer("T E X B O I 42"))->generate_tokens();
+
+    expect($tokens)->toMatchArray([
+        new Token(TokenType::PRINTTREE, null, 1),
+        new Token(TokenType::EXPRESSION, null, 3),
+        new Token(TokenType::HEXNUMBER, null, 5),
+        new Token(TokenType::BINARYNUMBER, null, 7),
+        new Token(TokenType::OCTALNUMBER, null, 9),
+        new Token(TokenType::INTEGERNUMBER, null, 11),
+        new Token(TokenType::NUMBER, 42, 13),
+    ]);
+});
+
+test("Test identifiers", function() {
+    $tokens = (new Lexer("alpha beta_2"))->generate_tokens();
+
+    expect($tokens)->toMatchArray([
+        new Token(TokenType::IDENTIFIER, "alpha", 1),
+        new Token(TokenType::IDENTIFIER, "beta_2", 7),
+    ]);
+});
+
+test("Test invalid characters throw", function() {
+    (new Lexer("2 @ 3"))->generate_tokens();
+})->throws(Exception::class);
+
+test("Test invalid operator sequence throws", function() {
+    (new Lexer("2 ?? 3"))->generate_tokens();
+})->throws(Exception::class);
