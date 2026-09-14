@@ -35,7 +35,7 @@ function execute(array $map): void
 
             $result = $parser->parse(".code\n" . $instruction . ' ' . $operandString . "\n");
 
-            expect($result->instructions)->toHaveCount(2, "Failure: {$instruction}");
+            expect($result->instructions)->toHaveCount(2, "Failure: {$instruction} {$operandString}");
 
             expect($result->instructions[1]->opcode->code)->toBe($opCode->code);
             expect($result->instructions[1]->opcode->mnemonic)->toBe($opCode->mnemonic);
@@ -206,7 +206,7 @@ const ALU = [
     ],
     'stf' => [
         AddressMode::Immediate->value => '#0x01',
-        AddressMode::Register->value => 'Ax',
+        AddressMode::Register->value => 'Al',
     ],
 ];
 
@@ -277,8 +277,8 @@ test('Will issue error when encountering invalid register', function() {
 
     $output = ob_get_clean();
 
-    expect($result->errors)->toBe(2);
-    expect($output)->toBe("ERROR: Line: 2: Invalid BYTEWORD register: Ag\nERROR: Line: 2: LOAD instruction destination operand must be a register.\n");
+    expect($result->errors)->toBe(1);
+    expect($output)->toBe("ERROR: Line: 2: Invalid destination operand for 'load': Ag\n");
     expect($result->instructions)->toHaveCount(1);
 });
 
@@ -293,7 +293,7 @@ test('Will issue error when encountering invalid source immediate operand', func
 
     $output = ob_get_clean();
 
-    expect($result->errors)->toBe(3);
-    expect($output)->toBe("ERROR: Line: 2: The label reference (0c0100) contains invalid characters.\nERROR: Line: 2: Invalid immediate operand: 0c0100\nERROR: Line: 2: LOAD instruction source operand must be a register, immediate value, indirect register, or memory reference.\n");
+    expect($result->errors)->toBe(1);
+    expect($output)->toBe("ERROR: Line: 2: Invalid source operand for 'load': #0c0100\n");
     expect($result->instructions)->toHaveCount(1);
 });
