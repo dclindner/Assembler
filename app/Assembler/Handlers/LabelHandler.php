@@ -5,6 +5,7 @@ namespace App\Assembler\Handlers;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
+use Exception;
 
 /**
  * LabelHandler
@@ -59,6 +60,8 @@ class LabelHandler
     /** @var array<string,array<int,array<string,Label>>>  */
     private array $labels;
 
+    private int $contextId;
+
     /**
      * Constructor
      *
@@ -67,6 +70,18 @@ class LabelHandler
     public function __construct(array &$labelMap)
     {
         $this->labels =& $labelMap;
+        $this->contextId = 0;
+    }
+
+    /**
+     * Set Current Context Id, representing the local Id currently valid.
+     *
+     * @param integer $id
+     * @return void
+     */
+    public function setContext(int $id): void
+    {
+        $this->contextId = $id;
     }
 
     /**
@@ -171,6 +186,36 @@ class LabelHandler
     }
 
     /**
+     * Make Label Reference with current Context Id
+     *
+     * @param string $name
+     * @return Label
+     */
+    public function makeCurrentLabelReference(string $name): Label
+    {
+
+        if ($this->contextId === 0) {
+            throw new Exception("Context Id === 0");
+        }
+
+        $label = $this->findLabelByString(
+            $name,
+            [LabelType::Local, LabelType::Extern],
+            $this->contextId
+        );
+
+        if ($label !== null) {
+            return $this->makeLabelReference($name, $this->contextId);
+        }
+
+        return $this->makeUnresolvedLabel(
+            $name,
+            $this->contextId,
+            $this->contextId
+        );
+    }
+
+    /**
      * Make New Label
      * This function will create a new label.
      *
@@ -224,35 +269,6 @@ class LabelHandler
 
         return null;
     }
-
-    /**
-     * Resolve Label
-     * Given a newly resolved label, this function finds a local definition and updates it to resolved, and 
-     * updates any other references, such as globals and references.
-     *
-     * @param Label $updatedLabel
-     * @return Label|null
-     */
-    // public function resolveLabel(Label $updatedLabel): ?Label
-    // {
-    //     foreach ([LabelType::Local, LabelType::Extern] as $t) {
-    //         // Check for a valid Local or Extern label already defined for this unresolved Label.
-    //         if ($foundLabel = $this->labels[$t->value][$updatedLabel->scopeId][$updatedLabel->name] ?? null) {
-    //             // Remove the unresolved label from the list of labels, and update it to a reference type.
-    //             unset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name]);
-    //             $updatedLabel->type = LabelType::Reference;
-    //             $updatedLabel->value = $foundLabel->value;
-
-    //             // Check for a valid Reference label already defined.  If it's not defined, add it to the list of Resolved labels.
-    //             if (!isset($this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name])) {
-    //                 $this->labels[$updatedLabel->type->value][$updatedLabel->scopeId][$updatedLabel->name] = $updatedLabel;
-    //             }
-    //             return $updatedLabel;
-    //         }
-    //     }
-
-    //     return null;
-    // }
 
     /**
      * Set Value for Label
