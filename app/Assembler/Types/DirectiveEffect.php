@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Assembler\Types;
+
+final readonly class DirectiveEffect
+{
+    /** @param string[] $tokens */
+    public function __construct(
+        public ?bool $dataState = null,
+        public ?bool $importState = null,
+        public ?bool $includeInProcess = null,
+        public ?bool $processInclude = null,
+        public ?array $tokens = null,
+    ) {
+    }
+
+    public static function unchanged(): self
+    {
+        return new self();
+    }
+
+    public static function data(): self
+    {
+        return new self(dataState: true);
+    }
+
+    public static function code(): self
+    {
+        return new self(dataState: false);
+    }
+
+    public static function includeBegin(): self
+    {
+        return new self(includeInProcess: true);
+    }
+
+    public static function includeEnd(): self
+    {
+        return new self(includeInProcess: false);
+    }
+
+    public static function processInclude(): self
+    {
+        return new self(processInclude: true);
+    }
+
+    public static function import(bool $active): self
+    {
+        return new self(importState: $active);
+    }
+
+    /** @param string[] $tokens */
+    public static function include(array $tokens): self
+    {
+        return new self(tokens: $tokens);
+    }
+}

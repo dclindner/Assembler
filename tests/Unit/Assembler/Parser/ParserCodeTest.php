@@ -10,8 +10,11 @@ test("Can parse '.code' directive with address", function() {
     $config = new Config();
     $parser = new Parser($config);
 
+    ob_start();
+
     $result = $parser->parse('.code 0x0100');
     
+    dump(ob_get_clean());
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];

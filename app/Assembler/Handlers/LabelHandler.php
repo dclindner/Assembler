@@ -96,6 +96,27 @@ class LabelHandler
     }
 
     /**
+     * Parse a Label
+     *
+     * @param string $label
+     * @return string|null
+     */
+    public function parseLabel(string $label): string|null
+    {
+        $label = \preg_replace('/:+$/', '', $label);
+
+        if (empty($label)) {
+            return null;
+        }
+
+        if (! $this->validateLabelString($label)) {
+            return null;
+        }
+
+        return $label;
+    }
+
+    /**
      * Make Global Label
      * 
      * This function will create a new global label, with a scopeId of 0.
@@ -210,7 +231,7 @@ class LabelHandler
 
         return $this->makeUnresolvedLabel(
             $name,
-            $this->contextId,
+            0,
             $this->contextId
         );
     }

@@ -4,8 +4,8 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
-use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
 use App\Interpreter\Types\Expression;
@@ -42,18 +42,12 @@ class Printer
         echo ";--------------------------------------\n";
 
         foreach($this->results->instructions as $instruction) {
-            switch ($instruction->type) {
-                case InstructionType::DIRECTIVE:
-                    $this->handleDirective($instruction);
-                    break;
-
-                case InstructionType::INSTRUCTION:
-                    $this->handleInstruction($instruction);
-                    break;
-
-                case InstructionType::DATA:
-                    $this->handleData($instruction);
-                    break;
+            if ($instruction->isDirective()) {
+                $this->handleDirective($instruction);
+            } elseif ($instruction->isInstruction()) {
+                $this->handleInstruction($instruction);
+            } elseif ($instruction->isData()) {
+                $this->handleData($instruction);
             }
         }
 
@@ -74,7 +68,7 @@ class Printer
      */
     private function handleDirective(Instruction $instruction): void
     {
-        if ($instruction->opcode->mnemonic === '.origin') {
+        if ($instruction->opcode === Directive::ORIGIN) {
             $this->printAddress($instruction);
             echo '.origin ';
             
@@ -87,20 +81,7 @@ class Printer
             return;
         }
 
-        if ($instruction->opcode->mnemonic === '.data') {
-            $this->printAddress($instruction);
-            echo ".data ";
-            
-            if ($instruction->operands[0]->isNumber()) {
-                echo sprintf('0x%04x', $instruction->operands[0]->value) . "\n";
-            }
-
-            echo "\n";
-
-            return;
-        }
-
-        if ($instruction->opcode->mnemonic === '.rodata') {
+        if ($instruction->opcode === Directive::RODATA) {
             $this->printAddress($instruction);
             echo ".rodata ";
             
@@ -115,7 +96,7 @@ class Printer
             return;
         }
 
-        if($instruction->opcode->mnemonic === '.define') {
+        if($instruction->opcode === Directive::DEFINE) {
             $this->printBlankAddress();
             if ($instruction->operands[0]->isLabel()) {
                 echo ".define " . $instruction->operands[0]->value->name;
@@ -139,7 +120,7 @@ class Printer
             return;
         }
 
-        if($instruction->opcode->mnemonic === '.label') {
+        if($instruction->opcode === Directive::LABEL) {
             $this->printAddress($instruction);
             if ($instruction->operands[0]->isLabel()) {
                 $label = $instruction->operands[0]->value;
@@ -148,7 +129,7 @@ class Printer
             return;
         }
 
-        if($instruction->opcode->mnemonic === '.code') {
+        if($instruction->opcode === Directive::CODE) {
             $this->printAddress($instruction);
             if (key_exists(0, $instruction->operands)) {
                 echo ".code 0x" . sprintf('%04x', $instruction->address) . "\n";
@@ -159,7 +140,7 @@ class Printer
             return;
         }
 
-        if($instruction->opcode->mnemonic === '.end') {
+        if($instruction->opcode === Directive::END) {
             $this->printAddress($instruction);
             echo ".end 0x" . sprintf('%04x', $instruction->address) . "\n";
             return;
@@ -219,11 +200,11 @@ class Printer
             echo '       ';
         }
 
-        echo "    {$instruction->opcode->mnemonic} ";
-
-        $this->printOperands($instruction);
-
-        echo "\n";
+        if ($instruction->isInstruction()) {
+            echo "    {$instruction->opcode->mnemonic} ";
+            $this->printOperands($instruction);
+            echo "\n";
+        }
     }
 
     /**

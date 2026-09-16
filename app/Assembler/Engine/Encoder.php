@@ -5,7 +5,6 @@ namespace App\Assembler\Engine;
 use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
-use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\ParseResults;
 use App\Interpreter\Engine\Interpreter;
 use Closure;
@@ -67,7 +66,7 @@ class Encoder
         foreach($this->parseResults->instructions as $index => $instruction ) {
             $this->currentInstruction = $index;
 
-            if ($instruction->type === InstructionType::DATA) {
+            if ($instruction->isData()) {
                 $data = array_slice($instruction->operands, 1);
                 $this->debugLog(fn(): string => "Processing Data Operands: " . \implode(", ", $data) . "\n");
                 $funnel = [];
@@ -102,7 +101,7 @@ class Encoder
                 continue;
             }
 
-            if ($instruction->type !== InstructionType::INSTRUCTION) {
+            if (! $instruction->isInstruction()) {
                 continue;
             }
 

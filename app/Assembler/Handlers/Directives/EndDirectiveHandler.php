@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Assembler\Handlers\Directives;
+
+use App\Assembler\Contracts\DirectiveHandler;
+use App\Assembler\Factory\InstructionFactory;
+use App\Assembler\Types\Directive;
+use App\Assembler\Types\DirectiveEffect;
+use App\Assembler\Types\DirectiveServices;
+
+class EndDirectiveHandler implements DirectiveHandler
+{
+    public function __construct(private DirectiveServices $services)
+    {
+    }
+
+    /** @param string[] $tokens */
+    public function handle(Directive $directive, array $tokens): DirectiveEffect
+    {
+        if (count($tokens) > 0) {
+            $this->services->context->error("The .end directive stands alone without operands.\n");
+            return DirectiveEffect::unchanged();
+        }
+        
+        $this->services->context->addInstruction(InstructionFactory::directive(
+            $directive,
+            [],
+            0,
+            $this->services->context->currentRow()
+        ));
+
+        return DirectiveEffect::code();
+    }
+}

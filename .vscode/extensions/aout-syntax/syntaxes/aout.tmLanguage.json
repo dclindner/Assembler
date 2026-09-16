@@ -17,7 +17,7 @@
     },
     {
       "comment": "1. Structural Keywords (Instruction, OpCode, etc.)",
-      "match": "\\b(Instruction|OpCode|Operand|Label)(?=\\()",
+      "match": "\\b(Instruction|Directive|OpCode|Operand|Label)(?=\\()",
       "name": "entity.name.class.alog"
     },
     {

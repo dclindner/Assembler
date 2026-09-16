@@ -4,6 +4,7 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
@@ -112,9 +113,9 @@ class Resolver
         foreach($this->parseResults->instructions as $index => $instruction ) {
             $this->currentInstruction = $index;
 
-            if ($instruction->type !== InstructionType::DIRECTIVE) continue;
+            if (! $instruction->isDirective()) continue;
 
-            if ($instruction->opcode->mnemonic !== '.define') continue;
+            if ($instruction->opcode !== Directive::DEFINE) continue;
 
             if (! $instruction->operands[0]->isLabel()) continue;
 
@@ -251,9 +252,9 @@ class Resolver
         foreach($this->parseResults->instructions as $index => $instruction ) {
             $this->currentInstruction = $index;
 
-             if ($instruction->type === InstructionType::DIRECTIVE) {
+             if ($instruction->isDirective()) {
                 // Process a Directive
-                if ($instruction->opcode->mnemonic === '.origin') {
+                if ($instruction->opcode === Directive::ORIGIN) {
                     if ($instruction->operands[0]->isImmediate() && $instruction->operands[0]->isNumber()) {
                         $orgAddress = $instruction->operands[0]->value;
                         if ($this->currentAddress > $orgAddress) {
@@ -279,7 +280,7 @@ class Resolver
                 //     continue;
                 // }
 
-                if ($instruction->opcode->mnemonic === '.rodata') {
+                if ($instruction->opcode === Directive::RODATA) {
                     $dataAddress = $instruction->address;
                     if (is_null($dataAddress) || $dataAddress === 0) {
                         // Auto Assignment - Store data from .end address onward.
@@ -293,7 +294,7 @@ class Resolver
                     continue;
                 }
 
-                if($instruction->opcode->mnemonic === '.label') {
+                if($instruction->opcode === Directive::LABEL) {
                     $instruction->address = $this->currentAddress;
                     $this->debugLog(fn(): string => "Updating Instruction Address:\n{$instruction}\n");
                     if ($instruction->operands[0]->isLabel()) {
@@ -306,7 +307,7 @@ class Resolver
                     continue;
                 }
 
-                if($instruction->opcode->mnemonic === '.code') {
+                if($instruction->opcode === Directive::CODE) {
                     if (\key_exists(0, $instruction->operands)) {
                         if ($this->currentAddress > $instruction->address) {
                             $this->errorLog('.code directive is behind current address 0x' . \dechex($this->currentAddress) . ".\n");
@@ -328,7 +329,7 @@ class Resolver
                     continue;
                 }
 
-                if($instruction->opcode->mnemonic === '.end') {
+                if($instruction->opcode === Directive::END) {
                     $instruction->address = $this->currentAddress;
                     $this->currentEndAddress= $this->currentAddress;
                     $this->debugLog(fn(): string => "Updating .end Segment:\n{$instruction}\n");
@@ -337,7 +338,7 @@ class Resolver
                 }
             }
 
-            if ($instruction->type === InstructionType::INSTRUCTION) {
+            if ($instruction->isInstruction()) {
                 // Process an Instruction
                 $instruction->address = $this->currentAddress;
                 $this->debugLog(fn() => "Updating Instruction Address:\n{$instruction}\n");
@@ -347,7 +348,7 @@ class Resolver
             }
 
             // Consider the case where the Data segment is automatically appended after the end of the code space.
-            if ($instruction->type === InstructionType::DATA && ! $this->autoDataAddress) {
+            if ($instruction->isData() && ! $this->autoDataAddress) {
                 $instruction->address = $this->currentDataAddress;
                 if ($instruction->operands[0]->isDataLabel()) {
                     /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
