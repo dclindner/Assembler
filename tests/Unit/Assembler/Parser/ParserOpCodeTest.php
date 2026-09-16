@@ -37,24 +37,28 @@ function execute(array $map): void
 
             expect($result->instructions)->toHaveCount(2, "Failure: {$instruction} {$operandString}");
 
-            expect($result->instructions[1]->opcode->code)->toBe($opCode->code);
-            expect($result->instructions[1]->opcode->mnemonic)->toBe($opCode->mnemonic);
+            $current_instruction = $result->instructions[1];
+
+            expect($current_instruction->isInstruction())->toBeTrue();
+
+            expect($current_instruction->opcode->code)->toBe($opCode->code);
+            expect($current_instruction->opcode->mnemonic)->toBe($opCode->mnemonic);
 
             if (is_array($opCode->requiredOperands)) {
-                expect(count($result->instructions[1]->operands))->toBeIn($opCode->requiredOperands);
+                expect(count($current_instruction->operands))->toBeIn($opCode->requiredOperands);
             } else {
-                expect($result->instructions[1]->operands)->toHaveCount($opCode->requiredOperands);
+                expect($current_instruction->operands)->toHaveCount($opCode->requiredOperands);
             }
 
             $operandIndex = 0;
 
             if (! in_array(AddressMode::NotApplicable, $opCode->dmode) || count($opCode->dmode) > 1) {
-                expect($result->instructions[1]->operands[$operandIndex]->mode)->toBeIn($opCode->dmode, "Failure: {$instruction}");
+                expect($current_instruction->operands[$operandIndex]->mode)->toBeIn($opCode->dmode, "Failure: {$instruction}");
                 $operandIndex++;
             }
 
             if (! in_array(AddressMode::NotApplicable, $opCode->smode) || count($opCode->smode) > 1) {
-                expect($result->instructions[1]->operands[$operandIndex]->mode)->toBeIn($opCode->smode, "Failure: {$instruction}");
+                expect($current_instruction->operands[$operandIndex]->mode)->toBeIn($opCode->smode, "Failure: {$instruction}");
             }
         }
     }
