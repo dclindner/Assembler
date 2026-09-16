@@ -1084,21 +1084,22 @@ class Parser implements ParserCommands, DirectiveContext
     }
 
     /**
-     * 
-     * Directive Processor Context API Implementation
-     * 
+     * Begin Include injects the include Id onto the include stack (nest),
+     * and returns the Id of the current include file.
      */
-
-    public function currentRow(): int
+    private function beginInclude(): int
     {
-        return $this->currentRow;
+        \array_unshift($this->scopeStack, $this->currentScopeId);
+
+        return $this->currentScopeId;
     }
 
-    public function currentLocalId(): int
+    private function endInclude(): void
     {
-        return $this->determineLocalId();
+        if ($this->scopeStack !== []) {
+            \array_shift($this->scopeStack);
+        }
     }
-
     private function setDataState(bool $active): void
     {
         $this->dataState = $active;
@@ -1149,14 +1150,30 @@ class Parser implements ParserCommands, DirectiveContext
        $this->handleIncludeDirective($tokens);
     }
 
-    public function isHandlingIncludes(): bool
-    {
-        return count($this->scopeStack) > 1;
-    }
-
     private function setImportState(bool $active): void
     {
         $this->importActive = $active;
+    }
+
+    /**
+     * 
+     * Directive Processor Context API Implementation
+     * 
+     */
+
+    public function currentRow(): int
+    {
+        return $this->currentRow;
+    }
+
+    public function currentLocalId(): int
+    {
+        return $this->determineLocalId();
+    }
+
+    public function isHandlingIncludes(): bool
+    {
+        return count($this->scopeStack) > 1;
     }
 
     public function isImportActive(): bool
@@ -1167,24 +1184,6 @@ class Parser implements ParserCommands, DirectiveContext
     public function addInstruction(Instruction $instruction): void
     {
         $this->results->instructions[] = $instruction;
-    }
-
-    /**
-     * Begin Include injects the include Id onto the include stack (nest),
-     * and returns the Id of the current include file.
-     */
-    private function beginInclude(): int
-    {
-        \array_unshift($this->scopeStack, $this->currentScopeId);
-
-        return $this->currentScopeId;
-    }
-
-    private function endInclude(): void
-    {
-        if ($this->scopeStack !== []) {
-            \array_shift($this->scopeStack);
-        }
     }
 
     public function debug(Closure $provider): void
