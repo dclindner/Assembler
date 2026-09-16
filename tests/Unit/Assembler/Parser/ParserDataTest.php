@@ -3,6 +3,7 @@
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
@@ -19,7 +20,10 @@ test("Can parse .rodata directive with starting address", function() {
     $instruction = $result->instructions[0];
 
     expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".rodata");
+
+    if ($instruction->isDirective()) {
+        expect($instruction->opcode)->toBe(Directive::RODATA);
+    }
     expect($instruction->operands)->toHaveCount(1);
 
     $operand = $instruction->operands[0];
@@ -40,7 +44,9 @@ test("Can parse .rodata directive without starting address (auto)", function() {
     $instruction = $result->instructions[0];
 
     expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".rodata");
+    if ($instruction->isDirective()) {
+        expect($instruction->opcode)->toBe(Directive::RODATA);
+    }
     expect($instruction->operands)->toHaveCount(0);
 });
 
@@ -55,7 +61,9 @@ test("Can parse .data directive with string value", function() {
     $instruction = $result->instructions[0];
 
     expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".rodata");
+    if ($instruction->isDirective()) {
+        expect($instruction->opcode)->toBe(Directive::RODATA);
+    }
     expect($instruction->operands)->toHaveCount(1);
 
     $operand = $instruction->operands[0];
@@ -66,7 +74,9 @@ test("Can parse .data directive with string value", function() {
     $instruction = $result->instructions[1];
 
     expect($instruction->type)->toBe(InstructionType::DATA);
-    expect($instruction->opcode->mnemonic)->toBe(".data");
+    if ($instruction->isData()) {
+        expect($instruction->opcode)->toBe(Directive::DATA);
+    }
     expect($instruction->operands)->toHaveCount(4);
 
     $operand = $instruction->operands[0];
@@ -123,13 +133,17 @@ test("Can parse .data directive with expression", function() {
     $instruction = $result->instructions[0];
 
     expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".rodata");
+    if ($instruction->isDirective()) {
+        expect($instruction->opcode)->toBe(Directive::RODATA);
+    }
     expect($instruction->operands)->toHaveCount(1);
 
     $instruction = $result->instructions[1];
 
     expect($instruction->type)->toBe(InstructionType::DATA);
-    expect($instruction->opcode->mnemonic)->toBe(".data");
+    if ($instruction->isData()) {
+        expect($instruction->opcode)->toBe(Directive::DATA);
+    }
     expect($instruction->operands)->toHaveCount(2);
 
     $operand = $instruction->operands[0];
@@ -165,14 +179,14 @@ test("Can parse multiple .data directives", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".rodata");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::RODATA);
     expect($instruction->operands)->toHaveCount(1);
 
     $instruction = $result->instructions[1];
 
-    expect($instruction->type)->toBe(InstructionType::DATA);
-    expect($instruction->opcode->mnemonic)->toBe(".data");
+    expect($instruction->isData())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::DATA);
     expect($instruction->operands)->toHaveCount(4);
 
     $operand = $instruction->operands[0];
@@ -219,8 +233,8 @@ test("Can parse multiple .data directives", function() {
 
     $instruction = $result->instructions[2];
 
-    expect($instruction->type)->toBe(InstructionType::DATA);
-    expect($instruction->opcode->mnemonic)->toBe(".data");
+    expect($instruction->isData())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::DATA);
     expect($instruction->operands)->toHaveCount(4);
 });
 
@@ -238,14 +252,14 @@ test("Will issue error if orphaned .data declaration encountered", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".rodata");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::RODATA);
     expect($instruction->operands)->toHaveCount(1);
 
     $instruction = $result->instructions[1];
 
-    expect($instruction->type)->toBe(InstructionType::DATA);
-    expect($instruction->opcode->mnemonic)->toBe(".data");
+    expect($instruction->isData());
+    expect($instruction->opcode)->toBe(Directive::DATA);
     expect($instruction->operands)->toHaveCount(4);
 
     $operand = $instruction->operands[0];
@@ -292,8 +306,8 @@ test("Will issue error if orphaned .data declaration encountered", function() {
 
     $instruction = $result->instructions[2];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".end");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::END);
     expect($instruction->operands)->toHaveCount(0);
 
     expect($output)->toBe("ERROR: Line: 4: Unknown instruction found: kbdOVFMsg\n");

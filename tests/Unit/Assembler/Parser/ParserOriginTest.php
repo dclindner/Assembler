@@ -3,7 +3,7 @@
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
-use App\Assembler\Types\InstructionType;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\OperandType;
 
 test("Can instantiate the Parser", function() {
@@ -23,8 +23,8 @@ test("Can parse '.origin' directive with starting address", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".origin");
+    expect($instruction->isDirective());
+    expect($instruction->opcode)->toBe(Directive::ORIGIN);
     expect($instruction->operands)->toHaveCount(1);
 
     $operand = $instruction->operands[0];

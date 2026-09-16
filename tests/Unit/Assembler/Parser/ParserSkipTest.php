@@ -2,6 +2,7 @@
 
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 
 test("Parser will ignore whitespace", function() {
@@ -14,8 +15,8 @@ test("Parser will ignore whitespace", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".origin");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::ORIGIN);
     expect($instruction->operands)->toHaveCount(1);
 });
 
@@ -29,8 +30,8 @@ test("Parser will ignore inline comments", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".origin");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::ORIGIN);
     expect($instruction->operands)->toHaveCount(1);
 });
 
@@ -44,8 +45,8 @@ test("Parser will ignore single line '//' comments", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".origin");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::ORIGIN);
     expect($instruction->operands)->toHaveCount(1);
 });
 
@@ -59,8 +60,8 @@ test("Parser will ignore single line ';' comments", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".origin");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::ORIGIN);
     expect($instruction->operands)->toHaveCount(1);
 });
 
@@ -74,7 +75,7 @@ test("Parser will ignore multiline comments", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".origin");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::ORIGIN);
     expect($instruction->operands)->toHaveCount(1);
 });

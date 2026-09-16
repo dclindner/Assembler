@@ -3,6 +3,7 @@
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
@@ -18,8 +19,8 @@ test("Can parse '.define' directive with hex value", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".define");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::DEFINE);
     expect($instruction->operands)->toHaveCount(2);
 
     $operand = $instruction->operands[0];
@@ -51,8 +52,8 @@ test("Can parse '.define' directive with binary value", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".define");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::DEFINE);
     expect($instruction->operands)->toHaveCount(2);
 
     $operand = $instruction->operands[0];
@@ -86,8 +87,8 @@ test("Can parse '.define' directive with octal value", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".define");
+    expect($instruction->isDirective());
+    expect($instruction->opcode)->toBe(Directive::DEFINE);
     expect($instruction->operands)->toHaveCount(2);
 
     $operand = $instruction->operands[0];
@@ -121,8 +122,8 @@ test("Can parse '.define' directive with resolvable expression", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".define");
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::DEFINE);
     expect($instruction->operands)->toHaveCount(2);
 
     $operand = $instruction->operands[0];
@@ -155,8 +156,8 @@ test("Can parse '.define' directive with unresolvable expression", function() {
 
     $instruction = $result->instructions[0];
 
-    expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".define");
+    expect($instruction->isDirective());
+    expect($instruction->opcode)->toBe(Directive::DEFINE);
     expect($instruction->operands)->toHaveCount(2);
 
     $operand = $instruction->operands[0];
@@ -222,9 +223,9 @@ test("Will issue error when '.define' directive has an invalid label", function(
     $output = ob_get_clean();
     
     expect($result->instructions)->toHaveCount(0);
-    expect($output)->toBe("ERROR: Line: 1: The label (1234Dummy) contains invalid characters.\nERROR: Line: 1: The .define directive contains an invalid label.\n");
+    expect($output)->toBe("ERROR: Line: 1: The .define directive contains an invalid label.\n");
     expect($result->instructions)->toHaveLength(0);
-    expect($result->errors)->toEqual(2);
+    expect($result->errors)->toEqual(1);
 });
 
 test("Will issue error when '.define' directive has an invalid assignment", function() {

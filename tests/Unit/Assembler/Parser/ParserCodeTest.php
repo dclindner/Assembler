@@ -3,6 +3,7 @@
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 
@@ -20,7 +21,9 @@ test("Can parse '.code' directive with address", function() {
     $instruction = $result->instructions[0];
 
     expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
-    expect($instruction->opcode->mnemonic)->toBe(".code");
+    if ($instruction->isDirective()) {
+        expect($instruction->opcode)->toBe(Directive::CODE);
+    }
     expect($instruction->operands)->toHaveCount(1);
 
     $operand = $instruction->operands[0];

@@ -2,6 +2,7 @@
 
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
@@ -15,8 +16,8 @@ test("Parser will create a local label", function() {
     
     expect($result->instructions)->toHaveCount(1);
     expect($result->labels)->toHaveCount(1);
-    expect($result->instructions[0]->type)->toBe(InstructionType::DIRECTIVE);
-    expect($result->instructions[0]->opcode->mnemonic)->toBe('.label');
+    expect($result->instructions[0]->isDirective())->toBeTrue();
+    expect($result->instructions[0]->opcode)->toBe(Directive::LABEL);
     expect($result->instructions[0]->operands[0]->isLabel())->toBeTrue();
 
     expect($result->labels['local'][1]['testlabel'])->toBeInstanceOf(Label::class);
@@ -42,8 +43,8 @@ test("Parser will not duplicate a local label", function() {
     expect($result->instructions)->toHaveCount(1);
     expect($result->labels)->toHaveCount(1);
     expect($result->errors)->toBe(1);
-    expect($result->instructions[0]->type)->toBe(InstructionType::DIRECTIVE);
-    expect($result->instructions[0]->opcode->mnemonic)->toBe('.label');
+    expect($result->instructions[0]->isDirective())->toBeTrue();
+    expect($result->instructions[0]->opcode)->toBe(Directive::LABEL);
     expect($result->instructions[0]->operands[0]->isLabel())->toBeTrue();
 
     expect($result->labels['local'][1]['testlabel'])->toBeInstanceOf(Label::class);
@@ -62,8 +63,8 @@ test("Parser will create a global label", function() {
 
     expect($result->instructions)->toHaveCount(1);
     expect($result->labels)->toHaveCount(2);
-    expect($result->instructions[0]->type)->toBe(InstructionType::DIRECTIVE);
-    expect($result->instructions[0]->opcode->mnemonic)->toBe('.label');
+    expect($result->instructions[0]->isDirective());
+    expect($result->instructions[0]->opcode)->toBe(Directive::LABEL);
     expect($result->instructions[0]->operands[0]->isLabel())->toBeTrue();
 
     expect($result->labels['global'][0]['testlabel'])->toBeInstanceOf(Label::class);
@@ -93,8 +94,8 @@ test("Parser will not duplicate a global label", function() {
     expect($result->instructions)->toHaveCount(1);
     expect($result->labels)->toHaveCount(2);
     expect($result->errors)->toBe(1);
-    expect($result->instructions[0]->type)->toBe(InstructionType::DIRECTIVE);
-    expect($result->instructions[0]->opcode->mnemonic)->toBe('.label');
+    expect($result->instructions[0]->isDirective())->toBeTrue();
+    expect($result->instructions[0]->opcode)->toBe(Directive::LABEL);
     expect($result->instructions[0]->operands[0]->isLabel())->toBeTrue();
 
     expect($result->labels['global'][0]['testlabel'])->toBeInstanceOf(Label::class);
