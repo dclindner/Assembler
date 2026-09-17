@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Assembler\Handlers;
+namespace App\Assembler\Handlers\Directives;
 
 use App\Assembler\Contracts\DirectiveHandler;
 use App\Assembler\Handlers\Directives\CodeDirectiveHandler;

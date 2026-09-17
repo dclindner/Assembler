@@ -157,12 +157,6 @@ class Builder
                 $row['embed'] = $mapping['embed'];
             }
 
-            if (array_key_exists('handler', $mapping)) {
-                $row['handler'] = $mapping['handler'];
-            } else {
-                $row['handler'] = "undefined";
-            }
-
             $modes = $this->addMicroCodeModes($mapping, $name);
 
             $row['addressModes'] = $modes;
