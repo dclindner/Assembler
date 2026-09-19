@@ -41,6 +41,7 @@ function execute(array $map): void
 
             expect($current_instruction->isInstruction())->toBeTrue();
 
+            assert($current_instruction->opcode instanceof OpCode);
             expect($current_instruction->opcode->code)->toBe($opCode->code);
             expect($current_instruction->opcode->mnemonic)->toBe($opCode->mnemonic);
 
