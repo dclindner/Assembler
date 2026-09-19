@@ -54,7 +54,9 @@ final class InstructionDispatcher
         $mnemonic = strtolower($opcode->mnemonic);
 
         if (str_starts_with($mnemonic, 'j')) {
-            return $this->handlers['jmp'];
+            if ($mnemonic !== "jsr") {
+                return $this->handlers['jmp'];
+            }
         }
 
         return match ($mnemonic) {
