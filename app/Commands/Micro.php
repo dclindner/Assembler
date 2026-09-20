@@ -14,7 +14,7 @@ use LaravelZero\Framework\Commands\Command;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Micro extends Command implements PromptsForMissingInput
+final class Micro extends Command implements PromptsForMissingInput
 {
     /**
      * The name and signature of the console command.

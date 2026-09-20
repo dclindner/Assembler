@@ -14,7 +14,7 @@ namespace App\Assembler\Types;
  *  bin: string
  * }
  */
-class Alu
+final class Alu
 {
     /** @var AluOpDef[] */
     public const CODES = [

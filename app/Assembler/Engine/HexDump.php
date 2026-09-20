@@ -12,7 +12,7 @@ use App\Assembler\Types\ParseResults;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class HexDump
+final class HexDump
 {
     public function __construct(private ParseResults $results, private bool $raw = false)
     {

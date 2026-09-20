@@ -8,7 +8,13 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 
-class EndDirectiveHandler implements DirectiveHandler
+/**
+ * End Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
+final class EndDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {
@@ -19,6 +25,7 @@ class EndDirectiveHandler implements DirectiveHandler
     {
         if (count($tokens) > 0) {
             $this->services->context->error("The .end directive stands alone without operands.\n");
+
             return DirectiveEffect::unchanged();
         }
         

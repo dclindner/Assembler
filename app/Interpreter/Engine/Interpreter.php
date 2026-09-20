@@ -30,7 +30,7 @@ use ReflectionClass;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-class Interpreter {
+final class Interpreter {
 
     public function __construct(private Expression $expression, private ?LabelHandler $labelHandler = null, private int $localId = 1)
     {

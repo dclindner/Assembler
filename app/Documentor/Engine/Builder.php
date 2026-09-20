@@ -68,7 +68,7 @@ use DateTime;
  *     operands: OperandsDef,
  * }
  */
-class Builder
+final class Builder
 {
     /**
      * @var array{

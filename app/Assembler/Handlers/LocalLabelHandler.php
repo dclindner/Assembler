@@ -12,7 +12,7 @@ use App\Assembler\Types\LabelType;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 
-class LocalLabelHandler implements DirectiveHandler
+final class LocalLabelHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {

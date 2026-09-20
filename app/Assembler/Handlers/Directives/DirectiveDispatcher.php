@@ -17,7 +17,16 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 
-class DirectiveDispatcher
+/**
+ * Directive Dispatcher
+ * 
+ * For a given set of tokens, the dispatcher determines the handler and dispatches
+ * the execution.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
+final class DirectiveDispatcher
 {
     /** @var array<string, DirectiveHandler> */
     private array $handlers;

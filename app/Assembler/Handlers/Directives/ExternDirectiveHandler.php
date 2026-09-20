@@ -7,7 +7,13 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 
-class ExternDirectiveHandler implements DirectiveHandler
+/**
+ * Extern Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
+final class ExternDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {
@@ -20,6 +26,7 @@ class ExternDirectiveHandler implements DirectiveHandler
 
         if (empty($tokens)) {
             $this->services->context->error("The .external directive requires a directive and at least one operand.\n");
+
             return DirectiveEffect::unchanged();
         }
 
@@ -30,6 +37,7 @@ class ExternDirectiveHandler implements DirectiveHandler
 
             if (!$label) {
                 $this->services->context->error("The .extern directive contains an invalid definition ({$token[0]}).\n");
+
                 return DirectiveEffect::unchanged();
             }
 

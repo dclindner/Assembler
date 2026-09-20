@@ -8,7 +8,13 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 
-class ImportDirectiveHandler implements DirectiveHandler
+/**
+ * Import Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
+final class ImportDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {
@@ -19,11 +25,13 @@ class ImportDirectiveHandler implements DirectiveHandler
     {
         if (count($tokens) > 0) {
             $this->services->context->error(".import directives do not require any operands.\n");
+
             return DirectiveEffect::unchanged();
         }
 
         // Ignore directive when not part of an included file.
         if (! $this->services->context->isHandlingIncludes()) {
+
             return DirectiveEffect::unchanged();
         }
 

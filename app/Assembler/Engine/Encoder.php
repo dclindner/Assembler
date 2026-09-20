@@ -17,7 +17,7 @@ use Closure;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Encoder
+final class Encoder
 {
     private LabelHandler $label_handler;
     private DataEncoder $dataEncoder;
@@ -44,7 +44,10 @@ class Encoder
     )
     {
         $this->parseResults->state = "Encoding";
-        $this->label_handler = new LabelHandler($this->parseResults->labels);
+
+        $this->label_handler = new LabelHandler(
+            $this->parseResults->labels
+        );
 
         $this->dataEncoder = $dataEncoder ?? new DataEncoder(
             $this->label_handler,

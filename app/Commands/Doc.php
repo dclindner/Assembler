@@ -15,7 +15,7 @@ use LaravelZero\Framework\Commands\Command;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Doc extends Command
+final class Doc extends Command
 {
     /**
      * The name and signature of the console command.

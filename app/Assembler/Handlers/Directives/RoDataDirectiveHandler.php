@@ -9,7 +9,7 @@ use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 use App\Assembler\Types\Operand;
 
-class RoDataDirectiveHandler implements DirectiveHandler
+final class RoDataDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {

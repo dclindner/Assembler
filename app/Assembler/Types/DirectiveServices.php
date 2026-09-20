@@ -4,7 +4,7 @@ namespace App\Assembler\Types;
 
 use App\Assembler\Contracts\DirectiveContext;
 use App\Assembler\Handlers\LabelHandler;
-use App\Assembler\Handlers\OperandParser;
+use App\Assembler\Handlers\Parsers\OperandParser;
 
 final class DirectiveServices
 {

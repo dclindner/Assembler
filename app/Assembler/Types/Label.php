@@ -8,7 +8,7 @@ namespace App\Assembler\Types;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Label
+final class Label
 {
     public function __construct(
         public string $name = "",

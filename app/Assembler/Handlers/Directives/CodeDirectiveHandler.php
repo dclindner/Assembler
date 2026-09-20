@@ -9,7 +9,13 @@ use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 use App\Assembler\Types\Operand;
 
-class CodeDirectiveHandler implements DirectiveHandler
+/**
+ * Code Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
+final class CodeDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {
@@ -20,6 +26,7 @@ class CodeDirectiveHandler implements DirectiveHandler
     {
         if ($this->services->context->isHandlingIncludes()) {
             $this->services->context->warning(".code directives are ignored in included files.\n");
+            
             return DirectiveEffect::unchanged();
         }
 
@@ -27,6 +34,7 @@ class CodeDirectiveHandler implements DirectiveHandler
 
         if ($token_count > 1) {
             $this->services->context->error("The .code directive cannot support more than one operand.\n");
+
             return DirectiveEffect::unchanged();
         }
 

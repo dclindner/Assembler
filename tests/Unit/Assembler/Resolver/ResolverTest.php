@@ -37,13 +37,13 @@ function createEmptyParseResults(): ParseResults
 
 function createTestConfig(
     bool $debug = false,
-    bool $printResults = false,
+    bool $showResults = false,
 ): Config {
     /** @var Config $config */
     $config = createUninitializedObject(Config::class);
 
     setProperty($config, 'debug', $debug);
-    setProperty($config, 'printResults', $printResults);
+    setProperty($config, 'showResults', $showResults);
 
     return $config;
 }

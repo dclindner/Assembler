@@ -8,7 +8,7 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 
-class OriginDirectiveHandler implements DirectiveHandler
+final class OriginDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {

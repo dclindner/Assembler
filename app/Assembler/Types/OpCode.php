@@ -22,7 +22,7 @@ namespace App\Assembler\Types;
  * 
  * @phpstan-type opCodeDef array<string, opCodeItem>
  */
-class OpCode
+final class OpCode
 {
     public string $mnemonic;
 

@@ -11,7 +11,13 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 
-class DefineDirectiveHandler implements DirectiveHandler
+/**
+ * Define Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
+final class DefineDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {
@@ -23,21 +29,23 @@ class DefineDirectiveHandler implements DirectiveHandler
         if (count($tokens) != 3) {
             $this->services->context->debug(fn() => "Processing Tokens: " . implode("|", $tokens) . "\n");
             $this->services->context->error("The .define directive requires a formatted assigment statement.\n");
+
             return DirectiveEffect::unchanged();
         }
 
         // First: take the label (left-side of assignment, and create a Label object)
-
         $label = $this->services->labelHandler->parseLabel($tokens[0]);
 
         if (\is_null($label)) {
             $this->services->context->error("The .define directive contains an invalid label.\n");
+
             return DirectiveEffect::unchanged();
         }
 
         // Validate that the next token is an '='.
         if ($tokens[1] !== '=') {
             $this->services->context->error("The .define directive is not a valid assignment.\n");
+
             return DirectiveEffect::unchanged();
         }
 
@@ -45,6 +53,7 @@ class DefineDirectiveHandler implements DirectiveHandler
 
         if (! $operand->isImmediate() || $operand->type === OperandType::Unknown) {
             $this->services->context->error("The .define directive contains an invalid value definition.\n");
+
             return DirectiveEffect::unchanged();
         }
 

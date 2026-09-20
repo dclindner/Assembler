@@ -13,7 +13,7 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 
-class DataHandler implements DirectiveHandler
+final class DataHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
     {

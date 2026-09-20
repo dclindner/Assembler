@@ -11,7 +11,7 @@ use App\Interpreter\Types\Expression;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-class Operand
+final class Operand
 {
     public function __construct(public OperandType $type, public Label|Expression|RegisterType|string|int $value, public AddressMode $mode = AddressMode::NotApplicable)
     {

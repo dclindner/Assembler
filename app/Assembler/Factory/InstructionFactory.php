@@ -8,6 +8,14 @@ use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\Operand;
 
+/**
+ * Instruction Factory
+ * Standardized helpers to create instructions for various directive, data and 
+ * instruction handlers.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class InstructionFactory
 {
     /** @param Operand[] $operands */

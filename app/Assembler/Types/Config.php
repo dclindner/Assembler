@@ -9,7 +9,7 @@ namespace App\Assembler\Types;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Config
+final class Config
 {
     public string $inputFile = '';
 
@@ -23,11 +23,11 @@ class Config
     
     public bool $output = false;
     
-    public bool $printResults = false;
-    
     public bool $printout = false;
     
     public bool $raw = false;
+    
+    public bool $showResults = false;
     
     public bool $srcListing = false;
 }

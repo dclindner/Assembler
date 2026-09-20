@@ -7,11 +7,7 @@ use App\Assembler\Handlers\Resolution\AddressResolver;
 use App\Assembler\Handlers\Resolution\ExpressionResolver;
 use App\Assembler\Handlers\Resolution\LabelResolver;
 use App\Assembler\Types\Config;
-use App\Assembler\Types\Directive;
-use App\Assembler\Types\LabelState;
-use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
-use App\Interpreter\Engine\Interpreter;
 use Closure;
 
 /**
@@ -21,19 +17,19 @@ use Closure;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Resolver
+final class Resolver
 {
     private int $currentInstruction;
 
-    private LabelHandler $labelHandler;
+    private bool $includeLine;
 
     private AddressResolver $addressResolver;
-
-    private LabelResolver $labelResolver;
-
+    
     private ExpressionResolver $expressionResolver;
-
-    private bool $includeLine;
+    
+    private LabelHandler $labelHandler;
+    
+    private LabelResolver $labelResolver;
 
     public function __construct(private ParseResults $parseResults, private Config $config)
     {
@@ -49,15 +45,15 @@ class Resolver
             $this->errorLogAt(...),
         );
 
+        $this->expressionResolver = new ExpressionResolver(
+            $this->labelHandler,
+            $this->debugLogAt(...),
+        );
+
         $this->labelResolver = new LabelResolver(
             $this->labelHandler,
             $this->debugLog(...),
             $this->errorLog(...),
-        );
-
-        $this->expressionResolver = new ExpressionResolver(
-            $this->labelHandler,
-            $this->debugLogAt(...),
         );
     }
 
@@ -86,7 +82,7 @@ class Resolver
         $this->labelResolver->resolveExternReferences();
         $this->labelResolver->resolveLabelReferences();
 
-        if ($this->config->printResults) {
+        if ($this->config->showResults) {
             echo $this->parseResults;
             echo "\n";
         }
@@ -94,12 +90,26 @@ class Resolver
         return $this->parseResults;
     }
 
+    /**
+     * Debug Log At
+     * Includes an index to the current instruction.
+     *
+     * @param integer $index
+     * @param Closure $provider
+     */
     private function debugLogAt(int $index, Closure $provider): void
     {
         $this->currentInstruction = $index;
         $this->debugLog($provider);
     }
 
+    /**
+     * Error Log At
+     * Includes an index to the current instruction.
+     *
+     * @param integer $index
+     * @param string $message
+     */
     private function errorLogAt(int $index, string $message): void
     {
         $this->currentInstruction = $index;
@@ -110,17 +120,20 @@ class Resolver
      * Debug Log
      *
      * @param Closure(): string $provider
-     * @return void
      */
     private function debugLog(Closure $provider): void
     {
         if ($this->config->debug) {
             $line = $this->includeLine ? ('Line: ' . $this->parseResults->instructions[$this->currentInstruction]->line . ': ') : "";
-            $message = $provider();
-            echo 'DEBUG: Resolver: ' . $line . $message;
+            echo 'DEBUG: Resolver: ' . $line . $provider();
         }
     }
 
+    /**
+     * Error Log
+     *
+     * @param string $message
+     */
     private function errorLog(string $message): void
     {
         $this->parseResults->errors++;

@@ -6,7 +6,13 @@ use App\Assembler\Contracts\DirectiveHandler;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 
-class IncludeDirectiveHandler implements DirectiveHandler
+/**
+ * Include Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
+final class IncludeDirectiveHandler implements DirectiveHandler
 {
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect

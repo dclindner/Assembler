@@ -72,7 +72,7 @@ use Exception;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-class Parser {
+final class Parser {
     /** @var array<int,Token> */
     private array $tokens;
 

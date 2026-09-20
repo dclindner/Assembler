@@ -9,6 +9,7 @@ use App\Assembler\Types\OpCode;
 
 /**
  * Instruction Encoder
+ * Creates the machine code for each instruction and their operands.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.

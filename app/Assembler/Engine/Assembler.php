@@ -11,7 +11,7 @@ use App\Assembler\Types\Config;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Assembler
+final class Assembler
 {
     public function __construct(
         private string $fileContents,
@@ -46,30 +46,30 @@ class Assembler
         }
 
         // Encode Instructions
-
         $encoder = new Encoder($results, $this->config);
         $results = $encoder->encode();
 
         echo '- Encoding process completed. ' . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
 
+        // Abort process should any errors occur during this phase.
         if ($results->errors > 0) {
             return;
         }
 
         // Handle Displaying Results; a listing of parsing, resolving and encoding results.
-        if ($this->config->printResults) {
+        if ($this->config->showResults) {
             echo $results;
             echo "\n";
         }
 
         // Create a listing of the fully encoded and addressed program.
-
         if ($this->config->printout) {
             $printer = new Printer($results, $this->config);
             $printer->print();
             echo "- Printing process completed. \n";
         }
 
+        // Produce output object file.
         if ($this->config->output) {
             $output = new Output($results, $this->config);
             $results = $output->output();
@@ -77,7 +77,6 @@ class Assembler
         }
 
         // Dump the code to output.
-
         if ($this->config->hexdump) {
             $hexdump = new HexDump($results, $this->config->raw);
             $hexdump->hexDump();

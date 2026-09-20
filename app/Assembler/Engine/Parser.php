@@ -12,7 +12,7 @@ use App\Assembler\Handlers\GlobalLabelHandler;
 use App\Assembler\Handlers\Instructions\InstructionDispatcher;
 use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Handlers\LocalLabelHandler;
-use App\Assembler\Handlers\OperandParser;
+use App\Assembler\Handlers\Parsers\OperandParser;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
@@ -28,61 +28,62 @@ use Closure;
 /**
  * Parser Class
  * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels
- * with their references.
+ * with their references.  It orchestrates the parsing process.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Parser implements ParserCommands, DirectiveContext, InstructionContext
+final class Parser implements ParserCommands, DirectiveContext, InstructionContext
 {
     const bool PROCESSED = true;
     const bool NOTPROCESSED = false;
 
     public ParseResults $results;
-
-    private bool $debug;
-
-    private int $currentRow;
-
+    
     private string $currentLine;
 
-    /** @var string[] */
-    private array $lines;
-
-    private int $lineCount;
-
-    private bool $printResults;
-
-    private bool $srcListing;
+    private int $currentRow;
+    
+    private int $currentScopeId;
 
     private bool $dataState;
 
-    private bool $importActive;
+    private bool $debug;
 
-    private int $currentScopeId;
+    private bool $importActive;
+    
+    private int $lineCount;
+    
+    /** @var string[] */
+    private array $lines;
+
+    private bool $showResults;
 
     /** @var array<int,int> */
     private array $scopeStack;
 
-    private LabelHandler $labelHandler;
-
-    private GlobalLabelHandler $globalLabelHandler;
-
-    private LocalLabelHandler $localLabelHandler;
+    private bool $srcListing;
 
     private DataHandler $dataHandler;
-    
-    private OperandParser $operandParser;
 
     private DirectiveDispatcher $directiveDispatcher;
 
+    private GlobalLabelHandler $globalLabelHandler;
+
     private InstructionDispatcher $instructionDispatcher;
+
+    private LabelHandler $labelHandler;
+
+    private LocalLabelHandler $localLabelHandler;
+
+    private OperandParser $operandParser;
 
     public function __construct(private Config $config)
     {
         $this->currentRow = 1;
         $this->lines = [];
         $this->lineCount = 0;
+
         $this->results = new ParseResults();
         $this->results->state = "Parsing";
         $this->results->inputFile = $this->config->inputFile;
@@ -94,12 +95,13 @@ class Parser implements ParserCommands, DirectiveContext, InstructionContext
         $this->results->imports[1] = $this->config->inputFile;
 
         $this->debug = $this->config->debug;
+        $this->showResults = $this->config->showResults;
+        $this->srcListing = $this->config->srcListing;
+
         $this->scopeStack = [1];
         $this->currentScopeId = 1;
         $this->importActive = false;
         $this->dataState = false;
-        $this->printResults = $this->config->printResults;
-        $this->srcListing = $this->config->srcListing;
 
         $this->labelHandler = new LabelHandler($this->results->labels);
         $this->labelHandler->setContext($this->determineLocalId());
@@ -226,7 +228,7 @@ class Parser implements ParserCommands, DirectiveContext, InstructionContext
     /**
      * Print Source
      * 
-     * Creates a combined Source Listing, with generated machine code, and saves
+     * Creates a consolidated Source Listing, with generated machine code, and saves
      * this to the output directory.
      *
      * @return void
@@ -259,13 +261,13 @@ class Parser implements ParserCommands, DirectiveContext, InstructionContext
     }
 
     /**
-     * Print Results Object
+     * Print Results Object - While primarily a diagnostic aid, it can be used in production.
      *
      * @return void
      */
     private function printResult(): void
     {
-        if (!$this->printResults) return;
+        if (!$this->showResults) return;
 
         $this->debugLog(fn() => "Printing Parsing Results.\n");
 
@@ -554,18 +556,31 @@ class Parser implements ParserCommands, DirectiveContext, InstructionContext
         return $this->currentScopeId();
     }
 
+    /**
+     * Current Scope Id
+     * Returns the value of the current active scope Id of the file being processed.
+     *
+     * @return integer
+     */
     private function currentScopeId(): int
     {
         return $this->scopeStack[0] ?? 1;
     }
 
+    /**
+     * Parent Scope Id
+     * Returns the value of the scope Id of the parent of the file being processed.
+     *
+     * @return integer|null
+     */
     private function parentScopeId(): ?int
     {
         return $this->scopeStack[1] ?? null;
     }
 
     /**
-     * Begin Include injects the include Id onto the include stack (nest),
+     * Begin Include
+     * This injects the include Id onto the include stack (nest),
      * and returns the Id of the current include file.
      */
     private function beginInclude(): int
@@ -575,17 +590,38 @@ class Parser implements ParserCommands, DirectiveContext, InstructionContext
         return $this->currentScopeId;
     }
 
+    /**
+     * End Include
+     * This terminates the current file inclusion.
+     *
+     * @return void
+     */
     private function endInclude(): void
     {
         if ($this->scopeStack !== []) {
             \array_shift($this->scopeStack);
         }
     }
+
+    /**
+     * Set Data State
+     * This flag determines if the parser should expect data to be processed or instructions.
+     *
+     * @param boolean $active
+     * @return void
+     */
     private function setDataState(bool $active): void
     {
         $this->dataState = $active;
     }
 
+    /**
+     * Apply Directive Effect
+     * This processes the return effect object from the Directive Handlers.
+     *
+     * @param DirectiveEffect $effect
+     * @return void
+     */
     private function applyDirectiveEffect(DirectiveEffect $effect): void
     {
         $this->setDataState(false);
@@ -621,16 +657,17 @@ class Parser implements ParserCommands, DirectiveContext, InstructionContext
         }
 
         if ($effect->tokens !== null) {
-            $this->processInclude($effect->tokens);
+            $this->handleIncludeDirective($effect->tokens);
         }
     }
 
-    /** @param string[] $tokens */
-    private function processInclude(array $tokens): void
-    {
-       $this->handleIncludeDirective($tokens);
-    }
-
+    /**
+     * Set Import State
+     * When active, include file definitions will be considered external, if a current
+     * label already exists in another scope.
+     *
+     * @param boolean $active
+     */
     private function setImportState(bool $active): void
     {
         $this->importActive = $active;
@@ -639,6 +676,8 @@ class Parser implements ParserCommands, DirectiveContext, InstructionContext
     /**
      * 
      * Directive Processor Context API Implementation
+     * They are wrapper functions to contain the API handling
+     * for Directive processing.
      * 
      */
 

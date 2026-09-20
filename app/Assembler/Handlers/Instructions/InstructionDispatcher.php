@@ -6,6 +6,13 @@ use App\Assembler\Contracts\InstructionHandler;
 use App\Assembler\Types\InstructionServices;
 use App\Assembler\Types\OpCode;
 
+/**
+ * Instruction Dispatcher
+ * For a given set of tokens, determine the handler for instruction parsing.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class InstructionDispatcher
 {
     /** @var array<string, InstructionHandler> */
@@ -26,6 +33,7 @@ final class InstructionDispatcher
 
     /**
      * Dispatch
+     * Determine OpCode and its handler for parsing.
      *
      * @param string[] $tokens
      * @return void
@@ -44,7 +52,7 @@ final class InstructionDispatcher
     }
 
     /**
-     * Handler For {Instruction}
+     * Determines the Handler For {Instruction}
      *
      * @param OpCode $opcode
      * @return InstructionHandler

@@ -4,7 +4,7 @@ namespace App\Assembler\Types;
 
 use UnitEnum;
 
-class Instruction
+final class Instruction
 {
     public OpCode|Directive $opcode;
 

@@ -55,7 +55,7 @@ use Exception;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class LabelHandler
+final class LabelHandler
 {
     /** @var array<string,array<int,array<string,Label>>>  */
     private array $labels;

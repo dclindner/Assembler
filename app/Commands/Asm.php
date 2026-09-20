@@ -14,7 +14,7 @@ use LaravelZero\Framework\Commands\Command;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-class Asm extends Command implements PromptsForMissingInput
+final class Asm extends Command implements PromptsForMissingInput
 {
     /**
      * The name and signature of the console command.
@@ -86,7 +86,7 @@ class Asm extends Command implements PromptsForMissingInput
             $config->debug = $this->option("debug");
             $config->hexdump = $this->option("hexdump");
             $config->output = $this->option("output");
-            $config->printResults = $this->option("print_results");
+            $config->showResults = $this->option("print_results");
             $config->printout = $this->option("printout");
             $config->raw = $this->option("raw");
             $config->srcListing = $this->option("source");
