@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\DirectiveContext;
@@ -145,7 +147,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * @param Closure(): string $provider
      * @return void
      */
-    public function debugLog(Closure $provider): void
+    private function debugLog(Closure $provider): void
     {
         if ($this->debug) {
             $message = $provider();
@@ -159,13 +161,19 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * @param string $message
      * @return void
      */
-    public function errorLog(string $message): void
+    private function errorLog(string $message): void
     {
         $this->results->errors++;
         echo 'ERROR: Line: ' . $this->currentRow . ': ' . $message;
     }
 
-    public function warningLog(string $message): void
+    /**
+     * Warning Log
+     *
+     * @param string $message
+     * @return void
+     */
+    private function warningLog(string $message): void
     {
         echo 'WARNING: Line: ' . $this->currentRow . ': ' . $message;
     }
@@ -220,7 +228,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
         $this->debugLog(fn() => "Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
 
         $this->printSource();
-        $this->printResult();
+        $this->dumpResult();
 
         return $this->results;
     }
@@ -261,11 +269,11 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     }
 
     /**
-     * Print Results Object - While primarily a diagnostic aid, it can be used in production.
+     * Dump Results Object - While primarily a diagnostic aid, it can be used in production.
      *
      * @return void
      */
-    private function printResult(): void
+    private function dumpResult(): void
     {
         if (!$this->showResults) return;
 
@@ -338,6 +346,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
         if (count($tokens) < 3) {
             $this->errorLog("Insufficient data operands for .data segments.\n");
+
             return self::PROCESSED;
         }
 
@@ -348,6 +357,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Tokenize String
+     * 
      * Given a pattern, tokenize $candidate into an array of tokens.
      *
      * @param string $candidate
@@ -398,6 +408,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     private function processDirective(string $line): bool
     {
         if (!str_starts_with($line, '.')) {
+
             return self::NOTPROCESSED;
         }
 
@@ -428,15 +439,18 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
         // Skip Empty Lines
         if (empty($this->currentLine)) {
+
             return self::PROCESSED;
         }
 
         // Skip Comments
         if (str_starts_with($this->currentLine, '//')) {
+
             return self::PROCESSED;
         }
 
         if (str_starts_with($this->currentLine, ';')) {
+
             return self::PROCESSED;
         }
 
@@ -451,10 +465,12 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
                 $this->currentRow++;
                 if ($this->currentRow > $this->lineCount) {
                     $this->debugLog(fn() => "Unclosed multiline comment.\n");
+
                     return self::PROCESSED;
                 }
                 $this->currentLine = $this->lines[$this->currentRow - 1];
             }
+
             return self::PROCESSED;
         }
 
@@ -478,6 +494,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
         if ($tokens === []) {
             $this->errorLog("Unable to parse an empty instruction.\n");
+
             return;
         }
 
@@ -495,11 +512,13 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     {
         if (count($tokens) != 1) {
             $this->errorLog(".include directives require one operand.\n");
+
             return;
         }
 
         if (!file_exists($tokens[0])) {
             $this->errorLog("File not found.\n");
+
             return;
         }
 
@@ -511,6 +530,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
         if (!$fileContents) {
             $this->errorLog("Unable to retrieve file contents for .include directive.\n");
+
             return;
         }
 
@@ -550,6 +570,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     private function determineLocalId(): int
     {
         if ($this->importActive) {
+
             return $this->parentScopeId() ?? $this->currentScopeId();
         }
 
@@ -674,12 +695,16 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     }
 
     /**
-     * 
      * Directive Processor Context API Implementation
-     * They are wrapper functions to contain the API handling
-     * for Directive processing.
      * 
+     * These functions are wrappers for API handling
+     * of Directives.
      */
+
+    public function addInstruction(Instruction $instruction): void
+    {
+        $this->results->instructions[] = $instruction;
+    }
 
     public function currentRow(): int
     {
@@ -699,11 +724,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     public function isImportActive(): bool
     {
         return $this->importActive;
-    }
-
-    public function addInstruction(Instruction $instruction): void
-    {
-        $this->results->instructions[] = $instruction;
     }
 
     public function debug(Closure $provider): void

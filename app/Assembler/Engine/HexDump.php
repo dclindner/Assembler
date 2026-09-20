@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Engine;
 
 use App\Assembler\Types\ParseResults;
 
 /**
- * Output Class
+ * Hex Dump
+ * 
  * This class is responsible for creating the hex dump of the code created during the assembly process
  * and dumping it to the console.
  *

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Factory;
 
 use App\Assembler\Types\Directive;

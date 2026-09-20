@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Interpreter\Types;
 
 /**
@@ -16,6 +18,6 @@ class Expression
 
     public function __toString(): string
     {
-        return $this->node;
+        return (string) $this->node;
     }
 }

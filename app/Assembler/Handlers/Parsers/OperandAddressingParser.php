@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Handlers\Parsers;
 
 use App\Assembler\Types\AddressMode;
@@ -86,7 +88,7 @@ final class OperandAddressingParser
                 $register->mode = AddressMode::RegisterIndirect;
 
                 if ($validator->allowsMode($register, [AddressMode::RegisterIndirect], $validModes)) {
-                    return new Operand(OperandType::Register, $register, AddressMode::RegisterIndirect);
+                    return new Operand(OperandType::Register, $register->value, AddressMode::RegisterIndirect);
                 }
             }
         }

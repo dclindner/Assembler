@@ -1,12 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Engine;
 
 use App\Assembler\Types\Config;
 
 /**
  * Assembler Class
+ * 
  * This class manages the assembly process.
+ * 
+ * This assembler splits responsibilities across the Parser, Resolver and Encoder.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -24,37 +29,28 @@ final class Assembler
     public function assemble(): void
     {
         // Instantiate and Run the Parser
-
         $parser = new Parser($this->config);
         $results = $parser->parse($this->fileContents);
 
-        echo "- Parsing process completed. " . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
+        echo "- Parsing process completed. " . ($results->errors > 0 ? "With {$results->errors} Errors." : '') . "\n";
 
-        if ($results->errors > 0) {
-            return;
-        }
+        if ($results->errors > 0) return;
 
         // Resolve Addressing
-
         $resolver = new Resolver($results, $this->config);
         $results = $resolver->resolve();
 
-        echo '- Resolving process completed. ' . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
+        echo '- Resolving process completed. ' . ($results->errors > 0 ? "With {$results->errors} Errors." : '') . "\n";
 
-        if ($results->errors > 0) {
-            return;
-        }
+        if ($results->errors > 0) return;
 
         // Encode Instructions
         $encoder = new Encoder($results, $this->config);
         $results = $encoder->encode();
 
-        echo '- Encoding process completed. ' . ($results->errors > 0 ? 'With Errors.' : '') . "\n";
+        echo '- Encoding process completed. ' . ($results->errors > 0 ? "With {$results->errors} Errors." : '') . "\n";
 
-        // Abort process should any errors occur during this phase.
-        if ($results->errors > 0) {
-            return;
-        }
+        if ($results->errors > 0) return;
 
         // Handle Displaying Results; a listing of parsing, resolving and encoding results.
         if ($this->config->showResults) {
@@ -76,7 +72,7 @@ final class Assembler
             echo "- Output process completed. \n";
         }
 
-        // Dump the code to output.
+        // Dump the machine code to output.
         if ($this->config->hexdump) {
             $hexdump = new HexDump($results, $this->config->raw);
             $hexdump->hexDump();

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;

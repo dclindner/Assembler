@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Interpreter\Engine\Lexer;
 use App\Interpreter\Types\Token;
 use App\Interpreter\Types\TokenType;

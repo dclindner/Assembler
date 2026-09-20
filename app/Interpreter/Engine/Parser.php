@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Interpreter\Engine;
 
 use App\Interpreter\Types\AddNode;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\LabelHandler;
@@ -12,7 +14,9 @@ use App\Interpreter\Types\Expression;
 
 /**
  * Printer Class
- * This class will printout the resolved and encoded instructions to the standard output.
+ * 
+ * This class will printout the resolved and encoded instructions and
+ * store results to a *.lst file.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -126,6 +130,7 @@ final class Printer
                 $label = $instruction->operands[0]->value;
                 echo $label->name . ($this->labelHandler->isGlobalLabel($label->name) ? "::\t(Global Label)" : ":") . "\n";
             }
+
             return;
         }
 
@@ -137,12 +142,14 @@ final class Printer
             }
 
             echo ".code\n";
+
             return;
         }
 
         if($instruction->opcode === Directive::END) {
             $this->printAddress($instruction);
             echo ".end 0x" . sprintf('%04x', $instruction->address) . "\n";
+
             return;
         }
     }
@@ -247,8 +254,11 @@ final class Printer
      */
     private function printExpression(Expression $expression): string
     {
-        return $expression . " {" . (is_null($expression->value) ? "null" : sprintf("0x%04x", $expression->value)) . "}";
-
+        return $expression . " {" . 
+            (is_null($expression->value) 
+                ? "null" 
+                : sprintf("0x%04x", $expression->value)) . 
+            "}";
     }
 
     /**

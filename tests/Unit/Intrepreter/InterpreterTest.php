@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Interpreter\Engine\Interpreter;
 use App\Interpreter\Types\AddNode;
 use App\Interpreter\Types\DivideNode;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Handlers\Directives;
 
 use App\Assembler\Contracts\DirectiveHandler;

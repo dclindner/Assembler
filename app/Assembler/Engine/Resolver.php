@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\LabelHandler;
@@ -12,6 +14,7 @@ use Closure;
 
 /**
  * Resolver Class
+ * 
  * This class is responsible for the resolution of addressing each instruction, directives and, in particular, labels.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
@@ -59,7 +62,8 @@ final class Resolver
 
     /**
      * Resolver
-     * This class is responsible for the orchestration of the address resolution process.
+     * 
+     * This function is responsible for the orchestration of the address resolution process.
      * It resolves (Linking) addresses for each machine instruction, and resolve
      * labels to their source.
      *

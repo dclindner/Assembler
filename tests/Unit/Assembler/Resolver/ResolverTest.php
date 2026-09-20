@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Assembler\Engine\Resolver;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\ParseResults;

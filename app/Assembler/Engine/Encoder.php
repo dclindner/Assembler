@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\Encoding\DataEncoder;
@@ -11,6 +13,7 @@ use Closure;
 
 /**
  * Encoder Class
+ * 
  * This class is responsible for encoding the resultant instructions with their machine code
  * equivalents.
  *
@@ -19,10 +22,6 @@ use Closure;
  */
 final class Encoder
 {
-    private LabelHandler $label_handler;
-    private DataEncoder $dataEncoder;
-    private InstructionEncoder $instructionEncoder;
-
     public const MODE = 14;
     public const OPCODE = 8;
     public const SMODE = 4;
@@ -35,6 +34,12 @@ final class Encoder
     public const MODE_MEMORYDIRECT = 0b11;
     
     private int $currentInstruction = 0;
+
+    private DataEncoder $dataEncoder;
+
+    private LabelHandler $label_handler;
+
+    private InstructionEncoder $instructionEncoder;
 
     public function __construct(
         private ParseResults $parseResults,
