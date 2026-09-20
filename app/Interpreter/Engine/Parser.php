@@ -33,43 +33,40 @@ use Exception;
  *                 // Parses the full input: optional mode flags, then one expression,
  *                 // and then requires the end of input.
  *
- * mode-prefix     = HEXNUMBER
- *                 | BINARYNUMBER
- *                 | OCTALNUMBER
- *                 | INTEGERNUMBER
+ * mode-prefix     = MODE_HEX
+ *                 | MODE_BINARY
+ *                 | MODE_OCTAL
+ *                 | MODE_INTEGER
  *                 | PRINTTREE
  *                 | EXPRESSION ;
  *                 // Optional directives that set the numeric base or enable output modes.
  *
- * expression      = additive ;
- *                 // The top-level expression rule.
- *
- * additive        = bitwise_or, { ("+" | "-"), bitwise_or } ;
- *                 // Adds or subtracts one or more bitwise-or expressions.
- *
- * bitwise_or      = bitwise_xor, { "|", bitwise_xor } ;
- *                 // Combines terms with bitwise OR.
- *
- * bitwise_xor     = bitwise_and, { "⊕", bitwise_and } ;
- *                 // Combines terms with bitwise XOR.
- *
- * bitwise_and     = multiplicative, { "&", multiplicative } ;
- *                 // Combines terms with bitwise AND.
- *
- * multiplicative  = unary, { ("*" | "/" | "%"), unary } ;
- *                 // Multiplies, divides, or takes modulo of unary expressions.
- *
- * unary           = ("+" | "-"), unary
- *                 | power ;
- *                 // Applies unary plus/minus before evaluating the next power.
+ * primary         = NUMBER | IDENTIFIER | "(", expression, ")" ;
+ *                 // The atomic values: numeric literals, identifiers, or grouped expressions.
  *
  * power           = primary, [ EXPONENT, unary ] ;
  *                 // Evaluates exponentiation, using a right-associative structure.
  *
- * primary         = NUMBER
- *                 | IDENTIFIER
- *                 | "(", expression, ")" ;
- *                 // The atomic values: numeric literals, identifiers, or grouped expressions.
+ * unary           = ("+" | "-"), unary | power ;
+ *                 // Applies unary plus/minus before evaluating the next power.
+ *
+ * multiplicative  = unary, { ("*" | "/" | "%"), unary } ;
+ *                 // Multiplies, divides, or takes modulo of unary expressions.
+ *
+ * additive        = multiplicative, { ("+" | "-"), multiplicative } ;
+ *                 // Adds or subtracts one or more multiplicative expressions.
+ *
+ * bitwise_and     = additive, { "&", additive } ;
+ *                 // Combines terms with bitwise AND.
+ *
+ * bitwise_xor     = bitwise_and, { "⊕", bitwise_and } ;
+ *                 // Combines terms with bitwise XOR.
+ *
+ * bitwise_or      = bitwise_xor, { "|", bitwise_xor } ;
+ *                 // Combines terms with bitwise OR.
+ *
+ * expression      = bitwise_or ;
+ *                 // The top-level expression rule.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
@@ -139,10 +136,10 @@ final class Parser {
     }
 
     private const MODETOKENS = [
-        TokenType::HEXNUMBER,
-        TokenType::BINARYNUMBER,
-        TokenType::OCTALNUMBER,
-        TokenType::INTEGERNUMBER,
+        TokenType::MODE_HEX,
+        TokenType::MODE_BINARY,
+        TokenType::MODE_OCTAL,
+        TokenType::MODE_INTEGER,
         TokenType::PRINTTREE,
         TokenType::EXPRESSION,
     ];
@@ -158,10 +155,10 @@ final class Parser {
             $token = $this->current_token;
 
             $newMode = match ($token->type) {
-                TokenType::HEXNUMBER => NumberType::HEX,
-                TokenType::BINARYNUMBER => NumberType::BINARY,
-                TokenType::OCTALNUMBER => NumberType::OCTAL,
-                TokenType::INTEGERNUMBER => NumberType::INT,
+                TokenType::MODE_HEX => NumberType::HEX,
+                TokenType::MODE_BINARY => NumberType::BINARY,
+                TokenType::MODE_OCTAL => NumberType::OCTAL,
+                TokenType::MODE_INTEGER => NumberType::INT,
                 default => null,
             };
 
@@ -188,26 +185,7 @@ final class Parser {
 
     private function expression(): Node
     {
-        return $this->additive();
-    }
-
-    private function additive(): Node
-    {
-        $result = $this->bitwiseOr();
-
-        while ($this->current_token !== null) {
-            if ($this->current_token->type === TokenType::PLUS) {
-                $this->advance();
-                $result = new AddNode($result, $this->bitwiseOr());
-            } elseif ($this->current_token->type === TokenType::MINUS) {
-                $this->advance();
-                $result = new SubtractNode($result, $this->bitwiseOr());
-            } else {
-                break;
-            }
-        }
-
-        return $result;
+        return $this->bitwiseOr();
     }
 
     private function bitwiseOr(): Node
@@ -236,11 +214,30 @@ final class Parser {
 
     private function bitwiseAnd(): Node
     {
-        $result = $this->multiplicative();
+        $result = $this->additive();
 
         while ($this->current_token?->type === TokenType::AND) {
             $this->advance();
-            $result = new AndNode($result, $this->multiplicative());
+            $result = new AndNode($result, $this->additive());
+        }
+
+        return $result;
+    }
+
+    private function additive(): Node
+    {
+        $result = $this->multiplicative();
+
+        while ($this->current_token !== null) {
+            if ($this->current_token->type === TokenType::PLUS) {
+                $this->advance();
+                $result = new AddNode($result, $this->multiplicative());
+            } elseif ($this->current_token->type === TokenType::MINUS) {
+                $this->advance();
+                $result = new SubtractNode($result, $this->multiplicative());
+            } else {
+                break;
+            }
         }
 
         return $result;
@@ -251,7 +248,17 @@ final class Parser {
         $result = $this->unary();
 
         while ($this->current_token !== null) {
-            $result = match ($this->current_token->type) {
+            $operator = $this->current_token->type;
+
+            if (! in_array($operator, [
+                TokenType::MULTIPLY,
+                TokenType::DIVIDE,
+                TokenType::MODULO,
+            ], true)) {
+                break;
+            }
+
+            $result = match ($operator) {
                 TokenType::MULTIPLY => $this->binaryOperation(
                     $result,
                     fn(Node $left, Node $right): Node => new MultiplyNode($left, $right)
@@ -264,18 +271,7 @@ final class Parser {
                     $result,
                     fn(Node $left, Node $right): Node => new ModuloNode($left, $right)
                 ),
-                default => $result,
             };
-
-            if (
-                !in_array($this->current_token->type, [
-                    TokenType::MULTIPLY,
-                    TokenType::DIVIDE,
-                    TokenType::MODULO,
-                ], true)
-            ) {
-                break;
-            }
         }
 
         return $result;

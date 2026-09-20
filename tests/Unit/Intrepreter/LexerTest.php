@@ -84,10 +84,10 @@ test("Test mode prefixes are tokenized", function() {
     expect($tokens)->toMatchArray([
         new Token(TokenType::PRINTTREE, null, 1),
         new Token(TokenType::EXPRESSION, null, 3),
-        new Token(TokenType::HEXNUMBER, null, 5),
-        new Token(TokenType::BINARYNUMBER, null, 7),
-        new Token(TokenType::OCTALNUMBER, null, 9),
-        new Token(TokenType::INTEGERNUMBER, null, 11),
+        new Token(TokenType::MODE_HEX, null, 5),
+        new Token(TokenType::MODE_BINARY, null, 7),
+        new Token(TokenType::MODE_OCTAL, null, 9),
+        new Token(TokenType::MODE_INTEGER, null, 11),
         new Token(TokenType::NUMBER, 42, 13),
     ]);
 });

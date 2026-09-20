@@ -34,10 +34,10 @@ final class Lexer
     private const MODE_MAP = [
         'T' => TokenType::PRINTTREE,
         'E' => TokenType::EXPRESSION,
-        'X' => TokenType::HEXNUMBER,
-        'B' => TokenType::BINARYNUMBER,
-        'O' => TokenType::OCTALNUMBER,
-        'I' => TokenType::INTEGERNUMBER,
+        'X' => TokenType::MODE_HEX,
+        'B' => TokenType::MODE_BINARY,
+        'O' => TokenType::MODE_OCTAL,
+        'I' => TokenType::MODE_INTEGER,
     ];
 
     private const OPERATOR_MAP = [

@@ -174,28 +174,28 @@ test('Test parser mode prefixes', function () {
     $modeTests = [
         [
             'tokens' => [
-                new Token(TokenType::HEXNUMBER),
+                new Token(TokenType::MODE_HEX),
                 new Token(TokenType::NUMBER, 255),
             ],
             'expectedMode' => NumberType::HEX,
         ],
         [
             'tokens' => [
-                new Token(TokenType::BINARYNUMBER),
+                new Token(TokenType::MODE_BINARY),
                 new Token(TokenType::NUMBER, 10),
             ],
             'expectedMode' => NumberType::BINARY,
         ],
         [
             'tokens' => [
-                new Token(TokenType::OCTALNUMBER),
+                new Token(TokenType::MODE_OCTAL),
                 new Token(TokenType::NUMBER, 77),
             ],
             'expectedMode' => NumberType::OCTAL,
         ],
         [
             'tokens' => [
-                new Token(TokenType::INTEGERNUMBER),
+                new Token(TokenType::MODE_INTEGER),
                 new Token(TokenType::NUMBER, 42),
             ],
             'expectedMode' => NumberType::INT,
@@ -369,8 +369,8 @@ test('throws on missing closing parenthesis', function () {
 
 test('throws on conflicting numeric modes', function () {
     (new Parser([
-        new Token(TokenType::HEXNUMBER),
-        new Token(TokenType::BINARYNUMBER),
+        new Token(TokenType::MODE_HEX),
+        new Token(TokenType::MODE_BINARY),
         new Token(TokenType::NUMBER, 10),
     ]))->parse();
 })->throws(Exception::class);

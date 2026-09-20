@@ -7,19 +7,19 @@ namespace App\Interpreter\Types;
 enum TokenType
 {
     case AND;
-    case BINARYNUMBER;
     case DIVIDE;
     case EXPONENT;
     case EXPRESSION;
-    case HEXNUMBER;
     case IDENTIFIER;
-    case INTEGERNUMBER;
     case LPAREN;
     case MINUS;
+    case MODE_BINARY;
+    case MODE_HEX;
+    case MODE_INTEGER;
+    case MODE_OCTAL;
     case MODULO;
     case MULTIPLY;
     case NUMBER;
-    case OCTALNUMBER;
     case OR;
     case PLUS;
     case PRINTTREE;
