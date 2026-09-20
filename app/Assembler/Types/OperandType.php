@@ -6,21 +6,16 @@ namespace App\Assembler\Types;
 
 enum OperandType
 {
-    case Register;
-    // case Immediate = 1;
-    // case RegisterIndirect = 2;
-    // case MemoryDirect = 3;
-    // case Swap = 4;
-    case String;
-    case Number;
-    case Label;
-    // case LabelIndirect;
-    case Text;
-    case DataLabel;
-    case DataWord;
     case DataByte;
+    case DataLabel;
     case DataString;
+    case DataWord;
     case Expression;
-    case Unknown;
+    case Label;
     case NotApplicable;
+    case Number;
+    case Register;
+    case String;
+    case Text;
+    case Unknown;
 }

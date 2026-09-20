@@ -62,6 +62,7 @@ final class ParseResults
     public function __toString(): string
     {
         $output = "\nAssembler Results:\n";
+        $output .= "------------------\n";
         $output .= "State: {$this->state}\n";
 
         $output .= "Input File: {$this->inputFile}\n";
@@ -96,6 +97,8 @@ final class ParseResults
         foreach ($this->instructions as $instruction) {
             $output .= "- " . $instruction . "\n";
         }
+        
+        $output .= "------------------\n";
 
         return $output;
     }

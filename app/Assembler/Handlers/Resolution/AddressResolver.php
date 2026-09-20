@@ -13,6 +13,12 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\ParseResults;
 use Closure;
 
+/**
+ * Address Resolver
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class AddressResolver
 {
     private int $currentAddress = 0x0000;

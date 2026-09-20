@@ -15,93 +15,69 @@ use App\Interpreter\Types\Expression;
  */
 final class Operand
 {
-    public function __construct(public OperandType $type, public Label|Expression|RegisterType|string|int $value, public AddressMode $mode = AddressMode::NotApplicable)
+    public function __construct(
+        public OperandType $type, 
+        public Label|Expression|RegisterType|string|int $value, 
+        public AddressMode $mode = AddressMode::NotApplicable
+    )
     {
     }
 
-    /**
-     * @phpstan-assert-if-true =Label $this->value
-     */
+    /** @phpstan-assert-if-true =Label $this->value */
     public function isLabel(): bool
     {
         return $this->type === OperandType::Label;
     }
 
-    /**
-     * @phpstan-assert-if-true =RegisterType $this->value
-     */
+    /** @phpstan-assert-if-true =RegisterType $this->value */
     public function isRegister(): bool
     {
         return $this->type === OperandType::Register;
     }
 
-    /**
-     * @phpstan-assert-if-true =string $this->value
-     */
+    /** @phpstan-assert-if-true =string $this->value */
     public function isString(): bool
     {
         return $this->type === OperandType::String;
     }
 
-    /**
-     * @phpstan-assert-if-true =int $this->value
-     */
+    /** @phpstan-assert-if-true =int $this->value */
     public function isNumber(): bool
     {
         return $this->type === OperandType::Number || $this->isData();
     }
 
-    /**
-     * @phpstan-assert-if-true =Expression $this->value
-     */
+    /** @phpstan-assert-if-true =Expression $this->value */
     public function isExpression(): bool
     {
         return $this->type === OperandType::Expression;
     }
 
-    /**
-     * @phpstan-assert-if-true =int $this->value
-     */
+    /** @phpstan-assert-if-true =int $this->value */
     public function isData(): bool
     {
         return $this->type === OperandType::DataByte || $this->type === OperandType::DataWord;
     }
 
-    /**
-     * @phpstan-assert-if-true =int $this->value
-     */
+    /** @phpstan-assert-if-true =int $this->value */
     public function isDataWord(): bool
     {
         return $this->type === OperandType::DataWord;
     }
 
-    /**
-     * @phpstan-assert-if-true =string $this->value
-     */
+    /** @phpstan-assert-if-true =string $this->value */
     public function isDataString(): bool
     {
         return $this->type === OperandType::DataString;
     }
 
-    /**
-     * @phpstan-assert-if-true =int $this->value
-     */
+    /** @phpstan-assert-if-true =int $this->value */
     public function isDataByte(): bool
     {
         return $this->type === OperandType::DataByte;
     }
 
-    /**
-     * @phpstan-assert-if-true =Label $this->value
-     */
-    // public function isLabelIndirect(): bool
-    // {
-    //     return $this->type === OperandType::LabelIndirect;
-    // }
-
-    /**
-     * @phpstan-assert-if-true =Label $this->value
-     */
+    /** @phpstan-assert-if-true =Label $this->value */
     public function isDataLabel(): bool
     {
         return $this->type === OperandType::DataLabel;

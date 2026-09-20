@@ -9,6 +9,12 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use Closure;
 
+/**
+ * Label Resolver
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class LabelResolver
 {
     /**

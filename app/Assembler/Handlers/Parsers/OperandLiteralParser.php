@@ -14,6 +14,12 @@ use App\Interpreter\Engine\Lexer;
 use App\Interpreter\Engine\Parser as InterpreterParser;
 use Exception;
 
+/**
+ * Operand Literal Parser
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class OperandLiteralParser
 {
     public function __construct(
