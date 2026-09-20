@@ -61,7 +61,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jeq' => [
             'code' => self::JEQ,
@@ -69,7 +68,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jne' => [
             'code' => self::JNE,
@@ -78,7 +76,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jlt' => [
             'code' => self::JLT,
@@ -86,7 +83,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jge' => [
             'code' => self::JGE,
@@ -95,7 +91,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jgt' => [
             'code' => self::JGT,
@@ -103,7 +98,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jle' => [
             'code' => self::JLE,
@@ -112,7 +106,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jneg' => [
             'code' => self::JNEG,
@@ -120,7 +113,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jpos' => [
             'code' => self::JPOS,
@@ -129,7 +121,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jovf' => [
             'code' => self::JOVF,
@@ -137,7 +128,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jno' => [
             'code' => self::JNO,
@@ -146,7 +136,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jc' => [
             'code' => self::JC,
@@ -154,7 +143,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jnc' => [
             'code' => self::JNC,
@@ -163,7 +151,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jb' => [
             'code' => self::JB,
@@ -171,7 +158,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jnb' => [
             'code' => self::JNB,
@@ -180,7 +166,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jz' => [
             'code' => self::JZ,
@@ -188,7 +173,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'jnz' => [
             'code' => self::JNZ,
@@ -197,7 +181,6 @@ final class OpCode
             'dcode' => 1,
             'smode' => [AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleJmp'
         ],
         'load' => [
             'code' => self::LOAD,
@@ -211,7 +194,6 @@ final class OpCode
                 AddressMode::MemoryDirect, AddressMode::RegisterIndirect,
             ],
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericLoad'
         ],
         'loadi' => [
             'code' => self::LOADI,
@@ -219,7 +201,6 @@ final class OpCode
             'dmode' => [AddressMode::Register],
             'smode' => [AddressMode::RegisterIndirect],
             'requiredOperands' => 3,
-            // 'handler' => 'handleLoadIndexed'
         ],
         'store' => [
             'code' => self::STORE,
@@ -227,7 +208,6 @@ final class OpCode
             'dmode' => [AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'smode' => [AddressMode::Register],
             'requiredOperands' => 2,
-            // 'handler' => 'handleStore'
         ],
         'storei' => [
             'code' => self::STOREI,
@@ -235,7 +215,6 @@ final class OpCode
             'dmode' => [AddressMode::RegisterIndirect],
             'smode' => [AddressMode::Register],
             'requiredOperands' => 3,
-            // 'handler' => 'handleStoreIndexed'
         ],
         'swap' => [
             'code' => self::SWAP,
@@ -243,7 +222,6 @@ final class OpCode
             'dmode' => [AddressMode::Register],
             'smode' => [AddressMode::Register],
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'add' => [
             'code' => self::ADD,
@@ -252,7 +230,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'mul' => [
             'code' => self::MUL,
@@ -261,7 +238,6 @@ final class OpCode
             'smode' => [AddressMode::Register],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'div' => [
             'code' => self::DIV,
@@ -270,7 +246,6 @@ final class OpCode
             'smode' => [AddressMode::Register],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'adc' => [
             'code' => self::ADC,
@@ -279,7 +254,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'sub' => [
             'code' => self::SUB,
@@ -288,7 +262,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'sbb' => [
             'code' => self::SBB,
@@ -297,7 +270,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate, AddressMode::MemoryDirect, AddressMode::RegisterIndirect],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'inc' => [
             'code' => self::INC,
@@ -306,7 +278,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'dec' => [
             'code' => self::DEC,
@@ -315,7 +286,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'and' => [
             'code' => self::AND,
@@ -324,7 +294,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'or' => [
             'code' => self::OR,
@@ -333,7 +302,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'xor' => [
             'code' => self::XOR,
@@ -342,7 +310,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'not' => [
             'code' => self::NOT,
@@ -350,7 +317,6 @@ final class OpCode
             'dmode' => [AddressMode::Register],
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'rol' => [
             'code' => self::ROL,
@@ -359,7 +325,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'ror' => [
             'code' => self::ROR,
@@ -368,7 +333,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'shl' => [
             'code' => self::SHL,
@@ -377,7 +341,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'shr' => [
             'code' => self::SHR,
@@ -386,7 +349,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable, AddressMode::Immediate],
             'embed' => true,
             'requiredOperands' => [1, 2],
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'cmp' => [
             'code' => self::CMP,
@@ -395,7 +357,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 2,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'clc' => [
             'code' => self::CLC,
@@ -403,7 +364,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'stc' => [
             'code' => self::STC,
@@ -411,7 +371,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'ldf' => [
             'code' => self::LDF,
@@ -419,7 +378,6 @@ final class OpCode
             'dmode' => [AddressMode::Register],
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericByteInstruction'
         ],
         'stf' => [
             'code' => self::STF,
@@ -428,7 +386,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 13,
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericByteInstruction'
         ],
         'lcr' => [
             'code' => self::LCR,
@@ -436,7 +393,6 @@ final class OpCode
             'dmode' => [AddressMode::Register],
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'scr' => [
             'code' => self::SCR,
@@ -444,7 +400,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::Register, AddressMode::Immediate],
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'push' => [
             'code' => self::PUSH,
@@ -453,7 +408,6 @@ final class OpCode
             'smode' => [AddressMode::Register, AddressMode::Immediate],
             'scode' => 14,
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'pop' => [
             'code' => self::POP,
@@ -462,7 +416,6 @@ final class OpCode
             'smode' => [AddressMode::Register],
             'scode' => 14,
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'int' => [
             'code' => self::INT,
@@ -472,7 +425,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable],
             'scode' => 15,
             'requiredOperands' => 1,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'rti' => [
             'code' => self::RTI,
@@ -481,7 +433,6 @@ final class OpCode
             'dcode' => 14,
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'jsr' => [
             'code' => self::JSR,
@@ -491,7 +442,6 @@ final class OpCode
             'smode' => [AddressMode::Immediate],
             'scode' => 15,
             'requiredOperands' => 1,
-            'handler' => 'handleGenericWordInstruction'
         ],
         'rsr' => [
             'code' => self::RSR,
@@ -501,7 +451,6 @@ final class OpCode
             'smode' => [AddressMode::NotApplicable],
             'scode' => 14,
             'requiredOperands' => 0,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'nop' => [
             'code' => self::NOP,
@@ -509,7 +458,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
         'halt' => [
             'code' => self::HALT,
@@ -517,7 +465,6 @@ final class OpCode
             'dmode' => [AddressMode::NotApplicable],
             'smode' => [AddressMode::NotApplicable],
             'requiredOperands' => 0,
-            // 'handler' => 'handleGenericWordInstruction'
         ],
     ];
 
