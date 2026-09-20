@@ -44,6 +44,7 @@ final class InstructionDispatcher
 
         if (! $opcode) {
             $this->services->context->error("Unknown instruction found: {$tokens[0]}\n");
+
             return;
         }
         
@@ -63,6 +64,7 @@ final class InstructionDispatcher
 
         if (str_starts_with($mnemonic, 'j')) {
             if ($mnemonic !== "jsr") {
+                
                 return $this->handlers['jmp'];
             }
         }

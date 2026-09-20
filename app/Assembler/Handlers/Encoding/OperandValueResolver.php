@@ -22,6 +22,7 @@ final class OperandValueResolver
     public function resolve(Operand $operand): ?int
     {
         if ($operand->isLabel()) {
+            
             return (int) $operand->value->value;
         }
 
@@ -38,6 +39,7 @@ final class OperandValueResolver
         }
 
         if ($operand->isNumber()) {
+
             return (int) $operand->value;
         }
 

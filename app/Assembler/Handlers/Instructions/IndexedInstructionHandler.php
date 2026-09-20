@@ -9,6 +9,12 @@ use App\Assembler\Types\OpCode;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\RegisterGroupType;
 
+/**
+ * Indexed Instruction Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class IndexedInstructionHandler
 {
     public function __construct(private InstructionServices $services)
@@ -30,6 +36,7 @@ final class IndexedInstructionHandler
             $this->services->context->error(
                 "{$ocName} requires two operands separated by a comma.\n"
             );
+
             return;
         }
 
@@ -49,10 +56,11 @@ final class IndexedInstructionHandler
                 $this->services->context->error(
                     "{$ocName} requires the form: register, [base + index].\n"
                 );
+
                 return;
             }
 
-            if (!is_array($indexed) || count($indexed) !== 2) {
+            if (! is_array($indexed) || count($indexed) !== 2) {
                 $this->services->context->error(
                     "{$ocName} requires the form: register, [base + index].\n"
                 );
@@ -72,10 +80,11 @@ final class IndexedInstructionHandler
                 $registerGroup
             );
 
-            if (!is_array($indexed) || count($indexed) !== 2) {
+            if (! is_array($indexed) || count($indexed) !== 2) {
                 $this->services->context->error(
                     "{$ocName} requires the form: [base + index], register.\n"
                 );
+                
                 return;
             }
 
@@ -83,6 +92,7 @@ final class IndexedInstructionHandler
                 $this->services->context->error(
                     "{$ocName} requires the form: [base + index], register.\n"
                 );
+                
                 return;
             }
 

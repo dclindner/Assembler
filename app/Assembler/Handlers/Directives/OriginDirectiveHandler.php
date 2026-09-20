@@ -8,6 +8,12 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 
+/**
+ * Origin Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class OriginDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
@@ -19,6 +25,7 @@ final class OriginDirectiveHandler implements DirectiveHandler
     {
         if (count($tokens) !== 1) {
             $this->services->context->error("The .origin directive requires one operand.\n");
+
             return DirectiveEffect::unchanged();
         }
 
@@ -28,6 +35,7 @@ final class OriginDirectiveHandler implements DirectiveHandler
 
         if (! $operand->isImmediate() || ! $operand->isNumber()) {
             $this->services->context->error("Invalid address value for .origin directive.\n");
+
             return DirectiveEffect::unchanged();
         }
 

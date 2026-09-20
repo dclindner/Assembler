@@ -7,8 +7,13 @@ use App\Assembler\Factory\InstructionFactory;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
-use App\Assembler\Types\Operand;
 
+/**
+ * RoData Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class RoDataDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
@@ -18,26 +23,36 @@ final class RoDataDirectiveHandler implements DirectiveHandler
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
     {
-        /** @var Operand[] $operands */
-        $operands = array_map([$this->services->operandParser, 'parseImmediate'], $tokens);
-        $address = 0;
+        $operandCount = count($tokens);
 
-        if (count($operands) === 1) {
-            if ($operands[0]->isImmediate() && $operands[0]->isNumber()) {
-                $address = $operands[0]->value;
-            } else {
-                $this->services->context->error("Invalid address value for .rodata directive.\n");
-            }
-        } elseif (count($operands) === 0) {
-            // Assume Auto Assignment
-            $this->services->context->debug(fn(): string => "Auto Address assignment for .rodata directive.\n");
-        } else {
-            $this->services->context->error("The .rodata directive accepts only one address.\n");
+        if ($operandCount > 1) {
+            $this->services->context->error(
+                "The .rodata directive accepts zero or one address.\n"
+            );
 
             return DirectiveEffect::unchanged();
         }
 
-        // $this->services->context->setDataState(true);
+        $address = 0;
+        $operands = [];
+
+        if ($operandCount === 1) {
+            $operands[] = $this->services->operandParser->parseImmediate($tokens[0]);
+
+            if (!$operands[0]->isImmediate() || !$operands[0]->isNumber()) {
+                $this->services->context->error(
+                    "Invalid address value for .rodata directive.\n"
+                );
+
+                return DirectiveEffect::unchanged();
+            }
+
+            $address = $operands[0]->value;
+        } else {
+            $this->services->context->debug(
+                fn(): string => "Auto Address assignment for .rodata directive.\n"
+            );
+        }
 
         $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,

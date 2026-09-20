@@ -10,6 +10,12 @@ use App\Assembler\Types\OpCode;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\RegisterGroupType;
 
+/**
+ * Load Instruction Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class LoadInstructionHandler implements InstructionHandler
 {
     public function __construct(private InstructionServices $services)
@@ -31,6 +37,7 @@ final class LoadInstructionHandler implements InstructionHandler
 
         if (count($tokens) < 4) {
             $this->services->context->error("Instruction '{$opcode->mnemonic}' requires a destination and source operand.\n");
+
             return;
         }
 
@@ -40,6 +47,7 @@ final class LoadInstructionHandler implements InstructionHandler
 
         if ($destToken === null || $comma !== ',' || $srcToken === null) {
             $this->services->context->error("Instruction '{$opcode->mnemonic}' must use the form: dest, source.\n");
+
             return;
         }
 
@@ -59,21 +67,25 @@ final class LoadInstructionHandler implements InstructionHandler
 
         if ($destination->type === OperandType::Unknown) {
             $this->services->context->error("Invalid destination operand for '{$opcode->mnemonic}': {$destToken}\n");
+
             return;
         }
 
         if ($source->type === OperandType::Unknown) {
             $this->services->context->error("Invalid source operand for '{$opcode->mnemonic}': {$srcToken}\n");
+
             return;
         }
 
-        if (!in_array($destination->mode, $opcode->dmode ?? [], true)) {
+        if (! in_array($destination->mode, $opcode->dmode ?? [], true)) {
             $this->services->context->error("Destination addressing mode is not valid for '{$opcode->mnemonic}'.\n");
+
             return;
         }
 
-        if (!in_array($source->mode, $opcode->smode ?? [], true)) {
+        if (! in_array($source->mode, $opcode->smode ?? [], true)) {
             $this->services->context->error("Source addressing mode is not valid for '{$opcode->mnemonic}'.\n");
+
             return;
         }
         

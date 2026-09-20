@@ -9,6 +9,12 @@ use App\Assembler\Types\OpCode;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\RegisterGroupType;
 
+/**
+ * Generic Instruction Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class GenericInstructionHandler
 {
     public function __construct(private InstructionServices $services)
@@ -28,16 +34,17 @@ final class GenericInstructionHandler
         $numOfTokens = count($tokens) - 1;
 
         if (! $this->checkRequiredOperands($opcode, $numOfTokens, $tokens)) {
+
             return;
         }
 
-        $hasDestination = !in_array(
+        $hasDestination = ! in_array(
             AddressMode::NotApplicable,
             $opcode->dmode,
             true
         );
 
-        $hasSource = !in_array(
+        $hasSource = ! in_array(
             AddressMode::NotApplicable,
             $opcode->smode,
             true
@@ -57,8 +64,9 @@ final class GenericInstructionHandler
         * A destination is always the first operand.
         */
         if ($hasDestination) {
-            if (!array_key_exists($currentToken, $tokens)) {
+            if (! array_key_exists($currentToken, $tokens)) {
                 $this->services->context->error("{$opcode->mnemonic} instruction is missing its destination operand.\n");
+
                 return;
             }
 
@@ -67,6 +75,7 @@ final class GenericInstructionHandler
             if ($numOfTokens > 1) {
                 if (($tokens[$currentToken + 1] ?? null) !== ',') {
                     $this->services->context->error("A comma must follow the destination operand '{$destinationToken}'.\n");
+
                     return;
                 }
 
@@ -81,11 +90,12 @@ final class GenericInstructionHandler
 
             if (
                 $destination->type !== OperandType::Register ||
-                !in_array($destination->mode, $opcode->dmode, true)
+                ! in_array($destination->mode, $opcode->dmode, true)
             ) {
                 $this->services->context->error(
                     "{$opcode->mnemonic} instruction destination operand must be a valid register.\n"
                 );
+
                 return;
             }
 
@@ -93,21 +103,23 @@ final class GenericInstructionHandler
         }
 
         /*
-        * A normal source operand is required when smode does not contain
-        * NotApplicable.
+        * A normal source operand is required when smode does not contain the Address Mode
+        * 'NotApplicable'.
         */
         if ($hasSource) {
-            if (!array_key_exists($currentToken, $tokens)) {
+            if (! array_key_exists($currentToken, $tokens)) {
                 $this->services->context->error("{$opcode->mnemonic} instruction is missing its source operand.\n");
+
                 return;
             }
 
             $source = $this->services->operandParser->parseSource($tokens[$currentToken], $opcode->smode,$registerGroup);
 
-            if ($source->type === OperandType::Unknown || !in_array($source->mode, $opcode->smode, true)) {
+            if ($source->type === OperandType::Unknown || ! in_array($source->mode, $opcode->smode, true)) {
                 $this->services->context->error(
                     "{$opcode->mnemonic} instruction source operand has an invalid addressing mode.\n"
                 );
+
                 return;
             }
 
@@ -155,17 +167,19 @@ final class GenericInstructionHandler
                 $this->services->context->error(
                     "{$opcode->mnemonic} instruction source operand must be an immediate value.\n"
                 );
+                
                 return;
             }
 
             if (
-                !is_int($source->value) ||
+                ! is_int($source->value) ||
                 $source->value < 0 ||
                 $source->value > 15
             ) {
                 $this->services->context->error(
                     "{$opcode->mnemonic} instruction source operand must be a value between 0 and 15.\n"
                 );
+
                 return;
             }
 
@@ -182,12 +196,13 @@ final class GenericInstructionHandler
 
     /**
      * Check Required Operands
+     * 
      * Validates that the number of tokens is sufficient to support the required Operands.
      * This function returns true if further processing is allowed/required.
      *
      * @param OpCode $opcode
      * @param integer $numOfTokens
-     * @param array<string> $tokens
+     * @param string[] $tokens
      * @return boolean
      */
     private function checkRequiredOperands(OpCode $opcode, int $numOfTokens, array $tokens): bool
@@ -201,11 +216,13 @@ final class GenericInstructionHandler
         if (is_array($opcode->requiredOperands) && !in_array($numOfTokens, $opcode->requiredOperands)) {
             $string = "[" . implode(", ", $opcode->requiredOperands) . "]";
             $this->services->context->error("{$ocName} instructions require {$string} operands. Operands found: {$numOfTokens}\n");
+            
             return false;
         }
 
         if (\is_int($opcode->requiredOperands) && ($numOfTokens !== $opcode->requiredOperands)) {
             $this->services->context->error("{$ocName} instructions require exactly {$opcode->requiredOperands} operands. Operands found: {$numOfTokens}\n");
+            
             return false;
         }
 
@@ -216,6 +233,7 @@ final class GenericInstructionHandler
                     [],
                     OpCode::OPCODE_SIZE_ONE, 
                     $this->services->context->currentRow()));
+
             return false;
         }
 

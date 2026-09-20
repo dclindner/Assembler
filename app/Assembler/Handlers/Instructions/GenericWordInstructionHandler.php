@@ -6,6 +6,12 @@ use App\Assembler\Contracts\InstructionHandler;
 use App\Assembler\Types\InstructionServices;
 use App\Assembler\Types\OpCode;
 
+/**
+ * Generic Word Instruction Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class GenericWordInstructionHandler implements InstructionHandler
 {
     public function __construct(private InstructionServices $services)

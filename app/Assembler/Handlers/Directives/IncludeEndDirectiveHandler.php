@@ -8,6 +8,12 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 
+/**
+ * Include End Directive Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class IncludeEndDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)
@@ -17,9 +23,6 @@ final class IncludeEndDirectiveHandler implements DirectiveHandler
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
     {
-        // $this->services->context->endInclude();
-
-        // $this->services->context->setImportState(false);
         $this->services->labelHandler->setContext($this->services->context->currentLocalId());
 
         $this->services->context->addInstruction(InstructionFactory::directive(

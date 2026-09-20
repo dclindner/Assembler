@@ -8,6 +8,12 @@ use App\Assembler\Types\InstructionServices;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\OperandType;
 
+/**
+ * Jump Instruction Handler
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final class JumpInstructionHandler implements InstructionHandler
 {
     public function __construct(private InstructionServices $services)
@@ -24,6 +30,7 @@ final class JumpInstructionHandler implements InstructionHandler
     {
         if (count($tokens) !== 2) {
             $this->services->context->error("JMP instructions requires exactly one operand.\n");
+
             return;
         }
 
@@ -32,6 +39,7 @@ final class JumpInstructionHandler implements InstructionHandler
         if ($operand->type !== OperandType::Number && $operand->type !== OperandType::Label) {
             if ($operand->type !== OperandType::Text) {
                 $this->services->context->error("JMP instructions require an immediate value or resolvable label as the operand.\n");
+                
                 return;
             }
         }

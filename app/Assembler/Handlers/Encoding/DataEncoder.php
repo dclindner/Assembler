@@ -27,12 +27,14 @@ final class DataEncoder
         foreach (array_slice($instruction->operands, 1) as $operand) {
             if ($operand->isDataByte()) {
                 $encoding[] = $operand->value;
+
                 continue;
             }
 
             if ($operand->isDataWord()) {
                 $encoding[] = $operand->value & 0xFF;
                 $encoding[] = ($operand->value >> 8) & 0xFF;
+                
                 continue;
             }
 
