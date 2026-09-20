@@ -1,7 +1,7 @@
 {
     "meta": {
         "version": "0.1.0",
-        "date": "2026-08-29 14:35:28"
+        "date": "2026-09-20 08:58:14"
     },
     "registers": [
         {
@@ -199,17 +199,35 @@
     ],
     "instructions": [
         {
+            "mnemonic": "fetch",
+            "code": 0,
+            "addressModes": {
+                "all": {
+                    "address": 0,
+                    "cycles": 2,
+                    "firstStep": 0
+                }
+            },
+            "operands": {
+                "dmode": [
+                    "NotApplicable"
+                ],
+                "smode": [
+                    "NotApplicable"
+                ]
+            }
+        },
+        {
             "mnemonic": "jmp",
             "code": 0,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -222,14 +240,13 @@
             "mnemonic": "jeq",
             "code": 1,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -242,15 +259,14 @@
             "mnemonic": "jne",
             "code": 1,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -263,14 +279,13 @@
             "mnemonic": "jlt",
             "code": 2,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -283,15 +298,14 @@
             "mnemonic": "jge",
             "code": 2,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -304,14 +318,13 @@
             "mnemonic": "jgt",
             "code": 3,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -324,15 +337,14 @@
             "mnemonic": "jle",
             "code": 3,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -345,14 +357,13 @@
             "mnemonic": "jneg",
             "code": 4,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -365,15 +376,14 @@
             "mnemonic": "jpos",
             "code": 4,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -386,14 +396,13 @@
             "mnemonic": "jovf",
             "code": 5,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -406,15 +415,14 @@
             "mnemonic": "jno",
             "code": 5,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -427,14 +435,13 @@
             "mnemonic": "jc",
             "code": 6,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -447,15 +454,14 @@
             "mnemonic": "jnc",
             "code": 6,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -468,14 +474,13 @@
             "mnemonic": "jb",
             "code": 6,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -488,15 +493,14 @@
             "mnemonic": "jnb",
             "code": 6,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -509,14 +513,13 @@
             "mnemonic": "jz",
             "code": 7,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -529,15 +532,14 @@
             "mnemonic": "jnz",
             "code": 7,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 1,
-            "handler": "handleJmp",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -550,19 +552,16 @@
             "mnemonic": "load",
             "code": 8,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate",
                     "MemoryDirect",
-                    "RegisterIndirect",
-                    "Label",
-                    "LabelIndirect"
+                    "RegisterIndirect"
                 ]
             },
-            "handler": "handleGenericLoad",
             "addressModes": {
                 "Immediate": {
                     "cycles": 4,
@@ -590,14 +589,13 @@
             "mnemonic": "loadi",
             "code": 9,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "RegisterIndirect"
                 ]
             },
-            "handler": "handleLoadIndexed",
             "addressModes": {
                 "RegisterIndirect": {
                     "cycles": 4,
@@ -610,15 +608,14 @@
             "mnemonic": "store",
             "code": 10,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "MemoryDirect",
                     "RegisterIndirect"
                 ],
-                "sreg": [
+                "smode": [
                     "Register"
                 ]
             },
-            "handler": "handleStore",
             "addressModes": {
                 "MemoryDirect": {
                     "cycles": 5,
@@ -636,14 +633,13 @@
             "mnemonic": "storei",
             "code": 11,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "RegisterIndirect"
                 ],
-                "sreg": [
+                "smode": [
                     "Register"
                 ]
             },
-            "handler": "handleStoreIndexed",
             "addressModes": {
                 "RegisterIndirect": {
                     "cycles": 4,
@@ -656,14 +652,13 @@
             "mnemonic": "swap",
             "code": 12,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 5,
@@ -676,20 +671,17 @@
             "mnemonic": "add",
             "code": 13,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate",
                     "MemoryDirect",
-                    "RegisterIndirect",
-                    "Label",
-                    "LabelIndirect"
+                    "RegisterIndirect"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 5,
@@ -717,15 +709,14 @@
             "mnemonic": "mul",
             "code": 15,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 4,
@@ -738,15 +729,14 @@
             "mnemonic": "div",
             "code": 16,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 4,
@@ -759,20 +749,17 @@
             "mnemonic": "adc",
             "code": 35,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate",
                     "MemoryDirect",
-                    "RegisterIndirect",
-                    "Label",
-                    "LabelIndirect"
+                    "RegisterIndirect"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 5,
@@ -800,20 +787,17 @@
             "mnemonic": "sub",
             "code": 14,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate",
                     "MemoryDirect",
-                    "RegisterIndirect",
-                    "Label",
-                    "LabelIndirect"
+                    "RegisterIndirect"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 5,
@@ -841,20 +825,17 @@
             "mnemonic": "sbb",
             "code": 36,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate",
                     "MemoryDirect",
-                    "RegisterIndirect",
-                    "Label",
-                    "LabelIndirect"
+                    "RegisterIndirect"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 5,
@@ -882,16 +863,15 @@
             "mnemonic": "inc",
             "code": 17,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable",
                     "Immediate"
                 ]
             },
             "embed": true,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 3,
@@ -909,16 +889,15 @@
             "mnemonic": "dec",
             "code": 18,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable",
                     "Immediate"
                 ]
             },
             "embed": true,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 3,
@@ -936,16 +915,15 @@
             "mnemonic": "and",
             "code": 19,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 5,
@@ -963,16 +941,15 @@
             "mnemonic": "or",
             "code": 20,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 5,
@@ -990,16 +967,15 @@
             "mnemonic": "xor",
             "code": 21,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 5,
@@ -1017,14 +993,13 @@
             "mnemonic": "not",
             "code": 22,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1037,16 +1012,15 @@
             "mnemonic": "rol",
             "code": 23,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable",
                     "Immediate"
                 ]
             },
             "embed": true,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1059,16 +1033,15 @@
             "mnemonic": "ror",
             "code": 24,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable",
                     "Immediate"
                 ]
             },
             "embed": true,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1081,16 +1054,15 @@
             "mnemonic": "shl",
             "code": 25,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable",
                     "Immediate"
                 ]
             },
             "embed": true,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1103,16 +1075,15 @@
             "mnemonic": "shr",
             "code": 26,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable",
                     "Immediate"
                 ]
             },
             "embed": true,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1125,16 +1096,15 @@
             "mnemonic": "cmp",
             "code": 27,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1152,14 +1122,13 @@
             "mnemonic": "clc",
             "code": 28,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Implied": {
                     "cycles": 3,
@@ -1172,14 +1141,13 @@
             "mnemonic": "stc",
             "code": 29,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Implied": {
                     "cycles": 3,
@@ -1192,14 +1160,13 @@
             "mnemonic": "ldf",
             "code": 30,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
-            "handler": "handleGenericByteInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1212,16 +1179,15 @@
             "mnemonic": "stf",
             "code": 31,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate"
                 ]
             },
             "scode": 13,
-            "handler": "handleGenericByteInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1239,14 +1205,13 @@
             "mnemonic": "lcr",
             "code": 52,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "Register"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1259,15 +1224,14 @@
             "mnemonic": "scr",
             "code": 53,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 3,
@@ -1285,16 +1249,15 @@
             "mnemonic": "push",
             "code": 48,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Register",
                     "Immediate"
                 ]
             },
             "scode": 14,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": "Not Implemented",
@@ -1312,15 +1275,14 @@
             "mnemonic": "pop",
             "code": 49,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Register"
                 ]
             },
             "scode": 14,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Register": {
                     "cycles": 5,
@@ -1333,16 +1295,15 @@
             "mnemonic": "int",
             "code": 54,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
             "dcode": 14,
             "scode": 15,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Implied": {
                     "cycles": 7,
@@ -1355,15 +1316,14 @@
             "mnemonic": "rti",
             "code": 55,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
             "dcode": 14,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Implied": {
                     "cycles": 6,
@@ -1376,16 +1336,15 @@
             "mnemonic": "jsr",
             "code": 50,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "Immediate"
                 ]
             },
             "dcode": 14,
             "scode": 15,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Immediate": {
                     "cycles": 7,
@@ -1398,16 +1357,15 @@
             "mnemonic": "rsr",
             "code": 51,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
             "dcode": 15,
             "scode": 14,
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Implied": {
                     "cycles": 4,
@@ -1420,14 +1378,13 @@
             "mnemonic": "nop",
             "code": 62,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Implied": {
                     "cycles": 3,
@@ -1440,14 +1397,13 @@
             "mnemonic": "halt",
             "code": 63,
             "operands": {
-                "dreg": [
+                "dmode": [
                     "NotApplicable"
                 ],
-                "sreg": [
+                "smode": [
                     "NotApplicable"
                 ]
             },
-            "handler": "handleGenericWordInstruction",
             "addressModes": {
                 "Implied": {
                     "cycles": 3,

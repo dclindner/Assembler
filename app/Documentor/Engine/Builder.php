@@ -66,7 +66,6 @@ use DateTime;
  *     code: int,
  *     addressModes: array<string,MicrocodeDef>,
  *     operands: OperandsDef,
- *     handler?: string,
  * }
  */
 class Builder
@@ -92,7 +91,27 @@ class Builder
             ],
             'registers' => [],
             'aluOps' => [],
-            'instructions' => [],
+            'instructions' => [
+                [
+                    'mnemonic' => 'fetch',
+                    'code' => 0,
+                    'addressModes' => [
+                        'all' => [
+                            'address' => 0,
+                            'cycles' => 2,
+                            'firstStep' => 0,
+                        ],
+                    ],
+                    'operands' => [
+                        'dmode' => [
+                            'NotApplicable',
+                        ],
+                        'smode' => [
+                            'NotApplicable',
+                        ],
+                    ],
+                ],
+            ],
         ];
     }
 
