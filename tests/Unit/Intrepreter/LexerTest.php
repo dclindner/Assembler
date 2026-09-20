@@ -82,7 +82,7 @@ test("Test mode prefixes are tokenized", function() {
     $tokens = (new Lexer("T E X B O I 42"))->generate_tokens();
 
     expect($tokens)->toMatchArray([
-        new Token(TokenType::PRINTTREE, null, 1),
+        new Token(TokenType::TREE, null, 1),
         new Token(TokenType::EXPRESSION, null, 3),
         new Token(TokenType::MODE_HEX, null, 5),
         new Token(TokenType::MODE_BINARY, null, 7),

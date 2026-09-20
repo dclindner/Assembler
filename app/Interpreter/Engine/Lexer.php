@@ -32,7 +32,7 @@ final class Lexer
     const MODES = "TEXBOI";
 
     private const MODE_MAP = [
-        'T' => TokenType::PRINTTREE,
+        'T' => TokenType::TREE,
         'E' => TokenType::EXPRESSION,
         'X' => TokenType::MODE_HEX,
         'B' => TokenType::MODE_BINARY,

@@ -22,7 +22,7 @@ enum TokenType
     case NUMBER;
     case OR;
     case PLUS;
-    case PRINTTREE;
+    case TREE;
     case RPAREN;
     case XOR;
 }

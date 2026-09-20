@@ -214,7 +214,7 @@ test('Test parser mode prefixes', function () {
 
 test('Test output mode flags are accepted', function () {
     $node = (new Parser([
-        new Token(TokenType::PRINTTREE),
+        new Token(TokenType::TREE),
         new Token(TokenType::EXPRESSION),
         new Token(TokenType::NUMBER, 7),
         new Token(TokenType::PLUS),

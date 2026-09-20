@@ -27,18 +27,13 @@ use Exception;
 /**
  * Parser - Constructs Recursive Descent Tree
  * 
- * Grammar Rules:
+ * EBNF Grammar Rules:
  *
  * program         = { mode-prefix }, expression, EOF ;
  *                 // Parses the full input: optional mode flags, then one expression,
  *                 // and then requires the end of input.
  *
- * mode-prefix     = MODE_HEX
- *                 | MODE_BINARY
- *                 | MODE_OCTAL
- *                 | MODE_INTEGER
- *                 | PRINTTREE
- *                 | EXPRESSION ;
+ * mode-prefix     = MODE_HEX | MODE_BINARY | MODE_OCTAL | MODE_INTEGER | TREE | EXPRESSION ;
  *                 // Optional directives that set the numeric base or enable output modes.
  *
  * primary         = NUMBER | IDENTIFIER | "(", expression, ")" ;
@@ -66,13 +61,13 @@ use Exception;
  *                 // Combines terms with bitwise OR.
  *
  * expression      = bitwise_or ;
- *                 // The top-level expression rule.
+ *                 // The lowest priority expression rule.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 final class Parser {
-    /** @var array<int,Token> */
+    /** @var Token[] */
     private array $tokens;
 
     private int $pos;
@@ -85,11 +80,7 @@ final class Parser {
     
     private bool $printExpression;
 
-    /**
-     * Constructor
-     *
-     * @param Token[] $tokens
-     */
+    /** @param Token[] $tokens */
     public function __construct(array $tokens)
     {
         $this->tokens = array_values($tokens);
@@ -140,7 +131,7 @@ final class Parser {
         TokenType::MODE_BINARY,
         TokenType::MODE_OCTAL,
         TokenType::MODE_INTEGER,
-        TokenType::PRINTTREE,
+        TokenType::TREE,
         TokenType::EXPRESSION,
     ];
 
@@ -171,7 +162,7 @@ final class Parser {
                 $numberModeSet = true;
             }
 
-            if ($token->type === TokenType::PRINTTREE) {
+            if ($token->type === TokenType::TREE) {
                 $this->printTree = true;
             }
 
