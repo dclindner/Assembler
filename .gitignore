@@ -12,3 +12,4 @@
 *.bin
 *.aout
 *.vsix
+/.VSCodeCounter
