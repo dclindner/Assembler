@@ -41,7 +41,7 @@ final class RoDataDirectiveHandler implements DirectiveHandler
         if ($operandCount === 1) {
             $operands[] = $this->services->operandParser->parseImmediate($tokens[0]);
 
-            if (!$operands[0]->isImmediate() || !$operands[0]->isNumber()) {
+            if (! $operands[0]->isImmediate() || ! $operands[0]->isNumber()) {
                 $this->services->context->error(
                     "Invalid address value for .rodata directive.\n"
                 );

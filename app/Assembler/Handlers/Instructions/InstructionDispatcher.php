@@ -10,6 +10,7 @@ use App\Assembler\Types\OpCode;
 
 /**
  * Instruction Dispatcher
+ * 
  * For a given set of tokens, determine the handler for instruction parsing.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>

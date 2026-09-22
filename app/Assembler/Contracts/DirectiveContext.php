@@ -16,6 +16,8 @@ use Closure;
 interface DirectiveContext
 {
     public function addInstruction(Instruction $instruction): void;
+    
+    public function addData(Instruction $instruction): void;
 
     public function isImportActive(): bool;
 

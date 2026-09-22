@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Assembler\Types;
 
-
 /**
  * ParseResults: Container for assembler action results.
  *
@@ -46,17 +45,17 @@ final class ParseResults
 
     public function __construct()
     {
-        $this->inputFile = "";
-        $this->outputFileName = "";
-        $this->workingDirectory = "";
-        $this->listing = [];
-        $this->state = "";
-        $this->directives = [];
-        $this->imports = [];
-        $this->labels = [];
-        $this->instructions = [];
         $this->data = [];
+        $this->directives = [];
         $this->errors = 0;
+        $this->imports = [];
+        $this->inputFile = "";
+        $this->instructions = [];
+        $this->labels = [];
+        $this->listing = [];
+        $this->outputFileName = "";
+        $this->state = "";
+        $this->workingDirectory = "";
     }
 
     public function __toString(): string

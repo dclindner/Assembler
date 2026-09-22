@@ -58,7 +58,8 @@ test("Can parse .data directive with string value", function() {
 
     $result = $parser->parse(".rodata 0x0100\nprompt		DS	\"> \", 0x00\n");
     
-    expect($result->instructions)->toHaveCount(2);
+    expect($result->instructions)->toHaveCount(1);
+    expect($result->data)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
 
@@ -73,7 +74,7 @@ test("Can parse .data directive with string value", function() {
     expect($operand->isNumber())->toBeTrue();
     expect($operand->value)->toBe(256);
 
-    $instruction = $result->instructions[1];
+    $instruction = $result->data[0];
 
     expect($instruction->type)->toBe(InstructionType::DATA);
     if ($instruction->isData()) {

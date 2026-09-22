@@ -29,8 +29,10 @@ use Closure;
 
 /**
  * Parser Class
- * This class is responsible for parsing the candidate file into Directive, Instructions (with their respective operands), and Labels
- * with their references.  It orchestrates the parsing process.
+ * 
+ * This class is responsible for parsing the candidate file into Directive, Instructions
+ * (with their respective operands), Data, and Labels with their references.  It 
+ * orchestrates the parsing process with explicit handlers.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
@@ -66,13 +68,13 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     private bool $srcListing;
 
-    private DataHandler $dataHandler;
-
     private DirectiveDispatcher $directiveDispatcher;
 
-    private GlobalLabelHandler $globalLabelHandler;
-
     private InstructionDispatcher $instructionDispatcher;
+
+    private DataHandler $dataHandler;
+
+    private GlobalLabelHandler $globalLabelHandler;
 
     private LabelHandler $labelHandler;
 
@@ -100,7 +102,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
         $this->showResults = $this->config->showResults;
         $this->srcListing = $this->config->srcListing;
 
-        $this->scopeStack = [1];
+        $this->scopeStack = [1];    // Add the scope of the main assembly file.
         $this->currentScopeId = 1;
         $this->importActive = false;
         $this->dataState = false;
@@ -145,7 +147,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * Debug Log
      *
      * @param Closure(): string $provider
-     * @return void
      */
     private function debugLog(Closure $provider): void
     {
@@ -157,9 +158,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Error Log
-     *
-     * @param string $message
-     * @return void
      */
     private function errorLog(string $message): void
     {
@@ -180,9 +178,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Primary Parsing Method - Controlling Parsing Flow
-     *
-     * @param string $fileContents
-     * @return ParseResults
      */
     public function parse(string $fileContents): ParseResults
     {
@@ -210,17 +205,16 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
                 continue;
             }
 
-            // Data State: Handle Data until the next directive.
-            if ($this->dataState) {
-                if ($this->processData($this->currentLine)) {
-                    $this->currentRow++;
-                    continue;
-                }
+            // Data State: Handle Data until the next directive is encountered.
+            if ($this->processData($this->currentLine)) {
+                $this->currentRow++;
+                continue;
             }
 
             $this->debugLog(fn() => "{$this->currentLine}\n");
 
             $this->processInstruction($this->currentLine);
+
             $this->currentRow++;
         }
 
@@ -238,8 +232,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * 
      * Creates a consolidated Source Listing, with generated machine code, and saves
      * this to the output directory.
-     *
-     * @return void
      */
     private function printSource(): void
     {
@@ -270,8 +262,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Dump Results Object - While primarily a diagnostic aid, it can be used in production.
-     *
-     * @return void
      */
     private function dumpResult(): void
     {
@@ -285,8 +275,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Process a file into an array of lines.
-     *
-     * @param string $contents
+     * 
      * @return array<int,string>
      */
     private function getLines(string $contents): array
@@ -296,9 +285,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Process a Label Definition
-     *
-     * @param string $line
-     * @return boolean
      */
     private function processLabels(string $line): bool
     {
@@ -333,12 +319,13 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Process a Data Values for a Data Directive
-     *
-     * @param string $line
-     * @return boolean
      */
     private function processData(string $line): bool
     {
+        if (! $this->dataState) {
+            return self::NOTPROCESSED;
+        }
+
         /** @var array<int,string> */
         $tokens = $this->tokenizeDirective($line);
 
@@ -360,8 +347,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * 
      * Given a pattern, tokenize $candidate into an array of tokens.
      *
-     * @param string $candidate
-     * @param string $pattern
      * @return array<int,string>
      */
     private function tokenizeString(string $candidate, string $pattern): array
@@ -376,7 +361,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     /**
      * Tokenize Directive
      *
-     * @param string $candidate
      * @return array<int,string>
      */
     private function tokenizeDirective(string $candidate): array
@@ -389,7 +373,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     /**
      * Tokenize Instruction
      *
-     * @param string $candidate
      * @return array<int,string>
      */
     private function tokenizeInstruction(string $candidate): array
@@ -402,7 +385,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     /**
      * Process a Directive
      *
-     * @param string $line
      * @return self::PROCESSED | self::NOTPROCESSED
      */
     private function processDirective(string $line): bool
@@ -429,8 +411,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Skip Whitespaces & Inline, Single Line and Multiline Comments.
-     *
-     * @return boolean
      */
     private function skipWhiteSpace(): bool
     {
@@ -482,9 +462,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Parse an Instruction
-     *
-     * @param string $line
-     * @return void
      */
     private function processInstruction(string $line): void
     {
@@ -564,8 +541,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * 
      * If an importation is not active, this returns the current file inclusion 
      * Id, if available, or 1, which is the main file Id.
-     *
-     * @return integer
      */
     private function determineLocalId(): int
     {
@@ -579,9 +554,8 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Current Scope Id
+     * 
      * Returns the value of the current active scope Id of the file being processed.
-     *
-     * @return integer
      */
     private function currentScopeId(): int
     {
@@ -590,9 +564,8 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Parent Scope Id
+     * 
      * Returns the value of the scope Id of the parent of the file being processed.
-     *
-     * @return integer|null
      */
     private function parentScopeId(): ?int
     {
@@ -601,6 +574,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Begin Include
+     * 
      * This injects the include Id onto the include stack (nest),
      * and returns the Id of the current include file.
      */
@@ -613,9 +587,8 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * End Include
+     * 
      * This terminates the current file inclusion.
-     *
-     * @return void
      */
     private function endInclude(): void
     {
@@ -626,10 +599,8 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Set Data State
+     * 
      * This flag determines if the parser should expect data to be processed or instructions.
-     *
-     * @param boolean $active
-     * @return void
      */
     private function setDataState(bool $active): void
     {
@@ -638,10 +609,8 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     /**
      * Apply Directive Effect
+     * 
      * This processes the return effect object from the Directive Handlers.
-     *
-     * @param DirectiveEffect $effect
-     * @return void
      */
     private function applyDirectiveEffect(DirectiveEffect $effect): void
     {
@@ -662,11 +631,9 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
                 $this->debugLog(fn(): string => "Handling Include Begin Directive (scope: {$currentScopeId})\n");
 
-                $operand = new Operand(OperandType::Number, $currentScopeId, AddressMode::Immediate);
-
                 $this->addInstruction(InstructionFactory::directive(
                     Directive::INCLUDE_BEGIN,
-                    [$operand],
+                    [new Operand(OperandType::Number, $currentScopeId, AddressMode::Immediate)],
                     0,
                     $this->currentRow()
                 ));
@@ -686,8 +653,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * Set Import State
      * When active, include file definitions will be considered external, if a current
      * label already exists in another scope.
-     *
-     * @param boolean $active
      */
     private function setImportState(bool $active): void
     {
@@ -701,9 +666,24 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * of Directives.
      */
 
+    /**
+     * Add Instruction
+     * 
+     * Adds an Instruction to the list of all general instructions and directives.
+     */
     public function addInstruction(Instruction $instruction): void
     {
         $this->results->instructions[] = $instruction;
+    }
+
+    /**
+     * Add Data
+     * 
+     * Adds a Data Instruction to the list of relocatable data segments. 
+     */
+    public function addData(Instruction $data): void
+    {
+        $this->results->data[] = $data;
     }
 
     public function currentRow(): int

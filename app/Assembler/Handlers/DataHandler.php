@@ -68,7 +68,7 @@ final class DataHandler implements DirectiveHandler
             new Operand(OperandType::DataLabel, $label)
         );
 
-        $this->services->context->addInstruction(
+        $this->services->context->addData(
             InstructionFactory::data(
                 $directive,
                 $operands,

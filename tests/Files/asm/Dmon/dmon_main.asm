@@ -7,12 +7,6 @@
 .origin 0x0000
 
 .code 0x0000
-	load Ax, #(4+4)
-	load Ax, [(64 | 32)]
-	load Ax, (4-4)
-	load Ax, (ram_start + 4)
-	store [(ram_start + 100)], Ax
-	store [array_3], Ax
 	jmp init
 
 
@@ -42,7 +36,7 @@ outPrompt:
 
 waitForKbdInput:
 	jsr getChar
-	cmp Ax, #0						// 0 = no character, otherwise character value
+	cmp Ax, #0						// 0 = no character, otherwise character available
 	jeq waitForKbdInput
 
 gotKbdData:
@@ -54,7 +48,6 @@ gotKbdData:
 error::
 	halt
 
-// Subroutine to clear working registers.
 clearRegisters:
 	xor Ax, Ax
 	load Bx, Ax
@@ -76,5 +69,4 @@ clearRegisters:
 	prompt		DS	"> ", 0x00
 	kbdOVFMsg	DS	"Kbd Buffer Full...", 0x0a, 0x00
 	comProMsg	DS	0x0a, "Executing Command: ", 0x00
-	testData	DW	(7 + 0x4123)
 .end
