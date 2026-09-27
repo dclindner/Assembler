@@ -193,13 +193,11 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
                 continue;
             }
 
-            // Check for Directive
             if ($this->processDirective($this->currentLine)) {
                 $this->currentRow++;
                 continue;
             }
 
-            // Check for Labels
             if ($this->processLabels($this->currentLine)) {
                 $this->currentRow++;
                 continue;
@@ -284,132 +282,6 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     }
 
     /**
-     * Process a Label Definition
-     */
-    private function processLabels(string $line): bool
-    {
-        // Handle Global Labels
-        if (str_ends_with($line, '::')) {
-            $this->debugLog(fn() => "Global Label found: {$line}\n");
-
-            $label = $this->labelHandler->parseLabel($line);
-
-            if ($label) {
-                $this->globalLabelHandler->handle(Directive::LABEL, [$label]);
-            }
-
-            return self::PROCESSED;
-        }
-
-        // Handle Local Labels
-        if (str_ends_with($line, ':')) {
-            $this->debugLog(fn() => "Local Label found: {$line}\n");
-
-            $label = $this->labelHandler->parseLabel($line);
-
-            if ($label) {
-                $this->localLabelHandler->handle(Directive::LABEL, [$label]);
-            }
-
-            return self::PROCESSED;
-        }
-
-        return self::NOTPROCESSED;
-    }
-
-    /**
-     * Process a Data Values for a Data Directive
-     */
-    private function processData(string $line): bool
-    {
-        if (! $this->dataState) {
-            return self::NOTPROCESSED;
-        }
-
-        /** @var array<int,string> */
-        $tokens = $this->tokenizeDirective($line);
-
-        $this->debugLog(fn() => "Processing Data: " . implode("|", $tokens) . "\n");
-
-        if (count($tokens) < 3) {
-            $this->errorLog("Insufficient data operands for .data segments.\n");
-
-            return self::PROCESSED;
-        }
-
-        $this->dataHandler->handle(Directive::DATA, $tokens);
-
-        return self::PROCESSED;
-    }
-
-    /**
-     * Tokenize String
-     * 
-     * Given a pattern, tokenize $candidate into an array of tokens.
-     *
-     * @return array<int,string>
-     */
-    private function tokenizeString(string $candidate, string $pattern): array
-    {
-        preg_match_all($pattern, $candidate, $matches, PREG_SET_ORDER);
-
-        return array_map(function($match) {
-            return isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2];
-        }, $matches);
-    }
-
-    /**
-     * Tokenize Directive
-     *
-     * @return array<int,string>
-     */
-    private function tokenizeDirective(string $candidate): array
-    {
-        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|([^,\s]+)/';
-
-        return $this->tokenizeString($candidate, $pattern);
-    }
-
-    /**
-     * Tokenize Instruction
-     *
-     * @return array<int,string>
-     */
-    private function tokenizeInstruction(string $candidate): array
-    {
-        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|(,)|([^,\s]+)/';
-
-        return $this->tokenizeString($candidate, $pattern);
-    }
-
-    /**
-     * Process a Directive
-     *
-     * @return self::PROCESSED | self::NOTPROCESSED
-     */
-    private function processDirective(string $line): bool
-    {
-        if (!str_starts_with($line, '.')) {
-
-            return self::NOTPROCESSED;
-        }
-
-        $tokens = $this->tokenizeDirective($line);
-
-        if ($tokens === []) {
-            $this->errorLog("Unable to parse an empty directive.\n");
-
-            return self::NOTPROCESSED;
-        }
-
-        // Handle Directive
-        $effect = $this->directiveDispatcher->dispatch($tokens);
-        $this->applyDirectiveEffect($effect, $line);
-
-        return self::PROCESSED;
-    }
-
-    /**
      * Skip Whitespaces & Inline, Single Line and Multiline Comments.
      */
     private function skipWhiteSpace(): bool
@@ -461,6 +333,33 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
     }
 
     /**
+     * Process a Directive
+     *
+     * @return self::PROCESSED | self::NOTPROCESSED
+     */
+    private function processDirective(string $line): bool
+    {
+        if (!str_starts_with($line, '.')) {
+
+            return self::NOTPROCESSED;
+        }
+
+        $tokens = $this->tokenizeDirective($line);
+
+        if ($tokens === []) {
+            $this->errorLog("Unable to parse an empty directive.\n");
+
+            return self::NOTPROCESSED;
+        }
+
+        // Handle Directive
+        $effect = $this->directiveDispatcher->dispatch($tokens);
+        $this->applyDirectiveEffect($effect, $line);
+
+        return self::PROCESSED;
+    }
+
+    /**
      * Parse an Instruction
      */
     private function processInstruction(string $line): void
@@ -478,6 +377,105 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
         $this->debugLog(fn(): string => "Extracted tokens: " . \implode("|", $tokens) . "\n");
 
         $this->instructionDispatcher->dispatch($tokens);
+    }
+
+    /**
+     * Process a Label Definition
+     */
+    private function processLabels(string $line): bool
+    {
+        // Handle Global Labels
+        if (str_ends_with($line, '::')) {
+            $this->debugLog(fn() => "Global Label found: {$line}\n");
+
+            $label = $this->labelHandler->parseLabel($line);
+
+            if ($label) {
+                $this->globalLabelHandler->handle(Directive::LABEL, [$label]);
+            }
+
+            return self::PROCESSED;
+        }
+
+        // Handle Local Labels
+        if (str_ends_with($line, ':')) {
+            $this->debugLog(fn() => "Local Label found: {$line}\n");
+
+            $label = $this->labelHandler->parseLabel($line);
+
+            if ($label) {
+                $this->localLabelHandler->handle(Directive::LABEL, [$label]);
+            }
+
+            return self::PROCESSED;
+        }
+
+        return self::NOTPROCESSED;
+    }
+
+    /**
+     * Process Data Values for a Data Directive
+     */
+    private function processData(string $line): bool
+    {
+        if (! $this->dataState) {
+            return self::NOTPROCESSED;
+        }
+
+        /** @var array<int,string> */
+        $tokens = $this->tokenizeDirective($line);
+
+        $this->debugLog(fn() => "Processing Data: " . implode("|", $tokens) . "\n");
+
+        if (count($tokens) < 3) {
+            $this->errorLog("Insufficient data operands for .data segments.\n");
+
+            return self::PROCESSED;
+        }
+
+        $this->dataHandler->handle(Directive::DATA, $tokens);
+
+        return self::PROCESSED;
+    }
+
+    /**
+     * Tokenize Directive
+     *
+     * @return array<int,string>
+     */
+    private function tokenizeDirective(string $candidate): array
+    {
+        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|([^,\s]+)/';
+
+        return $this->tokenizeString($candidate, $pattern);
+    }
+
+    /**
+     * Tokenize Instruction
+     *
+     * @return array<int,string>
+     */
+    private function tokenizeInstruction(string $candidate): array
+    {
+        $pattern = '/(?|"([^"]*)"|(\[[^\]]*\]\??)|(\([^)]*\)\??))|(,)|([^,\s]+)/';
+
+        return $this->tokenizeString($candidate, $pattern);
+    }
+
+    /**
+     * Tokenize String
+     * 
+     * Given a pattern, tokenize $candidate into an array of tokens.
+     *
+     * @return array<int,string>
+     */
+    private function tokenizeString(string $candidate, string $pattern): array
+    {
+        preg_match_all($pattern, $candidate, $matches, PREG_SET_ORDER);
+
+        return array_map(function($match) {
+            return isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2];
+        }, $matches);
     }
 
     /**
