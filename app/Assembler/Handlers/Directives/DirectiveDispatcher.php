@@ -38,6 +38,7 @@ final class DirectiveDispatcher
     )
     {
         $this->handlers = [
+            Directive::BSS->value => new BssDirectiveHandler($services),
             Directive::CODE->value => new CodeDirectiveHandler($services),
             Directive::DEFINE->value => new DefineDirectiveHandler($services),
             Directive::END->value => new EndDirectiveHandler($services),
@@ -48,6 +49,7 @@ final class DirectiveDispatcher
             Directive::INCLUDE_END->value => new IncludeEndDirectiveHandler($services),
             Directive::ORIGIN->value => new OriginDirectiveHandler($services),
             Directive::RODATA->value => new RoDataDirectiveHandler($services),
+            Directive::SECTION->value => new SectionDirectiveHandler($services),
         ];
     }
 

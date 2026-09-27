@@ -404,7 +404,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
         // Handle Directive
         $effect = $this->directiveDispatcher->dispatch($tokens);
-        $this->applyDirectiveEffect($effect);
+        $this->applyDirectiveEffect($effect, $line);
 
         return self::PROCESSED;
     }
@@ -612,7 +612,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
      * 
      * This processes the return effect object from the Directive Handlers.
      */
-    private function applyDirectiveEffect(DirectiveEffect $effect): void
+    private function applyDirectiveEffect(DirectiveEffect $effect, string $line = ''): void
     {
         $this->setDataState(false);
 
@@ -646,6 +646,10 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
         if ($effect->tokens !== null) {
             $this->handleIncludeDirective($effect->tokens);
+        }
+
+        if (! empty($line)) {
+            $this->results->directives[] = $line;
         }
     }
 
@@ -686,36 +690,91 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
         $this->results->data[] = $data;
     }
 
+    /**
+     * Current Row
+     * 
+     * Returns the current row of the file being processed.
+     *
+     * @return integer
+     */
     public function currentRow(): int
     {
         return $this->currentRow;
     }
 
+    /**
+     * Current Local Id
+     * 
+     * Returns the value of the Local Id of the file being processed.
+     * 
+     * @return integer
+     */
     public function currentLocalId(): int
     {
         return $this->determineLocalId();
     }
 
+    /**
+     * Is Handling Includes
+     * 
+     * Returns true if an included file is presently being processed.
+     *
+     * @return boolean
+     */
     public function isHandlingIncludes(): bool
     {
         return count($this->scopeStack) > 1;
     }
 
+    /**
+     * Is Import Active
+     * 
+     * Returns true if an included file is presently being processed 
+     * as an import. When importing is active, .define directives are 
+     * handled as .extern directives if they've been previously defined.
+     *
+     * @return boolean
+     */
     public function isImportActive(): bool
     {
         return $this->importActive;
     }
 
+    /**
+     * Debug
+     * 
+     * Provides a means to log debugging information through a 
+     * provider closure.
+     *
+     * @param Closure $provider
+     * @return void
+     */
     public function debug(Closure $provider): void
     {
         $this->debugLog($provider);
     }
 
+    /**
+     * Error
+     * 
+     * Provides a means to log an error.
+     *
+     * @param string $message
+     * @return void
+     */
     public function error(string $message): void
     {
         $this->errorLog($message);
     }
 
+    /**
+     * Warning
+     * 
+     * Provides a means to log a warning.
+     *
+     * @param string $message
+     * @return void
+     */
     public function warning(string $message): void
     {
         $this->warningLog($message);

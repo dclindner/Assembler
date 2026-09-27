@@ -20,5 +20,6 @@ enum Directive: string
     case LABEL = '.label';
     case ORIGIN = '.origin';
     case RODATA = '.rodata';
+    case SECTION = '.section';
     case TEXT = '.text';
 }

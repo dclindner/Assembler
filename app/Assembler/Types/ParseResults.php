@@ -96,6 +96,11 @@ final class ParseResults
         foreach ($this->instructions as $instruction) {
             $output .= "- " . $instruction . "\n";
         }
+
+        $output .= "\nData:\n";
+        foreach ($this->data as $data) {
+            $output .= "- " . $data . "\n";
+        }
         
         $output .= "------------------\n";
 

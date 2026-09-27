@@ -39,21 +39,23 @@ final class RoDataDirectiveHandler implements DirectiveHandler
         $operands = [];
 
         if ($operandCount === 1) {
-            $operands[] = $this->services->operandParser->parseImmediate($tokens[0]);
-
-            if (! $operands[0]->isImmediate() || ! $operands[0]->isNumber()) {
-                $this->services->context->error(
-                    "Invalid address value for .rodata directive.\n"
-                );
-
-                return DirectiveEffect::unchanged();
+            if ($tokens[0] === 'auto') {
+                $this->setAutoAssignment();
+            } else {
+                $operands[] = $this->services->operandParser->parseImmediate($tokens[0]);
+    
+                if (! $operands[0]->isImmediate() || ! $operands[0]->isNumber()) {
+                    $this->services->context->error(
+                        "Invalid address value for .rodata directive.\n"
+                    );
+    
+                    return DirectiveEffect::unchanged();
+                }
+    
+                $address = $operands[0]->value;
             }
-
-            $address = $operands[0]->value;
         } else {
-            $this->services->context->debug(
-                fn(): string => "Auto Address assignment for .rodata directive.\n"
-            );
+            $this->setAutoAssignment();
         }
 
         $this->services->context->addInstruction(InstructionFactory::directive(
@@ -63,6 +65,13 @@ final class RoDataDirectiveHandler implements DirectiveHandler
             $this->services->context->currentRow()
         ));
 
-        return DirectiveEffect::data();
+        return DirectiveEffect::unchanged();
+    }
+
+    private function setAutoAssignment(): void
+    {
+        $this->services->context->debug(
+            fn(): string => "Auto Address assignment for .rodata directive.\n"
+        );
     }
 }

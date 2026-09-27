@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Assembler\Types;
 
+use Exception;
+
 final readonly class DirectiveEffect
 {
     /** @param string[] $tokens */
     public function __construct(
         public ?bool $dataState = null,
+        public ?bool $bssState = null,
         public ?bool $importState = null,
         public ?bool $includeInProcess = null,
         public ?bool $processInclude = null,
@@ -21,8 +24,16 @@ final readonly class DirectiveEffect
         return new self();
     }
 
-    public static function data(): self
+    public static function data(Directive $type): self
     {
+        if ($type !== Directive::BSS && $type !== Directive::RODATA) {
+            throw new Exception("Invalid Section type for data directive handler.");
+        }
+
+        if ($type === Directive::BSS) {
+            return new self(bssState: true);
+        }
+
         return new self(dataState: true);
     }
 
