@@ -22,7 +22,7 @@
     },
     {
       "comment": "1A. Sectional Keywords",
-      "match": "\\b(Instructions|Directives|Import Files|Labels|Assembler Results)(?=:)",
+      "match": "\\b(Instructions|Data|Directives|Import Files|Labels|Assembler Results)(?=:)",
       "name": "entity.name.section.alog"
     },
     {
