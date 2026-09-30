@@ -50,8 +50,16 @@ final class Printer
                 $this->handleDirective($instruction);
             } elseif ($instruction->isInstruction()) {
                 $this->handleInstruction($instruction);
-            } elseif ($instruction->isData()) {
-                $this->handleData($instruction);
+            }
+        }
+
+        echo ";--------------------------------------\n";
+        echo "; .section .rodata\n";
+        echo ";--------------------------------------\n";
+
+        foreach($this->results->data as $data) {
+            if ($data->isData()) {
+                $this->handleData($data);
             }
         }
 

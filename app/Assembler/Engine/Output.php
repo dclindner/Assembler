@@ -86,11 +86,15 @@ final class Output
         $this->debugLog(fn(): string => "Beginning Output Array Process.\n");
 
         foreach ($this->results->instructions as $instruction) {
-            match ($instruction->type) {
-                InstructionType::INSTRUCTION => $this->encodeInstruction($instruction),
-                InstructionType::DATA => $this->encodeData($instruction),
-                default => null,
-            };
+            if ($instruction->isInstruction()) {
+                $this->encodeInstruction($instruction);
+            }
+        }
+
+        foreach($this->results->data as $data) {
+            if ($data->isData()) {
+                $this->encodeData($data);
+            }
         }
     }
 

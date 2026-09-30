@@ -91,3 +91,7 @@ clearKbdBuffer::
 	pop Ax
 	rsr
 
+.section .rodata
+	kbdInit	DW	0x0123
+
+

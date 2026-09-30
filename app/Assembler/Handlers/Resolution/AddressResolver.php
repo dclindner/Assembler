@@ -45,6 +45,13 @@ final class AddressResolver
             fn(): string => "Filling in Addresses for Instructions and Directives\n"
         );
 
+        $this->resolveInstructions();
+
+        $this->resolveData();
+    }
+
+    private function resolveInstructions(): void
+    {
         foreach ($this->parseResults->instructions as $index => $instruction) {
             if ($instruction->isDirective()) {
                 if ($this->resolveOrigin($index, $instruction)) {
@@ -79,18 +86,21 @@ final class AddressResolver
                 $this->currentAddress += $instruction->size;
                 continue;
             }
+        }
+    }
 
-            if (
-                $instruction->isData()
-                && ! $this->autoDataAddress
-            ) {
-                $this->assignDataAddress($index, $instruction);
+    private function resolveData(): void
+    {
+        foreach($this->parseResults->data as $index => $data) {
+            if (! $this->autoDataAddress) {
+                $this->assignDataAddress($index, $data);
             }
         }
 
         if ($this->autoDataAddress) {
             $this->resolveAutomaticDataAddresses();
         }
+
     }
 
     private function resolveOrigin(int $index, Instruction $instruction): bool
@@ -260,12 +270,12 @@ final class AddressResolver
     {
         $this->currentDataAddress = $this->currentEndAddress;
 
-        foreach ($this->parseResults->instructions as $index => $instruction) {
-            if ($instruction->type !== InstructionType::DATA) {
+        foreach ($this->parseResults->data as $index => $data) {
+            if ($data->type !== InstructionType::DATA) {
                 continue;
             }
 
-            $this->assignDataAddress($index, $instruction);
+            $this->assignDataAddress($index, $data);
         }
     }
 

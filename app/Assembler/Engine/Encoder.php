@@ -88,16 +88,18 @@ final class Encoder
         foreach ($this->parseResults->instructions as $index => $instruction) {
             $this->currentInstruction = $index;
 
-            if ($instruction->isData()) {
-                $instruction->encoding = $this->dataEncoder->encode($instruction);
-                $this->debugLog(fn(): string => "Encoded Data Instruction: \n{$instruction}\n");
-                continue;
-            }
-
             if ($instruction->isInstruction()) {
                 $instruction->encoding = $this->instructionEncoder->encode($instruction);
                 $this->debugLog(fn(): string => "Encoded Instruction: \n{$instruction}\n");
             }
+        }
+
+        foreach($this->parseResults->data as $index => $data) {
+            if ($data->isData()) {
+                $data->encoding = $this->dataEncoder->encode($data);
+                $this->debugLog(fn(): string => "Encoded Data: \n{$data}\n");
+            }
+
         }
 
         return $this->parseResults;

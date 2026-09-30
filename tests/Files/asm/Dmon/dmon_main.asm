@@ -4,30 +4,30 @@
 .extern irq0Service, outStr
 .extern processCommandInput, clearKbdBuffer, getChar, clearComBuffer, clearScreen
 
-.origin 0x0000
+.origin 0x0000						// Sets base address for origin of program section.
 
 .rodata 0x0100						// Sets base address for READ ONLY DATA section.
 
-.code 0x0000
+.code 0x0000						// Sets address for this code block.
 	jmp init
 
 
 // Boot Base Registers
-.code 0x0020
+.code 0x0020						// Sets address for this code block.
 init:
 	load SP, stack					// Set-up Stack Pointers
 	load SBP, stack
 	load Cx, irq0Service			// Set Interrupt Service Routine for IRQ0
 	store [irq0], Cx
-	scr #0x0001						// Enable GIE
 	jsr clearKbdBuffer
 	jsr clearComBuffer
 	jsr clearRegisters
 	jsr clearScreen
+	scr #0x0001						// Enable GIE
 	jmp start
 
 // Program Begins Here
-.code 0x0200
+.code 0x0200						// Sets address for this code block.
 start:
 	load Ax, bootMsg
 	jsr outStr
