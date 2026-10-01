@@ -6,9 +6,9 @@
 
 .origin 0x0000						// Sets base address for origin of program section.
 
-.rodata 0x0100						// Sets base address for READ ONLY DATA section.
+.rodata auto						// Sets base address for READ ONLY DATA section.
 
-.code 0x0000						// Sets address for this code block.
+.code 0x0000						// Sets address for this code block. The CPU default PC address.
 	jmp init
 
 
@@ -66,7 +66,7 @@ clearRegisters:
 .include ./tests/Files/asm/Dmon/command.asm
 .include ./tests/Files/asm/Dmon/definitions.asm
 
-.section .rodata
+.section .rodata					// The following block is placed in .rodata.
 	bootMsg		DS	"*----------------", 0x0a, "* DMON v0.0.1", 0x0a, "*----------------", 0x0a, 0x00
 	prompt		DS	"> ", 0x00
 	kbdOVFMsg	DS	"Kbd Buffer Full...", 0x0a, 0x00
