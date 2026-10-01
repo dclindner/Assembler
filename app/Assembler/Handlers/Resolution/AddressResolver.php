@@ -7,7 +7,6 @@ namespace App\Assembler\Handlers\Resolution;
 use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
-use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\ParseResults;
@@ -22,8 +21,11 @@ use Closure;
 final class AddressResolver
 {
     private int $currentAddress = 0x0000;
+
     private int $currentEndAddress = 0x0000;
+
     private int $currentDataAddress = 0x0000;
+
     private bool $autoDataAddress = false;
 
     /**
@@ -42,7 +44,7 @@ final class AddressResolver
     {
         ($this->debugLog)(
             0,
-            fn(): string => "Filling in Addresses for Instructions and Directives\n"
+            fn(): string => "Filling in Addresses for Instructions, Directives and Data.\n"
         );
 
         $this->resolveInstructions();
@@ -91,14 +93,12 @@ final class AddressResolver
 
     private function resolveData(): void
     {
-        foreach($this->parseResults->data as $index => $data) {
-            if (! $this->autoDataAddress) {
-                $this->assignDataAddress($index, $data);
-            }
-        }
-
         if ($this->autoDataAddress) {
-            $this->resolveAutomaticDataAddresses();
+            $this->currentDataAddress = $this->currentEndAddress;
+        }
+            
+        foreach($this->parseResults->data as $index => $data) {
+            $this->assignDataAddress($index, $data);
         }
 
     }
@@ -264,19 +264,6 @@ final class AddressResolver
         }
 
         $this->currentDataAddress += $instruction->size;
-    }
-
-    private function resolveAutomaticDataAddresses(): void
-    {
-        $this->currentDataAddress = $this->currentEndAddress;
-
-        foreach ($this->parseResults->data as $index => $data) {
-            if ($data->type !== InstructionType::DATA) {
-                continue;
-            }
-
-            $this->assignDataAddress($index, $data);
-        }
     }
 
     private function updateLabel(int $index, Label $label): void
