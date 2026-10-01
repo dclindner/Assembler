@@ -40,10 +40,11 @@ final class Printer
     {
         \ob_start();
 
-        echo ";--------------------------------------\n";
-        echo "; Assembler Output Listing\n";
+        echo ";------------------------------------------------------------------------------\n";
+        echo "; Assembler Result Listing\n";
+        echo "; File: " . $this->results->outputFileName . ".asm\n";
         echo "; Date: " . date("F d, Y H:i:s") . " UTC\n";
-        echo ";--------------------------------------\n";
+        echo ";------------------------------------------------------------------------------\n";
 
         foreach($this->results->instructions as $instruction) {
             if ($instruction->isDirective()) {
@@ -53,9 +54,9 @@ final class Printer
             }
         }
 
-        echo ";--------------------------------------\n";
+        echo "\n;------------------------------------------------------------------------------\n";
         echo "; .section .rodata\n";
-        echo ";--------------------------------------\n";
+        echo ";------------------------------------------------------------------------------\n";
 
         foreach($this->results->data as $data) {
             if ($data->isData()) {
@@ -63,7 +64,40 @@ final class Printer
             }
         }
 
-        echo ";--------------------------------------\n";
+        echo "\n;------------------------------------------------------------------------------\n";
+        echo "; Import Files\n";
+        echo ";------------------------------------------------------------------------------\n";
+        
+        foreach ($this->results->imports as $localId => $import) {
+            echo "  " . $import . " (Local Id: " . $localId . ")\n";
+        }
+
+        echo "\n;------------------------------------------------------------------------------\n";
+        echo "; Symbol Table\n";
+        echo ";------------------------------------------------------------------------------\n";
+
+        $flatArray = [];
+        foreach ($this->results->labels as $type => $scopeIdArray) {
+            if ($type !== LabelType::Local->value) continue;
+
+            foreach ($scopeIdArray as $labels) {
+                foreach ($labels as $label) {
+                    $flatArray[] = $label;
+                }
+            }
+        }
+
+        usort($flatArray, fn($a, $b) => $a->name <=> $b->name);
+        
+        echo "; Name:                           Type:       Value:      Local Id:\n";
+        echo ";------------------------------------------------------------------------------\n";
+        // echo "-----------------------------   ---------   ---------   ---------\n";
+
+        foreach ($flatArray as $label) {
+            echo sprintf("  %-32s%-12s%-12s%-2s", $label->name, $label->type->name, sprintf("0x%04x", $label->value), $label->localId) . "\n";
+        }
+
+        echo ";------------------------------------------------------------------------------\n";
 
         $listing = \ob_get_clean();
 
@@ -108,35 +142,35 @@ final class Printer
             return;
         }
 
-        if($instruction->opcode === Directive::DEFINE) {
-            $this->printBlankAddress();
-            if ($instruction->operands[0]->isLabel()) {
-                echo ".define " . $instruction->operands[0]->value->name;
+        // if($instruction->opcode === Directive::DEFINE) {
+        //     $this->printBlankAddress();
+        //     if ($instruction->operands[0]->isLabel()) {
+        //         echo ".define " . $instruction->operands[0]->value->name;
 
-                if ($instruction->operands[0]->value->type !== LabelType::Local) {
-                    echo " => .extern\n";
-                    return;
-                }
-            }
+        //         if ($instruction->operands[0]->value->type !== LabelType::Local) {
+        //             echo " => .extern\n";
+        //             return;
+        //         }
+        //     }
 
-            echo " = ";
+        //     echo " = ";
             
-            if ($instruction->operands[1]->isNumber()) {
-                echo "0x" . sprintf('%04x', $instruction->operands[1]->value);
-            } elseif ($instruction->operands[1]->isExpression()) {
-                echo $this->printExpression($instruction->operands[1]->value);
-            }
+        //     if ($instruction->operands[1]->isNumber()) {
+        //         echo "0x" . sprintf('%04x', $instruction->operands[1]->value);
+        //     } elseif ($instruction->operands[1]->isExpression()) {
+        //         echo $this->printExpression($instruction->operands[1]->value);
+        //     }
 
-            echo "\n";
+        //     echo "\n";
 
-            return;
-        }
+        //     return;
+        // }
 
         if($instruction->opcode === Directive::LABEL) {
             $this->printAddress($instruction);
             if ($instruction->operands[0]->isLabel()) {
                 $label = $instruction->operands[0]->value;
-                echo $label->name . ($this->labelHandler->isGlobalLabel($label->name) ? "::\t(Global Label)" : ":") . "\n";
+                echo $label->name . ($this->labelHandler->isGlobalLabel($label->name) ? "::  (Global Label)" : ":") . "\n";
             }
 
             return;
@@ -233,15 +267,15 @@ final class Printer
         echo "0x" . sprintf('%04x', $instruction->address) . ":    ";
     }
 
-    /**
-     * Print Leading Address Location
-     *
-     * @return void
-     */
-    private function printBlankAddress(): void
-    {
-        echo "           ";
-    }
+    // /**
+    //  * Print Leading Address Location
+    //  *
+    //  * @return void
+    //  */
+    // private function printBlankAddress(): void
+    // {
+    //     echo "           ";
+    // }
 
     /**
      * Print Leading Space for General Directives.
