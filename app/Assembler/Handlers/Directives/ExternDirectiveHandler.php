@@ -8,6 +8,7 @@ use App\Assembler\Contracts\DirectiveHandler;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
+use App\Assembler\Types\HandlesDirective;
 
 /**
  * Extern Directive Handler
@@ -15,6 +16,7 @@ use App\Assembler\Types\DirectiveServices;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
+#[HandlesDirective(Directive::EXTERNAL)]
 final class ExternDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)

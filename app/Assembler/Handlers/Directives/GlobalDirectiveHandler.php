@@ -8,6 +8,7 @@ use App\Assembler\Contracts\DirectiveHandler;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
+use App\Assembler\Types\HandlesDirective;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 
@@ -17,6 +18,7 @@ use App\Assembler\Types\LabelType;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
+#[HandlesDirective(Directive::GLOBAL)]
 final class GlobalDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)

@@ -9,6 +9,7 @@ use App\Assembler\Factory\InstructionFactory;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
+use App\Assembler\Types\HandlesDirective;
 
 /**
  * End Directive Handler
@@ -16,6 +17,7 @@ use App\Assembler\Types\DirectiveServices;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
+#[HandlesDirective(Directive::END)]
 final class EndDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services)

@@ -7,6 +7,7 @@ namespace App\Assembler\Handlers\Directives;
 use App\Assembler\Contracts\DirectiveHandler;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
+use App\Assembler\Types\HandlesDirective;
 
 /**
  * Include Begin Directive Handler
@@ -14,6 +15,7 @@ use App\Assembler\Types\DirectiveEffect;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
+#[HandlesDirective(Directive::INCLUDE_BEGIN)]
 final class IncludeBeginDirectiveHandler implements DirectiveHandler
 {
     /** @param string[] $tokens */
