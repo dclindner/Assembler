@@ -119,43 +119,66 @@ final class LabelHandler
     }
 
     /**
-     * Make Global Label
+     * Make Imported Label
      * 
-     * This function will create a new global label, with a scopeId of 0.
+     * This function will create a new label for imported definitions.
      * 
-     * A global label must have a corresponding local label to resolve its definition
-     * so a local label is normally created alongside the global label.
-     * 
-     * During an import, however, the global label is verified to exist first.  If it doesn't, a 
+     * The global label is verified to exist first.  If it doesn't, a 
      * new global label and the corresponding local label are created.  If it does exist, then
-     * just an external label is created.  
+     * an external label is created instead.  
      *
      * @param string $name
      * @param integer $value
      * @param LabelState $state
      * @param integer $localId
-     * @param bool $import
      * @return Label
      */
-    public function makeGlobalLabel(string $name, int $value, LabelState $state, int $localId = 1, bool $import = false): Label
+    public function makeImportedLabel(string $name, int $value, LabelState $state, int $localId = 1): Label
     {
-        if ($import) {
-            if (! $this->findLabelByString($name, LabelType::Global)) {
-                $this->makeNewLabel($name, $value, LabelType::Global, $state, 0, $localId);
-
-                return $this->makeNewLabel($name, $value, LabelType::Local, $state, $localId, $localId);
-            }
-            
-            return $this->makeExternLabel($name, $localId);
+        if (! $this->findLabelByString($name, LabelType::Global)) {
+            return $this->makeGlobalLabelPair($name, $value, $state, $localId);
         }
+        
+        return $this->makeExternLabel($name, $localId);
+    }
 
-        $this->makeNewLabel($name, $value, LabelType::Global, $state, 0, $localId);
+    /**
+     * Make Global Label Pair
+     * 
+     * This function will create a new global label, and returns its corresponding
+     * local label.
+     *
+     * @param string $name
+     * @param integer $value
+     * @param integer $localId
+     * @return Label
+     */
+    public function makeGlobalLabelPair(string $name, int $value, LabelState $state, int $localId = 1): Label
+    {
+        $this->makeGlobalLabel($name, $value, $state, $localId);
 
         return $this->makeLocalLabel($name, $value, $state, $localId);
     }
 
     /**
+     * Make Global Label
+     * 
+     * This function will create a new global label, and return its corresponding
+     * local label.
+     *
+     * @param string $name
+     * @param integer $value
+     * @param integer $localId
+     * @return Label
+     */
+    public function makeGlobalLabel(string $name, int $value, LabelState $state, int $localId = 1): Label
+    {
+        return $this->makeNewLabel($name, $value, LabelType::Global, $state, 0, $localId);
+    }
+
+    /**
      * Make Local Label
+     * 
      * This function will create a new local label, residing in the current scopeId.
      *
      * @param string $name
@@ -170,6 +193,7 @@ final class LabelHandler
 
     /**
      * Make Unresolved Label
+     * 
      * This function will create a new unresolved label.
      *
      * @param string $name
@@ -184,6 +208,7 @@ final class LabelHandler
 
     /**
      * Make Extern Label
+     * 
      * This function will create a new extern label.
      *
      * @param string $name
@@ -197,6 +222,7 @@ final class LabelHandler
 
     /**
      * Make Label Reference
+     * 
      * This function will create a new label reference.
      *
      * @param string $name

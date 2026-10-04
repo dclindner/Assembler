@@ -56,7 +56,7 @@ test("Can parse .data directive with string value", function() {
     $config = new Config();
     $parser = new Parser($config);
 
-    $result = $parser->parse(".rodata 0x0100\nprompt		DS	\"> \", 0x00\n");
+    $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\n");
     
     expect($result->instructions)->toHaveCount(1);
     expect($result->data)->toHaveCount(1);
@@ -65,14 +65,14 @@ test("Can parse .data directive with string value", function() {
 
     expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
     if ($instruction->isDirective()) {
-        expect($instruction->opcode)->toBe(Directive::RODATA);
+        expect($instruction->opcode)->toBe(Directive::SECTION);
     }
     expect($instruction->operands)->toHaveCount(1);
 
     $operand = $instruction->operands[0];
 
-    expect($operand->isNumber())->toBeTrue();
-    expect($operand->value)->toBe(256);
+    expect($operand->isString())->toBeTrue();
+    expect($operand->value)->toBe('.rodata');
 
     $instruction = $result->data[0];
 
@@ -129,19 +129,20 @@ test("Can parse .data directive with expression", function() {
     $config = new Config();
     $parser = new Parser($config);
 
-    $result = $parser->parse(".rodata 0x0100\ntestData	DW	(7 + 0x4123)\n");
+    $result = $parser->parse(".section .rodata\ntestData	DW	(7 + 0x4123)\n");
     
-    expect($result->instructions)->toHaveCount(2);
+    expect($result->instructions)->toHaveCount(1);
+    expect($result->data)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
 
     expect($instruction->type)->toBe(InstructionType::DIRECTIVE);
     if ($instruction->isDirective()) {
-        expect($instruction->opcode)->toBe(Directive::RODATA);
+        expect($instruction->opcode)->toBe(Directive::SECTION);
     }
     expect($instruction->operands)->toHaveCount(1);
 
-    $instruction = $result->instructions[1];
+    $instruction = $result->data[0];
 
     expect($instruction->type)->toBe(InstructionType::DATA);
     if ($instruction->isData()) {
@@ -176,17 +177,18 @@ test("Can parse multiple .data directives", function() {
     $config = new Config();
     $parser = new Parser($config);
 
-    $result = $parser->parse(".rodata 0x0100\nprompt		DS	\"> \", 0x00\nkbdOVFMsg	DS	\"Kbd Buffer Full...\", 0x0a, 0x00\n");
+    $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\nkbdOVFMsg	DS	\"Kbd Buffer Full...\", 0x0a, 0x00\n");
     
-    expect($result->instructions)->toHaveCount(3);
+    expect($result->instructions)->toHaveCount(1);
+    expect($result->data)->toHaveCount(2);
 
     $instruction = $result->instructions[0];
 
     expect($instruction->isDirective())->toBeTrue();
-    expect($instruction->opcode)->toBe(Directive::RODATA);
+    expect($instruction->opcode)->toBe(Directive::SECTION);
     expect($instruction->operands)->toHaveCount(1);
 
-    $instruction = $result->instructions[1];
+    $instruction = $result->data[0];
 
     expect($instruction->isData())->toBeTrue();
     expect($instruction->opcode)->toBe(Directive::DATA);
@@ -234,7 +236,7 @@ test("Can parse multiple .data directives", function() {
         expect($operand->mode)->toBe(AddressMode::Immediate);
     }
 
-    $instruction = $result->instructions[2];
+    $instruction = $result->data[1];
 
     expect($instruction->isData())->toBeTrue();
     expect($instruction->opcode)->toBe(Directive::DATA);
@@ -247,22 +249,26 @@ test("Will issue error if orphaned .data declaration encountered", function() {
 
     ob_start();
 
-    $result = $parser->parse(".rodata 0x0100\nprompt		DS	\"> \", 0x00\n.end\nkbdOVFMsg	DS	\"Kbd Buffer Full...\", 0x0a, 0x00\n");
+    $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\n.end\nkbdOVFMsg	DS	\"Kbd Buffer Full...\", 0x0a, 0x00\n");
     
     $output = ob_get_clean();
-
-    expect($result->instructions)->toHaveCount(3);
+    
+    expect($result->instructions)->toHaveCount(2);
+    expect($result->data)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
 
     expect($instruction->isDirective())->toBeTrue();
-    expect($instruction->opcode)->toBe(Directive::RODATA);
+    expect($instruction->opcode)->toBe(Directive::SECTION);
     expect($instruction->operands)->toHaveCount(1);
 
     $instruction = $result->instructions[1];
 
-    expect($instruction->isData());
-    expect($instruction->opcode)->toBe(Directive::DATA);
+    expect($instruction->isDirective())->toBeTrue();
+    expect($instruction->opcode)->toBe(Directive::END);
+
+    $instruction = $result->data[0];
+
     expect($instruction->operands)->toHaveCount(4);
 
     $operand = $instruction->operands[0];
@@ -306,12 +312,6 @@ test("Will issue error if orphaned .data declaration encountered", function() {
         expect($operand->value)->toBe(0);
         expect($operand->mode)->toBe(AddressMode::Immediate);
     }
-
-    $instruction = $result->instructions[2];
-
-    expect($instruction->isDirective())->toBeTrue();
-    expect($instruction->opcode)->toBe(Directive::END);
-    expect($instruction->operands)->toHaveCount(0);
 
     expect($output)->toBe("ERROR: Line: 4: Unknown instruction found: kbdOVFMsg\n");
     expect($result->errors)->toBe(1);

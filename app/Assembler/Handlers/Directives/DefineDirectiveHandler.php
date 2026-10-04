@@ -9,6 +9,7 @@ use App\Assembler\Factory\InstructionFactory;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
+use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
@@ -62,18 +63,19 @@ final class DefineDirectiveHandler implements DirectiveHandler
         $id = $this->services->context->currentLocalId();
         $this->services->context->debug(fn() => ".define of type {$operand->type->name} being created with localId: {$id}\n");
 
-        $is_number = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value)); 
-        $this->services->context->debug(fn() => "IS_NUMBER: " . ($is_number ? "TRUE" : "FALSE") . ", for type: {$operand->type->name}.\n");
+        $has_value = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value));
+        $this->services->context->debug(fn() => ".define has value: " . ($has_value ? "TRUE" : "FALSE") . ", for type: {$operand->type->name}.\n");
 
-        $new_label = $this->services->labelHandler->makeGlobalLabel($label, 
-            $operand->isNumber()
-                ? $operand->value
-                : ($operand->isExpression()
-                    ? $operand->value->value ?? 0
-                    : 0
-                ), 
-            $is_number ? LabelState::Resolved : LabelState::Unresolved, 
-            $id, $this->services->context->isImportActive());
+        $value = $operand->isNumber()
+            ? $operand->value
+            : ($operand->isExpression()
+                ? $operand->value->value ?? 0
+                : 0
+            );
+
+        $state = $has_value ? LabelState::Resolved : LabelState::Unresolved;
+
+        $new_label = $this->makeLabelForDefine($label, $value, $state, $id);
 
         $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,
@@ -83,5 +85,14 @@ final class DefineDirectiveHandler implements DirectiveHandler
         ));
 
         return DirectiveEffect::code();
+    }
+
+    private function makeLabelForDefine(string $label, int $value, LabelState $state, int $localId): Label
+    {
+        if($this->services->context->isImportActive()) {
+            return $this->services->labelHandler->makeImportedLabel($label, $value, $state, $localId);
+        }
+
+        return $this->services->labelHandler->makeGlobalLabelPair($label, $value, $state, $localId);
     }
 }

@@ -30,6 +30,7 @@ function createEmptyParseResults(): ParseResults
     $results = createUninitializedObject(ParseResults::class);
 
     setProperty($results, 'labels', []);
+    setProperty($results, 'data', []);
     setProperty($results, 'instructions', []);
     setProperty($results, 'errors', 0);
     setProperty($results, 'state', '');

@@ -37,7 +37,7 @@ final class GlobalLabelHandler implements DirectiveHandler
         }
 
         // Make a Global Label to use for External references.  The label returned is a Local Label to be used for addressing.
-        $new_label = $this->services->labelHandler->makeGlobalLabel($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
+        $new_label = $this->services->labelHandler->makeGlobalLabelPair($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
 
         $this->services->context->addInstruction( InstructionFactory::directive(
             $directive,

@@ -225,7 +225,7 @@ final class DataHandler implements DirectiveHandler
             return null;
         }
 
-        return $this->services->labelHandler->makeGlobalLabel(
+        return $this->services->labelHandler->makeGlobalLabelPair(
             $token,
             0,
             LabelState::Unresolved,
