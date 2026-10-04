@@ -43,6 +43,7 @@ final class DirectiveDispatcher
             Directive::DEFINE->value => new DefineDirectiveHandler($services),
             Directive::END->value => new EndDirectiveHandler($services),
             Directive::EXTERNAL->value => new ExternDirectiveHandler($services),
+            Directive::GLOBAL->value => new GlobalDirectiveHandler($services),
             Directive::IMPORT->value => new ImportDirectiveHandler($services),
             Directive::INCLUDE->value => new IncludeDirectiveHandler(),
             Directive::INCLUDE_BEGIN->value => new IncludeBeginDirectiveHandler(),
