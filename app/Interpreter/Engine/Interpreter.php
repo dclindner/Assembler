@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Interpreter\Engine;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Interpreter\Types\MultiplyNode;
@@ -23,6 +22,7 @@ use App\Interpreter\Types\OrNode;
 use App\Interpreter\Types\PlusNode;
 use App\Interpreter\Types\SubtractNode;
 use App\Interpreter\Types\XorNode;
+use App\Services\LabelService;
 use Exception;
 use ReflectionClass;
 
@@ -34,7 +34,7 @@ use ReflectionClass;
  */
 final class Interpreter {
 
-    public function __construct(private Expression $expression, private ?LabelHandler $labelHandler = null, private int $localId = 1)
+    public function __construct(private Expression $expression, private ?LabelService $labelHandler = null, private int $localId = 1)
     {
     }
 
@@ -69,7 +69,7 @@ final class Interpreter {
     private function visit_IdentifierNode(IdentifierNode $node): Number
     {
         if (! $this->labelHandler) {
-            throw new Exception("Identifier '{$node->value}' cannot be resolved without a LabelHandler.");
+            throw new Exception("Identifier '{$node->value}' cannot be resolved without a LabelService.");
         }
 
         $label = $this->labelHandler->findLabelByString($node->value, [LabelType::Local, LabelType::Extern], $this->localId);

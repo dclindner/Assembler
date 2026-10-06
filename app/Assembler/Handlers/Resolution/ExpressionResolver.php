@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Assembler\Handlers\Resolution;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
 use App\Interpreter\Engine\Interpreter;
+use App\Services\LabelService;
 use Closure;
 
 /**
@@ -24,7 +24,7 @@ final class ExpressionResolver
      * @param Closure(int, Closure(): string): void $debugLog
      */
     public function __construct(
-        private LabelHandler $labelHandler,
+        private LabelService $labelHandler,
         private Closure $debugLog,
     ) {
     }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
 use App\Interpreter\Types\Expression;
+use App\Services\LabelService;
 
 /**
  * Printer Class
@@ -23,12 +23,12 @@ use App\Interpreter\Types\Expression;
  */
 final class Printer
 {
-    private LabelHandler $labelHandler;
+    private LabelService $labelHandler;
 
     public function __construct(private ParseResults $results, private Config $config)
     {
         $this->results->state = "Printing";
-        $this->labelHandler = new LabelHandler($this->results->labels);
+        $this->labelHandler = new LabelService($this->results->labels);
     }
 
     /**

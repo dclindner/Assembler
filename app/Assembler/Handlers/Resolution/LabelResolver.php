@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Assembler\Handlers\Resolution;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
+use App\Services\LabelService;
 use Closure;
 
 /**
@@ -22,7 +22,7 @@ final class LabelResolver
      * @param Closure(string): void $errorLog
      */
     public function __construct(
-        private LabelHandler $labelHandler,
+        private LabelService $labelHandler,
         private Closure $debugLog,
         private Closure $errorLog,
     ) {

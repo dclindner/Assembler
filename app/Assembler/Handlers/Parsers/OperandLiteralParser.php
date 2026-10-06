@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Assembler\Handlers\Parsers;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
@@ -12,6 +11,7 @@ use App\Assembler\Types\RegisterType;
 use App\Interpreter\Engine\Interpreter;
 use App\Interpreter\Engine\Lexer;
 use App\Interpreter\Engine\Parser as InterpreterParser;
+use App\Services\LabelService;
 use Exception;
 
 /**
@@ -23,7 +23,7 @@ use Exception;
 final class OperandLiteralParser
 {
     public function __construct(
-        private LabelHandler $labelHandler,
+        private LabelService $labelHandler,
     )
     {
     }

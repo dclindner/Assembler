@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Assembler\Handlers\Encoding;
 
 use App\Assembler\Engine\Encoder;
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\OpCode;
+use App\Services\LabelService;
 
 /**
  * Instruction Encoder
@@ -21,7 +21,7 @@ final class InstructionEncoder
     private OperandValueResolver $valueResolver;
 
     public function __construct(
-        private LabelHandler $labelHandler,
+        private LabelService $labelHandler,
     ) {
         $this->valueResolver = new OperandValueResolver($labelHandler);
     }

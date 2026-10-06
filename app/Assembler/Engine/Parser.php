@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Assembler\Engine;
 
 use App\Assembler\Contracts\DirectiveContext;
-use App\Assembler\Contracts\InstructionContext;
 use App\Assembler\Contracts\ParserCommands;
 use App\Assembler\Factory\InstructionFactory;
 use App\Assembler\Handlers\DataHandler;
 use App\Assembler\Handlers\Directives\DirectiveDispatcher;
 use App\Assembler\Handlers\GlobalLabelHandler;
 use App\Assembler\Handlers\Instructions\InstructionDispatcher;
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Handlers\LocalLabelHandler;
 use App\Assembler\Handlers\Parsers\OperandParser;
 use App\Assembler\Types\AddressMode;
@@ -25,6 +23,7 @@ use App\Assembler\Types\InstructionServices;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\ParseResults;
+use App\Services\LabelService;
 use Closure;
 
 /**
@@ -37,7 +36,7 @@ use Closure;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class Parser implements ParserCommands, DirectiveContext, InstructionContext
+final class Parser implements ParserCommands, DirectiveContext
 {
     const bool PROCESSED = true;
     const bool NOTPROCESSED = false;
@@ -76,7 +75,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
 
     private GlobalLabelHandler $globalLabelHandler;
 
-    private LabelHandler $labelHandler;
+    private LabelService $labelHandler;
 
     private LocalLabelHandler $localLabelHandler;
 
@@ -107,7 +106,7 @@ final class Parser implements ParserCommands, DirectiveContext, InstructionConte
         $this->importActive = false;
         $this->dataState = false;
 
-        $this->labelHandler = new LabelHandler($this->results->labels);
+        $this->labelHandler = new LabelService($this->results->labels);
         $this->labelHandler->setContext($this->determineLocalId());
 
         $this->operandParser = new OperandParser($this->labelHandler);

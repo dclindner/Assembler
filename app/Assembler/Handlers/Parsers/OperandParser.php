@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Assembler\Handlers\Parsers;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\RegisterGroupType;
+use App\Services\LabelService;
 
 /**
  * Operand Parser
@@ -22,7 +22,7 @@ final class OperandParser
     private OperandAddressingParser $addressingParser;
     private OperandValidator $validator;
 
-    public function __construct(private LabelHandler $labelHandler){
+    public function __construct(private LabelService $labelHandler){
         $this->literalParser = new OperandLiteralParser($this->labelHandler);
         $this->addressingParser = new OperandAddressingParser();
         $this->validator = new OperandValidator();

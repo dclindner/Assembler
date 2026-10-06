@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Handlers\Resolution\AddressResolver;
 use App\Assembler\Handlers\Resolution\ExpressionResolver;
 use App\Assembler\Handlers\Resolution\LabelResolver;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\ParseResults;
+use App\Services\LabelService;
 use Closure;
 
 /**
@@ -30,7 +30,7 @@ final class Resolver
     
     private ExpressionResolver $expressionResolver;
     
-    private LabelHandler $labelHandler;
+    private LabelService $labelHandler;
     
     private LabelResolver $labelResolver;
 
@@ -38,7 +38,7 @@ final class Resolver
     {
         $this->currentInstruction = 0;
         $this->parseResults->state = "Resolving";
-        $this->labelHandler = new LabelHandler($parseResults->labels);
+        $this->labelHandler = new LabelService($parseResults->labels);
         $this->includeLine = true;
 
         $this->addressResolver = new AddressResolver(

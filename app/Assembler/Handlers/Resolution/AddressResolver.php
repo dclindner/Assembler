@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Assembler\Handlers\Resolution;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\ParseResults;
+use App\Services\LabelService;
 use Closure;
 
 /**
@@ -34,7 +34,7 @@ final class AddressResolver
      */
     public function __construct(
         private ParseResults $parseResults,
-        private LabelHandler $labelHandler,
+        private LabelService $labelHandler,
         private Closure $debugLog,
         private Closure $errorLog,
     ) {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Assembler\Handlers\Encoding;
 
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Instruction;
 use App\Interpreter\Engine\Interpreter;
+use App\Services\LabelService;
 
 /**
  * Data Encoder
@@ -17,7 +17,7 @@ use App\Interpreter\Engine\Interpreter;
 final class DataEncoder
 {
     public function __construct(
-        private LabelHandler $labelHandler,
+        private LabelService $labelHandler,
     ) {
     }
 

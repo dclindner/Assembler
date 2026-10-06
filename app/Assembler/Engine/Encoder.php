@@ -6,9 +6,9 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\Encoding\DataEncoder;
 use App\Assembler\Handlers\Encoding\InstructionEncoder;
-use App\Assembler\Handlers\LabelHandler;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\ParseResults;
+use App\Services\LabelService;
 use Closure;
 
 /**
@@ -37,7 +37,7 @@ final class Encoder
 
     private DataEncoder $dataEncoder;
 
-    private LabelHandler $label_handler;
+    private LabelService $label_handler;
 
     private InstructionEncoder $instructionEncoder;
 
@@ -50,7 +50,7 @@ final class Encoder
     {
         $this->parseResults->state = "Encoding";
 
-        $this->label_handler = new LabelHandler(
+        $this->label_handler = new LabelService(
             $this->parseResults->labels
         );
 
