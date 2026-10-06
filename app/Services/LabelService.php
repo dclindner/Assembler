@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Assembler\Handlers;
+namespace App\Services;
 
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
@@ -10,7 +10,7 @@ use App\Assembler\Types\LabelType;
 use Exception;
 
 /**
- * LabelHandler
+ * LabelService
  *
  * Labels are managed as follows:
  * - All labels except Global Labels are considered local to the file they are defined in, and are stored in a multi-dimensional array with the following structure:
@@ -57,7 +57,7 @@ use Exception;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class LabelHandler
+final class LabelService
 {
     /** @var array<string,array<int,array<string,Label>>>  */
     private array $labels;
