@@ -11,7 +11,7 @@ use App\Services\LabelService;
 final class DirectiveServices
 {
     public function __construct(
-        public LabelService $labelHandler,
+        public LabelService $labelService,
         public OperandParser $operandParser,
         public DirectiveContext $context,
     ) {

@@ -31,14 +31,14 @@ final class LocalLabelHandler implements DirectiveHandler
     {
         $label = $tokens[0];
 
-        $foundLabel = $this->services->labelHandler->findLabelByString($label, [LabelType::Local, LabelType::Extern], $this->services->context->currentLocalId());
+        $foundLabel = $this->services->labelService->findLabelByString($label, [LabelType::Local, LabelType::Extern], $this->services->context->currentLocalId());
 
         if ($foundLabel) {
             $this->services->context->error("Duplicate Local Label Found for label '{$label}'.\n");
             return DirectiveEffect::unchanged();
         }
 
-        $new_label = $this->services->labelHandler->makeLocalLabel($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
+        $new_label = $this->services->labelService->makeLocalLabel($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
 
         $this->services->context->addInstruction( InstructionFactory::directive(
             $directive,

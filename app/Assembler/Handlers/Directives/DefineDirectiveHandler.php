@@ -39,7 +39,7 @@ final class DefineDirectiveHandler implements DirectiveHandler
         }
 
         // First: take the label (left-side of assignment, and create a Label object)
-        $label = $this->services->labelHandler->parseLabel($tokens[0]);
+        $label = $this->services->labelService->parseLabel($tokens[0]);
 
         if (\is_null($label)) {
             $this->services->context->error("The .define directive contains an invalid label.\n");
@@ -92,9 +92,9 @@ final class DefineDirectiveHandler implements DirectiveHandler
     private function makeLabelForDefine(string $label, int $value, LabelState $state, int $localId): Label
     {
         if($this->services->context->isImportActive()) {
-            return $this->services->labelHandler->makeImportedLabel($label, $value, $state, $localId);
+            return $this->services->labelService->makeImportedLabel($label, $value, $state, $localId);
         }
 
-        return $this->services->labelHandler->makeGlobalLabelPair($label, $value, $state, $localId);
+        return $this->services->labelService->makeGlobalLabelPair($label, $value, $state, $localId);
     }
 }

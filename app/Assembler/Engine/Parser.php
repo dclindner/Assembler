@@ -67,15 +67,15 @@ final class Parser implements ParserCommands, DirectiveContext
 
     private bool $srcListing;
 
+    private DataHandler $dataHandler;
+
     private DirectiveDispatcher $directiveDispatcher;
 
     private InstructionDispatcher $instructionDispatcher;
 
-    private DataHandler $dataHandler;
-
     private GlobalLabelHandler $globalLabelHandler;
 
-    private LabelService $labelHandler;
+    private LabelService $labelService;
 
     private LocalLabelHandler $localLabelHandler;
 
@@ -106,37 +106,37 @@ final class Parser implements ParserCommands, DirectiveContext
         $this->importActive = false;
         $this->dataState = false;
 
-        $this->labelHandler = new LabelService($this->results->labels);
-        $this->labelHandler->setContext($this->determineLocalId());
+        $this->labelService = new LabelService($this->results->labels);
+        $this->labelService->setContext($this->determineLocalId());
 
-        $this->operandParser = new OperandParser($this->labelHandler);
+        $this->operandParser = new OperandParser($this->labelService);
 
         $this->directiveDispatcher = new DirectiveDispatcher(new DirectiveServices(
-            $this->labelHandler, 
+            $this->labelService, 
             $this->operandParser, 
             $this 
         ));
 
         $this->dataHandler = new DataHandler(new DirectiveServices(
-            $this->labelHandler,
+            $this->labelService,
             $this->operandParser,
             $this
         ));
 
         $this->globalLabelHandler = new GlobalLabelHandler(new DirectiveServices(
-            $this->labelHandler,
+            $this->labelService,
             $this->operandParser,
             $this
         ));
 
         $this->localLabelHandler = new LocalLabelHandler(new DirectiveServices(
-            $this->labelHandler,
+            $this->labelService,
             $this->operandParser,
             $this
         ));
 
         $this->instructionDispatcher = new InstructionDispatcher(new InstructionServices(
-            $this->labelHandler,
+            $this->labelService,
             $this->operandParser,
             $this
         ));
@@ -262,7 +262,7 @@ final class Parser implements ParserCommands, DirectiveContext
      */
     private function dumpResult(): void
     {
-        if (!$this->showResults) return;
+        if (! $this->showResults) return;
 
         $this->debugLog(fn() => "Printing Parsing Results.\n");
 
@@ -387,7 +387,7 @@ final class Parser implements ParserCommands, DirectiveContext
         if (str_ends_with($line, '::')) {
             $this->debugLog(fn() => "Global Label found: {$line}\n");
 
-            $label = $this->labelHandler->parseLabel($line);
+            $label = $this->labelService->parseLabel($line);
 
             if ($label) {
                 $this->globalLabelHandler->handle(Directive::LABEL, [$label]);
@@ -400,7 +400,7 @@ final class Parser implements ParserCommands, DirectiveContext
         if (str_ends_with($line, ':')) {
             $this->debugLog(fn() => "Local Label found: {$line}\n");
 
-            $label = $this->labelHandler->parseLabel($line);
+            $label = $this->labelService->parseLabel($line);
 
             if ($label) {
                 $this->localLabelHandler->handle(Directive::LABEL, [$label]);
@@ -624,7 +624,7 @@ final class Parser implements ParserCommands, DirectiveContext
         if ($effect->includeInProcess !== null) {
             if ($effect->includeInProcess) {
                 $currentScopeId = $this->beginInclude();
-                $this->labelHandler->setContext($this->currentLocalId());
+                $this->labelService->setContext($this->currentLocalId());
 
                 $this->debugLog(fn(): string => "Handling Include Begin Directive (scope: {$currentScopeId})\n");
 

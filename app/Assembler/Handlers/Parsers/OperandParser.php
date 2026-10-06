@@ -22,8 +22,8 @@ final class OperandParser
     private OperandAddressingParser $addressingParser;
     private OperandValidator $validator;
 
-    public function __construct(private LabelService $labelHandler){
-        $this->literalParser = new OperandLiteralParser($this->labelHandler);
+    public function __construct(private LabelService $labelService){
+        $this->literalParser = new OperandLiteralParser($this->labelService);
         $this->addressingParser = new OperandAddressingParser();
         $this->validator = new OperandValidator();
     }

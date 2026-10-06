@@ -31,13 +31,13 @@ final class GlobalLabelHandler implements DirectiveHandler
     {
         $label = $tokens[0];
 
-        if ($this->services->labelHandler->findLabelByString($label, LabelType::Global)) {
+        if ($this->services->labelService->findLabelByString($label, LabelType::Global)) {
             $this->services->context->error("Duplicate Global Label Found for label '{$label}'.\n");
             return DirectiveEffect::unchanged();
         }
 
         // Make a Global Label to use for External references.  The label returned is a Local Label to be used for addressing.
-        $new_label = $this->services->labelHandler->makeGlobalLabelPair($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
+        $new_label = $this->services->labelService->makeGlobalLabelPair($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
 
         $this->services->context->addInstruction( InstructionFactory::directive(
             $directive,

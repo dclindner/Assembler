@@ -217,7 +217,7 @@ final class DataHandler implements DirectiveHandler
      */
     private function parseLabel(string $token): ?Label
     {
-        if (! $this->services->labelHandler->validateLabelString($token)) {
+        if (! $this->services->labelService->validateLabelString($token)) {
             $this->services->context->error(
                 "The text label for this .data segment contains invalid characters.\n"
             );
@@ -225,7 +225,7 @@ final class DataHandler implements DirectiveHandler
             return null;
         }
 
-        return $this->services->labelHandler->makeGlobalLabelPair(
+        return $this->services->labelService->makeGlobalLabelPair(
             $token,
             0,
             LabelState::Unresolved,

@@ -22,7 +22,7 @@ final class LabelResolver
      * @param Closure(string): void $errorLog
      */
     public function __construct(
-        private LabelService $labelHandler,
+        private LabelService $labelService,
         private Closure $debugLog,
         private Closure $errorLog,
     ) {
@@ -32,7 +32,7 @@ final class LabelResolver
     {
         ($this->debugLog)(fn(): string => "Resolving Global Labels\n");
 
-        $globals = $this->labelHandler->getLabelsByType(LabelType::Global);
+        $globals = $this->labelService->getLabelsByType(LabelType::Global);
 
         foreach ($globals as $global) {
             if ($global->state === LabelState::Resolved) {
@@ -45,7 +45,7 @@ final class LabelResolver
                 continue;
             }
 
-            $candidate = $this->labelHandler->findLabelByString(
+            $candidate = $this->labelService->findLabelByString(
                 $global->name,
                 LabelType::Local,
                 $global->localId
@@ -70,7 +70,7 @@ final class LabelResolver
                 continue;
             }
 
-            $this->labelHandler->updateLabel($global, $candidate);
+            $this->labelService->updateLabel($global, $candidate);
 
             ($this->debugLog)(
                 fn(): string => "Resolved Global Label '{$global->name}' "
@@ -85,14 +85,14 @@ final class LabelResolver
             fn(): string => "Resolving .extern References\n"
         );
 
-        $externs = $this->labelHandler->getLabelsByType(LabelType::Extern);
+        $externs = $this->labelService->getLabelsByType(LabelType::Extern);
 
         foreach ($externs as $extern) {
             if ($extern->state === LabelState::Resolved) {
                 continue;
             }
 
-            $candidate = $this->labelHandler->findLabelByString(
+            $candidate = $this->labelService->findLabelByString(
                 $extern->name,
                 LabelType::Global
             );
@@ -116,7 +116,7 @@ final class LabelResolver
                 continue;
             }
 
-            $this->labelHandler->updateLabel($extern, $candidate);
+            $this->labelService->updateLabel($extern, $candidate);
 
             ($this->debugLog)(
                 fn(): string => "Resolved .extern label '{$extern->name}' "
@@ -131,14 +131,14 @@ final class LabelResolver
             fn(): string => "Resolving Label Reference Addresses\n"
         );
 
-        $references = $this->labelHandler->getLabelsByType(LabelType::Reference);
+        $references = $this->labelService->getLabelsByType(LabelType::Reference);
 
         foreach ($references as $reference) {
             if ($reference->state === LabelState::Resolved) {
                 continue;
             }
 
-            $candidate = $this->labelHandler->findLabelByString(
+            $candidate = $this->labelService->findLabelByString(
                 $reference->name,
                 [LabelType::Local, LabelType::Extern],
                 $reference->scopeId
@@ -164,7 +164,7 @@ final class LabelResolver
                 continue;
             }
 
-            $this->labelHandler->updateLabel($reference, $candidate);
+            $this->labelService->updateLabel($reference, $candidate);
 
             ($this->debugLog)(
                 fn(): string => "Resolved Address for Label Reference "

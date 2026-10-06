@@ -37,7 +37,7 @@ final class ExternDirectiveHandler implements DirectiveHandler
         foreach($tokens as $token) {
             if ($token === ',') continue;
             
-            $label = $this->services->labelHandler->parseLabel($token);
+            $label = $this->services->labelService->parseLabel($token);
 
             if (!$label) {
                 $this->services->context->error("The .extern directive contains an invalid definition ({$token[0]}).\n");
@@ -46,7 +46,7 @@ final class ExternDirectiveHandler implements DirectiveHandler
             }
 
             // Should create an extern entry, that ultimately has to be resolved to a global label.
-            $this->services->labelHandler->makeExternLabel($label, $this->services->context->currentLocalId());
+            $this->services->labelService->makeExternLabel($label, $this->services->context->currentLocalId());
 
         }
         

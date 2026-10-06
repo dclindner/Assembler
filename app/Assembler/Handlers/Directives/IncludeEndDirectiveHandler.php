@@ -27,7 +27,7 @@ final class IncludeEndDirectiveHandler implements DirectiveHandler
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
     {
-        $this->services->labelHandler->setContext($this->services->context->currentLocalId());
+        $this->services->labelService->setContext($this->services->context->currentLocalId());
 
         $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,

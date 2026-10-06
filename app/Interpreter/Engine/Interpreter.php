@@ -34,7 +34,7 @@ use ReflectionClass;
  */
 final class Interpreter {
 
-    public function __construct(private Expression $expression, private ?LabelService $labelHandler = null, private int $localId = 1)
+    public function __construct(private Expression $expression, private ?LabelService $labelService = null, private int $localId = 1)
     {
     }
 
@@ -68,11 +68,11 @@ final class Interpreter {
 
     private function visit_IdentifierNode(IdentifierNode $node): Number
     {
-        if (! $this->labelHandler) {
+        if (! $this->labelService) {
             throw new Exception("Identifier '{$node->value}' cannot be resolved without a LabelService.");
         }
 
-        $label = $this->labelHandler->findLabelByString($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
+        $label = $this->labelService->findLabelByString($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
 
         if (\is_null($label)){
             throw new Exception("Unable to resolve identifier '{$node->value}'.");

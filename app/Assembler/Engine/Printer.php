@@ -23,12 +23,12 @@ use App\Services\LabelService;
  */
 final class Printer
 {
-    private LabelService $labelHandler;
+    private LabelService $labelService;
 
     public function __construct(private ParseResults $results, private Config $config)
     {
         $this->results->state = "Printing";
-        $this->labelHandler = new LabelService($this->results->labels);
+        $this->labelService = new LabelService($this->results->labels);
     }
 
     /**
@@ -170,7 +170,7 @@ final class Printer
             $this->printAddress($instruction);
             if ($instruction->operands[0]->isLabel()) {
                 $label = $instruction->operands[0]->value;
-                echo $label->name . ($this->labelHandler->isGlobalLabel($label->name) ? "::  (Global Label)" : ":") . "\n";
+                echo $label->name . ($this->labelService->isGlobalLabel($label->name) ? "::  (Global Label)" : ":") . "\n";
             }
 
             return;

@@ -11,7 +11,7 @@ use App\Services\LabelService;
 final class InstructionServices
 {
     public function __construct(
-        public LabelService $labelHandler,
+        public LabelService $labelService,
         public OperandParser $operandParser,
         public InstructionContext $context,
     ) {

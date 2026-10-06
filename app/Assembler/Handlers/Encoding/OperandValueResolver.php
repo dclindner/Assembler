@@ -17,7 +17,7 @@ use App\Services\LabelService;
 final class OperandValueResolver
 {
     public function __construct(
-        private LabelService $labelHandler,
+        private LabelService $labelService,
     ) {
     }
 
@@ -33,7 +33,7 @@ final class OperandValueResolver
                 /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
                 $operand->value->value = new Interpreter(
                     $operand->value,
-                    $this->labelHandler
+                    $this->labelService
                 )->interpret()->value;
             }
 

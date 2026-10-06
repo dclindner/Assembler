@@ -34,7 +34,7 @@ final class AddressResolver
      */
     public function __construct(
         private ParseResults $parseResults,
-        private LabelService $labelHandler,
+        private LabelService $labelService,
         private Closure $debugLog,
         private Closure $errorLog,
     ) {
@@ -268,7 +268,7 @@ final class AddressResolver
 
     private function updateLabel(int $index, Label $label): void
     {
-        if ($this->labelHandler->setValueForLabel($label)) {
+        if ($this->labelService->setValueForLabel($label)) {
             ($this->debugLog)(
                 $index,
                 fn(): string => "Updating Label {$label->name} with value 0x"

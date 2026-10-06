@@ -17,7 +17,7 @@ use App\Services\LabelService;
 final class DataEncoder
 {
     public function __construct(
-        private LabelService $labelHandler,
+        private LabelService $labelService,
     ) {
     }
 
@@ -51,7 +51,7 @@ final class DataEncoder
             if ($operand->isExpression()) {
                 $value = new Interpreter(
                     $operand->value,
-                    $this->labelHandler
+                    $this->labelService
                 )->interpret()->value;
 
                 $encoding[] = $value & 0xFF;

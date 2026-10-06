@@ -24,7 +24,7 @@ final class ExpressionResolver
      * @param Closure(int, Closure(): string): void $debugLog
      */
     public function __construct(
-        private LabelService $labelHandler,
+        private LabelService $labelService,
         private Closure $debugLog,
     ) {
     }
@@ -67,7 +67,7 @@ final class ExpressionResolver
                 /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
                 $expressionOperand->value->value = new Interpreter(
                     $expressionOperand->value,
-                    $this->labelHandler
+                    $this->labelService
                 )->interpret()->value;
             }
 

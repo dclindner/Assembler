@@ -23,7 +23,7 @@ use Exception;
 final class OperandLiteralParser
 {
     public function __construct(
-        private LabelService $labelHandler,
+        private LabelService $labelService,
     )
     {
     }
@@ -56,7 +56,7 @@ final class OperandLiteralParser
             return new Operand(OperandType::Unknown, 0, AddressMode::Immediate);
         }
 
-        $newLabel = $this->labelHandler->makeCurrentLabelReference($label);
+        $newLabel = $this->labelService->makeCurrentLabelReference($label);
 
         return new Operand(OperandType::Label, $newLabel, AddressMode::Immediate);
     }
@@ -74,7 +74,7 @@ final class OperandLiteralParser
         }
 
         try {
-            $interpreter = new Interpreter($node, $this->labelHandler);
+            $interpreter = new Interpreter($node, $this->labelService);
             $node->value = $interpreter->interpret()->value;
 
         } catch (Exception $e) {
@@ -105,7 +105,7 @@ final class OperandLiteralParser
     {
         $label = trim($label);
 
-        if ($label === '' || !$this->labelHandler->validateLabelString($label)) {
+        if ($label === '' || !$this->labelService->validateLabelString($label)) {
             return null;
         }
 

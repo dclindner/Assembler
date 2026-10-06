@@ -30,7 +30,7 @@ final class Resolver
     
     private ExpressionResolver $expressionResolver;
     
-    private LabelService $labelHandler;
+    private LabelService $labelService;
     
     private LabelResolver $labelResolver;
 
@@ -38,23 +38,23 @@ final class Resolver
     {
         $this->currentInstruction = 0;
         $this->parseResults->state = "Resolving";
-        $this->labelHandler = new LabelService($parseResults->labels);
+        $this->labelService = new LabelService($parseResults->labels);
         $this->includeLine = true;
 
         $this->addressResolver = new AddressResolver(
             $this->parseResults,
-            $this->labelHandler,
+            $this->labelService,
             $this->debugLogAt(...),
             $this->errorLogAt(...),
         );
 
         $this->expressionResolver = new ExpressionResolver(
-            $this->labelHandler,
+            $this->labelService,
             $this->debugLogAt(...),
         );
 
         $this->labelResolver = new LabelResolver(
-            $this->labelHandler,
+            $this->labelService,
             $this->debugLog(...),
             $this->errorLog(...),
         );

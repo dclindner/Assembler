@@ -21,9 +21,9 @@ final class InstructionEncoder
     private OperandValueResolver $valueResolver;
 
     public function __construct(
-        private LabelService $labelHandler,
+        private LabelService $labelService,
     ) {
-        $this->valueResolver = new OperandValueResolver($labelHandler);
+        $this->valueResolver = new OperandValueResolver($labelService);
     }
 
     /** @return int[] */
