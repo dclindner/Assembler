@@ -31,7 +31,7 @@ final class GlobalLabelHandler implements DirectiveHandler
     {
         $label = $tokens[0];
 
-        if ($this->services->labelService->findLabelByString($label, LabelType::Global)) {
+        if ($this->services->labelService->findLabelByName($label, LabelType::Global)) {
             $this->services->context->error("Duplicate Global Label Found for label '{$label}'.\n");
             return DirectiveEffect::unchanged();
         }

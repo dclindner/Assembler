@@ -37,17 +37,19 @@ final class GlobalDirectiveHandler implements DirectiveHandler
         }
 
         foreach($tokens as $token) {
-            if ($token === ',') continue;
+            if ($token === ',') {
+                continue;
+            }
             
             $label = $this->services->labelService->parseLabel($token);
 
-            if (!$label) {
+            if (! $label) {
                 $this->services->context->error("The .global directive contains an invalid reference ({$token[0]}).\n");
 
                 continue;
             }
 
-            if ($this->services->labelService->findLabelByString($label, LabelType::Global)) {
+            if ($this->services->labelService->findLabelByName($label, LabelType::Global)) {
                 $this->services->context->error("Duplicate Global Label Found for label '{$label}'.\n");
 
                 continue;

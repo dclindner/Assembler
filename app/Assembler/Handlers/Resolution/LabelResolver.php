@@ -45,7 +45,7 @@ final class LabelResolver
                 continue;
             }
 
-            $candidate = $this->labelService->findLabelByString(
+            $candidate = $this->labelService->findLabelByName(
                 $global->name,
                 LabelType::Local,
                 $global->localId
@@ -92,7 +92,7 @@ final class LabelResolver
                 continue;
             }
 
-            $candidate = $this->labelService->findLabelByString(
+            $candidate = $this->labelService->findLabelByName(
                 $extern->name,
                 LabelType::Global
             );
@@ -138,7 +138,7 @@ final class LabelResolver
                 continue;
             }
 
-            $candidate = $this->labelService->findLabelByString(
+            $candidate = $this->labelService->findLabelByName(
                 $reference->name,
                 [LabelType::Local, LabelType::Extern],
                 $reference->scopeId

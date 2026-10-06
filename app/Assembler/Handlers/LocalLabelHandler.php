@@ -31,7 +31,7 @@ final class LocalLabelHandler implements DirectiveHandler
     {
         $label = $tokens[0];
 
-        $foundLabel = $this->services->labelService->findLabelByString($label, [LabelType::Local, LabelType::Extern], $this->services->context->currentLocalId());
+        $foundLabel = $this->services->labelService->findLabelByName($label, [LabelType::Local, LabelType::Extern], $this->services->context->currentLocalId());
 
         if ($foundLabel) {
             $this->services->context->error("Duplicate Local Label Found for label '{$label}'.\n");

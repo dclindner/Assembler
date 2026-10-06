@@ -202,7 +202,6 @@ final class Parser implements ParserCommands, DirectiveContext
                 continue;
             }
 
-            // Data State: Handle Data until the next directive is encountered.
             if ($this->processData($this->currentLine)) {
                 $this->currentRow++;
                 continue;
@@ -232,7 +231,7 @@ final class Parser implements ParserCommands, DirectiveContext
      */
     private function printSource(): void
     {
-        if (!$this->srcListing) return;
+        if (! $this->srcListing) return;
 
         $this->debugLog(fn() => "Printing Consolidated Source File.\n");
 
@@ -282,6 +281,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Skip Whitespaces & Inline, Single Line and Multiline Comments.
+     * 
+     * @return self::PROCESSED | self::NOTPROCESSED
      */
     private function skipWhiteSpace(): bool
     {
@@ -338,7 +339,7 @@ final class Parser implements ParserCommands, DirectiveContext
      */
     private function processDirective(string $line): bool
     {
-        if (!str_starts_with($line, '.')) {
+        if (! str_starts_with($line, '.')) {
 
             return self::NOTPROCESSED;
         }
@@ -380,6 +381,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Process a Label Definition
+     * 
+     * @return self::PROCESSED | self::NOTPROCESSED
      */
     private function processLabels(string $line): bool
     {
@@ -414,6 +417,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Process Data Values for a Data Directive
+     * 
+     * @return self::PROCESSED | self::NOTPROCESSED
      */
     private function processData(string $line): bool
     {

@@ -39,7 +39,7 @@ final class DirectiveDispatcher
     {
         $directive = Directive::tryFrom($tokens[0]);
 
-        if (!$directive) {
+        if (! $directive) {
             $this->services->context->error("Unknown directive found: {$tokens[0]}\n");
             return DirectiveEffect::unchanged();
         }

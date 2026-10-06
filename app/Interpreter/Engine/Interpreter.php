@@ -72,7 +72,7 @@ final class Interpreter {
             throw new Exception("Identifier '{$node->value}' cannot be resolved without a LabelService.");
         }
 
-        $label = $this->labelService->findLabelByString($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
+        $label = $this->labelService->findLabelByName($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
 
         if (\is_null($label)){
             throw new Exception("Unable to resolve identifier '{$node->value}'.");

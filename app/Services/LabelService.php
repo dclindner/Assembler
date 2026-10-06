@@ -135,7 +135,7 @@ final class LabelService
      */
     public function makeImportedLabel(string $name, int $value, LabelState $state, int $localId = 1): Label
     {
-        if (! $this->findLabelByString($name, LabelType::Global)) {
+        if (! $this->findLabelByName($name, LabelType::Global)) {
             return $this->makeGlobalLabelPair($name, $value, $state, $localId);
         }
         
@@ -247,7 +247,7 @@ final class LabelService
             throw new Exception("Context Id === 0");
         }
 
-        $label = $this->findLabelByString(
+        $label = $this->findLabelByName(
             $name,
             [LabelType::Local, LabelType::Extern],
             $this->contextId
@@ -277,7 +277,7 @@ final class LabelService
      */
     private function makeNewLabel(string $name, int $value, LabelType $type, LabelState $state, int $scopeId = 1, int $localId = 1): Label
     {
-        if ($foundLabel = $this->findLabelByString($name, $type, $scopeId)) {
+        if ($foundLabel = $this->findLabelByName($name, $type, $scopeId)) {
             return $foundLabel;
         }
 
@@ -304,11 +304,11 @@ final class LabelService
      * @param integer $scopeId
      * @return Label|null
      */
-    public function findLabelByString(string $name, LabelType|array $type, int $scopeId = 0): ?Label
+    public function findLabelByName(string $name, LabelType|array $type, int $scopeId = 0): ?Label
     {
         if (is_array($type)) {
             foreach ($type as $t) {
-                if ($foundLabel = $this->findLabelByString($name, $t, $scopeId)) {
+                if ($foundLabel = $this->findLabelByName($name, $t, $scopeId)) {
                     return $foundLabel;
                 }
             }

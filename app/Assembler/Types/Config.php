@@ -6,6 +6,7 @@ namespace App\Assembler\Types;
 
 /**
  * Config
+ * 
  * Contains foundational settings/parameters needed to execute the assembly process.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
