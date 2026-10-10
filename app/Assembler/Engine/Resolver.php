@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Handlers\Resolution\AddressResolver;
-use App\Assembler\Handlers\Resolution\ExpressionResolver;
-use App\Assembler\Handlers\Resolution\LabelResolver;
+use App\Assembler\Handlers\Resolvers\AddressResolver;
+use App\Assembler\Handlers\Resolvers\ExpressionResolver;
+use App\Assembler\Handlers\Resolvers\LabelResolver;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\ParseResults;
 use App\Services\LabelService;

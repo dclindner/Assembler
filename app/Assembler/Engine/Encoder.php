@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Handlers\Encoding\DataEncoder;
-use App\Assembler\Handlers\Encoding\InstructionEncoder;
+use App\Assembler\Handlers\Encoders\DataEncoder;
+use App\Assembler\Handlers\Encoders\InstructionEncoder;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\ParseResults;
 use App\Services\LabelService;

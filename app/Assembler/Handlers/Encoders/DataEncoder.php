@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Assembler\Handlers\Encoding;
+namespace App\Assembler\Handlers\Encoders;
 
 use App\Assembler\Types\Instruction;
 use App\Interpreter\Engine\Interpreter;

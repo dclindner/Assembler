@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Assembler\Handlers\Resolution;
+namespace App\Assembler\Handlers\Resolvers;
 
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\LabelState;
