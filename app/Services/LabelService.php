@@ -26,6 +26,7 @@ use Exception;
  *      1) When a Global Label is created by a .define directive,
  *         it will be handled as any other Global Label.
  *      2) When a .define directive is "imported" (by a .import directive), then
+ *         it checks to see if a global label has already been created, and if so, 
  *         an Extern label is created (rather than a local Label) with the same
  *         scopeId of the file that is importing it.  Imports are ideal for
  *         definition files, files that contain standard constant definitions with
