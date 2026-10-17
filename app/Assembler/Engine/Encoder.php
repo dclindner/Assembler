@@ -70,19 +70,6 @@ final class Encoder
     }
 
     /**
-     * Debug Log
-     *
-     * @param  Closure(): string  $provider
-     */
-    private function debugLog(Closure $provider): void
-    {
-        if ($this->config->debug) {
-            $message = $provider();
-            echo 'DEBUG: Encoder: Line: '.$this->parseResults->instructions[$this->currentInstruction]->line.': '.$message;
-        }
-    }
-
-    /**
      * Encode - Builds the required opcode given the parsed and resolved information
      * contained in the instruction and its operands.
      */
@@ -106,5 +93,18 @@ final class Encoder
         }
 
         return $this->parseResults;
+    }
+
+    /**
+     * Debug Log
+     *
+     * @param  Closure(): string  $provider
+     */
+    private function debugLog(Closure $provider): void
+    {
+        if ($this->config->debug) {
+            $message = $provider();
+            echo 'DEBUG: Encoder: Line: '.$this->parseResults->instructions[$this->currentInstruction]->line.': '.$message;
+        }
     }
 }

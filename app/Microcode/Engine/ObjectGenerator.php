@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace App\Microcode\Engine;
 
+use const PATHINFO_FILENAME;
+
 use App\Microcode\Types\ControlWords;
 use App\Services\IntelHex;
 use Exception;
+
+use function decbin;
+use function file_exists;
+use function pathinfo;
+use function unlink;
 
 class ObjectGenerator
 {
@@ -77,8 +84,8 @@ class ObjectGenerator
         }
 
         foreach ($files as $file) {
-            if (\file_exists($file)) {
-                if (\unlink($file)) {
+            if (file_exists($file)) {
+                if (unlink($file)) {
                     echo "Old .hex file {$file} deleted.\n";
                 } else {
                     echo "Unable to delete file {$file}.  Permission denied.\n";
@@ -122,7 +129,7 @@ class ObjectGenerator
     private function generateRom(): void
     {
 
-        $bitShifts = strlen(\decbin($this->romSize)) - 1;
+        $bitShifts = mb_strlen(decbin($this->romSize)) - 1;
 
         foreach ($this->rawOutput as $address => $micro) {
             $this->romMap[$address >> $bitShifts][$micro['address'] % $this->romSize] = [
@@ -256,7 +263,7 @@ class ObjectGenerator
         }
 
         foreach ($files as $file) {
-            $basename = \pathinfo($file, \PATHINFO_FILENAME);
+            $basename = pathinfo($file, PATHINFO_FILENAME);
 
             $srcFile = $this->outputDirectory.'/'.$basename.'.o';
             $tgtFile = $this->outputDirectory.'/'.$basename.'.hex';

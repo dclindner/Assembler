@@ -59,7 +59,7 @@ final class InstructionDispatcher
      */
     private function handlerFor(OpCode $opcode): InstructionHandler
     {
-        $mnemonic = strtolower($opcode->mnemonic);
+        $mnemonic = mb_strtolower($opcode->mnemonic);
 
         if (str_starts_with($mnemonic, 'j')) {
             if ($mnemonic !== 'jsr') {

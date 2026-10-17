@@ -9,6 +9,9 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use Exception;
 
+use function preg_match;
+use function preg_replace;
+
 /**
  * LabelService
  *
@@ -89,7 +92,7 @@ final class LabelService
      */
     public function validateLabelString(string $label): bool
     {
-        return (bool) \preg_match('/^[a-zA-Z_-][a-zA-Z0-9_-]*$/', $label);
+        return (bool) preg_match('/^[a-zA-Z_-][a-zA-Z0-9_-]*$/', $label);
     }
 
     /**
@@ -97,7 +100,7 @@ final class LabelService
      */
     public function parseLabel(string $label): ?string
     {
-        $label = \preg_replace('/:+$/', '', $label);
+        $label = preg_replace('/:+$/', '', $label);
 
         if (empty($label)) {
             return null;
@@ -220,29 +223,6 @@ final class LabelService
     }
 
     /**
-     * Make New Label
-     * This function will create a new label.
-     */
-    private function makeNewLabel(string $name, int $value, LabelType $type, LabelState $state, int $scopeId = 1, int $localId = 1): Label
-    {
-        if ($foundLabel = $this->findLabelByName($name, $type, $scopeId)) {
-            return $foundLabel;
-        }
-
-        /**
-         * ARRAY STRUCTURE
-         * [type] =>
-         *      [scopeId] =>
-         *           [labelName] => Label
-         */
-        $newLabel = new Label($name, $value, $type, $state, $scopeId, $localId);
-
-        $this->labels[$type->value][$scopeId][$name] = $newLabel;
-
-        return $newLabel;
-    }
-
-    /**
      * Find Label By String
      * This function will find a label by its string value and type.
      *
@@ -319,5 +299,28 @@ final class LabelService
     public function isGlobalLabel(string $name): bool
     {
         return isset($this->labels[LabelType::Global->value][0][$name]);
+    }
+
+    /**
+     * Make New Label
+     * This function will create a new label.
+     */
+    private function makeNewLabel(string $name, int $value, LabelType $type, LabelState $state, int $scopeId = 1, int $localId = 1): Label
+    {
+        if ($foundLabel = $this->findLabelByName($name, $type, $scopeId)) {
+            return $foundLabel;
+        }
+
+        /**
+         * ARRAY STRUCTURE
+         * [type] =>
+         *      [scopeId] =>
+         *           [labelName] => Label
+         */
+        $newLabel = new Label($name, $value, $type, $state, $scopeId, $localId);
+
+        $this->labels[$type->value][$scopeId][$name] = $newLabel;
+
+        return $newLabel;
     }
 }

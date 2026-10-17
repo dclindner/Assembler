@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assembler\Types;
 
+use function in_array;
+
 /**
  * Register Definitions Enum
  */
@@ -53,6 +55,50 @@ enum RegisterType: string
         self::PC,
     ];
 
+    public static function getIdFromString(string $register): ?int
+    {
+        return self::tryFrom($register)?->id();
+    }
+
+    public static function validRegisterString(string $register): bool
+    {
+        return self::tryFrom($register) !== null;
+    }
+
+    public static function validRegisterStringForType(string $register, RegisterGroupType $type): bool
+    {
+        $registerCase = self::tryFrom($register);
+
+        return match ($type) {
+            RegisterGroupType::BYTE => in_array($registerCase, self::ValidByteRegisters, true),
+            RegisterGroupType::WORD => in_array($registerCase, self::ValidWordRegisters, true),
+            RegisterGroupType::BYTEWORD => in_array($registerCase, [...self::ValidByteRegisters, ...self::ValidWordRegisters], true),
+            RegisterGroupType::SPECIAL => false,
+            RegisterGroupType::NONE => false,
+        };
+    }
+
+    public static function validWordRegisterString(string $register): bool
+    {
+        $registerCase = self::tryFrom($register);
+
+        return in_array($registerCase, self::ValidWordRegisters, true);
+    }
+
+    public static function validByteRegisterString(string $register): bool
+    {
+        $registerCase = self::tryFrom($register);
+
+        return in_array($registerCase, self::ValidByteRegisters, true);
+    }
+
+    public static function validSpecialRegisterString(string $register): bool
+    {
+        $registerCase = self::tryFrom($register);
+
+        return in_array($registerCase, self::ValidSpecialRegisters, true);
+    }
+
     public function id(): int
     {
         return match ($this) {
@@ -75,62 +121,18 @@ enum RegisterType: string
         };
     }
 
-    public static function getIdFromString(string $register): ?int
-    {
-        return self::tryFrom($register)?->id();
-    }
-
     public function getRegisterGroupType(): RegisterGroupType
     {
-        if (\in_array($this, self::ValidWordRegisters)) {
+        if (in_array($this, self::ValidWordRegisters)) {
             return RegisterGroupType::WORD;
         }
-        if (\in_array($this, self::ValidByteRegisters)) {
+        if (in_array($this, self::ValidByteRegisters)) {
             return RegisterGroupType::BYTE;
         }
-        if (\in_array($this, self::ValidSpecialRegisters)) {
+        if (in_array($this, self::ValidSpecialRegisters)) {
             return RegisterGroupType::SPECIAL;
         }
 
         return RegisterGroupType::NONE;
-    }
-
-    public static function validRegisterString(string $register): bool
-    {
-        return self::tryFrom($register) !== null;
-    }
-
-    public static function validRegisterStringForType(string $register, RegisterGroupType $type): bool
-    {
-        $registerCase = self::tryFrom($register);
-
-        return match ($type) {
-            RegisterGroupType::BYTE => \in_array($registerCase, self::ValidByteRegisters, true),
-            RegisterGroupType::WORD => \in_array($registerCase, self::ValidWordRegisters, true),
-            RegisterGroupType::BYTEWORD => \in_array($registerCase, [...self::ValidByteRegisters, ...self::ValidWordRegisters], true),
-            RegisterGroupType::SPECIAL => false,
-            RegisterGroupType::NONE => false,
-        };
-    }
-
-    public static function validWordRegisterString(string $register): bool
-    {
-        $registerCase = self::tryFrom($register);
-
-        return \in_array($registerCase, self::ValidWordRegisters, true);
-    }
-
-    public static function validByteRegisterString(string $register): bool
-    {
-        $registerCase = self::tryFrom($register);
-
-        return \in_array($registerCase, self::ValidByteRegisters, true);
-    }
-
-    public static function validSpecialRegisterString(string $register): bool
-    {
-        $registerCase = self::tryFrom($register);
-
-        return \in_array($registerCase, self::ValidSpecialRegisters, true);
     }
 }

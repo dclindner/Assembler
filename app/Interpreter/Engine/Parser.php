@@ -68,6 +68,15 @@ use Exception;
  */
 final class Parser
 {
+    private const MODETOKENS = [
+        TokenType::MODE_HEX,
+        TokenType::MODE_BINARY,
+        TokenType::MODE_OCTAL,
+        TokenType::MODE_INTEGER,
+        TokenType::TREE,
+        TokenType::EXPRESSION,
+    ];
+
     /** @var Token[] */
     private array $tokens;
 
@@ -90,17 +99,6 @@ final class Parser
         $this->mode = NumberType::INT;
         $this->printTree = false;
         $this->printExpression = false;
-    }
-
-    private function raise_error(string $message = ''): never
-    {
-        throw new Exception('Invalid syntax. '.$message);
-    }
-
-    private function advance(): void
-    {
-        $this->pos += 1;
-        $this->current_token = isset($this->tokens[$this->pos]) ? $this->tokens[$this->pos] : null;
     }
 
     public function parse(): Expression
@@ -128,14 +126,16 @@ final class Parser
         return $result;
     }
 
-    private const MODETOKENS = [
-        TokenType::MODE_HEX,
-        TokenType::MODE_BINARY,
-        TokenType::MODE_OCTAL,
-        TokenType::MODE_INTEGER,
-        TokenType::TREE,
-        TokenType::EXPRESSION,
-    ];
+    private function raise_error(string $message = ''): never
+    {
+        throw new Exception('Invalid syntax. '.$message);
+    }
+
+    private function advance(): void
+    {
+        $this->pos += 1;
+        $this->current_token = isset($this->tokens[$this->pos]) ? $this->tokens[$this->pos] : null;
+    }
 
     private function setModes(): void
     {

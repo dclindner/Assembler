@@ -27,19 +27,6 @@ final class Output
     }
 
     /**
-     * Debug Log
-     *
-     * @param  Closure(): string  $provider
-     */
-    private function debugLog(Closure $provider): void
-    {
-        if ($this->config->debug) {
-            $message = $provider();
-            echo 'DEBUG: Output: '.$message;
-        }
-    }
-
-    /**
      * Output
      */
     public function output(): ParseResults
@@ -67,6 +54,19 @@ final class Output
         IntelHex::convertBinFile($binaryFile, $hexFile);
 
         return $this->results;
+    }
+
+    /**
+     * Debug Log
+     *
+     * @param  Closure(): string  $provider
+     */
+    private function debugLog(Closure $provider): void
+    {
+        if ($this->config->debug) {
+            $message = $provider();
+            echo 'DEBUG: Output: '.$message;
+        }
     }
 
     /**

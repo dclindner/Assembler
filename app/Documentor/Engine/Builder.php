@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace App\Documentor\Engine;
 
+use const JSON_PRETTY_PRINT;
+use const JSON_UNESCAPED_SLASHES;
+
 use App\Assembler\Engine\Encoder;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Alu;
 use App\Assembler\Types\OpCode;
 use App\Assembler\Types\RegisterType;
 use App\Microcode\Types\ControlWords;
-use DateTime;
+use DateTimeImmutable;
+
+use function file_put_contents;
+use function json_encode;
 
 /**
  * Builder Class
@@ -79,7 +85,7 @@ final class Builder
 
     public function __construct()
     {
-        $date = new DateTime;
+        $date = new DateTimeImmutable;
 
         $this->definition = [
             'meta' => [
@@ -120,9 +126,9 @@ final class Builder
 
         $this->buildInstructionList();
 
-        $json = \json_encode($this->definition, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES);
+        $json = json_encode($this->definition, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
-        \file_put_contents('./docs/outline.json', $json);
+        file_put_contents('./docs/outline.json', $json);
     }
 
     private function buildRegisterList(): void

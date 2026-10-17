@@ -25,7 +25,7 @@ while (true) {
             if ($expression === false) {
                 break;
             }
-            $expression = rtrim($expression, "\r\n");
+            $expression = mb_rtrim($expression, "\r\n");
         }
 
         if (empty($expression)) {

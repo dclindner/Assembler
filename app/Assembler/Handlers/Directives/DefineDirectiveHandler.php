@@ -15,6 +15,8 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 
+use function is_null;
+
 /**
  * Define Directive Handler
  *
@@ -29,7 +31,7 @@ final class DefineDirectiveHandler implements DirectiveHandler
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
     {
-        if (count($tokens) != 3) {
+        if (count($tokens) !== 3) {
             $this->services->context->debug(fn () => 'Processing Tokens: '.implode('|', $tokens)."\n");
             $this->services->context->error("The .define directive requires a formatted assigment statement.\n");
 
@@ -39,7 +41,7 @@ final class DefineDirectiveHandler implements DirectiveHandler
         // First: take the label (left-side of assignment, and create a Label object)
         $label = $this->services->labelService->parseLabel($tokens[0]);
 
-        if (\is_null($label)) {
+        if (is_null($label)) {
             $this->services->context->error("The .define directive contains an invalid label.\n");
 
             return DirectiveEffect::unchanged();
@@ -63,7 +65,7 @@ final class DefineDirectiveHandler implements DirectiveHandler
         $id = $this->services->context->currentLocalId();
         $this->services->context->debug(fn () => ".define of type {$operand->type->name} being created with localId: {$id}\n");
 
-        $has_value = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value));
+        $has_value = $operand->isNumber() || ($operand->isExpression() && ! is_null($operand->value->value));
         $this->services->context->debug(fn () => '.define has value: '.($has_value ? 'TRUE' : 'FALSE').", for type: {$operand->type->name}.\n");
 
         $value = $operand->isNumber()

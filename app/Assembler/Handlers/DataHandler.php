@@ -16,6 +16,11 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 
+use function array_merge;
+use function dechex;
+use function str_ends_with;
+use function str_starts_with;
+
 /**
  * Data Handler
  *
@@ -93,9 +98,9 @@ final class DataHandler implements DirectiveHandler
         $this->services->context->debug(fn () => 'Data Values: '.\implode('|', $tokens)."\n");
 
         foreach ($tokens as $data) {
-            if (\str_starts_with($data, "'") && \str_ends_with($data, "'")) {
+            if (str_starts_with($data, "'") && str_ends_with($data, "'")) {
                 // Handle single quoted character.
-                $data = trim($data, "'");
+                $data = mb_trim($data, "'");
                 $regex = '/^[a-zA-Z0-9]$/';
 
                 if (! preg_match($regex, $data)) {
@@ -104,11 +109,11 @@ final class DataHandler implements DirectiveHandler
                     return null;
                 }
 
-                $data = '0x'.\dechex(ord($data));
+                $data = '0x'.dechex(ord($data));
 
             } else {
-                if (! (\str_starts_with($data, '(') && \str_ends_with($data, ')'))) {
-                    $data = trim($data, "'");
+                if (! (str_starts_with($data, '(') && str_ends_with($data, ')'))) {
+                    $data = mb_trim($data, "'");
                     // Handle single data values.
                     $regex = $dataType->validFormat();
 
@@ -153,7 +158,7 @@ final class DataHandler implements DirectiveHandler
 
         foreach ($tokens as $token) {
             if (\is_null($this->services->operandParser->parseNumberValue($token))) {
-                $token = trim($token, "\"'");
+                $token = mb_trim($token, "\"'");
                 if (! \preg_match($regex, $token)) {
                     $this->services->context->error("Invalid {$dataType->value} string value ({$token}).\n");
 
@@ -161,8 +166,8 @@ final class DataHandler implements DirectiveHandler
                 }
 
                 $operands[] = new Operand(OperandType::DataString, $token, AddressMode::Immediate);
-                $size += strlen($token);
-                $lastByteValue = ord(substr($token, -1));
+                $size += mb_strlen($token);
+                $lastByteValue = ord(mb_substr($token, -1));
             } else {
                 $byteOperand = $this->parseDataValue($token, false);
                 $lastByteValue = $byteOperand->value;
@@ -183,7 +188,7 @@ final class DataHandler implements DirectiveHandler
 
         $size += $num_nulls_needed;
 
-        $operands = \array_merge($operands, $padding);
+        $operands = array_merge($operands, $padding);
 
         return [$operands, $size];
     }
@@ -246,7 +251,7 @@ final class DataHandler implements DirectiveHandler
      */
     private function parseDataValue(string $token, bool $word = true): Operand
     {
-        if (\str_starts_with($token, '(') && \str_ends_with($token, ')')) {
+        if (str_starts_with($token, '(') && str_ends_with($token, ')')) {
             // Handle Expression
 
             return $this->services->operandParser->parseImmediate($token);
@@ -263,15 +268,15 @@ final class DataHandler implements DirectiveHandler
                 }
 
                 return new Operand(OperandType::DataWord, $number, AddressMode::Immediate);
-            } else {
-                if ($number > 255) {
-                    $this->services->context->error("Data Byte value exceeds maximum byte value (255): {$token}\n");
-
-                    return new Operand(OperandType::Unknown, 0);
-                }
-
-                return new Operand(OperandType::DataByte, $number, AddressMode::Immediate);
             }
+            if ($number > 255) {
+                $this->services->context->error("Data Byte value exceeds maximum byte value (255): {$token}\n");
+
+                return new Operand(OperandType::Unknown, 0);
+            }
+
+            return new Operand(OperandType::DataByte, $number, AddressMode::Immediate);
+
         }
 
         $this->services->context->error("Invalid data value: {$token}\n");

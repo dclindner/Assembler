@@ -38,7 +38,7 @@ final class OperandParser
      */
     public function parseSource(string $token, array $validModes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
-        $token = trim($token);
+        $token = mb_trim($token);
 
         if ($token === '') {
             return $this->unknown();
@@ -53,7 +53,7 @@ final class OperandParser
         }
 
         if ($this->addressingParser->isImmediatePrefix($token)) {
-            $inner = ltrim($token, '#');
+            $inner = mb_ltrim($token, '#');
             $operand = $this->literalParser->parseImmediate($inner);
 
             if ($operand->type !== OperandType::Unknown && $this->validator->allowsMode($operand, [AddressMode::Immediate], $validModes)) {
@@ -87,7 +87,7 @@ final class OperandParser
      */
     public function parseDestination(string $token, array $validModes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
-        $token = trim($token);
+        $token = mb_trim($token);
 
         if ($token === '') {
             return $this->unknown();

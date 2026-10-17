@@ -40,7 +40,7 @@ final class DataEncoder
             }
 
             if ($operand->isDataString()) {
-                foreach (str_split($operand->value) as $character) {
+                foreach (mb_str_split($operand->value) as $character) {
                     $encoding[] = ord($character);
                 }
 

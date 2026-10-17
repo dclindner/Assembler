@@ -11,6 +11,8 @@ use App\Assembler\Types\OpCode;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\RegisterGroupType;
 
+use function mb_strtoupper;
+
 /**
  * Generic Instruction Handler
  *
@@ -203,7 +205,7 @@ final class GenericInstructionHandler
      */
     private function checkRequiredOperands(OpCode $opcode, int $numOfTokens, array $tokens): bool
     {
-        $ocName = \strtoupper($opcode->mnemonic);
+        $ocName = mb_strtoupper($opcode->mnemonic);
 
         if (\array_key_exists(2, $tokens) && $tokens[2] === ',') {
             $numOfTokens -= 1;

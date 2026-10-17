@@ -28,7 +28,7 @@ final class OperandLiteralParser
 
     public function parseImmediate(string $token): Operand
     {
-        $token = trim($token);
+        $token = mb_trim($token);
 
         if ($token === '') {
             return new Operand(OperandType::Unknown, 0, AddressMode::Immediate);
@@ -101,7 +101,7 @@ final class OperandLiteralParser
 
     public function parseReference(string $label): ?string
     {
-        $label = trim($label);
+        $label = mb_trim($label);
 
         if ($label === '' || ! $this->labelService->validateLabelString($label)) {
             return null;

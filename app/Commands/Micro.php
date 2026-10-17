@@ -36,8 +36,8 @@ final class Micro extends Command implements PromptsForMissingInput
      */
     public function handle(): int
     {
-        $romSize = intval($this->argument('romsize'));
-        $romWidth = intval($this->argument('romwidth'));
+        $romSize = (int) ($this->argument('romsize'));
+        $romWidth = (int) ($this->argument('romwidth'));
 
         if (! is_dir($this->argument('output'))) {
             $this->error('The output directory does not exist.');

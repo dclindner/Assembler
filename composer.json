@@ -22,6 +22,7 @@
         "pestphp/pest-plugin-phpstan": "^5.2",
         "pestphp/pest-plugin-rector": "^5.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
+        "pestphp/pest-plugin-stressless": "^5.0",
         "rector/rector": "^2.7"
     },
     "autoload": {
@@ -62,5 +63,8 @@
 
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "bin": ["assembler"]
+    "bin": ["assembler"],
+    "replace": {
+        "laravel/framework": "^13.0"
+    }
 }

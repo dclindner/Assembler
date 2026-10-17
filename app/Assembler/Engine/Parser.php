@@ -26,6 +26,12 @@ use App\Assembler\Types\ParseResults;
 use App\Services\LabelService;
 use Closure;
 
+use function array_shift;
+use function array_splice;
+use function array_unshift;
+use function ob_get_clean;
+use function ob_start;
+
 /**
  * Parser Class
  *
@@ -38,9 +44,9 @@ use Closure;
  */
 final class Parser implements DirectiveContext, ParserCommands
 {
-    const bool PROCESSED = true;
+    public const bool PROCESSED = true;
 
-    const bool NOTPROCESSED = false;
+    public const bool NOTPROCESSED = false;
 
     public ParseResults $results;
 
@@ -144,36 +150,6 @@ final class Parser implements DirectiveContext, ParserCommands
     }
 
     /**
-     * Debug Log
-     *
-     * @param  Closure(): string  $provider
-     */
-    private function debugLog(Closure $provider): void
-    {
-        if ($this->debug) {
-            $message = $provider();
-            echo 'DEBUG: Parser: Line: '.$this->currentRow.': '.$message;
-        }
-    }
-
-    /**
-     * Error Log
-     */
-    private function errorLog(string $message): void
-    {
-        $this->results->errors++;
-        echo 'ERROR: Line: '.$this->currentRow.': '.$message;
-    }
-
-    /**
-     * Warning Log
-     */
-    private function warningLog(string $message): void
-    {
-        echo 'WARNING: Line: '.$this->currentRow.': '.$message;
-    }
-
-    /**
      * Primary Parsing Method - Controlling Parsing Flow
      */
     public function parse(string $fileContents): ParseResults
@@ -226,6 +202,136 @@ final class Parser implements DirectiveContext, ParserCommands
     }
 
     /**
+     * Directive Processor Context API Implementation
+     *
+     * These functions are wrappers for API handling
+     * of Directives.
+     */
+
+    /**
+     * Add Instruction
+     *
+     * Adds an Instruction to the list of all general instructions and directives.
+     */
+    public function addInstruction(Instruction $instruction): void
+    {
+        $this->results->instructions[] = $instruction;
+    }
+
+    /**
+     * Add Data
+     *
+     * Adds a Data Instruction to the list of relocatable data segments.
+     */
+    public function addData(Instruction $data): void
+    {
+        $this->results->data[] = $data;
+    }
+
+    /**
+     * Current Row
+     *
+     * Returns the current row of the file being processed.
+     */
+    public function currentRow(): int
+    {
+        return $this->currentRow;
+    }
+
+    /**
+     * Current Local Id
+     *
+     * Returns the value of the Local Id of the file being processed.
+     */
+    public function currentLocalId(): int
+    {
+        return $this->determineLocalId();
+    }
+
+    /**
+     * Is Handling Includes
+     *
+     * Returns true if an included file is presently being processed.
+     */
+    public function isHandlingIncludes(): bool
+    {
+        return count($this->scopeStack) > 1;
+    }
+
+    /**
+     * Is Import Active
+     *
+     * Returns true if an included file is presently being processed
+     * as an import. When importing is active, .define directives are
+     * handled as .extern directives if they've been previously defined.
+     */
+    public function isImportActive(): bool
+    {
+        return $this->importActive;
+    }
+
+    /**
+     * Debug
+     *
+     * Provides a means to log debugging information through a
+     * provider closure.
+     */
+    public function debug(Closure $provider): void
+    {
+        $this->debugLog($provider);
+    }
+
+    /**
+     * Error
+     *
+     * Provides a means to log an error.
+     */
+    public function error(string $message): void
+    {
+        $this->errorLog($message);
+    }
+
+    /**
+     * Warning
+     *
+     * Provides a means to log a warning.
+     */
+    public function warning(string $message): void
+    {
+        $this->warningLog($message);
+    }
+
+    /**
+     * Debug Log
+     *
+     * @param  Closure(): string  $provider
+     */
+    private function debugLog(Closure $provider): void
+    {
+        if ($this->debug) {
+            $message = $provider();
+            echo 'DEBUG: Parser: Line: '.$this->currentRow.': '.$message;
+        }
+    }
+
+    /**
+     * Error Log
+     */
+    private function errorLog(string $message): void
+    {
+        $this->results->errors++;
+        echo 'ERROR: Line: '.$this->currentRow.': '.$message;
+    }
+
+    /**
+     * Warning Log
+     */
+    private function warningLog(string $message): void
+    {
+        echo 'WARNING: Line: '.$this->currentRow.': '.$message;
+    }
+
+    /**
      * Print Source
      *
      * Creates a consolidated Source Listing, with generated machine code, and saves
@@ -239,7 +345,7 @@ final class Parser implements DirectiveContext, ParserCommands
 
         $this->debugLog(fn () => "Printing Consolidated Source File.\n");
 
-        \ob_start();
+        ob_start();
 
         echo "--------------------------------\n";
         echo " Source Program Listing\n";
@@ -252,7 +358,7 @@ final class Parser implements DirectiveContext, ParserCommands
 
         echo "\n--------------------------------\n\n";
 
-        $listing = \ob_get_clean();
+        $listing = ob_get_clean();
 
         // Save this listing to the output directory.
         file_put_contents($this->config->workingDirectory.DIRECTORY_SEPARATOR.$this->config->outputFileName.'.src', $listing);
@@ -292,7 +398,7 @@ final class Parser implements DirectiveContext, ParserCommands
     private function skipWhiteSpace(): bool
     {
         // Strip Whitespace
-        $this->currentLine = trim($this->currentLine);
+        $this->currentLine = mb_trim($this->currentLine);
 
         // Skip Empty Lines
         if (empty($this->currentLine)) {
@@ -313,7 +419,7 @@ final class Parser implements DirectiveContext, ParserCommands
 
         // Filter Inline Comments
         if (str_contains($this->currentLine, '//')) {
-            $this->currentLine = trim(explode('//', $this->currentLine)[0]);
+            $this->currentLine = mb_trim(explode('//', $this->currentLine)[0]);
         }
 
         // Skip Multiline Comments
@@ -494,7 +600,7 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function handleIncludeDirective(array $tokens): void
     {
-        if (count($tokens) != 1) {
+        if (count($tokens) !== 1) {
             $this->errorLog(".include directives require one operand.\n");
 
             return;
@@ -525,13 +631,13 @@ final class Parser implements DirectiveContext, ParserCommands
         $lineCount = count($lines);
 
         // Add encapsulating directives & and adjust lineCount.
-        \array_unshift($lines, '.include_begin '.$this->currentScopeId);
+        array_unshift($lines, '.include_begin '.$this->currentScopeId);
         $lines[] = '.include_end';
         $lineCount += 2;
 
         $this->debugLog(fn () => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
-        \array_splice($this->lines, $this->currentRow, 0, $lines);
+        array_splice($this->lines, $this->currentRow, 0, $lines);
 
         $this->debugLog(fn () => "Imported file ({$filename}) into program at line {$this->currentRow}.\n");
 
@@ -587,7 +693,7 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function beginInclude(): int
     {
-        \array_unshift($this->scopeStack, $this->currentScopeId);
+        array_unshift($this->scopeStack, $this->currentScopeId);
 
         return $this->currentScopeId;
     }
@@ -600,7 +706,7 @@ final class Parser implements DirectiveContext, ParserCommands
     private function endInclude(): void
     {
         if ($this->scopeStack !== []) {
-            \array_shift($this->scopeStack);
+            array_shift($this->scopeStack);
         }
     }
 
@@ -668,105 +774,5 @@ final class Parser implements DirectiveContext, ParserCommands
     private function setImportState(bool $active): void
     {
         $this->importActive = $active;
-    }
-
-    /**
-     * Directive Processor Context API Implementation
-     *
-     * These functions are wrappers for API handling
-     * of Directives.
-     */
-
-    /**
-     * Add Instruction
-     *
-     * Adds an Instruction to the list of all general instructions and directives.
-     */
-    public function addInstruction(Instruction $instruction): void
-    {
-        $this->results->instructions[] = $instruction;
-    }
-
-    /**
-     * Add Data
-     *
-     * Adds a Data Instruction to the list of relocatable data segments.
-     */
-    public function addData(Instruction $data): void
-    {
-        $this->results->data[] = $data;
-    }
-
-    /**
-     * Current Row
-     *
-     * Returns the current row of the file being processed.
-     */
-    public function currentRow(): int
-    {
-        return $this->currentRow;
-    }
-
-    /**
-     * Current Local Id
-     *
-     * Returns the value of the Local Id of the file being processed.
-     */
-    public function currentLocalId(): int
-    {
-        return $this->determineLocalId();
-    }
-
-    /**
-     * Is Handling Includes
-     *
-     * Returns true if an included file is presently being processed.
-     */
-    public function isHandlingIncludes(): bool
-    {
-        return count($this->scopeStack) > 1;
-    }
-
-    /**
-     * Is Import Active
-     *
-     * Returns true if an included file is presently being processed
-     * as an import. When importing is active, .define directives are
-     * handled as .extern directives if they've been previously defined.
-     */
-    public function isImportActive(): bool
-    {
-        return $this->importActive;
-    }
-
-    /**
-     * Debug
-     *
-     * Provides a means to log debugging information through a
-     * provider closure.
-     */
-    public function debug(Closure $provider): void
-    {
-        $this->debugLog($provider);
-    }
-
-    /**
-     * Error
-     *
-     * Provides a means to log an error.
-     */
-    public function error(string $message): void
-    {
-        $this->errorLog($message);
-    }
-
-    /**
-     * Warning
-     *
-     * Provides a means to log a warning.
-     */
-    public function warning(string $message): void
-    {
-        $this->warningLog($message);
     }
 }

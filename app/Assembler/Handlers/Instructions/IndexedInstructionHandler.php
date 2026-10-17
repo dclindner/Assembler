@@ -29,7 +29,7 @@ final class IndexedInstructionHandler
     public function handle(OpCode $opcode, array $tokens, CommaLocale $commaLocation,
         RegisterGroupType $registerGroup = RegisterGroupType::WORD): void
     {
-        $ocName = strtoupper($opcode->mnemonic);
+        $ocName = mb_strtoupper($opcode->mnemonic);
 
         if (count($tokens) !== 4 || ($tokens[2] ?? null) !== ',') {
             $this->services->context->error(

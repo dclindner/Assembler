@@ -55,7 +55,7 @@ final class OperandAddressingParser
         OperandLiteralParser $literalParser,
         OperandValidator $validator
     ): Operand {
-        $innerToken = trim($token, '[]');
+        $innerToken = mb_trim($token, '[]');
 
         $immediate = $literalParser->parseImmediate($innerToken);
 
@@ -96,7 +96,7 @@ final class OperandAddressingParser
             return new Operand(OperandType::Unknown, 0, AddressMode::RegisterIndirect);
         }
 
-        $innerToken = trim($token, '[]');
+        $innerToken = mb_trim($token, '[]');
         [$regPart, $offsetPart] = array_map('trim', explode('+', $innerToken, 2));
 
         $registerOperand = $validator->parseRegister($regPart, $registerGroup);

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Commands;
 
+use const PATHINFO_DIRNAME;
+use const PATHINFO_FILENAME;
+
 use App\Assembler\Engine\Assembler;
 use App\Assembler\Types\Config;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
@@ -79,8 +82,8 @@ final class Asm extends Command implements PromptsForMissingInput
 
         if ($fileContents) {
             $outputFilename = '';
-            $workingDirectory = pathinfo($this->argument('filename'), \PATHINFO_DIRNAME);
-            $outputFilename = pathinfo($this->argument('filename'), \PATHINFO_FILENAME);
+            $workingDirectory = pathinfo($this->argument('filename'), PATHINFO_DIRNAME);
+            $outputFilename = pathinfo($this->argument('filename'), PATHINFO_FILENAME);
 
             $config = new Config;
             $config->inputFile = $this->argument('filename');

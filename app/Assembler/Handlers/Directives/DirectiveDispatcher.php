@@ -9,9 +9,12 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
 use App\Assembler\Types\HandlesDirective;
+use InvalidArgumentException;
 use LogicException;
 use ReflectionClass;
 use ReflectionNamedType;
+
+use function implode;
 
 /**
  * Directive Dispatcher
@@ -44,14 +47,14 @@ final class DirectiveDispatcher
             return DirectiveEffect::unchanged();
         }
 
-        $this->services->context->debug(fn () => 'Directive found: '.\implode(' ', $tokens)."\n");
+        $this->services->context->debug(fn () => 'Directive found: '.implode(' ', $tokens)."\n");
 
         $tokens = array_slice($tokens, 1);
 
         $handler = $this->handlers[$directive->value] ?? null;
 
         if ($handler === null) {
-            throw new \InvalidArgumentException("Unsupported handler for directive: {$directive->value}\n");
+            throw new InvalidArgumentException("Unsupported handler for directive: {$directive->value}\n");
         }
 
         return $handler->handle($directive, $tokens);

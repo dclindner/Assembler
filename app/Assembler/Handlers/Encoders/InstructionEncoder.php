@@ -8,6 +8,7 @@ use App\Assembler\Engine\Encoder;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\OpCode;
 use App\Services\LabelService;
+use LogicException;
 
 /**
  * Instruction Encoder
@@ -30,7 +31,7 @@ final class InstructionEncoder
     public function encode(Instruction $instruction): array
     {
         if (! $instruction->opcode instanceof OpCode) {
-            throw new \LogicException(
+            throw new LogicException(
                 'Instruction must contain an OpCode.'
             );
         }

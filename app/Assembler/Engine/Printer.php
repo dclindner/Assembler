@@ -12,6 +12,9 @@ use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
 use App\Services\LabelService;
 
+use function ob_get_clean;
+use function ob_start;
+
 /**
  * Printer Class
  *
@@ -37,7 +40,7 @@ final class Printer
      */
     public function print(): void
     {
-        \ob_start();
+        ob_start();
 
         $this->printMeta();
 
@@ -49,7 +52,7 @@ final class Printer
 
         $this->printSymbolTable();
 
-        $listing = \ob_get_clean();
+        $listing = ob_get_clean();
 
         // Save this listing to the output directory.
         file_put_contents($this->config->workingDirectory.DIRECTORY_SEPARATOR.$this->config->outputFileName.'.lst', $listing);

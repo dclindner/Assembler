@@ -8,6 +8,8 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Services\LabelService;
 
+use function count;
+
 /**
  * Directive Printer
  *
@@ -40,7 +42,7 @@ final class DirectivePrinter
             PrinterUtility::printAddress($instruction);
             echo '.rodata ';
 
-            if (\count($instruction->operands) > 0 && $instruction->operands[0]->isNumber()) {
+            if (count($instruction->operands) > 0 && $instruction->operands[0]->isNumber()) {
                 echo PrinterUtility::printWord($instruction->operands[0]->value);
             } else {
                 echo 'auto';

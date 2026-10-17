@@ -17,26 +17,19 @@ use Exception;
  */
 final class Lexer
 {
-    private int $pos;
+    public const WHITESPACE = " \n\t";
 
-    private ?string $current_char;
+    public const INTDIGITS = '0123456789';
 
-    /** @var array<int,Token> */
-    private array $tokens;
+    public const OCTALDIGITS = '01234567';
 
-    const WHITESPACE = " \n\t";
+    public const HEXDIGITS = '0123456789ABCDEFabcdef';
 
-    const INTDIGITS = '0123456789';
+    public const BINARYDIGITS = '01';
 
-    const OCTALDIGITS = '01234567';
+    public const NUMFORMAT = 'xbo';
 
-    const HEXDIGITS = '0123456789ABCDEFabcdef';
-
-    const BINARYDIGITS = '01';
-
-    const NUMFORMAT = 'xbo';
-
-    const MODES = 'TEXBOI';
+    public const MODES = 'TEXBOI';
 
     private const MODE_MAP = [
         'T' => TokenType::TREE,
@@ -67,22 +60,18 @@ final class Lexer
         'o' => NumberType::OCTAL,
     ];
 
+    private int $pos;
+
+    private ?string $current_char;
+
+    /** @var array<int,Token> */
+    private array $tokens;
+
     public function __construct(private string $expression)
     {
         $this->pos = 0;
         $this->current_char = ($this->expression === '') ? null : $this->expression[0];
         $this->tokens = [];
-    }
-
-    private function advance(): void
-    {
-        $this->pos += 1;
-
-        if ($this->pos >= strlen($this->expression)) {
-            $this->current_char = null;
-        } else {
-            $this->current_char = $this->expression[$this->pos];
-        }
     }
 
     /**
@@ -96,7 +85,7 @@ final class Lexer
         while ($this->current_char !== null) {
             $current = $this->current_char;
 
-            if (strpos(self::WHITESPACE, $current) !== false) {
+            if (mb_strpos(self::WHITESPACE, $current) !== false) {
                 $this->advance();
 
                 continue;
@@ -146,11 +135,30 @@ final class Lexer
         return $this->tokens;
     }
 
+    /**
+     * Validate Identifier String
+     */
+    public function validateIdentifierString(string $identifier): bool
+    {
+        return preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $identifier) === 1;
+    }
+
+    private function advance(): void
+    {
+        $this->pos += 1;
+
+        if ($this->pos >= mb_strlen($this->expression)) {
+            $this->current_char = null;
+        } else {
+            $this->current_char = $this->expression[$this->pos];
+        }
+    }
+
     private function peekChar(): ?string
     {
         $nextPos = $this->pos + 1;
 
-        if ($nextPos >= strlen($this->expression)) {
+        if ($nextPos >= mb_strlen($this->expression)) {
             return null;
         }
 
@@ -181,7 +189,7 @@ final class Lexer
             NumberType::OCTAL => [self::OCTALDIGITS, 'octdec'],
         };
 
-        while ($this->current_char !== null && strpos($digitsConstant, $this->current_char) !== false) {
+        while ($this->current_char !== null && mb_strpos($digitsConstant, $this->current_char) !== false) {
             $number_str .= $this->current_char;
             $this->advance();
         }
@@ -229,13 +237,5 @@ final class Lexer
         }
 
         return new Token(TokenType::IDENTIFIER, $identifier_str, $starting_position);
-    }
-
-    /**
-     * Validate Identifier String
-     */
-    public function validateIdentifierString(string $identifier): bool
-    {
-        return preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $identifier) === 1;
     }
 }

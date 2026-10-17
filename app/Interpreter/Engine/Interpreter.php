@@ -26,6 +26,8 @@ use App\Services\LabelService;
 use Exception;
 use ReflectionClass;
 
+use function is_null;
+
 /**
  * Interpreter - Given a tree of parsed nodes, evaluate the expression.
  *
@@ -70,7 +72,7 @@ final class Interpreter
 
         $label = $this->labelService->findLabelByName($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
 
-        if (\is_null($label)) {
+        if (is_null($label)) {
             throw new Exception("Unable to resolve identifier '{$node->value}'.");
         }
 

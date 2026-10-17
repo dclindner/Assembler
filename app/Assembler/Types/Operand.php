@@ -21,6 +21,21 @@ final class Operand
         public AddressMode $mode = AddressMode::NotApplicable
     ) {}
 
+    public function __toString()
+    {
+        $value = match (true) {
+            is_string($this->value) => "'".$this->value."'",
+            is_numeric($this->value) => '0x'.dechex($this->value),
+            $this->isRegister() => (string) 'RegisterType::'.$this->value->value,
+            $this->isLabel() => (string) $this->value,
+            $this->isExpression() => (string) $this->value,
+            /** @phpstan-ignore-next-line */
+            default => $this->value->__toString(),
+        };
+
+        return "Operand(type: {$this->type->name}, mode: {$this->mode->name}, value: {$value})";
+    }
+
     /** @phpstan-assert-if-true =Label $this->value */
     public function isLabel(): bool
     {
@@ -99,20 +114,5 @@ final class Operand
     public function isMemoryDirect(): bool
     {
         return $this->mode === AddressMode::MemoryDirect;
-    }
-
-    public function __toString()
-    {
-        $value = match (true) {
-            is_string($this->value) => "'".$this->value."'",
-            is_numeric($this->value) => '0x'.dechex($this->value),
-            $this->isRegister() => (string) 'RegisterType::'.$this->value->value,
-            $this->isLabel() => (string) $this->value,
-            $this->isExpression() => (string) $this->value,
-            /** @phpstan-ignore-next-line */
-            default => $this->value->__toString(),
-        };
-
-        return "Operand(type: {$this->type->name}, mode: {$this->mode->name}, value: {$value})";
     }
 }

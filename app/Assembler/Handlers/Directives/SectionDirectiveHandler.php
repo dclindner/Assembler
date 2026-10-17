@@ -13,6 +13,9 @@ use App\Assembler\Types\HandlesDirective;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
 
+use function in_array;
+use function mb_strtolower;
+
 /**
  * Section Directive Handler
  *
@@ -38,12 +41,12 @@ final class SectionDirectiveHandler implements DirectiveHandler
         }
 
         $validSections = [
-            \strtolower(Directive::BSS->value),
-            \strtolower(Directive::RODATA->value),
+            mb_strtolower(Directive::BSS->value),
+            mb_strtolower(Directive::RODATA->value),
         ];
 
         if ($operandCount === 1) {
-            if (! \in_array($tokens[0], $validSections)) {
+            if (! in_array($tokens[0], $validSections)) {
                 $this->services->context->error(
                     "Invalid section value for .section directive. {$tokens[0]}\n"
                 );
