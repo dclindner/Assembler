@@ -18,18 +18,25 @@ use Exception;
 final class Lexer
 {
     private int $pos;
+
     private ?string $current_char;
 
     /** @var array<int,Token> */
     private array $tokens;
 
     const WHITESPACE = " \n\t";
-    const INTDIGITS = "0123456789";
-    const OCTALDIGITS = "01234567";
-    const HEXDIGITS = "0123456789ABCDEFabcdef";
-    const BINARYDIGITS = "01";
-    const NUMFORMAT = "xbo";
-    const MODES = "TEXBOI";
+
+    const INTDIGITS = '0123456789';
+
+    const OCTALDIGITS = '01234567';
+
+    const HEXDIGITS = '0123456789ABCDEFabcdef';
+
+    const BINARYDIGITS = '01';
+
+    const NUMFORMAT = 'xbo';
+
+    const MODES = 'TEXBOI';
 
     private const MODE_MAP = [
         'T' => TokenType::TREE,
@@ -63,7 +70,7 @@ final class Lexer
     public function __construct(private string $expression)
     {
         $this->pos = 0;
-        $this->current_char = ($this->expression === "") ? null : $this->expression[0];
+        $this->current_char = ($this->expression === '') ? null : $this->expression[0];
         $this->tokens = [];
     }
 
@@ -91,11 +98,13 @@ final class Lexer
 
             if (strpos(self::WHITESPACE, $current) !== false) {
                 $this->advance();
+
                 continue;
             }
 
             if (ctype_digit($current)) {
                 $this->tokens[] = $this->generate_number();
+
                 continue;
             }
 
@@ -103,6 +112,7 @@ final class Lexer
                 $this->advance();
                 $start = $this->pos;
                 $this->tokens[] = new Token(self::MODE_MAP[$current], position: $start);
+
                 continue;
             }
 
@@ -120,15 +130,17 @@ final class Lexer
                 $this->current_char === '^'
             ) {
                 $this->tokens[] = $this->generate_operator_token();
+
                 continue;
             }
 
             if ($this->validateIdentifierString($current)) {
                 $this->tokens[] = $this->generate_identifier();
+
                 continue;
             }
 
-            throw new Exception("Illegal character in expression '{$current}' at position " . ($this->pos + 1) . ".");
+            throw new Exception("Illegal character in expression '{$current}' at position ".($this->pos + 1).'.');
         }
 
         return $this->tokens;
@@ -147,8 +159,6 @@ final class Lexer
 
     /**
      * Generate Number: Generate a valid number from a given string.
-     *
-     * @return Token
      */
     private function generate_number(): Token
     {
@@ -165,10 +175,10 @@ final class Lexer
         }
 
         [$digitsConstant, $conversionFunc] = match ($numberFormat) {
-            NumberType::INT    => [self::INTDIGITS, 'intval'],
-            NumberType::HEX    => [self::HEXDIGITS, 'hexdec'],
+            NumberType::INT => [self::INTDIGITS, 'intval'],
+            NumberType::HEX => [self::HEXDIGITS, 'hexdec'],
             NumberType::BINARY => [self::BINARYDIGITS, 'bindec'],
-            NumberType::OCTAL  => [self::OCTALDIGITS, 'octdec'],
+            NumberType::OCTAL => [self::OCTALDIGITS, 'octdec'],
         };
 
         while ($this->current_char !== null && strpos($digitsConstant, $this->current_char) !== false) {
@@ -189,13 +199,14 @@ final class Lexer
         if ($this->current_char === '*' && $this->peekChar() === '*') {
             $this->advance();
             $this->advance();
+
             return new Token(TokenType::EXPONENT, position: $start + 1);
         }
 
         $op = $this->current_char;
 
         if (is_null($op) || ! array_key_exists($op, self::OPERATOR_MAP)) {
-            throw new Exception("Unsupported operator '{$op}' at position " . ($start + 1) . ".");
+            throw new Exception("Unsupported operator '{$op}' at position ".($start + 1).'.');
         }
 
         $this->advance();
@@ -205,8 +216,6 @@ final class Lexer
 
     /**
      * Generate Number: Generate a valid number from a given string.
-     *
-     * @return Token
      */
     private function generate_identifier(): Token
     {
@@ -214,7 +223,7 @@ final class Lexer
         $this->advance();
         $starting_position = $this->pos;
 
-        while ($this->current_char !== null && ! empty($identifier_str) && $this->validateIdentifierString($identifier_str . $this->current_char)) {
+        while ($this->current_char !== null && ! empty($identifier_str) && $this->validateIdentifierString($identifier_str.$this->current_char)) {
             $identifier_str .= $this->current_char;
             $this->advance();
         }
@@ -224,9 +233,6 @@ final class Lexer
 
     /**
      * Validate Identifier String
-     *
-     * @param string $identifier
-     * @return boolean
      */
     public function validateIdentifierString(string $identifier): bool
     {

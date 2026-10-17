@@ -14,7 +14,7 @@ use DateTime;
 
 /**
  * Builder Class
- * 
+ *
  * This creates essential documentation for DCPU custom processor
  * It includes:
  * - Register definitions
@@ -28,41 +28,36 @@ use DateTime;
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
- * 
+ *
  * @phpstan-import-type opCodeItem from OpCode
- * 
+ *
  * @phpstan-type MetaDef array{
- *  version: string, 
+ *  version: string,
  *  date: string,
  * }
- * 
  * @phpstan-type RegisterDef array{
- *  name: string, 
+ *  name: string,
  *  code: int,
- *  group: string 
+ *  group: string
  * }
- * 
  * @phpstan-type AluOpDef    array{
- *  name: string, 
+ *  name: string,
  *  code: int,
  *  bin: string
  * }
- * 
  * @phpstan-type MicrocodeDef array{
- *  cycles: int|string, 
+ *  cycles: int|string,
  *  address: int,
  *  firstStep: int
  * }
- * 
  * @phpstan-type OperandsDef array{
- *  dmode: string[], 
- *  smode: string[], 
- *  dcode?: int, 
- *  scode?: int, 
- *  embed?: bool, 
+ *  dmode: string[],
+ *  smode: string[],
+ *  dcode?: int,
+ *  scode?: int,
+ *  embed?: bool,
  *  required?: int|int[]
  * }
- * 
  * @phpstan-type InstructionDef array{
  *     mnemonic: string,
  *     code: int,
@@ -84,7 +79,7 @@ final class Builder
 
     public function __construct()
     {
-        $date = new DateTime();
+        $date = new DateTime;
 
         $this->definition = [
             'meta' => [
@@ -127,16 +122,16 @@ final class Builder
 
         $json = \json_encode($this->definition, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES);
 
-        \file_put_contents("./docs/outline.json", $json);
+        \file_put_contents('./docs/outline.json', $json);
     }
 
     private function buildRegisterList(): void
     {
         $registers = RegisterType::cases();
 
-        foreach($registers as $register) {
+        foreach ($registers as $register) {
             $this->definition['registers'][] = [
-                'name' => $register->value, 
+                'name' => $register->value,
                 'code' => $register->id(),
                 'group' => $register->getRegisterGroupType()->name,
             ];
@@ -156,24 +151,24 @@ final class Builder
     {
         $mappings = OpCode::$mapping;
 
-        foreach($mappings as $name => $mapping) {
-             $row = [
+        foreach ($mappings as $name => $mapping) {
+            $row = [
                 'mnemonic' => $name,
                 'code' => $mapping['code'],
                 'operands' => [
-                    'dmode' => array_map(fn($type): string => $type->name, $mapping['dmode']),
-                    'smode' => array_map(fn($type): string => $type->name, $mapping['smode']),
+                    'dmode' => array_map(fn ($type): string => $type->name, $mapping['dmode']),
+                    'smode' => array_map(fn ($type): string => $type->name, $mapping['smode']),
                 ],
             ];
-            
+
             if (array_key_exists('dcode', $mapping)) {
                 $row['dcode'] = $mapping['dcode'];
             }
-            
+
             if (array_key_exists('scode', $mapping)) {
                 $row['scode'] = $mapping['scode'];
             }
-            
+
             if (array_key_exists('embed', $mapping)) {
                 $row['embed'] = $mapping['embed'];
             }
@@ -188,20 +183,19 @@ final class Builder
 
     /**
      * Add Micro Code Modes
-     * 
-     * @param opCodeItem $mapping
-     * @param string $name
+     *
+     * @param  opCodeItem  $mapping
      * @return array<string,MicrocodeDef>
      */
     private function addMicroCodeModes(array $mapping, string $name): array
     {
         $modes = [];
 
-        foreach($mapping['modes'] as $mode) {
+        foreach ($mapping['modes'] as $mode) {
             $cycleCount = 0;
             $firstStep = 2;
 
-            if (!array_key_exists($name, ControlWords::$controlWords)) {
+            if (! array_key_exists($name, ControlWords::$controlWords)) {
                 if ($mapping['code'] < 8) {
                     $modes['Immediate'] = [
                         'cycles' => 4,
@@ -216,9 +210,9 @@ final class Builder
             $use_modeName = $mode->name;
             $use_modeValue = $mode->value;
 
-            if (!array_key_exists($use_modeValue, ControlWords::$controlWords[$name]['modes'])) {
+            if (! array_key_exists($use_modeValue, ControlWords::$controlWords[$name]['modes'])) {
                 if ($mode === AddressMode::NotApplicable) {
-                    $use_modeName = "Implied";
+                    $use_modeName = 'Implied';
                     $use_modeValue = Encoder::MODE_IMPLIED;
 
                     $cycleCount = count(ControlWords::$controlWords[$name]['modes'][$use_modeValue]['steps']);
@@ -235,10 +229,9 @@ final class Builder
                         'address' => $this->calculateBaseAddress($mapping['code'], $use_modeValue, 2),
                     ];
 
-            
                 } else {
                     $modes[$use_modeName] = [
-                        'cycles' => "Not Implemented",
+                        'cycles' => 'Not Implemented',
                         'firstStep' => 2,
                         'address' => $this->calculateBaseAddress($mapping['code'], $use_modeValue, 2),
                     ];

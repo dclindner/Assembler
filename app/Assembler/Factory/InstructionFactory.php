@@ -12,7 +12,7 @@ use App\Assembler\Types\Operand;
 
 /**
  * Instruction Factory
- * Standardized helpers to create instructions for various directive, data and 
+ * Standardized helpers to create instructions for various directive, data and
  * instruction handlers.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
@@ -36,6 +36,7 @@ final class InstructionFactory
             $address
         );
     }
+
     /** @param Operand[] $operands */
     public static function data(
         Directive $directive,

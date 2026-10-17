@@ -10,7 +10,7 @@ use App\Assembler\Types\OpCode;
 
 /**
  * Instruction Dispatcher
- * 
+ *
  * For a given set of tokens, determine the handler for instruction parsing.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
@@ -38,8 +38,7 @@ final class InstructionDispatcher
      * Dispatch
      * Determine OpCode and its handler for parsing.
      *
-     * @param string[] $tokens
-     * @return void
+     * @param  string[]  $tokens
      */
     public function dispatch(array $tokens): void
     {
@@ -50,24 +49,21 @@ final class InstructionDispatcher
 
             return;
         }
-        
+
         $handler = $this->handlerFor($opcode);
         $handler->handle($opcode, $tokens);
     }
 
     /**
      * Determines the Handler For {Instruction}
-     *
-     * @param OpCode $opcode
-     * @return InstructionHandler
      */
     private function handlerFor(OpCode $opcode): InstructionHandler
     {
         $mnemonic = strtolower($opcode->mnemonic);
 
         if (str_starts_with($mnemonic, 'j')) {
-            if ($mnemonic !== "jsr") {
-                
+            if ($mnemonic !== 'jsr') {
+
                 return $this->handlers['jmp'];
             }
         }

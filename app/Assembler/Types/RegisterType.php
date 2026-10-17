@@ -7,7 +7,7 @@ namespace App\Assembler\Types;
 /**
  * Register Definitions Enum
  */
-enum RegisterType: String
+enum RegisterType: string
 {
     case Ax = 'Ax';
     case Bx = 'Bx';
@@ -55,7 +55,7 @@ enum RegisterType: String
 
     public function id(): int
     {
-        return match($this) {
+        return match ($this) {
             self::Ax => 0,  // 0000
             self::Bx => 1,  // 0001
             self::Cx => 2,  // 0010
@@ -82,9 +82,15 @@ enum RegisterType: String
 
     public function getRegisterGroupType(): RegisterGroupType
     {
-        if (\in_array($this, self::ValidWordRegisters)) return RegisterGroupType::WORD;
-        if (\in_array($this, self::ValidByteRegisters)) return RegisterGroupType::BYTE;
-        if (\in_array($this, self::ValidSpecialRegisters)) return RegisterGroupType::SPECIAL;
+        if (\in_array($this, self::ValidWordRegisters)) {
+            return RegisterGroupType::WORD;
+        }
+        if (\in_array($this, self::ValidByteRegisters)) {
+            return RegisterGroupType::BYTE;
+        }
+        if (\in_array($this, self::ValidSpecialRegisters)) {
+            return RegisterGroupType::SPECIAL;
+        }
 
         return RegisterGroupType::NONE;
     }
@@ -127,4 +133,4 @@ enum RegisterType: String
 
         return \in_array($registerCase, self::ValidSpecialRegisters, true);
     }
-} 
+}

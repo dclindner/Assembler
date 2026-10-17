@@ -19,22 +19,22 @@ use App\Services\LabelService;
 final class OperandParser
 {
     private OperandLiteralParser $literalParser;
+
     private OperandAddressingParser $addressingParser;
+
     private OperandValidator $validator;
 
-    public function __construct(private LabelService $labelService){
+    public function __construct(private LabelService $labelService)
+    {
         $this->literalParser = new OperandLiteralParser($this->labelService);
-        $this->addressingParser = new OperandAddressingParser();
-        $this->validator = new OperandValidator();
+        $this->addressingParser = new OperandAddressingParser;
+        $this->validator = new OperandValidator;
     }
 
     /**
      * Parse Source
      *
-     * @param string $token
-     * @param AddressMode[] $validModes
-     * @param RegisterGroupType $registerGroup
-     * @return Operand
+     * @param  AddressMode[]  $validModes
      */
     public function parseSource(string $token, array $validModes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
@@ -83,10 +83,7 @@ final class OperandParser
     /**
      * Parse Destination
      *
-     * @param string $token
-     * @param AddressMode[] $validModes
-     * @param RegisterGroupType $registerGroup
-     * @return Operand
+     * @param  AddressMode[]  $validModes
      */
     public function parseDestination(string $token, array $validModes, RegisterGroupType $registerGroup = RegisterGroupType::WORD): Operand
     {
@@ -122,8 +119,6 @@ final class OperandParser
     /**
      * Parse Indexed Register
      *
-     * @param string $token
-     * @param RegisterGroupType $registerGroup
      * @return Operand|Operand[]
      */
     public function parseIndexedRegister(string $token, RegisterGroupType $registerGroup): Operand|array
@@ -134,10 +129,7 @@ final class OperandParser
     /**
      * Parse Indirect
      *
-     * @param string $token
-     * @param AddressMode[] $validModes
-     * @param RegisterGroupType $registerGroup
-     * @return Operand
+     * @param  AddressMode[]  $validModes
      */
     public function parseIndirect(string $token, array $validModes, RegisterGroupType $registerGroup): Operand
     {

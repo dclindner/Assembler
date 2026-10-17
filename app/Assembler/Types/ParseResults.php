@@ -23,7 +23,7 @@ final class ParseResults
 
     public string $state;
 
-    /** @var array<string,array<int,array<string,Label>>>  */
+    /** @var array<string,array<int,array<string,Label>>> */
     public array $labels;
 
     /** @var array<Instruction> */
@@ -49,13 +49,13 @@ final class ParseResults
         $this->directives = [];
         $this->errors = 0;
         $this->imports = [];
-        $this->inputFile = "";
+        $this->inputFile = '';
         $this->instructions = [];
         $this->labels = [];
         $this->listing = [];
-        $this->outputFileName = "";
-        $this->state = "";
-        $this->workingDirectory = "";
+        $this->outputFileName = '';
+        $this->state = '';
+        $this->workingDirectory = '';
     }
 
     public function __toString(): string
@@ -70,14 +70,14 @@ final class ParseResults
 
         $output .= "\nDirectives:\n";
         foreach ($this->directives as $directive) {
-            $output .= "- " . $directive . "\n";
+            $output .= '- '.$directive."\n";
         }
 
         $output .= "\nImport Files:\n";
         foreach ($this->imports as $localId => $import) {
-            $output .= "- " . $import . " (Local Id: " . $localId . ")\n";
+            $output .= '- '.$import.' (Local Id: '.$localId.")\n";
         }
-        
+
         $flatArray = [];
         foreach ($this->labels as $type => $scopeIdArray) {
             foreach ($scopeIdArray as $labels) {
@@ -89,19 +89,19 @@ final class ParseResults
 
         $output .= "\nLabels:\n";
         foreach ($flatArray as $label) {
-            $output .= "- " . $label . "\n";
+            $output .= '- '.$label."\n";
         }
 
         $output .= "\nInstructions:\n";
         foreach ($this->instructions as $instruction) {
-            $output .= "- " . $instruction . "\n";
+            $output .= '- '.$instruction."\n";
         }
 
         $output .= "\nData:\n";
         foreach ($this->data as $data) {
-            $output .= "- " . $data . "\n";
+            $output .= '- '.$data."\n";
         }
-        
+
         $output .= "------------------\n";
 
         return $output;

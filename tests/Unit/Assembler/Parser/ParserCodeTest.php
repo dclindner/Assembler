@@ -9,14 +9,14 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 
-test("Can parse '.code' directive with address", function() {
-    $config = new Config();
+test("Can parse '.code' directive with address", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse('.code 0x0100');
-    
+
     dump(ob_get_clean());
     expect($result->instructions)->toHaveCount(1);
 
@@ -36,24 +36,24 @@ test("Can parse '.code' directive with address", function() {
     expect($operand->value)->toBe(256);
 });
 
-test("Will parse '.code' directive without an address", function() {
-    $config = new Config();
+test("Will parse '.code' directive without an address", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.code');
-    
+
     expect($result->instructions)->toHaveLength(1);
     expect($result->instructions[0]->operands)->toHaveCount(0);
 });
 
-test("Will issue error when parsing '.code' directive with an invalid address", function() {
-    $config = new Config();
+test("Will issue error when parsing '.code' directive with an invalid address", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse('.code ox0100');
-    
+
     $output = ob_get_clean();
 
     expect($output)->toBe("ERROR: Line: 1: Invalid address value for .code directive.\n");

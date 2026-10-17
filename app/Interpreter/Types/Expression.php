@@ -12,9 +12,7 @@ namespace App\Interpreter\Types;
  */
 class Expression
 {
-    public function __construct(public Node $node, public ?NumberType $mode = null, public ?int $value = null)
-    {
-    }
+    public function __construct(public Node $node, public ?NumberType $mode = null, public ?int $value = null) {}
 
     public function __toString(): string
     {

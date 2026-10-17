@@ -22,7 +22,7 @@ class ObjectGenerator
      * >
      */
     private array $rawOutput;
-    
+
     /** @var array<int,array<int,array{
      *       opCode: string,
      *       mode: int,
@@ -44,8 +44,6 @@ class ObjectGenerator
 
     /**
      * Build the ROM Maps for the Microcode Instructions
-     *
-     * @return string
      */
     public function generate(): string
     {
@@ -63,24 +61,22 @@ class ObjectGenerator
 
         $this->generateHexFiles();
 
-        return "";
+        return '';
     }
 
     /**
      * Clean Up Files
      * Remove all .hex files from the output directory.
-     *
-     * @return void
      */
     private function cleanUpFiles(): void
     {
         $files = glob("{$this->outputDirectory}/rom*.hex");
 
-        if (!is_array($files) || count($files) > 15) {
+        if (! is_array($files) || count($files) > 15) {
             return;
         }
 
-        foreach($files as $file) {
+        foreach ($files as $file) {
             if (\file_exists($file)) {
                 if (\unlink($file)) {
                     echo "Old .hex file {$file} deleted.\n";
@@ -93,27 +89,25 @@ class ObjectGenerator
 
     /**
      * Generates the Raw Microcode Data Array.
-     *
-     * @return void
      */
     private function generateRaw(): void
     {
 
-        foreach(ControlWords::$controlWords as $mnemonic => $opcode) {
-            foreach($opcode['modes'] as $mode => $steps) {
-                foreach($steps['steps'] as $step => $control) {
+        foreach (ControlWords::$controlWords as $mnemonic => $opcode) {
+            foreach ($opcode['modes'] as $mode => $steps) {
+                foreach ($steps['steps'] as $step => $control) {
                     $mc_address = ($opcode['opcode'] << 3) | ($mode << 9) | $step;
-                    $cw_high = ($control & 0xffff0000) >> 16;
-                    $cw_low = $control & 0xffff;
+                    $cw_high = ($control & 0xFFFF0000) >> 16;
+                    $cw_low = $control & 0xFFFF;
 
                     $this->rawOutput[$mc_address] = [
-                        "opCode" => $mnemonic,
-                        "mode" => $mode,
-                        "step" => $step,
-                        "address" => $mc_address,
-                        "raw" => $control,
-                        "highWord" => $cw_high,
-                        "lowWord" =>$cw_low,
+                        'opCode' => $mnemonic,
+                        'mode' => $mode,
+                        'step' => $step,
+                        'address' => $mc_address,
+                        'raw' => $control,
+                        'highWord' => $cw_high,
+                        'lowWord' => $cw_low,
                     ];
                 }
             }
@@ -124,43 +118,39 @@ class ObjectGenerator
 
     /**
      * Structures the Raw Microcode Data Array into Rom Sized Blocks
-     *
-     * @return void
      */
     private function generateRom(): void
     {
 
         $bitShifts = strlen(\decbin($this->romSize)) - 1;
 
-        foreach($this->rawOutput as $address => $micro) {
-            $this->romMap[$address >> $bitShifts][$micro["address"] % $this->romSize] = [
-                "opCode" => $micro["opCode"],
-                "mode" => $micro["mode"],
-                "step" => $micro["step"],
-                "address" => $micro["address"] % $this->romSize,
-                "raw" => $micro["raw"],
-                "highWord" => $micro["highWord"],
-                "lowWord" =>$micro["lowWord"],
+        foreach ($this->rawOutput as $address => $micro) {
+            $this->romMap[$address >> $bitShifts][$micro['address'] % $this->romSize] = [
+                'opCode' => $micro['opCode'],
+                'mode' => $micro['mode'],
+                'step' => $micro['step'],
+                'address' => $micro['address'] % $this->romSize,
+                'raw' => $micro['raw'],
+                'highWord' => $micro['highWord'],
+                'lowWord' => $micro['lowWord'],
             ];
         }
     }
 
     /**
      * Generates the Output ROM Files for 16-bit Data Paths.
-     *
-     * @return void
      */
     private function outputFiles16(): void
     {
-        foreach($this->romMap as $rom => $map) {
+        foreach ($this->romMap as $rom => $map) {
             // Open ROM output file and truncate it.
-            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_L.o", "w");
+            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_L.o", 'w');
 
-            if (!$romFile) {
+            if (! $romFile) {
                 throw new Exception("File (rom_{$rom}_L.o) could not be created.");
             }
 
-            $word = "lowWord";
+            $word = 'lowWord';
 
             $this->outputRomFile($romFile, $word, $map, 16);
 
@@ -168,13 +158,13 @@ class ObjectGenerator
 
             // Create High File
 
-            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_H.o", "w");
+            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_H.o", 'w');
 
-            if (!$romFile) {
+            if (! $romFile) {
                 throw new Exception("File (rom_{$rom}_H.o) could not be created.");
             }
 
-            $word = "highWord";
+            $word = 'highWord';
 
             $this->outputRomFile($romFile, $word, $map, 16);
 
@@ -184,20 +174,18 @@ class ObjectGenerator
 
     /**
      * Generates the Output ROM Files for 32-bit Data Paths.
-     *
-     * @return void
      */
     private function outputFiles32(): void
     {
-        foreach($this->romMap as $rom => $map) {
+        foreach ($this->romMap as $rom => $map) {
             // Open ROM output file and truncate it.
-            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_32.o", "wb");
+            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_32.o", 'wb');
 
-            if (!$romFile) {
+            if (! $romFile) {
                 throw new Exception("File (rom_{$rom}_32.o) could not be created.");
             }
 
-            $word = "raw";
+            $word = 'raw';
 
             $this->outputRomFile($romFile, $word, $map, 32);
 
@@ -206,12 +194,10 @@ class ObjectGenerator
         }
     }
 
-
     /**
      * General Function to create the output Rom Files.
      *
-     * @param resource $romFile
-     * @param string $word
+     * @param  resource  $romFile
      * @param array<int,array{
      *       opCode: string,
      *       mode: int,
@@ -221,37 +207,35 @@ class ObjectGenerator
      *       highWord: int,
      *       lowWord: int
      *   }> $map
-     * @param integer $romwidth
-     * @return void
      */
     private function outputRomFile(mixed $romFile, string $word, array $map, int $romwidth): void
     {
         $nextAddress = 0;
         $numBytes = $romwidth / 8;
 
-        foreach($map as $address => $code) {
+        foreach ($map as $address => $code) {
             if ($this->debug) {
                 // Check for address gaps
                 if ($address > $nextAddress) {
                     // Fill with Zero's
-                    for($i = $nextAddress; $i < $address; $i++) {
-                        fwrite($romFile, "{$i} - " . ($romwidth === 16 ? "0000" : "00000000") . "\n");
+                    for ($i = $nextAddress; $i < $address; $i++) {
+                        fwrite($romFile, "{$i} - ".($romwidth === 16 ? '0000' : '00000000')."\n");
                     }
                 }
 
-                fwrite($romFile, "{$address} - " . sprintf($romwidth === 16 ? "%04x" : "%08x", $code[$word]) . "\n" );
+                fwrite($romFile, "{$address} - ".sprintf($romwidth === 16 ? '%04x' : '%08x', $code[$word])."\n");
             } else {
                 // Check for address gaps
                 if ($address > $nextAddress) {
                     // Fill with Zero's
-                    for($i = $nextAddress; $i < $address; $i++) {
-                        fwrite($romFile, (string) hex2bin($romwidth === 16 ? "0000" : "00000000"));
+                    for ($i = $nextAddress; $i < $address; $i++) {
+                        fwrite($romFile, (string) hex2bin($romwidth === 16 ? '0000' : '00000000'));
                     }
                 }
 
-                $rawOutput = (string) hex2bin(sprintf("%08x", $code[$word]));
+                $rawOutput = (string) hex2bin(sprintf('%08x', $code[$word]));
 
-                for($i = $numBytes - 1; $i >= 0; $i--) {
+                for ($i = $numBytes - 1; $i >= 0; $i--) {
                     fwrite($romFile, $rawOutput[$i]);
                 }
             }
@@ -262,20 +246,20 @@ class ObjectGenerator
 
     /**
      * Generate Hex files for all .o files located in the output directory.
-     *
-     * @return void
      */
     private function generateHexFiles(): void
     {
         $files = glob("{$this->outputDirectory}/rom*.o");
 
-        if (!\is_array($files)) return;
+        if (! \is_array($files)) {
+            return;
+        }
 
-        foreach($files as $file) {
+        foreach ($files as $file) {
             $basename = \pathinfo($file, \PATHINFO_FILENAME);
 
-            $srcFile = $this->outputDirectory . "/" . $basename . ".o";
-            $tgtFile = $this->outputDirectory . "/" . $basename . ".hex";
+            $srcFile = $this->outputDirectory.'/'.$basename.'.o';
+            $tgtFile = $this->outputDirectory.'/'.$basename.'.hex';
 
             IntelHex::convertBinFile($srcFile, $tgtFile);
 

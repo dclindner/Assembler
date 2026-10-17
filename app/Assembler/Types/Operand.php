@@ -16,12 +16,10 @@ use App\Interpreter\Types\Expression;
 final class Operand
 {
     public function __construct(
-        public OperandType $type, 
-        public Label|Expression|RegisterType|string|int $value, 
+        public OperandType $type,
+        public Label|Expression|RegisterType|string|int $value,
         public AddressMode $mode = AddressMode::NotApplicable
-    )
-    {
-    }
+    ) {}
 
     /** @phpstan-assert-if-true =Label $this->value */
     public function isLabel(): bool
@@ -106,9 +104,9 @@ final class Operand
     public function __toString()
     {
         $value = match (true) {
-            is_string($this->value) => "'" . $this->value . "'",
-            is_numeric($this->value) => "0x" . dechex($this->value),
-            $this->isRegister() => (string) "RegisterType::" . $this->value->value,
+            is_string($this->value) => "'".$this->value."'",
+            is_numeric($this->value) => '0x'.dechex($this->value),
+            $this->isRegister() => (string) 'RegisterType::'.$this->value->value,
             $this->isLabel() => (string) $this->value,
             $this->isExpression() => (string) $this->value,
             /** @phpstan-ignore-next-line */

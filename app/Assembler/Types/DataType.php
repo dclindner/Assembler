@@ -17,7 +17,7 @@ enum DataType: string
 
     public function validFormat(): string
     {
-        return match($this) {
+        return match ($this) {
             self::DB => '/^0x[0-9a-fA-F]{1,2}$/',
             self::DW => '/^0x[0-9a-fA-F]{3,4}$/',
             self::DS => '/^[\s\S]*$/',
@@ -33,5 +33,4 @@ enum DataType: string
     {
         return $this === self::DS;
     }
-
 }

@@ -24,15 +24,13 @@ use App\Assembler\Types\OperandType;
 #[HandlesDirective(Directive::DEFINE)]
 final class DefineDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
     {
         if (count($tokens) != 3) {
-            $this->services->context->debug(fn() => "Processing Tokens: " . implode("|", $tokens) . "\n");
+            $this->services->context->debug(fn () => 'Processing Tokens: '.implode('|', $tokens)."\n");
             $this->services->context->error("The .define directive requires a formatted assigment statement.\n");
 
             return DirectiveEffect::unchanged();
@@ -63,10 +61,10 @@ final class DefineDirectiveHandler implements DirectiveHandler
         }
 
         $id = $this->services->context->currentLocalId();
-        $this->services->context->debug(fn() => ".define of type {$operand->type->name} being created with localId: {$id}\n");
+        $this->services->context->debug(fn () => ".define of type {$operand->type->name} being created with localId: {$id}\n");
 
         $has_value = $operand->isNumber() || ($operand->isExpression() && ! \is_null($operand->value->value));
-        $this->services->context->debug(fn() => ".define has value: " . ($has_value ? "TRUE" : "FALSE") . ", for type: {$operand->type->name}.\n");
+        $this->services->context->debug(fn () => '.define has value: '.($has_value ? 'TRUE' : 'FALSE').", for type: {$operand->type->name}.\n");
 
         $value = $operand->isNumber()
             ? $operand->value
@@ -91,7 +89,7 @@ final class DefineDirectiveHandler implements DirectiveHandler
 
     private function makeLabelForDefine(string $label, int $value, LabelState $state, int $localId): Label
     {
-        if($this->services->context->isImportActive()) {
+        if ($this->services->context->isImportActive()) {
             return $this->services->labelService->makeImportedLabel($label, $value, $state, $localId);
         }
 

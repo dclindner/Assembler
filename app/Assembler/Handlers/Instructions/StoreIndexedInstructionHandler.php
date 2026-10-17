@@ -18,15 +18,12 @@ use App\Assembler\Types\RegisterGroupType;
  */
 final class StoreIndexedInstructionHandler implements InstructionHandler
 {
-    public function __construct(private InstructionServices $services)
-    {
-    }
+    public function __construct(private InstructionServices $services) {}
 
     /**
      * Handle Store Indexed Instruction Processing
      *
-     * @param OpCode $opcode
-     * @param string[] $tokens
+     * @param  string[]  $tokens
      */
     public function handle(OpCode $opcode, array $tokens): void
     {

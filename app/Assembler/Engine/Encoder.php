@@ -13,7 +13,7 @@ use Closure;
 
 /**
  * Encoder Class
- * 
+ *
  * This class is responsible for encoding the resultant instructions with their machine code
  * equivalents.
  *
@@ -23,16 +23,23 @@ use Closure;
 final class Encoder
 {
     public const MODE = 14;
+
     public const OPCODE = 8;
+
     public const SMODE = 4;
+
     public const DMODE = 0;
 
     public const MODE_IMPLIED = 0b00;
+
     public const MODE_REGISTER2REGISTER = 0b00;
+
     public const MODE_IMMEDIATE = 0b01;
+
     public const MODE_REGISTERINDIRECT = 0b10;
+
     public const MODE_MEMORYDIRECT = 0b11;
-    
+
     private int $currentInstruction = 0;
 
     private DataEncoder $dataEncoder;
@@ -46,9 +53,8 @@ final class Encoder
         private Config $config,
         ?DataEncoder $dataEncoder = null,
         ?InstructionEncoder $instructionEncoder = null
-    )
-    {
-        $this->parseResults->state = "Encoding";
+    ) {
+        $this->parseResults->state = 'Encoding';
 
         $this->label_handler = new LabelService(
             $this->parseResults->labels
@@ -62,26 +68,23 @@ final class Encoder
             $this->label_handler,
         );
     }
-    
+
     /**
      * Debug Log
      *
-     * @param Closure(): string $provider
-     * @return void
+     * @param  Closure(): string  $provider
      */
     private function debugLog(Closure $provider): void
     {
         if ($this->config->debug) {
             $message = $provider();
-            echo 'DEBUG: Encoder: Line: ' . $this->parseResults->instructions[$this->currentInstruction]->line . ': ' . $message;
+            echo 'DEBUG: Encoder: Line: '.$this->parseResults->instructions[$this->currentInstruction]->line.': '.$message;
         }
     }
 
     /**
-     * Encode - Builds the required opcode given the parsed and resolved information 
+     * Encode - Builds the required opcode given the parsed and resolved information
      * contained in the instruction and its operands.
-     *
-     * @return ParseResults
      */
     public function encode(): ParseResults
     {
@@ -90,14 +93,14 @@ final class Encoder
 
             if ($instruction->isInstruction()) {
                 $instruction->encoding = $this->instructionEncoder->encode($instruction);
-                $this->debugLog(fn(): string => "Encoded Instruction: \n{$instruction}\n");
+                $this->debugLog(fn (): string => "Encoded Instruction: \n{$instruction}\n");
             }
         }
 
-        foreach($this->parseResults->data as $index => $data) {
+        foreach ($this->parseResults->data as $index => $data) {
             if ($data->isData()) {
                 $data->encoding = $this->dataEncoder->encode($data);
-                $this->debugLog(fn(): string => "Encoded Data: \n{$data}\n");
+                $this->debugLog(fn (): string => "Encoded Data: \n{$data}\n");
             }
 
         }

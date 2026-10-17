@@ -28,25 +28,26 @@ use Closure;
 
 /**
  * Parser Class
- * 
+ *
  * This class is responsible for parsing the candidate file into Directive, Instructions
- * (with their respective operands), Data, and Labels with their references.  It 
+ * (with their respective operands), Data, and Labels with their references.  It
  * orchestrates the parsing process with explicit handlers.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class Parser implements ParserCommands, DirectiveContext
+final class Parser implements DirectiveContext, ParserCommands
 {
     const bool PROCESSED = true;
+
     const bool NOTPROCESSED = false;
 
     public ParseResults $results;
-    
+
     private string $currentLine;
 
     private int $currentRow;
-    
+
     private int $currentScopeId;
 
     private bool $dataState;
@@ -54,9 +55,9 @@ final class Parser implements ParserCommands, DirectiveContext
     private bool $debug;
 
     private bool $importActive;
-    
+
     private int $lineCount;
-    
+
     /** @var string[] */
     private array $lines;
 
@@ -87,14 +88,14 @@ final class Parser implements ParserCommands, DirectiveContext
         $this->lines = [];
         $this->lineCount = 0;
 
-        $this->results = new ParseResults();
-        $this->results->state = "Parsing";
+        $this->results = new ParseResults;
+        $this->results->state = 'Parsing';
         $this->results->inputFile = $this->config->inputFile;
         $this->results->outputFileName = $this->config->outputFileName;
         $this->results->workingDirectory = $this->config->workingDirectory;
 
         // Set-up the first two import spaces.
-        $this->results->imports[0] = "<Reserved> - Global Scope";
+        $this->results->imports[0] = '<Reserved> - Global Scope';
         $this->results->imports[1] = $this->config->inputFile;
 
         $this->debug = $this->config->debug;
@@ -112,9 +113,9 @@ final class Parser implements ParserCommands, DirectiveContext
         $this->operandParser = new OperandParser($this->labelService);
 
         $this->directiveDispatcher = new DirectiveDispatcher(new DirectiveServices(
-            $this->labelService, 
-            $this->operandParser, 
-            $this 
+            $this->labelService,
+            $this->operandParser,
+            $this
         ));
 
         $this->dataHandler = new DataHandler(new DirectiveServices(
@@ -145,13 +146,13 @@ final class Parser implements ParserCommands, DirectiveContext
     /**
      * Debug Log
      *
-     * @param Closure(): string $provider
+     * @param  Closure(): string  $provider
      */
     private function debugLog(Closure $provider): void
     {
         if ($this->debug) {
             $message = $provider();
-            echo 'DEBUG: Parser: Line: ' . $this->currentRow . ': ' . $message;
+            echo 'DEBUG: Parser: Line: '.$this->currentRow.': '.$message;
         }
     }
 
@@ -161,18 +162,15 @@ final class Parser implements ParserCommands, DirectiveContext
     private function errorLog(string $message): void
     {
         $this->results->errors++;
-        echo 'ERROR: Line: ' . $this->currentRow . ': ' . $message;
+        echo 'ERROR: Line: '.$this->currentRow.': '.$message;
     }
 
     /**
      * Warning Log
-     *
-     * @param string $message
-     * @return void
      */
     private function warningLog(string $message): void
     {
-        echo 'WARNING: Line: ' . $this->currentRow . ': ' . $message;
+        echo 'WARNING: Line: '.$this->currentRow.': '.$message;
     }
 
     /**
@@ -189,33 +187,37 @@ final class Parser implements ParserCommands, DirectiveContext
 
             if ($this->skipWhiteSpace()) {
                 $this->currentRow++;
+
                 continue;
             }
 
             if ($this->processDirective($this->currentLine)) {
                 $this->currentRow++;
+
                 continue;
             }
 
             if ($this->processLabels($this->currentLine)) {
                 $this->currentRow++;
+
                 continue;
             }
 
             if ($this->processData($this->currentLine)) {
                 $this->currentRow++;
+
                 continue;
             }
 
-            $this->debugLog(fn() => "{$this->currentLine}\n");
+            $this->debugLog(fn () => "{$this->currentLine}\n");
 
             $this->processInstruction($this->currentLine);
 
             $this->currentRow++;
         }
 
-        $this->debugLog(fn() => "Parsing complete.\n");
-        $this->debugLog(fn() => "Total Valid Instructions Processed: " . count($this->results->instructions) . "\n");
+        $this->debugLog(fn () => "Parsing complete.\n");
+        $this->debugLog(fn () => 'Total Valid Instructions Processed: '.count($this->results->instructions)."\n");
 
         $this->printSource();
         $this->dumpResult();
@@ -225,26 +227,27 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Print Source
-     * 
+     *
      * Creates a consolidated Source Listing, with generated machine code, and saves
      * this to the output directory.
      */
     private function printSource(): void
     {
-        if (! $this->srcListing) return;
+        if (! $this->srcListing) {
+            return;
+        }
 
-        $this->debugLog(fn() => "Printing Consolidated Source File.\n");
+        $this->debugLog(fn () => "Printing Consolidated Source File.\n");
 
         \ob_start();
 
-
         echo "--------------------------------\n";
         echo " Source Program Listing\n";
-        echo " Date: " . date("F d, Y H:i:s") . "\n";
+        echo ' Date: '.date('F d, Y H:i:s')."\n";
         echo "--------------------------------\n";
 
-        foreach($this->lines as $index => $line) {
-            echo sprintf("%06d", $index + 1) . ": " . $line . "\n";
+        foreach ($this->lines as $index => $line) {
+            echo sprintf('%06d', $index + 1).': '.$line."\n";
         }
 
         echo "\n--------------------------------\n\n";
@@ -252,7 +255,7 @@ final class Parser implements ParserCommands, DirectiveContext
         $listing = \ob_get_clean();
 
         // Save this listing to the output directory.
-        file_put_contents($this->config->workingDirectory . DIRECTORY_SEPARATOR . $this->config->outputFileName . ".src", $listing);
+        file_put_contents($this->config->workingDirectory.DIRECTORY_SEPARATOR.$this->config->outputFileName.'.src', $listing);
 
     }
 
@@ -261,9 +264,11 @@ final class Parser implements ParserCommands, DirectiveContext
      */
     private function dumpResult(): void
     {
-        if (! $this->showResults) return;
+        if (! $this->showResults) {
+            return;
+        }
 
-        $this->debugLog(fn() => "Printing Parsing Results.\n");
+        $this->debugLog(fn () => "Printing Parsing Results.\n");
 
         echo $this->results;
         echo "\n";
@@ -271,7 +276,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Process a file into an array of lines.
-     * 
+     *
      * @return array<int,string>
      */
     private function getLines(string $contents): array
@@ -281,7 +286,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Skip Whitespaces & Inline, Single Line and Multiline Comments.
-     * 
+     *
      * @return self::PROCESSED | self::NOTPROCESSED
      */
     private function skipWhiteSpace(): bool
@@ -313,10 +318,10 @@ final class Parser implements ParserCommands, DirectiveContext
 
         // Skip Multiline Comments
         if (str_starts_with($this->currentLine, '/*')) {
-            while (!str_contains($this->currentLine, '*/')) {
+            while (! str_contains($this->currentLine, '*/')) {
                 $this->currentRow++;
                 if ($this->currentRow > $this->lineCount) {
-                    $this->debugLog(fn() => "Unclosed multiline comment.\n");
+                    $this->debugLog(fn () => "Unclosed multiline comment.\n");
 
                     return self::PROCESSED;
                 }
@@ -364,7 +369,7 @@ final class Parser implements ParserCommands, DirectiveContext
      */
     private function processInstruction(string $line): void
     {
-        $this->debugLog(fn() => "Parsing instruction: {$line}\n");
+        $this->debugLog(fn () => "Parsing instruction: {$line}\n");
 
         $tokens = $this->tokenizeInstruction($line);
 
@@ -374,21 +379,21 @@ final class Parser implements ParserCommands, DirectiveContext
             return;
         }
 
-        $this->debugLog(fn(): string => "Extracted tokens: " . \implode("|", $tokens) . "\n");
+        $this->debugLog(fn (): string => 'Extracted tokens: '.\implode('|', $tokens)."\n");
 
         $this->instructionDispatcher->dispatch($tokens);
     }
 
     /**
      * Process a Label Definition
-     * 
+     *
      * @return self::PROCESSED | self::NOTPROCESSED
      */
     private function processLabels(string $line): bool
     {
         // Handle Global Labels
         if (str_ends_with($line, '::')) {
-            $this->debugLog(fn() => "Global Label found: {$line}\n");
+            $this->debugLog(fn () => "Global Label found: {$line}\n");
 
             $label = $this->labelService->parseLabel($line);
 
@@ -401,7 +406,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
         // Handle Local Labels
         if (str_ends_with($line, ':')) {
-            $this->debugLog(fn() => "Local Label found: {$line}\n");
+            $this->debugLog(fn () => "Local Label found: {$line}\n");
 
             $label = $this->labelService->parseLabel($line);
 
@@ -417,7 +422,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Process Data Values for a Data Directive
-     * 
+     *
      * @return self::PROCESSED | self::NOTPROCESSED
      */
     private function processData(string $line): bool
@@ -429,7 +434,7 @@ final class Parser implements ParserCommands, DirectiveContext
         /** @var array<int,string> */
         $tokens = $this->tokenizeDirective($line);
 
-        $this->debugLog(fn() => "Processing Data: " . implode("|", $tokens) . "\n");
+        $this->debugLog(fn () => 'Processing Data: '.implode('|', $tokens)."\n");
 
         if (count($tokens) < 3) {
             $this->errorLog("Insufficient data operands for .data segments.\n");
@@ -468,7 +473,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Tokenize String
-     * 
+     *
      * Given a pattern, tokenize $candidate into an array of tokens.
      *
      * @return array<int,string>
@@ -477,7 +482,7 @@ final class Parser implements ParserCommands, DirectiveContext
     {
         preg_match_all($pattern, $candidate, $matches, PREG_SET_ORDER);
 
-        return array_map(function($match) {
+        return array_map(function ($match) {
             return isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2];
         }, $matches);
     }
@@ -485,7 +490,7 @@ final class Parser implements ParserCommands, DirectiveContext
     /**
      * Handle Include Directive
      *
-     * @param array<string> $tokens
+     * @param  array<string>  $tokens
      */
     private function handleIncludeDirective(array $tokens): void
     {
@@ -495,7 +500,7 @@ final class Parser implements ParserCommands, DirectiveContext
             return;
         }
 
-        if (!file_exists($tokens[0])) {
+        if (! file_exists($tokens[0])) {
             $this->errorLog("File not found.\n");
 
             return;
@@ -503,11 +508,11 @@ final class Parser implements ParserCommands, DirectiveContext
 
         $filename = $tokens[0];
 
-        $this->debugLog(fn() => "Include file ({$filename}) located.\n");
+        $this->debugLog(fn () => "Include file ({$filename}) located.\n");
 
         $fileContents = file_get_contents($filename);
 
-        if (!$fileContents) {
+        if (! $fileContents) {
             $this->errorLog("Unable to retrieve file contents for .include directive.\n");
 
             return;
@@ -520,15 +525,15 @@ final class Parser implements ParserCommands, DirectiveContext
         $lineCount = count($lines);
 
         // Add encapsulating directives & and adjust lineCount.
-        \array_unshift($lines, '.include_begin ' . $this->currentScopeId);
+        \array_unshift($lines, '.include_begin '.$this->currentScopeId);
         $lines[] = '.include_end';
         $lineCount += 2;
 
-        $this->debugLog(fn() => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
+        $this->debugLog(fn () => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
         \array_splice($this->lines, $this->currentRow, 0, $lines);
 
-        $this->debugLog(fn() => "Imported file ({$filename}) into program at line {$this->currentRow}.\n");
+        $this->debugLog(fn () => "Imported file ({$filename}) into program at line {$this->currentRow}.\n");
 
         $this->lineCount += $lineCount;
     }
@@ -538,10 +543,10 @@ final class Parser implements ParserCommands, DirectiveContext
      *
      * When an importation of an include file is active by a .import directive,
      * and the scopeStack list has more than one entry, the localId should be
-     * of the file that included the current file.  Otherwise it is set to the 
+     * of the file that included the current file.  Otherwise it is set to the
      * current file.
-     * 
-     * If an importation is not active, this returns the current file inclusion 
+     *
+     * If an importation is not active, this returns the current file inclusion
      * Id, if available, or 1, which is the main file Id.
      */
     private function determineLocalId(): int
@@ -556,7 +561,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Current Scope Id
-     * 
+     *
      * Returns the value of the current active scope Id of the file being processed.
      */
     private function currentScopeId(): int
@@ -566,7 +571,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Parent Scope Id
-     * 
+     *
      * Returns the value of the scope Id of the parent of the file being processed.
      */
     private function parentScopeId(): ?int
@@ -576,7 +581,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Begin Include
-     * 
+     *
      * This injects the include Id onto the include stack (nest),
      * and returns the Id of the current include file.
      */
@@ -589,7 +594,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * End Include
-     * 
+     *
      * This terminates the current file inclusion.
      */
     private function endInclude(): void
@@ -601,7 +606,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Set Data State
-     * 
+     *
      * This flag determines if the parser should expect data to be processed or instructions.
      */
     private function setDataState(bool $active): void
@@ -611,7 +616,7 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Apply Directive Effect
-     * 
+     *
      * This processes the return effect object from the Directive Handlers.
      */
     private function applyDirectiveEffect(DirectiveEffect $effect, string $line = ''): void
@@ -631,7 +636,7 @@ final class Parser implements ParserCommands, DirectiveContext
                 $currentScopeId = $this->beginInclude();
                 $this->labelService->setContext($this->currentLocalId());
 
-                $this->debugLog(fn(): string => "Handling Include Begin Directive (scope: {$currentScopeId})\n");
+                $this->debugLog(fn (): string => "Handling Include Begin Directive (scope: {$currentScopeId})\n");
 
                 $this->addInstruction(InstructionFactory::directive(
                     Directive::INCLUDE_BEGIN,
@@ -667,14 +672,14 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Directive Processor Context API Implementation
-     * 
+     *
      * These functions are wrappers for API handling
      * of Directives.
      */
 
     /**
      * Add Instruction
-     * 
+     *
      * Adds an Instruction to the list of all general instructions and directives.
      */
     public function addInstruction(Instruction $instruction): void
@@ -684,8 +689,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Add Data
-     * 
-     * Adds a Data Instruction to the list of relocatable data segments. 
+     *
+     * Adds a Data Instruction to the list of relocatable data segments.
      */
     public function addData(Instruction $data): void
     {
@@ -694,10 +699,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Current Row
-     * 
-     * Returns the current row of the file being processed.
      *
-     * @return integer
+     * Returns the current row of the file being processed.
      */
     public function currentRow(): int
     {
@@ -706,10 +709,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Current Local Id
-     * 
+     *
      * Returns the value of the Local Id of the file being processed.
-     * 
-     * @return integer
      */
     public function currentLocalId(): int
     {
@@ -718,10 +719,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Is Handling Includes
-     * 
-     * Returns true if an included file is presently being processed.
      *
-     * @return boolean
+     * Returns true if an included file is presently being processed.
      */
     public function isHandlingIncludes(): bool
     {
@@ -730,12 +729,10 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Is Import Active
-     * 
-     * Returns true if an included file is presently being processed 
-     * as an import. When importing is active, .define directives are 
-     * handled as .extern directives if they've been previously defined.
      *
-     * @return boolean
+     * Returns true if an included file is presently being processed
+     * as an import. When importing is active, .define directives are
+     * handled as .extern directives if they've been previously defined.
      */
     public function isImportActive(): bool
     {
@@ -744,12 +741,9 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Debug
-     * 
-     * Provides a means to log debugging information through a 
-     * provider closure.
      *
-     * @param Closure $provider
-     * @return void
+     * Provides a means to log debugging information through a
+     * provider closure.
      */
     public function debug(Closure $provider): void
     {
@@ -758,11 +752,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Error
-     * 
-     * Provides a means to log an error.
      *
-     * @param string $message
-     * @return void
+     * Provides a means to log an error.
      */
     public function error(string $message): void
     {
@@ -771,11 +762,8 @@ final class Parser implements ParserCommands, DirectiveContext
 
     /**
      * Warning
-     * 
-     * Provides a means to log a warning.
      *
-     * @param string $message
-     * @return void
+     * Provides a means to log a warning.
      */
     public function warning(string $message): void
     {

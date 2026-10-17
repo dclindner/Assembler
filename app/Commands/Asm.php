@@ -42,8 +42,9 @@ final class Asm extends Command implements PromptsForMissingInput
         $this->startTime = microtime(true);
 
         // Test for file existence.
-        if (!file_exists($this->argument('filename'))) {
+        if (! file_exists($this->argument('filename'))) {
             $this->error('File not found.');
+
             return 1;
         }
         // If the file exists, we can proceed with the assembly process.
@@ -58,7 +59,7 @@ final class Asm extends Command implements PromptsForMissingInput
         }
 
         if ($this->option('hexdump')) {
-            $this->info(($this->option('raw') ? 'Raw h' : "H") . 'exdump option enabled.');
+            $this->info(($this->option('raw') ? 'Raw h' : 'H').'exdump option enabled.');
         }
 
         if ($this->option('debug')) {
@@ -77,21 +78,21 @@ final class Asm extends Command implements PromptsForMissingInput
         $fileContents = file_get_contents($this->argument('filename'));
 
         if ($fileContents) {
-            $outputFilename = "";
+            $outputFilename = '';
             $workingDirectory = pathinfo($this->argument('filename'), \PATHINFO_DIRNAME);
             $outputFilename = pathinfo($this->argument('filename'), \PATHINFO_FILENAME);
 
-            $config = new Config();
+            $config = new Config;
             $config->inputFile = $this->argument('filename');
             $config->outputFileName = $outputFilename;
             $config->workingDirectory = $workingDirectory;
-            $config->debug = $this->option("debug");
-            $config->hexdump = $this->option("hexdump");
-            $config->output = $this->option("output");
-            $config->showResults = $this->option("print_results");
-            $config->printout = $this->option("printout");
-            $config->raw = $this->option("raw");
-            $config->srcListing = $this->option("source");
+            $config->debug = $this->option('debug');
+            $config->hexdump = $this->option('hexdump');
+            $config->output = $this->option('output');
+            $config->showResults = $this->option('print_results');
+            $config->printout = $this->option('printout');
+            $config->raw = $this->option('raw');
+            $config->srcListing = $this->option('source');
 
             $assembler = new Assembler($fileContents, $config);
             $assembler->assemble();
@@ -100,7 +101,8 @@ final class Asm extends Command implements PromptsForMissingInput
         }
 
         $this->info('Assembly completed.');
-        $this->info('Total assembly time: ' . round(microtime(true) - $this->startTime, 4) . ' seconds.');
+        $this->info('Total assembly time: '.round(microtime(true) - $this->startTime, 4).' seconds.');
+
         return 0;
     }
 

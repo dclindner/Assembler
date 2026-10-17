@@ -19,15 +19,12 @@ use App\Assembler\Types\RegisterGroupType;
  */
 final class GenericInstructionHandler
 {
-    public function __construct(private InstructionServices $services)
-    {
-    }
+    public function __construct(private InstructionServices $services) {}
 
     /**
      * Handle Generic Instructions Processing
      *
-     * @param OpCode $opcode
-     * @param string[] $tokens
+     * @param  string[]  $tokens
      */
     public function handle(OpCode $opcode, array $tokens, RegisterGroupType $registerGroup = RegisterGroupType::WORD): void
     {
@@ -115,7 +112,7 @@ final class GenericInstructionHandler
                 return;
             }
 
-            $source = $this->services->operandParser->parseSource($tokens[$currentToken], $opcode->smode,$registerGroup);
+            $source = $this->services->operandParser->parseSource($tokens[$currentToken], $opcode->smode, $registerGroup);
 
             if ($source->type === OperandType::Unknown || ! in_array($source->mode, $opcode->smode, true)) {
                 $this->services->context->error(
@@ -133,9 +130,9 @@ final class GenericInstructionHandler
 
             $this->services->context->addInstruction(
                 InstructionFactory::opcode(
-                    $opcode, 
-                    $operands, 
-                    $size, 
+                    $opcode,
+                    $operands,
+                    $size,
                     $this->services->context->currentRow()));
 
             return;
@@ -150,7 +147,7 @@ final class GenericInstructionHandler
         * The immediate operand is optional and, when present, must be
         * between 0 and 15.
         */
-        
+
         $optionalSourcePresent = $hasDestination
             ? $numOfTokens > 1
             : $numOfTokens > 0;
@@ -169,7 +166,7 @@ final class GenericInstructionHandler
                 $this->services->context->error(
                     "{$opcode->mnemonic} instruction source operand must be an immediate value.\n"
                 );
-                
+
                 return;
             }
 
@@ -190,22 +187,19 @@ final class GenericInstructionHandler
 
         $this->services->context->addInstruction(
             InstructionFactory::opcode(
-                $opcode, 
+                $opcode,
                 $operands,
-                OpCode::OPCODE_SIZE_ONE, 
+                OpCode::OPCODE_SIZE_ONE,
                 $this->services->context->currentRow()));
     }
 
     /**
      * Check Required Operands
-     * 
+     *
      * Validates that the number of tokens is sufficient to support the required Operands.
      * This function returns true if further processing is allowed/required.
      *
-     * @param OpCode $opcode
-     * @param integer $numOfTokens
-     * @param string[] $tokens
-     * @return boolean
+     * @param  string[]  $tokens
      */
     private function checkRequiredOperands(OpCode $opcode, int $numOfTokens, array $tokens): bool
     {
@@ -215,25 +209,25 @@ final class GenericInstructionHandler
             $numOfTokens -= 1;
         }
 
-        if (is_array($opcode->requiredOperands) && !in_array($numOfTokens, $opcode->requiredOperands)) {
-            $string = "[" . implode(", ", $opcode->requiredOperands) . "]";
+        if (is_array($opcode->requiredOperands) && ! in_array($numOfTokens, $opcode->requiredOperands)) {
+            $string = '['.implode(', ', $opcode->requiredOperands).']';
             $this->services->context->error("{$ocName} instructions require {$string} operands. Operands found: {$numOfTokens}\n");
-            
+
             return false;
         }
 
         if (\is_int($opcode->requiredOperands) && ($numOfTokens !== $opcode->requiredOperands)) {
             $this->services->context->error("{$ocName} instructions require exactly {$opcode->requiredOperands} operands. Operands found: {$numOfTokens}\n");
-            
+
             return false;
         }
 
         if ($opcode->requiredOperands === 0) {
             $this->services->context->addInstruction(
                 InstructionFactory::opcode(
-                    $opcode, 
+                    $opcode,
                     [],
-                    OpCode::OPCODE_SIZE_ONE, 
+                    OpCode::OPCODE_SIZE_ONE,
                     $this->services->context->currentRow()));
 
             return false;

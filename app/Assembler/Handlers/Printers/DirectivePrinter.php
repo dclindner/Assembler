@@ -16,22 +16,17 @@ use App\Services\LabelService;
  */
 final class DirectivePrinter
 {
-    public function __construct(private LabelService $labelService)
-    {
-    }
+    public function __construct(private LabelService $labelService) {}
 
     /**
      * Handle Printing of All General Directives.
-     *
-     * @param Instruction $instruction
-     * @return void
      */
     public function handle(Instruction $instruction): void
     {
         if ($instruction->opcode === Directive::ORIGIN) {
             PrinterUtility::printAddress($instruction);
             echo '.origin ';
-            
+
             if ($instruction->operands[0]->isNumber()) {
                 echo PrinterUtility::printWord($instruction->operands[0]->value);
             }
@@ -43,11 +38,11 @@ final class DirectivePrinter
 
         if ($instruction->opcode === Directive::RODATA) {
             PrinterUtility::printAddress($instruction);
-            echo ".rodata ";
-            
-            if (\count($instruction->operands) > 0 && $instruction->operands[0]->isNumber()) { 
+            echo '.rodata ';
+
+            if (\count($instruction->operands) > 0 && $instruction->operands[0]->isNumber()) {
                 echo PrinterUtility::printWord($instruction->operands[0]->value);
-             } else {
+            } else {
                 echo 'auto';
             }
 
@@ -56,20 +51,21 @@ final class DirectivePrinter
             return;
         }
 
-        if($instruction->opcode === Directive::LABEL) {
+        if ($instruction->opcode === Directive::LABEL) {
             PrinterUtility::printAddress($instruction);
             if ($instruction->operands[0]->isLabel()) {
                 $label = $instruction->operands[0]->value;
-                echo $label->name . ($this->labelService->isGlobalLabel($label->name) ? "::  (Global Label)" : ":") . "\n";
+                echo $label->name.($this->labelService->isGlobalLabel($label->name) ? '::  (Global Label)' : ':')."\n";
             }
 
             return;
         }
 
-        if($instruction->opcode === Directive::CODE) {
+        if ($instruction->opcode === Directive::CODE) {
             PrinterUtility::printAddress($instruction);
-            if (key_exists(0, $instruction->operands)) {
-                echo ".code " . PrinterUtility::printWord($instruction->address) . "\n";
+            if (array_key_exists(0, $instruction->operands)) {
+                echo '.code '.PrinterUtility::printWord($instruction->address)."\n";
+
                 return;
             }
 
@@ -78,9 +74,9 @@ final class DirectivePrinter
             return;
         }
 
-        if($instruction->opcode === Directive::END) {
+        if ($instruction->opcode === Directive::END) {
             PrinterUtility::printAddress($instruction);
-            echo ".end " . PrinterUtility::printWord($instruction->address) . "\n";
+            echo '.end '.PrinterUtility::printWord($instruction->address)."\n";
 
             return;
         }

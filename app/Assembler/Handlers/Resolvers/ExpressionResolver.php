@@ -21,19 +21,18 @@ use Closure;
 final class ExpressionResolver
 {
     /**
-     * @param Closure(int, Closure(): string): void $debugLog
+     * @param  Closure(int, Closure(): string): void  $debugLog
      */
     public function __construct(
         private LabelService $labelService,
         private Closure $debugLog,
-    ) {
-    }
+    ) {}
 
     public function resolve(ParseResults $parseResults): void
     {
         ($this->debugLog)(
             0,
-            fn(): string => "Resolving Define Expressions\n"
+            fn (): string => "Resolving Define Expressions\n"
         );
 
         foreach ($parseResults->instructions as $index => $instruction) {
@@ -78,7 +77,7 @@ final class ExpressionResolver
 
             ($this->debugLog)(
                 $index,
-                fn(): string => "Updating Define Expression:\n{$instruction}\n"
+                fn (): string => "Updating Define Expression:\n{$instruction}\n"
             );
         }
     }

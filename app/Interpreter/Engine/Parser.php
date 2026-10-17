@@ -26,7 +26,7 @@ use Exception;
 
 /**
  * Parser - Constructs Recursive Descent Tree
- * 
+ *
  * EBNF Grammar Rules:
  *
  * program         = { mode-prefix }, expression, EOF ;
@@ -66,7 +66,8 @@ use Exception;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class Parser {
+final class Parser
+{
     /** @var Token[] */
     private array $tokens;
 
@@ -77,7 +78,7 @@ final class Parser {
     private NumberType $mode;
 
     private bool $printTree;
-    
+
     private bool $printExpression;
 
     /** @param Token[] $tokens */
@@ -91,8 +92,9 @@ final class Parser {
         $this->printExpression = false;
     }
 
-    private function raise_error(string $message = ""): never {
-        throw new Exception("Invalid syntax. " . $message);
+    private function raise_error(string $message = ''): never
+    {
+        throw new Exception('Invalid syntax. '.$message);
     }
 
     private function advance(): void
@@ -120,7 +122,7 @@ final class Parser {
         }
 
         if ($this->printExpression) {
-            echo $result . " = ";
+            echo $result.' = ';
         }
 
         return $result;
@@ -155,7 +157,7 @@ final class Parser {
 
             if ($newMode !== null) {
                 if ($numberModeSet && $this->mode !== $newMode) {
-                    $this->raise_error("Multiple number modes are not allowed.");
+                    $this->raise_error('Multiple number modes are not allowed.');
                 }
 
                 $this->mode = $newMode;
@@ -252,35 +254,33 @@ final class Parser {
             $result = match ($operator) {
                 TokenType::MULTIPLY => $this->binaryOperation(
                     $result,
-                    fn(Node $left, Node $right): Node => new MultiplyNode($left, $right)
+                    fn (Node $left, Node $right): Node => new MultiplyNode($left, $right)
                 ),
                 TokenType::DIVIDE => $this->binaryOperation(
                     $result,
-                    fn(Node $left, Node $right): Node => new DivideNode($left, $right)
+                    fn (Node $left, Node $right): Node => new DivideNode($left, $right)
                 ),
                 TokenType::MODULO => $this->binaryOperation(
                     $result,
-                    fn(Node $left, Node $right): Node => new ModuloNode($left, $right)
+                    fn (Node $left, Node $right): Node => new ModuloNode($left, $right)
                 ),
             };
         }
 
         return $result;
     }
-    
+
     /**
      * Binary Operation
      *
-     * @param Node $left
-     * @param callable(Node, Node): Node $constructor
-     * @return Node
+     * @param  callable(Node, Node): Node  $constructor
      */
     private function binaryOperation(Node $left, callable $constructor): Node
     {
         $this->advance();
 
         if ($this->current_token === null) {
-            $this->raise_error("Expecting an operand.");
+            $this->raise_error('Expecting an operand.');
         }
 
         return $constructor($left, $this->unary());
@@ -290,11 +290,13 @@ final class Parser {
     {
         if ($this->current_token?->type === TokenType::PLUS) {
             $this->advance();
+
             return new PlusNode($this->unary());
         }
 
         if ($this->current_token?->type === TokenType::MINUS) {
             $this->advance();
+
             return new MinusNode($this->unary());
         }
 
@@ -316,7 +318,6 @@ final class Parser {
     /**
      * Primary
      *
-     * @return Node
      * @throws Exception
      */
     private function primary(): Node
@@ -324,7 +325,7 @@ final class Parser {
         $token = $this->current_token;
 
         if ($token === null) {
-            $this->raise_error("Expecting an operand.");
+            $this->raise_error('Expecting an operand.');
         }
 
         if ($token->type === TokenType::LPAREN) {
@@ -332,20 +333,23 @@ final class Parser {
             $result = $this->expression();
 
             if ($this->current_token?->type !== TokenType::RPAREN) {
-                $this->raise_error("Expecting closing parenthesis.");
+                $this->raise_error('Expecting closing parenthesis.');
             }
 
             $this->advance();
+
             return $result;
         }
 
         if ($token->type === TokenType::NUMBER) {
             $this->advance();
+
             return new NumberNode((int) $token->value);
         }
 
         if ($token->type === TokenType::IDENTIFIER) {
             $this->advance();
+
             return new IdentifierNode((string) $token->value);
         }
 

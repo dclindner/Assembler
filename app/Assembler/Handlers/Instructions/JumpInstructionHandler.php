@@ -18,15 +18,12 @@ use App\Assembler\Types\OperandType;
  */
 final class JumpInstructionHandler implements InstructionHandler
 {
-    public function __construct(private InstructionServices $services)
-    {
-    }
+    public function __construct(private InstructionServices $services) {}
 
     /**
      * Handle Instruction Processing
      *
-     * @param OpCode $opcode
-     * @param string[] $tokens
+     * @param  string[]  $tokens
      */
     public function handle(OpCode $opcode, array $tokens): void
     {
@@ -41,7 +38,7 @@ final class JumpInstructionHandler implements InstructionHandler
         if ($operand->type !== OperandType::Number && $operand->type !== OperandType::Label) {
             if ($operand->type !== OperandType::Text) {
                 $this->services->context->error("JMP instructions require an immediate value or resolvable label as the operand.\n");
-                
+
                 return;
             }
         }

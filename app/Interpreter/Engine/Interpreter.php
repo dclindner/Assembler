@@ -6,8 +6,6 @@ namespace App\Interpreter\Engine;
 
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
-use App\Interpreter\Types\MultiplyNode;
-use App\Interpreter\Types\Node;
 use App\Interpreter\Types\AddNode;
 use App\Interpreter\Types\AndNode;
 use App\Interpreter\Types\DivideNode;
@@ -16,6 +14,8 @@ use App\Interpreter\Types\Expression;
 use App\Interpreter\Types\IdentifierNode;
 use App\Interpreter\Types\MinusNode;
 use App\Interpreter\Types\ModuloNode;
+use App\Interpreter\Types\MultiplyNode;
+use App\Interpreter\Types\Node;
 use App\Interpreter\Types\Number;
 use App\Interpreter\Types\NumberNode;
 use App\Interpreter\Types\OrNode;
@@ -32,11 +32,9 @@ use ReflectionClass;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class Interpreter {
-
-    public function __construct(private Expression $expression, private ?LabelService $labelService = null, private int $localId = 1)
-    {
-    }
+final class Interpreter
+{
+    public function __construct(private Expression $expression, private ?LabelService $labelService = null, private int $localId = 1) {}
 
     public function interpret(): Number
     {
@@ -45,21 +43,19 @@ final class Interpreter {
 
     /**
      * Visit - A method which is called recursively to evaluate an expression.
-     *
-     * @param Node $node
-     * @return Number
      */
     private function visit(Node $node): Number
     {
-        $method_name = 'visit_' . (new ReflectionClass($node))->getShortName();
+        $method_name = 'visit_'.(new ReflectionClass($node))->getShortName();
 
         if (method_exists($this, $method_name)) {
             /** @var Number $result */
             $result = $this->{$method_name}($node);
+
             return $result;
         }
 
-        throw new Exception("No visit_ method for node");
+        throw new Exception('No visit_ method for node');
     }
 
     //
@@ -74,7 +70,7 @@ final class Interpreter {
 
         $label = $this->labelService->findLabelByName($node->value, [LabelType::Local, LabelType::Extern], $this->localId);
 
-        if (\is_null($label)){
+        if (\is_null($label)) {
             throw new Exception("Unable to resolve identifier '{$node->value}'.");
         }
 
@@ -123,7 +119,7 @@ final class Interpreter {
         $b = $this->visit($node->node_b);
 
         if ($b->value === 0) {
-            throw new Exception("Modulo by zero math error");
+            throw new Exception('Modulo by zero math error');
         }
 
         return new Number($a->value % $b->value);
@@ -159,7 +155,7 @@ final class Interpreter {
         $b = $this->visit($node->node_b);
 
         if ($b->value < 0) {
-            throw new Exception("Negative exponents are not supported for integer arithmetic.");
+            throw new Exception('Negative exponents are not supported for integer arithmetic.');
         }
 
         return new Number((int) ($a->value ** $b->value));
@@ -171,10 +167,10 @@ final class Interpreter {
         $b = $this->visit($node->node_b);
 
         if ($b->value === 0) {
-            throw new Exception("Divide by zero math error");
+            throw new Exception('Divide by zero math error');
         }
 
-        return new Number(intdiv($a->value,  $b->value));
+        return new Number(intdiv($a->value, $b->value));
     }
 
     private function visit_PlusNode(PlusNode $node): Number

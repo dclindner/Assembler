@@ -16,9 +16,6 @@ final class OperandPrinter
 {
     /**
      * Handle Printing of All Operands with coded Instructions.
-     *
-     * @param Instruction $instruction
-     * @return void
      */
     public static function handle(Instruction $instruction): void
     {
@@ -35,50 +32,53 @@ final class OperandPrinter
                 if ($operand->isRegister2Register()) {
                     echo $operand->value->value;
                     $nextOperandIndex += 1;
+
                     continue;
                 }
 
                 if ($operand->isRegisterIndirect()) {
                     if (count($instruction->operands) === 3) {
-                        echo "[" . $operand->value->value . ' + ';
+                        echo '['.$operand->value->value.' + ';
                         if ($instruction->operands[$nextOperandIndex + 1]->isRegister()) {
-                            echo $instruction->operands[$nextOperandIndex + 1]->value->value . "]";
+                            echo $instruction->operands[$nextOperandIndex + 1]->value->value.']';
                         }
                         $nextOperandIndex += 2;
                     } else {
-                        echo "[" . $operand->value->value . "]";
+                        echo '['.$operand->value->value.']';
                         $nextOperandIndex += 1;
                     }
-                    
+
                     continue;
                 }
             }
 
             if ($operand->isImmediate()) {
                 if ($operand->isNumber()) {
-                    echo "#" . PrinterUtility::printWord($operand->value);
+                    echo '#'.PrinterUtility::printWord($operand->value);
                 } elseif ($operand->isLabel()) {
-                    echo "#" . PrinterUtility::printWord($operand->value->value);
-                    echo " (" . $operand->value->name . ")";
+                    echo '#'.PrinterUtility::printWord($operand->value->value);
+                    echo ' ('.$operand->value->name.')';
                 } elseif ($operand->isExpression()) {
                     echo PrinterUtility::printExpression($operand->value);
                 }
 
                 $nextOperandIndex += 1;
+
                 continue;
             }
 
             if ($operand->isMemoryDirect()) {
                 if ($operand->isNumber()) {
-                    echo "[" . PrinterUtility::printWord($operand->value) . "]";
+                    echo '['.PrinterUtility::printWord($operand->value).']';
                 } elseif ($operand->isLabel()) {
-                    echo "[" . PrinterUtility::printWord($operand->value->value) . "]";
-                    echo " (" . $operand->value->name . ")";
+                    echo '['.PrinterUtility::printWord($operand->value->value).']';
+                    echo ' ('.$operand->value->name.')';
                 } elseif ($operand->isExpression()) {
-                    echo "[" . PrinterUtility::printExpression($operand->value) . "]";
+                    echo '['.PrinterUtility::printExpression($operand->value).']';
                 }
 
                 $nextOperandIndex += 1;
+
                 continue;
             }
 

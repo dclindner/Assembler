@@ -8,19 +8,19 @@ use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\OperandType;
 
-test("Can instantiate the Parser", function() {
-    $config = new Config();
+test('Can instantiate the Parser', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     expect($parser)->toBeInstanceOf(Parser::class);
 });
 
-test("Can parse '.origin' directive with starting address", function() {
-    $config = new Config();
+test("Can parse '.origin' directive with starting address", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.origin 0x0400');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -36,14 +36,14 @@ test("Can parse '.origin' directive with starting address", function() {
     expect($operand->mode)->toBe(AddressMode::Immediate);
 });
 
-test("Will issue error when parsing '.origin' directive without starting address", function() {
-    $config = new Config();
+test("Will issue error when parsing '.origin' directive without starting address", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse('.origin');
-    
+
     $output = ob_get_clean();
 
     expect($output)->toBe("ERROR: Line: 1: The .origin directive requires one operand.\n");

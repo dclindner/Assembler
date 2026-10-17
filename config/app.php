@@ -1,5 +1,7 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+
 return [
 
     /*
@@ -54,11 +56,11 @@ return [
     */
 
     'providers' => [
-        App\Providers\AppServiceProvider::class,
+        AppServiceProvider::class,
     ],
 
     'working' => [
-        'path' => "C:\\Users\\dclind\\Documents\\testing\\assembler",
-    ]
+        'path' => 'C:\\Users\\dclind\\Documents\\testing\\assembler',
+    ],
 
 ];

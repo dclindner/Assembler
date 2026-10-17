@@ -22,9 +22,7 @@ use App\Assembler\Types\OperandType;
  */
 final class LocalLabelHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
@@ -35,12 +33,13 @@ final class LocalLabelHandler implements DirectiveHandler
 
         if ($foundLabel) {
             $this->services->context->error("Duplicate Local Label Found for label '{$label}'.\n");
+
             return DirectiveEffect::unchanged();
         }
 
         $new_label = $this->services->labelService->makeLocalLabel($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
 
-        $this->services->context->addInstruction( InstructionFactory::directive(
+        $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,
             [new Operand(OperandType::Label, $new_label)],
             0,

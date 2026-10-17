@@ -13,18 +13,16 @@ namespace App\Assembler\Types;
 final class Label
 {
     public function __construct(
-        public string $name = "",
+        public string $name = '',
         public int $value = 0,
         public LabelType $type = LabelType::Local,
         public LabelState $state = LabelState::Unresolved,
         public int $scopeId = 0,    // Defines where it is relevant
         public int $localId = 0,    // Defines where it was defined.
-    )
-    {
-    }
+    ) {}
 
     public function __toString()
     {
-        return "Label(name: {$this->name}, type: {$this->type->name}, state: {$this->state->name}, value: 0x" . dechex($this->value) . ", scopeId: {$this->scopeId}, localId: {$this->localId})";
+        return "Label(name: {$this->name}, type: {$this->type->name}, state: {$this->state->name}, value: 0x".dechex($this->value).", scopeId: {$this->scopeId}, localId: {$this->localId})";
     }
 }

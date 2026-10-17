@@ -14,13 +14,17 @@ while (true) {
         if (function_exists('readline')) {
             $expression = readline('calc> ');
 
-            if ($expression === false) break;
+            if ($expression === false) {
+                break;
+            }
 
         } else {
             echo 'calc > ';
             $expression = fgets(STDIN);
 
-            if ($expression === false) break;
+            if ($expression === false) {
+                break;
+            }
             $expression = rtrim($expression, "\r\n");
         }
 
@@ -37,9 +41,8 @@ while (true) {
         $interpreter = new Interpreter($tree);
         $value = $interpreter->interpret();
 
-        echo $value->__toString() . PHP_EOL;
+        echo $value->__toString().PHP_EOL;
     } catch (Exception $e) {
-        echo $e->getMessage() . PHP_EOL;
+        echo $e->getMessage().PHP_EOL;
     }
 }
-

@@ -26,10 +26,8 @@ final class OperandValidator
     /**
      * Undocumented function
      *
-     * @param Operand $operand
-     * @param AddressMode[] $requiredModes
-     * @param AddressMode[] $validModes
-     * @return boolean
+     * @param  AddressMode[]  $requiredModes
+     * @param  AddressMode[]  $validModes
      */
     public function allowsMode(Operand $operand, array $requiredModes, array $validModes): bool
     {
@@ -38,7 +36,7 @@ final class OperandValidator
         }
 
         foreach ($requiredModes as $configuredMode) {
-            if (!in_array($configuredMode, $validModes, true)) {
+            if (! in_array($configuredMode, $validModes, true)) {
                 return false;
             }
         }

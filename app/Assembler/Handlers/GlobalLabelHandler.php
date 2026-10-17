@@ -22,9 +22,7 @@ use App\Assembler\Types\OperandType;
  */
 final class GlobalLabelHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
@@ -33,13 +31,14 @@ final class GlobalLabelHandler implements DirectiveHandler
 
         if ($this->services->labelService->findLabelByName($label, LabelType::Global)) {
             $this->services->context->error("Duplicate Global Label Found for label '{$label}'.\n");
+
             return DirectiveEffect::unchanged();
         }
 
         // Make a Global Label to use for External references.  The label returned is a Local Label to be used for addressing.
         $new_label = $this->services->labelService->makeGlobalLabelPair($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
 
-        $this->services->context->addInstruction( InstructionFactory::directive(
+        $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,
             [new Operand(OperandType::Label, $new_label)],
             0,

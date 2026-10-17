@@ -21,9 +21,6 @@ final class OperandAddressingParser
     /**
      * Is Immediate Prefix
      * Determines if the current token is preceded by an immediate value.
-     *
-     * @param string $token
-     * @return boolean
      */
     public function isImmediatePrefix(string $token): bool
     {
@@ -32,9 +29,6 @@ final class OperandAddressingParser
 
     /**
      * Is Indirect
-     *
-     * @param string $token
-     * @return boolean
      */
     public function isIndirect(string $token): bool
     {
@@ -43,9 +37,6 @@ final class OperandAddressingParser
 
     /**
      * Is Expression
-     *
-     * @param string $token
-     * @return boolean
      */
     public function isExpression(string $token): bool
     {
@@ -55,12 +46,7 @@ final class OperandAddressingParser
     /**
      * Parse Indirect
      *
-     * @param string $token
-     * @param AddressMode[] $validModes
-     * @param RegisterGroupType $registerGroup
-     * @param OperandLiteralParser $literalParser
-     * @param OperandValidator $validator
-     * @return Operand
+     * @param  AddressMode[]  $validModes
      */
     public function parseIndirect(
         string $token,
@@ -99,9 +85,6 @@ final class OperandAddressingParser
     /**
      * Parse Indexed Register
      *
-     * @param string $token
-     * @param RegisterGroupType $registerGroup
-     * @param OperandValidator $validator
      * @return Operand|Operand[]
      */
     public function parseIndexedRegister(
@@ -109,7 +92,7 @@ final class OperandAddressingParser
         RegisterGroupType $registerGroup,
         OperandValidator $validator
     ): Operand|array {
-        if (!$this->isIndirect($token) || !str_contains($token, '+')) {
+        if (! $this->isIndirect($token) || ! str_contains($token, '+')) {
             return new Operand(OperandType::Unknown, 0, AddressMode::RegisterIndirect);
         }
 
@@ -135,14 +118,10 @@ final class OperandAddressingParser
 
     /**
      * Parse Index Offset
-     *
-     * @param string $token
-     * @param OperandValidator $validator
-     * @return Operand
      */
     private function parseIndexOffset(string $token, OperandValidator $validator): Operand
     {
-        if (!str_starts_with($token, 'Ix')) {
+        if (! str_starts_with($token, 'Ix')) {
             return new Operand(OperandType::Unknown, 0, AddressMode::Register);
         }
 

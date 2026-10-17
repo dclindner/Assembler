@@ -16,15 +16,12 @@ use App\Assembler\Types\OpCode;
  */
 final class GenericWordInstructionHandler implements InstructionHandler
 {
-    public function __construct(private InstructionServices $services)
-    {
-    }
+    public function __construct(private InstructionServices $services) {}
 
     /**
      * Handle Generic Word Instructions Processing
      *
-     * @param OpCode $opcode
-     * @param string[] $tokens
+     * @param  string[]  $tokens
      */
     public function handle(OpCode $opcode, array $tokens): void
     {

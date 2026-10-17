@@ -21,38 +21,38 @@ namespace App\Assembler\Types;
  *     embed?: bool,
  *     requiredOperands: int|array<int>,
  * }
- * 
  * @phpstan-type opCodeDef array<string, opCodeItem>
  */
 final class OpCode
 {
     public string $mnemonic;
 
-    /** @var array<AddressMode> $modes */
+    /** @var array<AddressMode> */
     public array $modes;
 
     public int $code;
 
-    /** @var array<AddressMode> $dmode */
+    /** @var array<AddressMode> */
     public array $dmode;
 
     public ?int $dcode;
 
-    /** @var array<AddressMode> $smode */
+    /** @var array<AddressMode> */
     public array $smode;
 
     public ?int $scode;
 
     public bool $embed;
 
-    /** @var integer|int[] */
+    /** @var int|int[] */
     public int|array $requiredOperands;
 
     const OPCODE_SIZE_ONE = 2;
+
     const OPCODE_SIZE_TWO = 4;
 
     /**
-     * @var opCodeDef $mapping
+     * @var opCodeDef
      */
     public static $mapping = [
         'jmp' => [
@@ -186,7 +186,7 @@ final class OpCode
             'code' => self::LOAD,
             'modes' => [
                 AddressMode::Immediate, AddressMode::Register,
-                AddressMode::MemoryDirect, AddressMode::RegisterIndirect
+                AddressMode::MemoryDirect, AddressMode::RegisterIndirect,
             ],
             'dmode' => [AddressMode::Register],
             'smode' => [
@@ -489,18 +489,15 @@ final class OpCode
 
     public function __toString()
     {
-        $srcModes = implode(', ', array_map(fn($mode) => $mode->name, $this->smode));
-        $destModes = implode(', ', array_map(fn($mode) => $mode->name, $this->dmode));
-        $requiredOperands = \is_array($this->requiredOperands) ? "[" . \implode(", ", $this->requiredOperands) . "]" : $this->requiredOperands;
+        $srcModes = implode(', ', array_map(fn ($mode) => $mode->name, $this->smode));
+        $destModes = implode(', ', array_map(fn ($mode) => $mode->name, $this->dmode));
+        $requiredOperands = \is_array($this->requiredOperands) ? '['.\implode(', ', $this->requiredOperands).']' : $this->requiredOperands;
 
         return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dmode: [{$destModes}], smode: [{$srcModes}], requiredOperands: {$requiredOperands})";
     }
 
     /**
      * Returns an Opcode given a Mnemonic
-     *
-     * @param string $mnemonic
-     * @return self|null
      */
     public static function fromMnemonic(string $mnemonic): ?self
     {
@@ -521,86 +518,133 @@ final class OpCode
         return null;            // Return null if the mnemonic is not recognized
     }
 
-    //*-------------------*
+    // *-------------------*
     //
     // OPCODE DEFINITIONS
     // 44 Opcodes Used
     // 20 Unused
     //
-    //*-------------------*
+    // *-------------------*
 
     // FETCH - Operations executed
     // during every new instruction.
     public const FETCH = 0x00;
 
     // JMP Instructions
-    public const JMP   = 0x00;
-    public const JEQ   = 0x01;
-    public const GJMP  = 0x01;
-    public const GNOJMP= 0x02;
-    public const JNE   = 0x01;
-    public const JLT   = 0x02;
-    public const JGE   = 0x02;
-    public const JGT   = 0x03;
-    public const JLE   = 0x03;
-    public const JNEG  = 0x04;
-    public const JPOS  = 0x04;
-    public const JOVF  = 0x05;
-    public const JNO   = 0x05;
-    public const JC    = 0x06;
-    public const JNC   = 0x06;
-    public const JB    = 0x06;
-    public const JNB   = 0x06;
-    public const JZ    = 0x07;
-    public const JNZ   = 0x07;
+    public const JMP = 0x00;
+
+    public const JEQ = 0x01;
+
+    public const GJMP = 0x01;
+
+    public const GNOJMP = 0x02;
+
+    public const JNE = 0x01;
+
+    public const JLT = 0x02;
+
+    public const JGE = 0x02;
+
+    public const JGT = 0x03;
+
+    public const JLE = 0x03;
+
+    public const JNEG = 0x04;
+
+    public const JPOS = 0x04;
+
+    public const JOVF = 0x05;
+
+    public const JNO = 0x05;
+
+    public const JC = 0x06;
+
+    public const JNC = 0x06;
+
+    public const JB = 0x06;
+
+    public const JNB = 0x06;
+
+    public const JZ = 0x07;
+
+    public const JNZ = 0x07;
 
     // LOAD/STORE Instructions
-    public const LOAD   = 0x08;
-    public const LOADI  = 0x09;
-    public const STORE  = 0x0a;
-    public const STOREI = 0x0b;
+    public const LOAD = 0x08;
+
+    public const LOADI = 0x09;
+
+    public const STORE = 0x0A;
+
+    public const STOREI = 0x0B;
 
     // Swap Registers
-    public const SWAP   = 0x0c;
+    public const SWAP = 0x0C;
 
     // Arithmetic Instructions
-    public const ADD = 0x0d;
-    public const SUB = 0x0e;
-    public const MUL = 0x0f;
+    public const ADD = 0x0D;
+
+    public const SUB = 0x0E;
+
+    public const MUL = 0x0F;
+
     public const DIV = 0x10;
+
     public const INC = 0x11;
+
     public const DEC = 0x12;
+
     // With CARRY/BORROW
     public const ADC = 0x23;
+
     public const SBB = 0x24;
 
     // Logical Operations
     public const AND = 0x13;
-    public const OR  = 0x14;
+
+    public const OR = 0x14;
+
     public const XOR = 0x15;
+
     public const NOT = 0x16;
+
     public const ROL = 0x17;
+
     public const ROR = 0x18;
+
     public const SHL = 0x19;
-    public const SHR = 0x1a;
-    public const CMP = 0x1b;
+
+    public const SHR = 0x1A;
+
+    public const CMP = 0x1B;
 
     // Flag & System Controls
-    public const CLC = 0x1c;    // Clear Carry
-    public const STC = 0x1d;    // Set Carry
-    public const LDF = 0x1e;    // Load Status Flags
-    public const STF = 0x1f;    // Store Status Flags
+    public const CLC = 0x1C;    // Clear Carry
+
+    public const STC = 0x1D;    // Set Carry
+
+    public const LDF = 0x1E;    // Load Status Flags
+
+    public const STF = 0x1F;    // Store Status Flags
+
     public const LCR = 0x34;    // Load Control Register
+
     public const SCR = 0x35;    // Store Control Register
 
     // Stack & Call Operations
     public const PUSH = 0x30;
-    public const POP  = 0x31;
-    public const JSR  = 0x32;
-    public const RSR  = 0x33;
-    public const INT  = 0x36;
-    public const RTI  = 0x37;
 
-    public const NOP  = 0x3e;
-    public const HALT = 0x3f;
+    public const POP = 0x31;
+
+    public const JSR = 0x32;
+
+    public const RSR = 0x33;
+
+    public const INT = 0x36;
+
+    public const RTI = 0x37;
+
+    public const NOP = 0x3E;
+
+    public const HALT = 0x3F;
 }

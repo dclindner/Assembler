@@ -21,16 +21,14 @@ use App\Assembler\Types\Operand;
 #[HandlesDirective(Directive::CODE)]
 final class CodeDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
     {
         if ($this->services->context->isHandlingIncludes()) {
             $this->services->context->warning(".code directives are ignored in included files.\n");
-            
+
             return DirectiveEffect::unchanged();
         }
 
@@ -48,9 +46,10 @@ final class CodeDirectiveHandler implements DirectiveHandler
 
         if ($token_count === 1) {
             $operand = $this->services->operandParser->parseImmediate($tokens[0]);
-            
+
             if (! $operand->isImmediate() || ! $operand->isNumber()) {
                 $this->services->context->error("Invalid address value for .code directive.\n");
+
                 return DirectiveEffect::unchanged();
             }
 

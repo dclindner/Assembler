@@ -15,7 +15,7 @@ use ReflectionNamedType;
 
 /**
  * Directive Dispatcher
- * 
+ *
  * For a given set of tokens, the dispatcher determines the handler and dispatches
  * the execution.
  *
@@ -29,8 +29,7 @@ final class DirectiveDispatcher
 
     public function __construct(
         private DirectiveServices $services
-    )
-    {
+    ) {
         $this->handlers = $this->discoverHandlers();
     }
 
@@ -41,10 +40,11 @@ final class DirectiveDispatcher
 
         if (! $directive) {
             $this->services->context->error("Unknown directive found: {$tokens[0]}\n");
+
             return DirectiveEffect::unchanged();
         }
 
-        $this->services->context->debug(fn() => "Directive found: " . \implode(" ", $tokens) . "\n");
+        $this->services->context->debug(fn () => 'Directive found: '.\implode(' ', $tokens)."\n");
 
         $tokens = array_slice($tokens, 1);
 
@@ -62,14 +62,14 @@ final class DirectiveDispatcher
     {
         $handlers = [];
 
-        $candidateHandlers = glob(__DIR__ . DIRECTORY_SEPARATOR . '*DirectiveHandler.php');
+        $candidateHandlers = glob(__DIR__.DIRECTORY_SEPARATOR.'*DirectiveHandler.php');
 
         if (! $candidateHandlers) {
-            throw new LogicException("Unable to locate directive handlers.");
+            throw new LogicException('Unable to locate directive handlers.');
         }
 
         foreach ($candidateHandlers as $file) {
-            $className = __NAMESPACE__ . '\\' . basename($file, '.php');
+            $className = __NAMESPACE__.'\\'.basename($file, '.php');
 
             if (! class_exists($className)) {
                 throw new LogicException("Unable to load directive handler: {$className}");
@@ -103,7 +103,7 @@ final class DirectiveDispatcher
                 $parameterType = $constructor->getParameters()[0]->getType();
 
                 if (! $parameterType instanceof ReflectionNamedType || $parameterType->getName() !== DirectiveServices::class) {
-                    throw new \LogicException("Unsupported constructor for directive handler: {$className}");
+                    throw new LogicException("Unsupported constructor for directive handler: {$className}");
                 }
 
                 $handler = $reflection->newInstance($this->services);

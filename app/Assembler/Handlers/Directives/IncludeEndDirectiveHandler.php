@@ -20,9 +20,7 @@ use App\Assembler\Types\HandlesDirective;
 #[HandlesDirective(Directive::INCLUDE_END)]
 final class IncludeEndDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect

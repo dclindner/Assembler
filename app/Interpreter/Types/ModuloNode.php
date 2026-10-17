@@ -6,11 +6,10 @@ namespace App\Interpreter\Types;
 
 class ModuloNode extends Node
 {
-    public function __construct(public Node $node_a, public Node $node_b)
-    {
-    }
+    public function __construct(public Node $node_a, public Node $node_b) {}
 
-    public function __toString() {
+    public function __toString()
+    {
         return "({$this->node_a} % {$this->node_b})";
     }
 }

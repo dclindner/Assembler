@@ -11,11 +11,10 @@ use App\Interpreter\Types\NumberType;
 use Exception;
 use LaravelZero\Framework\Commands\Command;
 
-
 /**
  * Class Calc
  * This class is the CLI command to interpret math expressions.
- * 
+ *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
@@ -44,9 +43,13 @@ final class Calc extends Command
             try {
                 $stringToProcess = readline('calc> ');
 
-                if ($stringToProcess === false) break;
+                if ($stringToProcess === false) {
+                    break;
+                }
 
-                if ($stringToProcess === 'q') break;
+                if ($stringToProcess === 'q') {
+                    break;
+                }
 
                 if (empty($stringToProcess)) {
                     continue;
@@ -61,24 +64,24 @@ final class Calc extends Command
                 $interpreter = new Interpreter($expression);
                 $value = $interpreter->interpret();
 
-                switch($expression->mode) {
+                switch ($expression->mode) {
                     case NumberType::INT:
-                        echo $value->__toString() . PHP_EOL;
+                        echo $value->__toString().PHP_EOL;
                         break;
                     case NumberType::HEX:
-                        echo sprintf('0x%04x', $value->value) . PHP_EOL;
+                        echo sprintf('0x%04x', $value->value).PHP_EOL;
                         break;
                     case NumberType::OCTAL:
-                        echo sprintf('0o%03o', $value->value) . PHP_EOL;
+                        echo sprintf('0o%03o', $value->value).PHP_EOL;
                         break;
                     case NumberType::BINARY:
-                        echo sprintf('0b%08b', $value->value) . PHP_EOL;
+                        echo sprintf('0b%08b', $value->value).PHP_EOL;
                         break;
                     default:
-                        echo $value->__toString() . PHP_EOL;
+                        echo $value->__toString().PHP_EOL;
                 }
             } catch (Exception $e) {
-                echo $e->getMessage() . PHP_EOL;
+                echo $e->getMessage().PHP_EOL;
             }
         }
 

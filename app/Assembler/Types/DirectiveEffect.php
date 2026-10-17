@@ -16,18 +16,17 @@ final readonly class DirectiveEffect
         public ?bool $includeInProcess = null,
         public ?bool $processInclude = null,
         public ?array $tokens = null,
-    ) {
-    }
+    ) {}
 
     public static function unchanged(): self
     {
-        return new self();
+        return new self;
     }
 
     public static function data(Directive $type): self
     {
         if ($type !== Directive::BSS && $type !== Directive::RODATA) {
-            throw new Exception("Invalid Section type for data directive handler.");
+            throw new Exception('Invalid Section type for data directive handler.');
         }
 
         if ($type === Directive::BSS) {

@@ -6,7 +6,6 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Instruction;
-use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\ParseResults;
 use App\Services\IntelHex;
 use Closure;
@@ -14,7 +13,7 @@ use Exception;
 
 /**
  * Output Class
- * 
+ *
  * This class is responsible for creating an Intel Hex file for the code created during the assembly process.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
@@ -24,28 +23,24 @@ final class Output
 {
     public function __construct(private ParseResults $results, private Config $config)
     {
-        $this->results->state = "Outputting";
+        $this->results->state = 'Outputting';
     }
 
-    
     /**
      * Debug Log
      *
-     * @param Closure(): string $provider
-     * @return void
+     * @param  Closure(): string  $provider
      */
     private function debugLog(Closure $provider): void
     {
         if ($this->config->debug) {
             $message = $provider();
-            echo 'DEBUG: Output: ' . $message;
+            echo 'DEBUG: Output: '.$message;
         }
     }
 
     /**
      * Output
-     *
-     * @return ParseResults
      */
     public function output(): ParseResults
     {
@@ -55,20 +50,20 @@ final class Output
         ksort($this->results->hexout);
 
         $binaryFile = $this->config->workingDirectory
-            . DIRECTORY_SEPARATOR
-            . $this->config->outputFileName
-            . '_16.bin';
-            
-        $this->debugLog(fn(): string => "Creating Binary Output File: {$binaryFile}\n");
+            .DIRECTORY_SEPARATOR
+            .$this->config->outputFileName
+            .'_16.bin';
+
+        $this->debugLog(fn (): string => "Creating Binary Output File: {$binaryFile}\n");
 
         $this->writeBinaryFile($binaryFile);
 
         $hexFile = $this->config->workingDirectory
-            . DIRECTORY_SEPARATOR
-            . $this->config->outputFileName
-            . '_16.hex';
+            .DIRECTORY_SEPARATOR
+            .$this->config->outputFileName
+            .'_16.hex';
 
-        $this->debugLog(fn(): string => "Creating HEX Output File: {$hexFile}\n");
+        $this->debugLog(fn (): string => "Creating HEX Output File: {$hexFile}\n");
         IntelHex::convertBinFile($binaryFile, $hexFile);
 
         return $this->results;
@@ -76,14 +71,12 @@ final class Output
 
     /**
      * Encode Instructions
-     * 
-     * Orchestrates Instruction or Data Handling.
      *
-     * @return void
+     * Orchestrates Instruction or Data Handling.
      */
     private function encodeInstructions(): void
     {
-        $this->debugLog(fn(): string => "Beginning Output Array Process.\n");
+        $this->debugLog(fn (): string => "Beginning Output Array Process.\n");
 
         foreach ($this->results->instructions as $instruction) {
             if ($instruction->isInstruction()) {
@@ -91,7 +84,7 @@ final class Output
             }
         }
 
-        foreach($this->results->data as $data) {
+        foreach ($this->results->data as $data) {
             if ($data->isData()) {
                 $this->encodeData($data);
             }
@@ -100,16 +93,13 @@ final class Output
 
     /**
      * Encode Instruction
-     * 
-     * Encode individual instruction.
      *
-     * @param Instruction $instruction
-     * @return void
+     * Encode individual instruction.
      */
     private function encodeInstruction(Instruction $instruction): void
     {
-        if (!isset($instruction->encoding[0]) || $instruction->address === null) {
-            throw new Exception("No encoding values present.\n" . $instruction);
+        if (! isset($instruction->encoding[0]) || $instruction->address === null) {
+            throw new Exception("No encoding values present.\n".$instruction);
         }
 
         $this->results->hexout[$instruction->address] = $instruction->encoding[0];
@@ -121,30 +111,27 @@ final class Output
 
     /**
      * Encode Data
-     *
-     * @param Instruction $instruction
-     * @return void
      */
     private function encodeData(Instruction $instruction): void
     {
         if ($instruction->address === null) {
-            throw new Exception("Data instruction has no address.");
+            throw new Exception('Data instruction has no address.');
         }
 
         $funnel = $instruction->encoding;
         $funnelSize = count($funnel);
 
         $this->debugLog(
-            fn(): string => "Byte Funnel: "
-                . implode('|', array_map(
-                    fn($byte): string => sprintf('0x%02x', $byte),
+            fn (): string => 'Byte Funnel: '
+                .implode('|', array_map(
+                    fn ($byte): string => sprintf('0x%02x', $byte),
                     $funnel
                 ))
-                . "\n"
+                ."\n"
         );
 
         if ($funnelSize % 2 !== 0) {
-            throw new Exception("Odd number of bytes in data operands.");
+            throw new Exception('Odd number of bytes in data operands.');
         }
 
         for ($index = 0; $index < $funnelSize; $index += 2) {
@@ -152,7 +139,7 @@ final class Output
             $address = $instruction->address + $index;
 
             $this->debugLog(
-                fn(): string => sprintf(
+                fn (): string => sprintf(
                     "Writing Word value: 0x%04x to address: 0x%04x\n",
                     $word,
                     $address
@@ -165,21 +152,18 @@ final class Output
 
     /**
      * Write Binary File
-     *
-     * @param string $filename
-     * @return void
      */
     private function writeBinaryFile(string $filename): void
     {
         $handle = fopen($filename, 'wb');
 
         if ($handle === false) {
-            $this->debugLog(fn(): string => "Unable to open target file: {$filename}\n");
+            $this->debugLog(fn (): string => "Unable to open target file: {$filename}\n");
             throw new Exception("File could not be created: {$filename}");
         }
 
         try {
-            $this->debugLog(fn(): string => "Creating BIN File: {$filename}\n");
+            $this->debugLog(fn (): string => "Creating BIN File: {$filename}\n");
 
             $nextAddress = 0;
 
@@ -210,14 +194,15 @@ final class Output
     private function writeWord($handle, int $address, int $code): void
     {
         if ($this->config->debug) {
-            fwrite($handle, "{$address} - " . sprintf('%04x', $code) . "\n");
+            fwrite($handle, "{$address} - ".sprintf('%04x', $code)."\n");
+
             return;
         }
 
         // Output words in little-endian order.
         fwrite(
             $handle,
-            chr($code & 0xff) . chr(($code >> 8) & 0xff)
+            chr($code & 0xFF).chr(($code >> 8) & 0xFF)
         );
     }
 }

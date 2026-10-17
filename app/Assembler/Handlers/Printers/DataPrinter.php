@@ -16,9 +16,6 @@ final class DataPrinter
 {
     /**
      * Handle Printing of Data Definitions within a Data Block
-     *
-     * @param Instruction $instruction
-     * @return void
      */
     public static function handle(Instruction $instruction): void
     {
@@ -31,7 +28,7 @@ final class DataPrinter
 
         $numData = count($data);
 
-        foreach($data as $index => $value) {
+        foreach ($data as $index => $value) {
             if ($value->isDataWord()) {
                 echo PrinterUtility::printWord($value->value);
             } elseif ($value->isDataString()) {
@@ -43,7 +40,7 @@ final class DataPrinter
             }
 
             if ($index < ($numData - 1)) {
-                echo ", ";
+                echo ', ';
             }
         }
 

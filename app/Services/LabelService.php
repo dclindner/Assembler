@@ -26,7 +26,7 @@ use Exception;
  *      1) When a Global Label is created by a .define directive,
  *         it will be handled as any other Global Label.
  *      2) When a .define directive is "imported" (by a .import directive), then
- *         it checks to see if a global label has already been created, and if so, 
+ *         it checks to see if a global label has already been created, and if so,
  *         an Extern label is created (rather than a local Label) with the same
  *         scopeId of the file that is importing it.  Imports are ideal for
  *         definition files, files that contain standard constant definitions with
@@ -48,7 +48,7 @@ use Exception;
  *   file, or through an Extern definition, will be marked as Unresolved. This includes
  *   forward references to labels that are defined later in the same file.
  * - Unresolved labels will/must be resolved during the second pass of the assembler.
- * 
+ *
  * DEPENDENCY RESOLUTION
  * LOCAL LABELS - No Dependencies
  * GLOBAL LABELS - Local Labels
@@ -60,7 +60,7 @@ use Exception;
  */
 final class LabelService
 {
-    /** @var array<string,array<int,array<string,Label>>>  */
+    /** @var array<string,array<int,array<string,Label>>> */
     private array $labels;
 
     private int $contextId;
@@ -68,19 +68,16 @@ final class LabelService
     /**
      * Constructor
      *
-     * @param array<string,array<int,array<string,Label>>> $labelMap
+     * @param  array<string,array<int,array<string,Label>>>  $labelMap
      */
     public function __construct(array &$labelMap)
     {
-        $this->labels =& $labelMap;
+        $this->labels = &$labelMap;
         $this->contextId = 0;
     }
 
     /**
      * Set Current Context Id, representing the local Id currently valid.
-     *
-     * @param integer $id
-     * @return void
      */
     public function setContext(int $id): void
     {
@@ -89,22 +86,16 @@ final class LabelService
 
     /**
      * Validate Label String
-     *
-     * @param string $label
-     * @return boolean
      */
     public function validateLabelString(string $label): bool
     {
-        return (bool) \preg_match("/^[a-zA-Z_-][a-zA-Z0-9_-]*$/", $label);
+        return (bool) \preg_match('/^[a-zA-Z_-][a-zA-Z0-9_-]*$/', $label);
     }
 
     /**
      * Parse a Label
-     *
-     * @param string $label
-     * @return string|null
      */
-    public function parseLabel(string $label): string|null
+    public function parseLabel(string $label): ?string
     {
         $label = \preg_replace('/:+$/', '', $label);
 
@@ -121,38 +112,27 @@ final class LabelService
 
     /**
      * Make Imported Label
-     * 
-     * This function will create a new label for imported definitions.
-     * 
-     * The global label is verified to exist first.  If it doesn't, a 
-     * new global label and the corresponding local label are created.  If it does exist, then
-     * an external label is created instead.  
      *
-     * @param string $name
-     * @param integer $value
-     * @param LabelState $state
-     * @param integer $localId
-     * @return Label
+     * This function will create a new label for imported definitions.
+     *
+     * The global label is verified to exist first.  If it doesn't, a
+     * new global label and the corresponding local label are created.  If it does exist, then
+     * an external label is created instead.
      */
     public function makeImportedLabel(string $name, int $value, LabelState $state, int $localId = 1): Label
     {
         if (! $this->findLabelByName($name, LabelType::Global)) {
             return $this->makeGlobalLabelPair($name, $value, $state, $localId);
         }
-        
+
         return $this->makeExternLabel($name, $localId);
     }
 
     /**
      * Make Global Label Pair
-     * 
+     *
      * This function will create a new global label, and returns its corresponding
      * local label.
-     *
-     * @param string $name
-     * @param integer $value
-     * @param integer $localId
-     * @return Label
      */
     public function makeGlobalLabelPair(string $name, int $value, LabelState $state, int $localId = 1): Label
     {
@@ -163,14 +143,9 @@ final class LabelService
 
     /**
      * Make Global Label
-     * 
+     *
      * This function will create a new global label, and return its corresponding
      * local label.
-     *
-     * @param string $name
-     * @param integer $value
-     * @param integer $localId
-     * @return Label
      */
     public function makeGlobalLabel(string $name, int $value, LabelState $state, int $localId = 1): Label
     {
@@ -179,13 +154,8 @@ final class LabelService
 
     /**
      * Make Local Label
-     * 
-     * This function will create a new local label, residing in the current scopeId.
      *
-     * @param string $name
-     * @param integer $value
-     * @param integer $localId
-     * @return Label
+     * This function will create a new local label, residing in the current scopeId.
      */
     public function makeLocalLabel(string $name, int $value, LabelState $state, int $localId = 1): Label
     {
@@ -194,13 +164,8 @@ final class LabelService
 
     /**
      * Make Unresolved Label
-     * 
-     * This function will create a new unresolved label.
      *
-     * @param string $name
-     * @param integer $value
-     * @param integer $localId
-     * @return Label
+     * This function will create a new unresolved label.
      */
     public function makeUnresolvedLabel(string $name, int $value, int $localId = 1): Label
     {
@@ -209,12 +174,8 @@ final class LabelService
 
     /**
      * Make Extern Label
-     * 
-     * This function will create a new extern label.
      *
-     * @param string $name
-     * @param integer $localId
-     * @return Label
+     * This function will create a new extern label.
      */
     public function makeExternLabel(string $name, int $localId = 1): Label
     {
@@ -223,12 +184,8 @@ final class LabelService
 
     /**
      * Make Label Reference
-     * 
-     * This function will create a new label reference.
      *
-     * @param string $name
-     * @param integer $localId
-     * @return Label
+     * This function will create a new label reference.
      */
     public function makeLabelReference(string $name, int $localId = 1): Label
     {
@@ -237,15 +194,12 @@ final class LabelService
 
     /**
      * Make Label Reference with current Context Id
-     *
-     * @param string $name
-     * @return Label
      */
     public function makeCurrentLabelReference(string $name): Label
     {
 
         if ($this->contextId === 0) {
-            throw new Exception("Context Id === 0");
+            throw new Exception('Context Id === 0');
         }
 
         $label = $this->findLabelByName(
@@ -268,13 +222,6 @@ final class LabelService
     /**
      * Make New Label
      * This function will create a new label.
-     *
-     * @param string $name
-     * @param integer $value
-     * @param LabelType $type
-     * @param integer $scopeId
-     * @param integer $localId
-     * @return Label
      */
     private function makeNewLabel(string $name, int $value, LabelType $type, LabelState $state, int $scopeId = 1, int $localId = 1): Label
     {
@@ -288,7 +235,6 @@ final class LabelService
          *      [scopeId] =>
          *           [labelName] => Label
          */
-
         $newLabel = new Label($name, $value, $type, $state, $scopeId, $localId);
 
         $this->labels[$type->value][$scopeId][$name] = $newLabel;
@@ -300,10 +246,7 @@ final class LabelService
      * Find Label By String
      * This function will find a label by its string value and type.
      *
-     * @param string $name
-     * @param LabelType|LabelType[] $type
-     * @param integer $scopeId
-     * @return Label|null
+     * @param  LabelType|LabelType[]  $type
      */
     public function findLabelByName(string $name, LabelType|array $type, int $scopeId = 0): ?Label
     {
@@ -323,14 +266,12 @@ final class LabelService
     /**
      * Set Value for Label
      * This function will set the value for a given label.
-     *
-     * @param Label $label
-     * @return Label|null
      */
     public function setValueForLabel(Label $label): ?Label
     {
         if ($this->labels[LabelType::Local->value][$label->scopeId][$label->name] ?? null) {
             $this->labels[LabelType::Local->value][$label->scopeId][$label->name]->value = $label->value;
+
             return $label;
         }
 
@@ -341,7 +282,6 @@ final class LabelService
      * Get Labels By Type
      * This function will return all labels of a given type.
      *
-     * @param LabelType $type
      * @return array<Label>
      */
     public function getLabelsByType(LabelType $type): array
@@ -359,16 +299,13 @@ final class LabelService
     /**
      * Update Label
      * This function will update a label ($destLabel) with the values of another label ($srcLabel).
-     *
-     * @param Label $destLabel
-     * @param Label $srcLabel
-     * @return Label|null
      */
     public function updateLabel(Label $destLabel, Label $srcLabel): ?Label
     {
         if ($this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name] ?? null) {
             $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name]->value = $srcLabel->value;
             $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name]->state = LabelState::Resolved;
+
             return $this->labels[$destLabel->type->value][$destLabel->scopeId][$destLabel->name];
         }
 
@@ -378,9 +315,6 @@ final class LabelService
     /**
      * Is Global Label
      * Returns true when a global label with the same name is present.
-     *
-     * @param string $name
-     * @return boolean
      */
     public function isGlobalLabel(string $name): bool
     {

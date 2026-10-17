@@ -267,9 +267,9 @@ test('Test full expression with precedence rules', function () {
 
 // ...existing code...
 
-test("Test empty token list", function() {
-	$tokens = [];
-	$node = (new Parser($tokens))->parse();
+test('Test empty token list', function () {
+    $tokens = [];
+    $node = (new Parser($tokens))->parse();
 })->throws(Exception::class);
 
 test('Test numbers', function () {
@@ -298,28 +298,28 @@ test('Test single operations', function () {
         expect($node)
             ->toBeInstanceOf(Expression::class);
 
-		expect($node->node)
+        expect($node->node)
             ->toBeInstanceOf($nodeType)
             ->toEqual(new $nodeType(
                 new NumberNode(27),
                 new NumberNode(14),
-			));
+            ));
     }
 });
 
 test('Test full expression', function () {
     $tokens = [
-		new Token(TokenType::NUMBER, 27, 1),
-		new Token(TokenType::PLUS, null, 4),
-		new Token(TokenType::LPAREN, null, 6),
-		new Token(TokenType::NUMBER, 43, 7),
-		new Token(TokenType::DIVIDE, null, 10),
-		new Token(TokenType::NUMBER, 36, 12),
-		new Token(TokenType::MINUS, null, 15),
-		new Token(TokenType::NUMBER, 48, 17),
-		new Token(TokenType::RPAREN, null, 19),
-		new Token(TokenType::MULTIPLY, null, 21),
-		new Token(TokenType::NUMBER, 51, 23),
+        new Token(TokenType::NUMBER, 27, 1),
+        new Token(TokenType::PLUS, null, 4),
+        new Token(TokenType::LPAREN, null, 6),
+        new Token(TokenType::NUMBER, 43, 7),
+        new Token(TokenType::DIVIDE, null, 10),
+        new Token(TokenType::NUMBER, 36, 12),
+        new Token(TokenType::MINUS, null, 15),
+        new Token(TokenType::NUMBER, 48, 17),
+        new Token(TokenType::RPAREN, null, 19),
+        new Token(TokenType::MULTIPLY, null, 21),
+        new Token(TokenType::NUMBER, 51, 23),
     ];
 
     $node = (new Parser($tokens))->parse();

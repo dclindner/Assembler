@@ -68,11 +68,6 @@ final class InstructionEncoder
 
     /**
      * Encode First Operand
-     *
-     * @param integer $opcode
-     * @param Instruction $instruction
-     * @param integer|null $secondOperand
-     * @return integer
      */
     private function encodeFirstOperand(
         int $opcode,
@@ -110,11 +105,6 @@ final class InstructionEncoder
 
     /**
      * Encode Second Operand
-     *
-     * @param integer $opcode
-     * @param Instruction $instruction
-     * @param integer|null $secondOperand
-     * @return integer
      */
     private function encodeSecondOperand(
         int $opcode,
@@ -178,10 +168,6 @@ final class InstructionEncoder
      * Encode Default SCODE
      * This function handles conditions where SMODE must contain a static value,
      * and where SMODE imbeds an immediate value.
-     *
-     * @param integer $opcode
-     * @param OpCode $opCode
-     * @return integer
      */
     private function encodeDefaultSCode(
         int $opcode,

@@ -18,13 +18,12 @@ final class OperandValueResolver
 {
     public function __construct(
         private LabelService $labelService,
-    ) {
-    }
+    ) {}
 
     public function resolve(Operand $operand): ?int
     {
         if ($operand->isLabel()) {
-            
+
             return (int) $operand->value->value;
         }
 

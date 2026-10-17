@@ -11,12 +11,12 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 
-test("Can parse .rodata directive with starting address", function() {
-    $config = new Config();
+test('Can parse .rodata directive with starting address', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.rodata 0x9200');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -35,12 +35,12 @@ test("Can parse .rodata directive with starting address", function() {
     expect($operand->value)->toBe(37376);
 });
 
-test("Can parse .rodata directive without starting address (auto)", function() {
-    $config = new Config();
+test('Can parse .rodata directive without starting address (auto)', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.rodata');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -52,12 +52,12 @@ test("Can parse .rodata directive without starting address (auto)", function() {
     expect($instruction->operands)->toHaveCount(0);
 });
 
-test("Can parse .data directive with string value", function() {
-    $config = new Config();
+test('Can parse .data directive with string value', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\n");
-    
+
     expect($result->instructions)->toHaveCount(1);
     expect($result->data)->toHaveCount(1);
 
@@ -125,12 +125,12 @@ test("Can parse .data directive with string value", function() {
     }
 });
 
-test("Can parse .data directive with expression", function() {
-    $config = new Config();
+test('Can parse .data directive with expression', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse(".section .rodata\ntestData	DW	(7 + 0x4123)\n");
-    
+
     expect($result->instructions)->toHaveCount(1);
     expect($result->data)->toHaveCount(1);
 
@@ -173,12 +173,12 @@ test("Can parse .data directive with expression", function() {
     }
 });
 
-test("Can parse multiple .data directives", function() {
-    $config = new Config();
+test('Can parse multiple .data directives', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\nkbdOVFMsg	DS	\"Kbd Buffer Full...\", 0x0a, 0x00\n");
-    
+
     expect($result->instructions)->toHaveCount(1);
     expect($result->data)->toHaveCount(2);
 
@@ -243,16 +243,16 @@ test("Can parse multiple .data directives", function() {
     expect($instruction->operands)->toHaveCount(4);
 });
 
-test("Will issue error if orphaned .data declaration encountered", function() {
-    $config = new Config();
+test('Will issue error if orphaned .data declaration encountered', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\n.end\nkbdOVFMsg	DS	\"Kbd Buffer Full...\", 0x0a, 0x00\n");
-    
+
     $output = ob_get_clean();
-    
+
     expect($result->instructions)->toHaveCount(2);
     expect($result->data)->toHaveCount(1);
 

@@ -8,7 +8,7 @@ use App\Assembler\Types\ParseResults;
 
 /**
  * Hex Dump
- * 
+ *
  * This class is responsible for creating the hex dump of the code created during the assembly process
  * and dumping it to the console.
  *
@@ -19,7 +19,7 @@ final class HexDump
 {
     public function __construct(private ParseResults $results, private bool $raw = false)
     {
-        $this->results->state = "Dumping";
+        $this->results->state = 'Dumping';
     }
 
     public function hexDump(): void
@@ -29,11 +29,11 @@ final class HexDump
         echo "----------------\n";
 
         // Hex Dump
-        foreach($this->results->hexout as $index => $value) {
-            if (!$this->raw) {
-                echo sprintf('%04x', $index) . ": ";
+        foreach ($this->results->hexout as $index => $value) {
+            if (! $this->raw) {
+                echo sprintf('%04x', $index).': ';
             }
-            echo sprintf('%04x', $value) . "\n";
+            echo sprintf('%04x', $value)."\n";
         }
 
         echo "----------------\n";

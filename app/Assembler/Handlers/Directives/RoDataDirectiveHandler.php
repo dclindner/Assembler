@@ -20,9 +20,7 @@ use App\Assembler\Types\HandlesDirective;
 #[HandlesDirective(Directive::RODATA)]
 final class RoDataDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
@@ -45,15 +43,15 @@ final class RoDataDirectiveHandler implements DirectiveHandler
                 $this->setAutoAssignment();
             } else {
                 $operands[] = $this->services->operandParser->parseImmediate($tokens[0]);
-    
+
                 if (! $operands[0]->isImmediate() || ! $operands[0]->isNumber()) {
                     $this->services->context->error(
                         "Invalid address value for .rodata directive.\n"
                     );
-    
+
                     return DirectiveEffect::unchanged();
                 }
-    
+
                 $address = $operands[0]->value;
             }
         } else {
@@ -73,7 +71,7 @@ final class RoDataDirectiveHandler implements DirectiveHandler
     private function setAutoAssignment(): void
     {
         $this->services->context->debug(
-            fn(): string => "Auto Address assignment for .rodata directive.\n"
+            fn (): string => "Auto Address assignment for .rodata directive.\n"
         );
     }
 }

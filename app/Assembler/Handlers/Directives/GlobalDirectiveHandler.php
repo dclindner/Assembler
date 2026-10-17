@@ -21,14 +21,12 @@ use App\Assembler\Types\LabelType;
 #[HandlesDirective(Directive::GLOBAL)]
 final class GlobalDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
     {
-        $this->services->context->debug(fn() => "Processing Tokens: " . implode("|", $tokens) . "\n");
+        $this->services->context->debug(fn () => 'Processing Tokens: '.implode('|', $tokens)."\n");
 
         if (empty($tokens)) {
             $this->services->context->error("The .global directive requires at least one operand.\n");
@@ -36,11 +34,11 @@ final class GlobalDirectiveHandler implements DirectiveHandler
             return DirectiveEffect::unchanged();
         }
 
-        foreach($tokens as $token) {
+        foreach ($tokens as $token) {
             if ($token === ',') {
                 continue;
             }
-            
+
             $label = $this->services->labelService->parseLabel($token);
 
             if (! $label) {
@@ -58,7 +56,7 @@ final class GlobalDirectiveHandler implements DirectiveHandler
             // Should create an global entry, that ultimately has to be resolved to a local label.
             $this->services->labelService->makeGlobalLabel($label, 0, LabelState::Unresolved, $this->services->context->currentLocalId());
         }
-        
+
         return DirectiveEffect::code();
     }
 }

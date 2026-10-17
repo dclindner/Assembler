@@ -18,8 +18,7 @@ final class DataEncoder
 {
     public function __construct(
         private LabelService $labelService,
-    ) {
-    }
+    ) {}
 
     /** @return int[] */
     public function encode(Instruction $instruction): array
@@ -36,7 +35,7 @@ final class DataEncoder
             if ($operand->isDataWord()) {
                 $encoding[] = $operand->value & 0xFF;
                 $encoding[] = ($operand->value >> 8) & 0xFF;
-                
+
                 continue;
             }
 

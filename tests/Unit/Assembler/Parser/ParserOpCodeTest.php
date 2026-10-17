@@ -18,24 +18,26 @@ const OPCODE = [
     'store' => [
         AddressMode::RegisterIndirect->value => '[Ix], Ax',
         AddressMode::MemoryDirect->value => '[0x9200], Ax',
-    ]
+    ],
 ];
 
 /**
- *  @param array<string,array<int,string>> $map
+ * @param  array<string,array<int,string>>  $map
  */
 function execute(array $map): void
 {
-    foreach($map as $instruction => $operands) {
+    foreach ($map as $instruction => $operands) {
         $opCode = OpCode::fromMnemonic($instruction);
 
-        if (is_null($opCode)) continue;
+        if (is_null($opCode)) {
+            continue;
+        }
 
-        foreach($operands as $mode => $operandString) {
-            $config = new Config();
+        foreach ($operands as $mode => $operandString) {
+            $config = new Config;
             $parser = new Parser($config);
 
-            $result = $parser->parse(".code\n" . $instruction . ' ' . $operandString . "\n");
+            $result = $parser->parse(".code\n".$instruction.' '.$operandString."\n");
 
             expect($result->instructions)->toHaveCount(2, "Failure: {$instruction} {$operandString}");
 
@@ -67,7 +69,7 @@ function execute(array $map): void
     }
 }
 
-test('Can parse load/store instructions', function() {
+test('Can parse load/store instructions', function () {
     execute(OPCODE);
 });
 
@@ -126,7 +128,7 @@ const JMP = [
     ],
 ];
 
-test('Can parse jmp instructions', function() {
+test('Can parse jmp instructions', function () {
     execute(JMP);
 });
 
@@ -249,22 +251,22 @@ const CONTROL = [
     ],
 ];
 
-test('Can parse ALU-related instructions', function() {
+test('Can parse ALU-related instructions', function () {
     execute(ALU);
 });
 
-test('Can parse CONTROL-related instructions', function() {
+test('Can parse CONTROL-related instructions', function () {
     execute(CONTROL);
 });
 
-test('Will issue error when encountering invalid instruction', function() {
-    
-    $config = new Config();
+test('Will issue error when encountering invalid instruction', function () {
+
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
-    $result = $parser->parse(".code\n" . "loadb Al, #0x0100" . "\n");
+    $result = $parser->parse(".code\n".'loadb Al, #0x0100'."\n");
 
     $output = ob_get_clean();
 
@@ -273,14 +275,14 @@ test('Will issue error when encountering invalid instruction', function() {
     expect($result->instructions)->toHaveCount(1);
 });
 
-test('Will issue error when encountering invalid register', function() {
-    
-    $config = new Config();
+test('Will issue error when encountering invalid register', function () {
+
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
-    $result = $parser->parse(".code\n" . "load Ag, #0x0100" . "\n");
+    $result = $parser->parse(".code\n".'load Ag, #0x0100'."\n");
 
     $output = ob_get_clean();
 
@@ -289,14 +291,14 @@ test('Will issue error when encountering invalid register', function() {
     expect($result->instructions)->toHaveCount(1);
 });
 
-test('Will issue error when encountering invalid source immediate operand', function() {
-    
-    $config = new Config();
+test('Will issue error when encountering invalid source immediate operand', function () {
+
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
-    $result = $parser->parse(".code\n" . "load Ax, #0c0100" . "\n");
+    $result = $parser->parse(".code\n".'load Ax, #0c0100'."\n");
 
     $output = ob_get_clean();
 

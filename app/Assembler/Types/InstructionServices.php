@@ -14,6 +14,5 @@ final class InstructionServices
         public LabelService $labelService,
         public OperandParser $operandParser,
         public InstructionContext $context,
-    ) {
-    }
+    ) {}
 }

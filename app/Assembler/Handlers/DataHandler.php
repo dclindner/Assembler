@@ -24,9 +24,7 @@ use App\Assembler\Types\OperandType;
  */
 final class DataHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
@@ -48,8 +46,8 @@ final class DataHandler implements DirectiveHandler
         $dataType = $this->parseDataType($tokens[1]);
 
         if ($dataType === null) {
-            $this->services->context->debug(fn() => "Token List: " . implode("|", $tokens) . "\n");
-            
+            $this->services->context->debug(fn () => 'Token List: '.implode('|', $tokens)."\n");
+
             return DirectiveEffect::unchanged();
         }
 
@@ -84,18 +82,17 @@ final class DataHandler implements DirectiveHandler
     /**
      * Parse Numeric Data
      *
-     * @param string[] $tokens
-     * @param DataType $dataType
-     * @return array{Operand[],integer}|null
+     * @param  string[]  $tokens
+     * @return array{Operand[],int}|null
      */
     private function parseNumericData(array $tokens, DataType $dataType): ?array
     {
         $size = 0;
         $values = [];
 
-        $this->services->context->debug(fn() => "Data Values: " . \implode("|", $tokens) . "\n");
+        $this->services->context->debug(fn () => 'Data Values: '.\implode('|', $tokens)."\n");
 
-        foreach($tokens as $data) {
+        foreach ($tokens as $data) {
             if (\str_starts_with($data, "'") && \str_ends_with($data, "'")) {
                 // Handle single quoted character.
                 $data = trim($data, "'");
@@ -107,10 +104,10 @@ final class DataHandler implements DirectiveHandler
                     return null;
                 }
 
-                $data = "0x" . \dechex(ord($data));
+                $data = '0x'.\dechex(ord($data));
 
             } else {
-                if (! (\str_starts_with($data, "(") && \str_ends_with($data, ")"))) {
+                if (! (\str_starts_with($data, '(') && \str_ends_with($data, ')'))) {
                     $data = trim($data, "'");
                     // Handle single data values.
                     $regex = $dataType->validFormat();
@@ -128,11 +125,11 @@ final class DataHandler implements DirectiveHandler
         }
 
         if ($size % 2 !== 0) {
-            $values[] = "0x00";
+            $values[] = '0x00';
             $size += 1;
         }
 
-        $operands = array_map(fn($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values);
+        $operands = array_map(fn ($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values);
 
         return [$operands, $size];
     }
@@ -140,9 +137,8 @@ final class DataHandler implements DirectiveHandler
     /**
      * Parse String Data
      *
-     * @param string[] $tokens
-     * @param DataType $dataType
-     * @return array{Operand[],integer}|null
+     * @param  string[]  $tokens
+     * @return array{Operand[],int}|null
      */
     private function parseStringData(array $tokens, DataType $dataType): ?array
     {
@@ -153,12 +149,12 @@ final class DataHandler implements DirectiveHandler
         $regex = $dataType->validFormat();
         $lastByteValue = null;
 
-        $this->services->context->debug(fn() => "String Values: " . implode("|", $tokens) . "\n");
+        $this->services->context->debug(fn () => 'String Values: '.implode('|', $tokens)."\n");
 
-        foreach($tokens as $token) {
+        foreach ($tokens as $token) {
             if (\is_null($this->services->operandParser->parseNumberValue($token))) {
                 $token = trim($token, "\"'");
-                if (!\preg_match($regex, $token)) {
+                if (! \preg_match($regex, $token)) {
                     $this->services->context->error("Invalid {$dataType->value} string value ({$token}).\n");
 
                     return null;
@@ -195,7 +191,6 @@ final class DataHandler implements DirectiveHandler
     /**
      * Pad To Word Boundary
      *
-     * @param integer $numPadBytes
      * @return Operand[]
      */
     private function padToWordBoundary(int $numPadBytes): array
@@ -211,9 +206,6 @@ final class DataHandler implements DirectiveHandler
 
     /**
      * Parse Label
-     *
-     * @param string $token
-     * @return Label|null
      */
     private function parseLabel(string $token): ?Label
     {
@@ -235,9 +227,6 @@ final class DataHandler implements DirectiveHandler
 
     /**
      * Parse Data Type
-     *
-     * @param string $token
-     * @return DataType|null
      */
     private function parseDataType(string $token): ?DataType
     {
@@ -254,25 +243,22 @@ final class DataHandler implements DirectiveHandler
 
     /**
      * Parse a Data Value
-     *
-     * @param string $token
-     * @param bool $word
-     * @return Operand
      */
-    private function parseDataValue(string $token, bool $word = true ): Operand
+    private function parseDataValue(string $token, bool $word = true): Operand
     {
-        if (\str_starts_with($token, "(") && \str_ends_with($token, ")")) {
+        if (\str_starts_with($token, '(') && \str_ends_with($token, ')')) {
             // Handle Expression
-            
+
             return $this->services->operandParser->parseImmediate($token);
         }
 
         $number = $this->services->operandParser->parseNumberValue($token);
 
-        if (!is_null($number)) {
+        if (! is_null($number)) {
             if ($word) {
                 if ($number > 65535) {
                     $this->services->context->error("Data Word value exceeds maximum word value (65535): {$token}\n");
+
                     return new Operand(OperandType::Unknown, 0);
                 }
 
@@ -280,6 +266,7 @@ final class DataHandler implements DirectiveHandler
             } else {
                 if ($number > 255) {
                     $this->services->context->error("Data Byte value exceeds maximum byte value (255): {$token}\n");
+
                     return new Operand(OperandType::Unknown, 0);
                 }
 

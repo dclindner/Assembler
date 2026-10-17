@@ -24,9 +24,7 @@ final class OperandLiteralParser
 {
     public function __construct(
         private LabelService $labelService,
-    )
-    {
-    }
+    ) {}
 
     public function parseImmediate(string $token): Operand
     {
@@ -105,7 +103,7 @@ final class OperandLiteralParser
     {
         $label = trim($label);
 
-        if ($label === '' || !$this->labelService->validateLabelString($label)) {
+        if ($label === '' || ! $this->labelService->validateLabelString($label)) {
             return null;
         }
 

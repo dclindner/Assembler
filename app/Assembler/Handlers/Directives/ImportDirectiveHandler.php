@@ -20,9 +20,7 @@ use App\Assembler\Types\HandlesDirective;
 #[HandlesDirective(Directive::IMPORT)]
 final class ImportDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
@@ -40,7 +38,7 @@ final class ImportDirectiveHandler implements DirectiveHandler
         }
 
         // $this->services->context->setImportState(true);
-        
+
         $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,
             [],

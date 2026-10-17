@@ -20,15 +20,12 @@ use App\Assembler\Types\RegisterGroupType;
  */
 final class LoadInstructionHandler implements InstructionHandler
 {
-    public function __construct(private InstructionServices $services)
-    {
-    }
+    public function __construct(private InstructionServices $services) {}
 
     /**
      * Handle Instruction Processing
      *
-     * @param OpCode $opcode
-     * @param string[] $tokens
+     * @param  string[]  $tokens
      */
     public function handle(OpCode $opcode, array $tokens): void
     {
@@ -44,8 +41,8 @@ final class LoadInstructionHandler implements InstructionHandler
         }
 
         $destToken = $tokens[1] ?? null;
-        $comma     = $tokens[2] ?? null;
-        $srcToken  = $tokens[3] ?? null;
+        $comma = $tokens[2] ?? null;
+        $srcToken = $tokens[3] ?? null;
 
         if ($destToken === null || $comma !== ',' || $srcToken === null) {
             $this->services->context->error("Instruction '{$opcode->mnemonic}' must use the form: dest, source.\n");
@@ -90,7 +87,7 @@ final class LoadInstructionHandler implements InstructionHandler
 
             return;
         }
-        
+
         $instructionSize = in_array(
             $source->mode,
             [AddressMode::Register, AddressMode::RegisterIndirect],

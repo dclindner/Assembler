@@ -6,17 +6,16 @@ use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
-use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 
-test("Can parse '.define' directive with hex value", function() {
-    $config = new Config();
+test("Can parse '.define' directive with hex value", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.define beginram = 0x9200');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -44,12 +43,12 @@ test("Can parse '.define' directive with hex value", function() {
     expect($operand->value)->toBe(37376);
 });
 
-test("Can parse '.define' directive with binary value", function() {
-    $config = new Config();
+test("Can parse '.define' directive with binary value", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.define beginram = 0b1010');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -68,7 +67,7 @@ test("Can parse '.define' directive with binary value", function() {
         expect($operand->value->state)->toBe(LabelState::Resolved);
         expect($operand->value->type)->toBe(LabelType::Local);
     }
-    
+
     expect($operand->mode)->toBe(AddressMode::NotApplicable);
 
     $operand = $instruction->operands[1];
@@ -79,12 +78,12 @@ test("Can parse '.define' directive with binary value", function() {
     expect($operand->value)->toBe(10);
 });
 
-test("Can parse '.define' directive with octal value", function() {
-    $config = new Config();
+test("Can parse '.define' directive with octal value", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.define beginram = 0o7777');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -103,7 +102,7 @@ test("Can parse '.define' directive with octal value", function() {
         expect($operand->value->state)->toBe(LabelState::Resolved);
         expect($operand->value->type)->toBe(LabelType::Local);
     }
-    
+
     expect($operand->mode)->toBe(AddressMode::NotApplicable);
 
     $operand = $instruction->operands[1];
@@ -114,12 +113,12 @@ test("Can parse '.define' directive with octal value", function() {
     expect($operand->value)->toBe(4095);
 });
 
-test("Can parse '.define' directive with resolvable expression", function() {
-    $config = new Config();
+test("Can parse '.define' directive with resolvable expression", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.define beginram = (4+4/2)');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -138,7 +137,7 @@ test("Can parse '.define' directive with resolvable expression", function() {
         expect($operand->value->state)->toBe(LabelState::Resolved);
         expect($operand->value->type)->toBe(LabelType::Local);
     }
-    
+
     expect($operand->mode)->toBe(AddressMode::NotApplicable);
 
     $operand = $instruction->operands[1];
@@ -148,12 +147,12 @@ test("Can parse '.define' directive with resolvable expression", function() {
     expect($operand->mode)->toBe(AddressMode::Immediate);
 });
 
-test("Can parse '.define' directive with unresolvable expression", function() {
-    $config = new Config();
+test("Can parse '.define' directive with unresolvable expression", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('.define beginram = (ram_start+4/2)');
-    
+
     expect($result->instructions)->toHaveCount(1);
 
     $instruction = $result->instructions[0];
@@ -172,7 +171,7 @@ test("Can parse '.define' directive with unresolvable expression", function() {
         expect($operand->value->state)->toBe(LabelState::Unresolved);
         expect($operand->value->type)->toBe(LabelType::Local);
     }
-    
+
     expect($operand->mode)->toBe(AddressMode::NotApplicable);
 
     $operand = $instruction->operands[1];
@@ -182,14 +181,14 @@ test("Can parse '.define' directive with unresolvable expression", function() {
     expect($operand->mode)->toBe(AddressMode::Immediate);
 });
 
-test("Will issue error when '.define' directive has an invalid value", function() {
-    $config = new Config();
+test("Will issue error when '.define' directive has an invalid value", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse('.define beginram = 0x123g');
-    
+
     $output = ob_get_clean();
 
     expect($result->instructions)->toHaveCount(0);
@@ -198,14 +197,14 @@ test("Will issue error when '.define' directive has an invalid value", function(
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error when '.define' directive has a character value", function() {
-    $config = new Config();
+test("Will issue error when '.define' directive has a character value", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse(".define beginram = 'a'");
-    
+
     $output = ob_get_clean();
 
     expect($result->instructions)->toHaveCount(0);
@@ -214,30 +213,30 @@ test("Will issue error when '.define' directive has a character value", function
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error when '.define' directive has an invalid label", function() {
-    $config = new Config();
+test("Will issue error when '.define' directive has an invalid label", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse('.define 1234Dummy = 0x123');
-    
+
     $output = ob_get_clean();
-    
+
     expect($result->instructions)->toHaveCount(0);
     expect($output)->toBe("ERROR: Line: 1: The .define directive contains an invalid label.\n");
     expect($result->instructions)->toHaveLength(0);
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error when '.define' directive has an invalid assignment", function() {
-    $config = new Config();
+test("Will issue error when '.define' directive has an invalid assignment", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse('.define dummy + 0x123');
-    
+
     $output = ob_get_clean();
 
     expect($result->instructions)->toHaveCount(0);
@@ -246,14 +245,14 @@ test("Will issue error when '.define' directive has an invalid assignment", func
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error with an empty '.define' directive", function() {
-    $config = new Config();
+test("Will issue error with an empty '.define' directive", function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse('.define');
-    
+
     $output = ob_get_clean();
 
     expect($result->instructions)->toHaveCount(0);

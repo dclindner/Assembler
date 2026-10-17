@@ -14,6 +14,5 @@ final class DirectiveServices
         public LabelService $labelService,
         public OperandParser $operandParser,
         public DirectiveContext $context,
-    ) {
-    }
+    ) {}
 }

@@ -5,17 +5,16 @@ declare(strict_types=1);
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
-use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 
-test("Parser will create a local label", function() {
-    $config = new Config();
+test('Parser will create a local label', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('testlabel:');
-    
+
     expect($result->instructions)->toHaveCount(1);
     expect($result->labels)->toHaveCount(1);
     expect($result->instructions[0]->isDirective())->toBeTrue();
@@ -30,18 +29,18 @@ test("Parser will create a local label", function() {
     expect($label->state)->toBe(LabelState::Unresolved);
 });
 
-test("Parser will not duplicate a local label", function() {
-    $config = new Config();
+test('Parser will not duplicate a local label', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse("testlabel:\ntestlabel:");
-    
+
     $output = ob_get_clean();
 
     expect($output)->toBe("ERROR: Line: 2: Duplicate Local Label Found for label 'testlabel'.\n");
-    
+
     expect($result->instructions)->toHaveCount(1);
     expect($result->labels)->toHaveCount(1);
     expect($result->errors)->toBe(1);
@@ -57,8 +56,8 @@ test("Parser will not duplicate a local label", function() {
     expect($label->state)->toBe(LabelState::Unresolved);
 });
 
-test("Parser will create a global label", function() {
-    $config = new Config();
+test('Parser will create a global label', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     $result = $parser->parse('testlabel::');
@@ -81,18 +80,18 @@ test("Parser will create a global label", function() {
     expect($local->state)->toBe(LabelState::Unresolved);
 });
 
-test("Parser will not duplicate a global label", function() {
-    $config = new Config();
+test('Parser will not duplicate a global label', function () {
+    $config = new Config;
     $parser = new Parser($config);
 
     ob_start();
 
     $result = $parser->parse("testlabel::\ntestlabel::");
-    
+
     $output = ob_get_clean();
 
     expect($output)->toBe("ERROR: Line: 2: Duplicate Global Label Found for label 'testlabel'.\n");
-    
+
     expect($result->instructions)->toHaveCount(1);
     expect($result->labels)->toHaveCount(2);
     expect($result->errors)->toBe(1);

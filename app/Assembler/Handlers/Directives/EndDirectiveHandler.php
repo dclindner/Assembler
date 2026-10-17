@@ -20,9 +20,7 @@ use App\Assembler\Types\HandlesDirective;
 #[HandlesDirective(Directive::END)]
 final class EndDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
@@ -32,7 +30,7 @@ final class EndDirectiveHandler implements DirectiveHandler
 
             return DirectiveEffect::unchanged();
         }
-        
+
         $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,
             [],

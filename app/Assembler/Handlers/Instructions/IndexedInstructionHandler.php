@@ -19,15 +19,12 @@ use App\Assembler\Types\RegisterGroupType;
  */
 final class IndexedInstructionHandler
 {
-    public function __construct(private InstructionServices $services)
-    {
-    }
+    public function __construct(private InstructionServices $services) {}
 
     /**
      * Handle Indexed Instruction Processing
      *
-     * @param OpCode $opcode
-     * @param string[] $tokens
+     * @param  string[]  $tokens
      */
     public function handle(OpCode $opcode, array $tokens, CommaLocale $commaLocation,
         RegisterGroupType $registerGroup = RegisterGroupType::WORD): void
@@ -66,6 +63,7 @@ final class IndexedInstructionHandler
                 $this->services->context->error(
                     "{$ocName} requires the form: register, [base + index].\n"
                 );
+
                 return;
             }
 
@@ -86,7 +84,7 @@ final class IndexedInstructionHandler
                 $this->services->context->error(
                     "{$ocName} requires the form: [base + index], register.\n"
                 );
-                
+
                 return;
             }
 
@@ -94,14 +92,14 @@ final class IndexedInstructionHandler
                 $this->services->context->error(
                     "{$ocName} requires the form: [base + index], register.\n"
                 );
-                
+
                 return;
             }
 
             $operands = [...$indexed, $register];
         }
 
-        $this->services->context->addInstruction(InstructionFactory::opcode($opcode, $operands, 
+        $this->services->context->addInstruction(InstructionFactory::opcode($opcode, $operands,
             OpCode::OPCODE_SIZE_ONE, $this->services->context->currentRow()));
     }
 }

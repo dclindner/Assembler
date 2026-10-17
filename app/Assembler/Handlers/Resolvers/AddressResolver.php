@@ -29,22 +29,21 @@ final class AddressResolver
     private bool $autoDataAddress = false;
 
     /**
-     * @param Closure(int, Closure): void $debugLog
-     * @param Closure(int, string): void $errorLog
+     * @param  Closure(int, Closure): void  $debugLog
+     * @param  Closure(int, string): void  $errorLog
      */
     public function __construct(
         private ParseResults $parseResults,
         private LabelService $labelService,
         private Closure $debugLog,
         private Closure $errorLog,
-    ) {
-    }
+    ) {}
 
     public function resolve(): void
     {
         ($this->debugLog)(
             0,
-            fn(): string => "Filling in Addresses for Instructions, Directives and Data.\n"
+            fn (): string => "Filling in Addresses for Instructions, Directives and Data.\n"
         );
 
         $this->resolveInstructions();
@@ -82,10 +81,11 @@ final class AddressResolver
 
                 ($this->debugLog)(
                     $index,
-                    fn(): string => "Updating Instruction Address:\n{$instruction}\n"
+                    fn (): string => "Updating Instruction Address:\n{$instruction}\n"
                 );
 
                 $this->currentAddress += $instruction->size;
+
                 continue;
             }
         }
@@ -96,8 +96,8 @@ final class AddressResolver
         if ($this->autoDataAddress) {
             $this->currentDataAddress = $this->currentEndAddress;
         }
-            
-        foreach($this->parseResults->data as $index => $data) {
+
+        foreach ($this->parseResults->data as $index => $data) {
             $this->assignDataAddress($index, $data);
         }
 
@@ -118,7 +118,7 @@ final class AddressResolver
                 ($this->errorLog)(
                     $index,
                     '.origin directive is behind current address 0x'
-                    . dechex($this->currentAddress) . ".\n"
+                    .dechex($this->currentAddress).".\n"
                 );
 
                 return true;
@@ -129,8 +129,8 @@ final class AddressResolver
 
             ($this->debugLog)(
                 $index,
-                fn(): string => 'Setting ORIGIN Address to: 0x'
-                    . dechex($origin) . "\n"
+                fn (): string => 'Setting ORIGIN Address to: 0x'
+                    .dechex($origin)."\n"
             );
         }
 
@@ -155,8 +155,8 @@ final class AddressResolver
 
         ($this->debugLog)(
             $index,
-            fn(): string => 'Setting DATA Address to: 0x'
-                . dechex($dataAddress) . "\n"
+            fn (): string => 'Setting DATA Address to: 0x'
+                .dechex($dataAddress)."\n"
         );
 
         return true;
@@ -172,7 +172,7 @@ final class AddressResolver
 
         ($this->debugLog)(
             $index,
-            fn(): string => "Updating Instruction Address:\n{$instruction}\n"
+            fn (): string => "Updating Instruction Address:\n{$instruction}\n"
         );
 
         $operand = $instruction->operands[0] ?? null;
@@ -207,7 +207,7 @@ final class AddressResolver
                 ($this->errorLog)(
                     $index,
                     '.code directive is behind current address 0x'
-                    . dechex($this->currentAddress) . ".\n"
+                    .dechex($this->currentAddress).".\n"
                 );
 
                 return true;
@@ -217,7 +217,7 @@ final class AddressResolver
 
             ($this->debugLog)(
                 $index,
-                fn(): string => "Updating .code Segment:\n{$instruction}\n"
+                fn (): string => "Updating .code Segment:\n{$instruction}\n"
             );
         } else {
             $instruction->address = $this->currentAddress;
@@ -237,7 +237,7 @@ final class AddressResolver
 
         ($this->debugLog)(
             $index,
-            fn(): string => "Updating .end Segment:\n{$instruction}\n"
+            fn (): string => "Updating .end Segment:\n{$instruction}\n"
         );
 
         return true;
@@ -256,8 +256,8 @@ final class AddressResolver
 
             ($this->debugLog)(
                 $index,
-                fn(): string => 'Setting DATA Address to: 0x'
-                    . dechex($this->currentDataAddress) . "\n"
+                fn (): string => 'Setting DATA Address to: 0x'
+                    .dechex($this->currentDataAddress)."\n"
             );
 
             $this->updateLabel($index, $operand->value);
@@ -271,8 +271,8 @@ final class AddressResolver
         if ($this->labelService->setValueForLabel($label)) {
             ($this->debugLog)(
                 $index,
-                fn(): string => "Updating Label {$label->name} with value 0x"
-                    . dechex($label->value) . "\n"
+                fn (): string => "Updating Label {$label->name} with value 0x"
+                    .dechex($label->value)."\n"
             );
 
             return;
@@ -280,8 +280,8 @@ final class AddressResolver
 
         ($this->debugLog)(
             $index,
-            fn(): string => "Unable to update Label {$label->name} with value 0x"
-                . dechex($label->value) . "\n"
+            fn (): string => "Unable to update Label {$label->name} with value 0x"
+                .dechex($label->value)."\n"
         );
     }
 }

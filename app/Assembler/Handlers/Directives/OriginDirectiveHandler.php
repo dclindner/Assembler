@@ -20,9 +20,7 @@ use App\Assembler\Types\HandlesDirective;
 #[HandlesDirective(Directive::ORIGIN)]
 final class OriginDirectiveHandler implements DirectiveHandler
 {
-    public function __construct(private DirectiveServices $services)
-    {
-    }
+    public function __construct(private DirectiveServices $services) {}
 
     /** @param string[] $tokens */
     public function handle(Directive $directive, array $tokens): DirectiveEffect
@@ -44,7 +42,7 @@ final class OriginDirectiveHandler implements DirectiveHandler
         }
 
         $address = $operand->value;
-        
+
         $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,
             [$operand],
