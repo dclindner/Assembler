@@ -9,7 +9,7 @@ use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 
-test('Parser will create a local label', function () {
+test('Parser will create a local label', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -29,7 +29,7 @@ test('Parser will create a local label', function () {
     expect($label->state)->toBe(LabelState::Unresolved);
 });
 
-test('Parser will not duplicate a local label', function () {
+test('Parser will not duplicate a local label', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -56,7 +56,7 @@ test('Parser will not duplicate a local label', function () {
     expect($label->state)->toBe(LabelState::Unresolved);
 });
 
-test('Parser will create a global label', function () {
+test('Parser will create a global label', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -80,7 +80,7 @@ test('Parser will create a global label', function () {
     expect($local->state)->toBe(LabelState::Unresolved);
 });
 
-test('Parser will not duplicate a global label', function () {
+test('Parser will not duplicate a global label', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 

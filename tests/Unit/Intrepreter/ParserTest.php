@@ -23,7 +23,7 @@ use App\Interpreter\Types\XorNode;
 
 // ...existing code...
 
-test('Test arithmetic and modulo operations', function () {
+test('Test arithmetic and modulo operations', function (): void {
     $operations = [
         [TokenType::PLUS, AddNode::class],
         [TokenType::MINUS, SubtractNode::class],
@@ -50,7 +50,7 @@ test('Test arithmetic and modulo operations', function () {
     }
 });
 
-test('Test unary plus and minus', function () {
+test('Test unary plus and minus', function (): void {
     $tests = [
         [
             'tokens' => [
@@ -100,7 +100,7 @@ test('Test unary plus and minus', function () {
     }
 });
 
-test('Test exponentiation is right-associative', function () {
+test('Test exponentiation is right-associative', function (): void {
     $node = (new Parser([
         new Token(TokenType::NUMBER, 2),
         new Token(TokenType::EXPONENT),
@@ -121,7 +121,7 @@ test('Test exponentiation is right-associative', function () {
     ));
 });
 
-test('Test bitwise operations and precedence', function () {
+test('Test bitwise operations and precedence', function (): void {
     $node = (new Parser([
         new Token(TokenType::NUMBER, 4),
         new Token(TokenType::AND),
@@ -147,7 +147,7 @@ test('Test bitwise operations and precedence', function () {
     ));
 });
 
-test('Test identifiers and grouped expressions', function () {
+test('Test identifiers and grouped expressions', function (): void {
     $node = (new Parser([
         new Token(TokenType::IDENTIFIER, 'x'),
         new Token(TokenType::PLUS),
@@ -170,7 +170,7 @@ test('Test identifiers and grouped expressions', function () {
     ));
 });
 
-test('Test parser mode prefixes', function () {
+test('Test parser mode prefixes', function (): void {
     $modeTests = [
         [
             'tokens' => [
@@ -212,7 +212,7 @@ test('Test parser mode prefixes', function () {
     }
 });
 
-test('Test output mode flags are accepted', function () {
+test('Test output mode flags are accepted', function (): void {
     $node = (new Parser([
         new Token(TokenType::TREE),
         new Token(TokenType::EXPRESSION),
@@ -230,7 +230,7 @@ test('Test output mode flags are accepted', function () {
     ));
 });
 
-test('Test full expression with precedence rules', function () {
+test('Test full expression with precedence rules', function (): void {
     $tokens = [
         new Token(TokenType::NUMBER, 27, 1),
         new Token(TokenType::PLUS, null, 4),
@@ -267,12 +267,12 @@ test('Test full expression with precedence rules', function () {
 
 // ...existing code...
 
-test('Test empty token list', function () {
+test('Test empty token list', function (): void {
     $tokens = [];
     $node = (new Parser($tokens))->parse();
 })->throws(Exception::class);
 
-test('Test numbers', function () {
+test('Test numbers', function (): void {
     $node = (new Parser([
         new Token(TokenType::NUMBER, 51),
     ]))->parse();
@@ -280,7 +280,7 @@ test('Test numbers', function () {
     expect($node)->toEqual(new Expression(new NumberNode(51), NumberType::INT));
 });
 
-test('Test single operations', function () {
+test('Test single operations', function (): void {
     $operations = [
         [TokenType::PLUS, AddNode::class],
         [TokenType::MINUS, SubtractNode::class],
@@ -307,7 +307,7 @@ test('Test single operations', function () {
     }
 });
 
-test('Test full expression', function () {
+test('Test full expression', function (): void {
     $tokens = [
         new Token(TokenType::NUMBER, 27, 1),
         new Token(TokenType::PLUS, null, 4),
@@ -341,24 +341,24 @@ test('Test full expression', function () {
     ));
 });
 
-test('throws on empty input', function () {
+test('throws on empty input', function (): void {
     (new Parser([]))->parse();
 })->throws(Exception::class);
 
-test('throws on unexpected token', function () {
+test('throws on unexpected token', function (): void {
     (new Parser([
         new Token(TokenType::PLUS),
     ]))->parse();
 })->throws(Exception::class);
 
-test('throws on missing operand after operator', function () {
+test('throws on missing operand after operator', function (): void {
     (new Parser([
         new Token(TokenType::NUMBER, 12),
         new Token(TokenType::PLUS),
     ]))->parse();
 })->throws(Exception::class);
 
-test('throws on missing closing parenthesis', function () {
+test('throws on missing closing parenthesis', function (): void {
     (new Parser([
         new Token(TokenType::LPAREN),
         new Token(TokenType::NUMBER, 10),
@@ -367,7 +367,7 @@ test('throws on missing closing parenthesis', function () {
     ]))->parse();
 })->throws(Exception::class);
 
-test('throws on conflicting numeric modes', function () {
+test('throws on conflicting numeric modes', function (): void {
     (new Parser([
         new Token(TokenType::MODE_HEX),
         new Token(TokenType::MODE_BINARY),
@@ -375,7 +375,7 @@ test('throws on conflicting numeric modes', function () {
     ]))->parse();
 })->throws(Exception::class);
 
-test('throws on invalid token sequence', function () {
+test('throws on invalid token sequence', function (): void {
     (new Parser([
         new Token(TokenType::NUMBER, 5),
         new Token(TokenType::NUMBER, 7),

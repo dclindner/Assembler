@@ -6,7 +6,7 @@ use App\Assembler\Engine\Parser;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 
-test('Parser will ignore whitespace', function () {
+test('Parser will ignore whitespace', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -21,7 +21,7 @@ test('Parser will ignore whitespace', function () {
     expect($instruction->operands)->toHaveCount(1);
 });
 
-test('Parser will ignore inline comments', function () {
+test('Parser will ignore inline comments', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -36,7 +36,7 @@ test('Parser will ignore inline comments', function () {
     expect($instruction->operands)->toHaveCount(1);
 });
 
-test("Parser will ignore single line '//' comments", function () {
+test("Parser will ignore single line '//' comments", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -51,7 +51,7 @@ test("Parser will ignore single line '//' comments", function () {
     expect($instruction->operands)->toHaveCount(1);
 });
 
-test("Parser will ignore single line ';' comments", function () {
+test("Parser will ignore single line ';' comments", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -66,7 +66,7 @@ test("Parser will ignore single line ';' comments", function () {
     expect($instruction->operands)->toHaveCount(1);
 });
 
-test('Parser will ignore multiline comments', function () {
+test('Parser will ignore multiline comments', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 

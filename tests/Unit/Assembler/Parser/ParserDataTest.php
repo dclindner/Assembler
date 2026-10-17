@@ -11,7 +11,7 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 
-test('Can parse .rodata directive with starting address', function () {
+test('Can parse .rodata directive with starting address', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -35,7 +35,7 @@ test('Can parse .rodata directive with starting address', function () {
     expect($operand->value)->toBe(37376);
 });
 
-test('Can parse .rodata directive without starting address (auto)', function () {
+test('Can parse .rodata directive without starting address (auto)', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -52,7 +52,7 @@ test('Can parse .rodata directive without starting address (auto)', function () 
     expect($instruction->operands)->toHaveCount(0);
 });
 
-test('Can parse .data directive with string value', function () {
+test('Can parse .data directive with string value', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -125,7 +125,7 @@ test('Can parse .data directive with string value', function () {
     }
 });
 
-test('Can parse .data directive with expression', function () {
+test('Can parse .data directive with expression', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -173,7 +173,7 @@ test('Can parse .data directive with expression', function () {
     }
 });
 
-test('Can parse multiple .data directives', function () {
+test('Can parse multiple .data directives', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -243,7 +243,7 @@ test('Can parse multiple .data directives', function () {
     expect($instruction->operands)->toHaveCount(4);
 });
 
-test('Will issue error if orphaned .data declaration encountered', function () {
+test('Will issue error if orphaned .data declaration encountered', function (): void {
     $config = new Config;
     $parser = new Parser($config);
 

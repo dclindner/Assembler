@@ -33,7 +33,7 @@ function execute(array $map): void
             continue;
         }
 
-        foreach ($operands as $mode => $operandString) {
+        foreach ($operands as $operandString) {
             $config = new Config;
             $parser = new Parser($config);
 
@@ -69,7 +69,7 @@ function execute(array $map): void
     }
 }
 
-test('Can parse load/store instructions', function () {
+test('Can parse load/store instructions', function (): void {
     execute(OPCODE);
 });
 
@@ -128,7 +128,7 @@ const JMP = [
     ],
 ];
 
-test('Can parse jmp instructions', function () {
+test('Can parse jmp instructions', function (): void {
     execute(JMP);
 });
 
@@ -251,15 +251,15 @@ const CONTROL = [
     ],
 ];
 
-test('Can parse ALU-related instructions', function () {
+test('Can parse ALU-related instructions', function (): void {
     execute(ALU);
 });
 
-test('Can parse CONTROL-related instructions', function () {
+test('Can parse CONTROL-related instructions', function (): void {
     execute(CONTROL);
 });
 
-test('Will issue error when encountering invalid instruction', function () {
+test('Will issue error when encountering invalid instruction', function (): void {
 
     $config = new Config;
     $parser = new Parser($config);
@@ -275,7 +275,7 @@ test('Will issue error when encountering invalid instruction', function () {
     expect($result->instructions)->toHaveCount(1);
 });
 
-test('Will issue error when encountering invalid register', function () {
+test('Will issue error when encountering invalid register', function (): void {
 
     $config = new Config;
     $parser = new Parser($config);
@@ -291,7 +291,7 @@ test('Will issue error when encountering invalid register', function () {
     expect($result->instructions)->toHaveCount(1);
 });
 
-test('Will issue error when encountering invalid source immediate operand', function () {
+test('Will issue error when encountering invalid source immediate operand', function (): void {
 
     $config = new Config;
     $parser = new Parser($config);

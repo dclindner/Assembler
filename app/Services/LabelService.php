@@ -287,7 +287,7 @@ final class LabelService
     public function getLabelsByType(LabelType $type): array
     {
         $flatArray = [];
-        foreach ($this->labels[$type->value] ?? [] as $scopeId => $labels) {
+        foreach ($this->labels[$type->value] ?? [] as $labels) {
             foreach ($labels as $label) {
                 $flatArray[] = $label;
             }

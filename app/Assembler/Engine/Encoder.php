@@ -97,7 +97,7 @@ final class Encoder
             }
         }
 
-        foreach ($this->parseResults->data as $index => $data) {
+        foreach ($this->parseResults->data as $data) {
             if ($data->isData()) {
                 $data->encoding = $this->dataEncoder->encode($data);
                 $this->debugLog(fn (): string => "Encoded Data: \n{$data}\n");

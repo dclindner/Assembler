@@ -10,7 +10,7 @@ use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 
-test("Can parse '.define' directive with hex value", function () {
+test("Can parse '.define' directive with hex value", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -43,7 +43,7 @@ test("Can parse '.define' directive with hex value", function () {
     expect($operand->value)->toBe(37376);
 });
 
-test("Can parse '.define' directive with binary value", function () {
+test("Can parse '.define' directive with binary value", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -78,7 +78,7 @@ test("Can parse '.define' directive with binary value", function () {
     expect($operand->value)->toBe(10);
 });
 
-test("Can parse '.define' directive with octal value", function () {
+test("Can parse '.define' directive with octal value", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -113,7 +113,7 @@ test("Can parse '.define' directive with octal value", function () {
     expect($operand->value)->toBe(4095);
 });
 
-test("Can parse '.define' directive with resolvable expression", function () {
+test("Can parse '.define' directive with resolvable expression", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -147,7 +147,7 @@ test("Can parse '.define' directive with resolvable expression", function () {
     expect($operand->mode)->toBe(AddressMode::Immediate);
 });
 
-test("Can parse '.define' directive with unresolvable expression", function () {
+test("Can parse '.define' directive with unresolvable expression", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -181,7 +181,7 @@ test("Can parse '.define' directive with unresolvable expression", function () {
     expect($operand->mode)->toBe(AddressMode::Immediate);
 });
 
-test("Will issue error when '.define' directive has an invalid value", function () {
+test("Will issue error when '.define' directive has an invalid value", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -197,7 +197,7 @@ test("Will issue error when '.define' directive has an invalid value", function 
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error when '.define' directive has a character value", function () {
+test("Will issue error when '.define' directive has a character value", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -213,7 +213,7 @@ test("Will issue error when '.define' directive has a character value", function
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error when '.define' directive has an invalid label", function () {
+test("Will issue error when '.define' directive has an invalid label", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -229,7 +229,7 @@ test("Will issue error when '.define' directive has an invalid label", function 
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error when '.define' directive has an invalid assignment", function () {
+test("Will issue error when '.define' directive has an invalid assignment", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -245,7 +245,7 @@ test("Will issue error when '.define' directive has an invalid assignment", func
     expect($result->errors)->toEqual(1);
 });
 
-test("Will issue error with an empty '.define' directive", function () {
+test("Will issue error with an empty '.define' directive", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 

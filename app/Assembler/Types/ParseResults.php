@@ -79,7 +79,7 @@ final class ParseResults
         }
 
         $flatArray = [];
-        foreach ($this->labels as $type => $scopeIdArray) {
+        foreach ($this->labels as $scopeIdArray) {
             foreach ($scopeIdArray as $labels) {
                 foreach ($labels as $label) {
                     $flatArray[] = $label;

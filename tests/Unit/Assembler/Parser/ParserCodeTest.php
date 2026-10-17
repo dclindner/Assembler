@@ -9,7 +9,7 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 
-test("Can parse '.code' directive with address", function () {
+test("Can parse '.code' directive with address", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -36,7 +36,7 @@ test("Can parse '.code' directive with address", function () {
     expect($operand->value)->toBe(256);
 });
 
-test("Will parse '.code' directive without an address", function () {
+test("Will parse '.code' directive without an address", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
@@ -46,7 +46,7 @@ test("Will parse '.code' directive without an address", function () {
     expect($result->instructions[0]->operands)->toHaveCount(0);
 });
 
-test("Will issue error when parsing '.code' directive with an invalid address", function () {
+test("Will issue error when parsing '.code' directive with an invalid address", function (): void {
     $config = new Config;
     $parser = new Parser($config);
 
