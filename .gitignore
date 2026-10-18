@@ -2,6 +2,7 @@
 /.idea
 /.vscode/extensions/assembler-syntax/node_modules
 /.vagrant
+/.coverage_reports
 .phpunit.result.cache
 .env
 *.hex
