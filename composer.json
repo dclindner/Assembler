@@ -54,10 +54,15 @@
         "test:types": "phpstan",
         "test:refactor": "rector --dry-run",
         "test": [
+            "echo Linting Files:",
             "@test:lint",
+            "echo Running All Tests:",
             "@test:unit",
+            "echo Determining Type Coverage:",
             "@test:type-coverage",
+            "echo Running PHPStan:",
             "@test:types",
+            "echo Running Rector:",
             "@test:refactor"
         ]
     },
