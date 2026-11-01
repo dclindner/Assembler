@@ -56,10 +56,8 @@
         "visibility_required": true
     },
     "exclude": [
-        "tests/",
-        "database/",
-        "public/",
-        "resources/",
-        "storage/"
+        "tests/Files",
+        "vendor",
+        "docs"
     ]
 }

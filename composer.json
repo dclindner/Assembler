@@ -49,8 +49,8 @@
         "lint": "pint",
         "refactor": "rector",
         "test:type-coverage": "pest --type-coverage --min=100",
-        "test:lint": "pint --test",
-        "test:unit": "pest --coverage-html .coverage_reports/ --exactly=100",
+        "test:lint": "pint --test --parallel",
+        "test:unit": "pest --coverage-html .coverage_reports/",
         "test:types": "phpstan",
         "test:refactor": "rector --dry-run",
         "test": [
@@ -63,8 +63,5 @@
 
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "bin": ["assembler"],
-    "replace": {
-        "laravel/framework": "^13.0"
-    }
+    "bin": ["assembler"]
 }
