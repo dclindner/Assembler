@@ -29,7 +29,7 @@ enum RegisterType: string
     case PC = 'PC';
 
     /** @var array<self> */
-    private const ValidWordRegisters = [
+    private const array ValidWordRegisters = [
         self::Ax,
         self::Bx,
         self::Cx,
@@ -43,7 +43,7 @@ enum RegisterType: string
     ];
 
     /** @var array<self> */
-    private const ValidByteRegisters = [
+    private const array ValidByteRegisters = [
         self::Ah,
         self::Al,
         self::Bh,
@@ -51,7 +51,7 @@ enum RegisterType: string
     ];
 
     /** @var array<self> */
-    private const ValidSpecialRegisters = [
+    private const array ValidSpecialRegisters = [
         self::PC,
     ];
 

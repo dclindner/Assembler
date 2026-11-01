@@ -22,23 +22,23 @@ use Closure;
  */
 final class Encoder
 {
-    public const MODE = 14;
+    public const int MODE = 14;
 
-    public const OPCODE = 8;
+    public const int OPCODE = 8;
 
-    public const SMODE = 4;
+    public const int SMODE = 4;
 
-    public const DMODE = 0;
+    public const int DMODE = 0;
 
-    public const MODE_IMPLIED = 0b00;
+    public const int MODE_IMPLIED = 0b00;
 
-    public const MODE_REGISTER2REGISTER = 0b00;
+    public const int MODE_REGISTER2REGISTER = 0b00;
 
-    public const MODE_IMMEDIATE = 0b01;
+    public const int MODE_IMMEDIATE = 0b01;
 
-    public const MODE_REGISTERINDIRECT = 0b10;
+    public const int MODE_REGISTERINDIRECT = 0b10;
 
-    public const MODE_MEMORYDIRECT = 0b11;
+    public const int MODE_MEMORYDIRECT = 0b11;
 
     private int $currentInstruction = 0;
 

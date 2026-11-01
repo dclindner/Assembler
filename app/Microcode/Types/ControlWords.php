@@ -16,133 +16,133 @@ use App\Assembler\Types\OpCode;
 class ControlWords
 {
     // STEP STAGES
-    public const STEP_FIELD = 0b111;
+    public const int STEP_FIELD = 0b111;
 
-    public const STEP_0 = 0b000;
+    public const int STEP_0 = 0b000;
 
-    public const STEP_1 = 0b001;
+    public const int STEP_1 = 0b001;
 
-    public const STEP_2 = 0b010;
+    public const int STEP_2 = 0b010;
 
-    public const STEP_3 = 0b011;
+    public const int STEP_3 = 0b011;
 
-    public const STEP_4 = 0b100;
+    public const int STEP_4 = 0b100;
 
-    public const STEP_5 = 0b101;
+    public const int STEP_5 = 0b101;
 
-    public const STEP_6 = 0b110;
+    public const int STEP_6 = 0b110;
 
-    public const STEP_7 = 0b111;
+    public const int STEP_7 = 0b111;
 
     // Control Word Assignments
-    public const OUTPUT_ALU_STAT = 0b00000000000000000000000000000001;
+    public const int OUTPUT_ALU_STAT = 0b00000000000000000000000000000001;
 
-    public const OUTPUT_ALU = 0b00000000000000000000000000000010;
+    public const int OUTPUT_ALU = 0b00000000000000000000000000000010;
 
-    public const OUTPUT_PC = 0b00000000000000000000000000000100;
+    public const int OUTPUT_PC = 0b00000000000000000000000000000100;
 
-    public const OUTPUT_MEMORY = 0b00000000000000000000000000001000;
+    public const int OUTPUT_MEMORY = 0b00000000000000000000000000001000;
 
-    public const INDEX_OP = 0b00000000000000000000000000010000;
+    public const int INDEX_OP = 0b00000000000000000000000000010000;
 
-    public const OUTPUT_REGISTER = 0b00000000000000000000000000100000;
+    public const int OUTPUT_REGISTER = 0b00000000000000000000000000100000;
 
-    public const ALU_OPCODE_3 = 0b00000000000000000000000001000000;
+    public const int ALU_OPCODE_3 = 0b00000000000000000000000001000000;
 
-    public const ALU_OPCODE_2 = 0b00000000000000000000000010000000;
+    public const int ALU_OPCODE_2 = 0b00000000000000000000000010000000;
 
-    public const ALU_OPCODE_1 = 0b00000000000000000000000100000000;
+    public const int ALU_OPCODE_1 = 0b00000000000000000000000100000000;
 
-    public const ALU_OPCODE_0 = 0b00000000000000000000001000000000;
+    public const int ALU_OPCODE_0 = 0b00000000000000000000001000000000;
 
-    public const ALU_SIGNED = 0b00000000000000000000010000000000;   // NOT IMPLEMENTED
+    public const int ALU_SIGNED = 0b00000000000000000000010000000000;   // NOT IMPLEMENTED
 
-    public const PC_COUNT = 0b00000000000000000000100000000000;
+    public const int PC_COUNT = 0b00000000000000000000100000000000;
 
-    public const NOT_USED = 0b00000000000000000001000000000000;   // NOT USED
+    public const int NOT_USED = 0b00000000000000000001000000000000;   // NOT USED
 
-    public const STEP_CLEAR = 0b00000000000000000010000000000000;
+    public const int STEP_CLEAR = 0b00000000000000000010000000000000;
 
-    public const STORE_PC = 0b00000000000000000100000000000000;
+    public const int STORE_PC = 0b00000000000000000100000000000000;
 
-    public const STORE_INSTRUCTION = 0b00000000000000001000000000000000;
+    public const int STORE_INSTRUCTION = 0b00000000000000001000000000000000;
 
-    public const STORE_ADDRESS = 0b00000000000000010000000000000000;
+    public const int STORE_ADDRESS = 0b00000000000000010000000000000000;
 
-    public const STORE_MEMORY = 0b00000000000000100000000000000000;
+    public const int STORE_MEMORY = 0b00000000000000100000000000000000;
 
-    public const STORE_REGISTER = 0b00000000000001000000000000000000;
+    public const int STORE_REGISTER = 0b00000000000001000000000000000000;
 
-    public const REGISTER_SWITCH = 0b00000000000010000000000000000000;
+    public const int REGISTER_SWITCH = 0b00000000000010000000000000000000;
 
-    public const STORE_TDR = 0b00000000000100000000000000000000;
+    public const int STORE_TDR = 0b00000000000100000000000000000000;
 
-    public const OUTPUT_TDR = 0b00000000001000000000000000000000;
+    public const int OUTPUT_TDR = 0b00000000001000000000000000000000;
 
-    public const NOT_USED2 = 0b00000000010000000000000000000000;   // NOT USED
+    public const int NOT_USED2 = 0b00000000010000000000000000000000;   // NOT USED
 
-    public const FLAGS_BUS_IN = 0b00000000100000000000000000000000;
+    public const int FLAGS_BUS_IN = 0b00000000100000000000000000000000;
 
-    public const HALT = 0b00000001000000000000000000000000;
+    public const int HALT = 0b00000001000000000000000000000000;
 
-    public const INT_OUT = 0b00000010000000000000000000000000;
+    public const int INT_OUT = 0b00000010000000000000000000000000;
 
-    public const CTRL_OUT = 0b00000100000000000000000000000000;
+    public const int CTRL_OUT = 0b00000100000000000000000000000000;
 
-    public const BW = 0b00001000000000000000000000000000;
+    public const int BW = 0b00001000000000000000000000000000;
 
-    public const USE_TD = 0b00010000000000000000000000000000;
+    public const int USE_TD = 0b00010000000000000000000000000000;
 
-    public const ALU_OPCODE_4 = 0b00100000000000000000000000000000;
+    public const int ALU_OPCODE_4 = 0b00100000000000000000000000000000;
 
-    public const STORE_CTRL = 0b01000000000000000000000000000000;
+    public const int STORE_CTRL = 0b01000000000000000000000000000000;
 
-    public const NOT_USED3 = 0b10000000000000000000000000000000;   // NOT USED
+    public const int NOT_USED3 = 0b10000000000000000000000000000000;   // NOT USED
 
     // ALU OpCodes
-    public const ALU_ADD = 0b00000;
+    public const int ALU_ADD = 0b00000;
 
-    public const ALU_INCA = self::ALU_OPCODE_0;
+    public const int ALU_INCA = self::ALU_OPCODE_0;
 
-    public const ALU_SUB = self::ALU_OPCODE_1;
+    public const int ALU_SUB = self::ALU_OPCODE_1;
 
-    public const ALU_DECA = self::ALU_OPCODE_0 | self::ALU_OPCODE_1;
+    public const int ALU_DECA = self::ALU_OPCODE_0 | self::ALU_OPCODE_1;
 
-    public const ALU_XOR = self::ALU_OPCODE_2;
+    public const int ALU_XOR = self::ALU_OPCODE_2;
 
-    public const ALU_INVA = self::ALU_OPCODE_0 | self::ALU_OPCODE_2;
+    public const int ALU_INVA = self::ALU_OPCODE_0 | self::ALU_OPCODE_2;
 
-    public const ALU_OR = self::ALU_OPCODE_1 | self::ALU_OPCODE_2;
+    public const int ALU_OR = self::ALU_OPCODE_1 | self::ALU_OPCODE_2;
 
-    public const ALU_AND = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2;
+    public const int ALU_AND = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2;
 
-    public const ALU_LSR = self::ALU_OPCODE_3;
+    public const int ALU_LSR = self::ALU_OPCODE_3;
 
-    public const ALU_LSL = self::ALU_OPCODE_0 | self::ALU_OPCODE_3;
+    public const int ALU_LSL = self::ALU_OPCODE_0 | self::ALU_OPCODE_3;
 
-    public const ALU_ROR = self::ALU_OPCODE_1 | self::ALU_OPCODE_3;
+    public const int ALU_ROR = self::ALU_OPCODE_1 | self::ALU_OPCODE_3;
 
-    public const ALU_ROL = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_3;
+    public const int ALU_ROL = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_3;
 
-    public const ALU_INC2 = self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
+    public const int ALU_INC2 = self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
 
-    public const ALU_ADC = self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
+    public const int ALU_ADC = self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
 
-    public const ALU_SBB = self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
+    public const int ALU_SBB = self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
 
-    public const ALU_DEC2 = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
+    public const int ALU_DEC2 = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_2 | self::ALU_OPCODE_3;
 
-    public const ALU_CLC = self::ALU_OPCODE_4;
+    public const int ALU_CLC = self::ALU_OPCODE_4;
 
-    public const ALU_STC = self::ALU_OPCODE_0 | self::ALU_OPCODE_4;
+    public const int ALU_STC = self::ALU_OPCODE_0 | self::ALU_OPCODE_4;
 
-    public const ALU_MUL = self::ALU_OPCODE_1 | self::ALU_OPCODE_4;
+    public const int ALU_MUL = self::ALU_OPCODE_1 | self::ALU_OPCODE_4;
 
-    public const ALU_MULH = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_4;
+    public const int ALU_MULH = self::ALU_OPCODE_0 | self::ALU_OPCODE_1 | self::ALU_OPCODE_4;
 
-    public const ALU_DIV = self::ALU_OPCODE_2 | self::ALU_OPCODE_4;
+    public const int ALU_DIV = self::ALU_OPCODE_2 | self::ALU_OPCODE_4;
 
-    public const ALU_DIVR = self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_4;
+    public const int ALU_DIVR = self::ALU_OPCODE_0 | self::ALU_OPCODE_2 | self::ALU_OPCODE_4;
 
     /**
      * Control Words

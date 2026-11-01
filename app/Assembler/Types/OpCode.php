@@ -27,9 +27,9 @@ use function is_array;
  */
 final class OpCode
 {
-    public const OPCODE_SIZE_ONE = 2;
+    public const int OPCODE_SIZE_ONE = 2;
 
-    public const OPCODE_SIZE_TWO = 4;
+    public const int OPCODE_SIZE_TWO = 4;
 
     // *-------------------*
     //
@@ -41,125 +41,125 @@ final class OpCode
 
     // FETCH - Operations executed
     // during every new instruction.
-    public const FETCH = 0x00;
+    public const int FETCH = 0x00;
 
     // JMP Instructions
-    public const JMP = 0x00;
+    public const int JMP = 0x00;
 
-    public const JEQ = 0x01;
+    public const int JEQ = 0x01;
 
-    public const GJMP = 0x01;
+    public const int GJMP = 0x01;
 
-    public const GNOJMP = 0x02;
+    public const int GNOJMP = 0x02;
 
-    public const JNE = 0x01;
+    public const int JNE = 0x01;
 
-    public const JLT = 0x02;
+    public const int JLT = 0x02;
 
-    public const JGE = 0x02;
+    public const int JGE = 0x02;
 
-    public const JGT = 0x03;
+    public const int JGT = 0x03;
 
-    public const JLE = 0x03;
+    public const int JLE = 0x03;
 
-    public const JNEG = 0x04;
+    public const int JNEG = 0x04;
 
-    public const JPOS = 0x04;
+    public const int JPOS = 0x04;
 
-    public const JOVF = 0x05;
+    public const int JOVF = 0x05;
 
-    public const JNO = 0x05;
+    public const int JNO = 0x05;
 
-    public const JC = 0x06;
+    public const int JC = 0x06;
 
-    public const JNC = 0x06;
+    public const int JNC = 0x06;
 
-    public const JB = 0x06;
+    public const int JB = 0x06;
 
-    public const JNB = 0x06;
+    public const int JNB = 0x06;
 
-    public const JZ = 0x07;
+    public const int JZ = 0x07;
 
-    public const JNZ = 0x07;
+    public const int JNZ = 0x07;
 
     // LOAD/STORE Instructions
-    public const LOAD = 0x08;
+    public const int LOAD = 0x08;
 
-    public const LOADI = 0x09;
+    public const int LOADI = 0x09;
 
-    public const STORE = 0x0A;
+    public const int STORE = 0x0A;
 
-    public const STOREI = 0x0B;
+    public const int STOREI = 0x0B;
 
     // Swap Registers
-    public const SWAP = 0x0C;
+    public const int SWAP = 0x0C;
 
     // Arithmetic Instructions
-    public const ADD = 0x0D;
+    public const int ADD = 0x0D;
 
-    public const SUB = 0x0E;
+    public const int SUB = 0x0E;
 
-    public const MUL = 0x0F;
+    public const int MUL = 0x0F;
 
-    public const DIV = 0x10;
+    public const int DIV = 0x10;
 
-    public const INC = 0x11;
+    public const int INC = 0x11;
 
-    public const DEC = 0x12;
+    public const int DEC = 0x12;
 
     // With CARRY/BORROW
-    public const ADC = 0x23;
+    public const int ADC = 0x23;
 
-    public const SBB = 0x24;
+    public const int SBB = 0x24;
 
     // Logical Operations
-    public const AND = 0x13;
+    public const int AND = 0x13;
 
-    public const OR = 0x14;
+    public const int OR = 0x14;
 
-    public const XOR = 0x15;
+    public const int XOR = 0x15;
 
-    public const NOT = 0x16;
+    public const int NOT = 0x16;
 
-    public const ROL = 0x17;
+    public const int ROL = 0x17;
 
-    public const ROR = 0x18;
+    public const int ROR = 0x18;
 
-    public const SHL = 0x19;
+    public const int SHL = 0x19;
 
-    public const SHR = 0x1A;
+    public const int SHR = 0x1A;
 
-    public const CMP = 0x1B;
+    public const int CMP = 0x1B;
 
     // Flag & System Controls
-    public const CLC = 0x1C;    // Clear Carry
+    public const int CLC = 0x1C;    // Clear Carry
 
-    public const STC = 0x1D;    // Set Carry
+    public const int STC = 0x1D;    // Set Carry
 
-    public const LDF = 0x1E;    // Load Status Flags
+    public const int LDF = 0x1E;    // Load Status Flags
 
-    public const STF = 0x1F;    // Store Status Flags
+    public const int STF = 0x1F;    // Store Status Flags
 
-    public const LCR = 0x34;    // Load Control Register
+    public const int LCR = 0x34;    // Load Control Register
 
-    public const SCR = 0x35;    // Store Control Register
+    public const int SCR = 0x35;    // Store Control Register
 
     // Stack & Call Operations
-    public const PUSH = 0x30;
+    public const int PUSH = 0x30;
 
-    public const POP = 0x31;
+    public const int POP = 0x31;
 
-    public const JSR = 0x32;
+    public const int JSR = 0x32;
 
-    public const RSR = 0x33;
+    public const int RSR = 0x33;
 
-    public const INT = 0x36;
+    public const int INT = 0x36;
 
-    public const RTI = 0x37;
+    public const int RTI = 0x37;
 
-    public const NOP = 0x3E;
+    public const int NOP = 0x3E;
 
-    public const HALT = 0x3F;
+    public const int HALT = 0x3F;
 
     public string $mnemonic;
 
@@ -186,7 +186,7 @@ final class OpCode
     /**
      * @var opCodeDef
      */
-    public static $mapping = [
+    public static array $mapping = [
         'jmp' => [
             'code' => self::JMP,
             'modes' => [AddressMode::Immediate],
@@ -621,8 +621,8 @@ final class OpCode
 
     public function __toString()
     {
-        $srcModes = implode(', ', array_map(fn ($mode) => $mode->name, $this->smode));
-        $destModes = implode(', ', array_map(fn ($mode) => $mode->name, $this->dmode));
+        $srcModes = implode(', ', array_map(fn (AddressMode $mode) => $mode->name, $this->smode));
+        $destModes = implode(', ', array_map(fn (AddressMode $mode) => $mode->name, $this->dmode));
         $requiredOperands = is_array($this->requiredOperands) ? '['.\implode(', ', $this->requiredOperands).']' : $this->requiredOperands;
 
         return "OpCode(mnemonic: {$this->mnemonic}, code: {$this->code}, dmode: [{$destModes}], smode: [{$srcModes}], requiredOperands: {$requiredOperands})";

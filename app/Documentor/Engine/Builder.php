@@ -162,8 +162,8 @@ final class Builder
                 'mnemonic' => $name,
                 'code' => $mapping['code'],
                 'operands' => [
-                    'dmode' => array_map(fn ($type): string => $type->name, $mapping['dmode']),
-                    'smode' => array_map(fn ($type): string => $type->name, $mapping['smode']),
+                    'dmode' => array_map(fn (AddressMode $type): string => $type->name, $mapping['dmode']),
+                    'smode' => array_map(fn (AddressMode $type): string => $type->name, $mapping['smode']),
                 ],
             ];
 

@@ -68,7 +68,8 @@ use Exception;
  */
 final class Parser
 {
-    private const MODETOKENS = [
+    /** @var array<TokenType> */
+    private const array MODETOKENS = [
         TokenType::MODE_HEX,
         TokenType::MODE_BINARY,
         TokenType::MODE_OCTAL,

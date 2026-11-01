@@ -134,7 +134,7 @@ final class DataHandler implements DirectiveHandler
             $size += 1;
         }
 
-        $operands = array_map(fn ($value) => $this->parseDataValue($value, $dataType === DataType::DW), $values);
+        $operands = array_map(fn (string $value) => $this->parseDataValue($value, $dataType === DataType::DW), $values);
 
         return [$operands, $size];
     }

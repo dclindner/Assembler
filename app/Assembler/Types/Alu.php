@@ -19,7 +19,7 @@ namespace App\Assembler\Types;
 final class Alu
 {
     /** @var AluOpDef[] */
-    public const CODES = [
+    public const array CODES = [
         [
             'name' => 'add',
             'code' => 0,

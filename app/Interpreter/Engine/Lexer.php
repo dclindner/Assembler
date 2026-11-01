@@ -17,21 +17,22 @@ use Exception;
  */
 final class Lexer
 {
-    public const WHITESPACE = " \n\t";
+    public const string WHITESPACE = " \n\t";
 
-    public const INTDIGITS = '0123456789';
+    public const string INTDIGITS = '0123456789';
 
-    public const OCTALDIGITS = '01234567';
+    public const string OCTALDIGITS = '01234567';
 
-    public const HEXDIGITS = '0123456789ABCDEFabcdef';
+    public const string HEXDIGITS = '0123456789ABCDEFabcdef';
 
-    public const BINARYDIGITS = '01';
+    public const string BINARYDIGITS = '01';
 
-    public const NUMFORMAT = 'xbo';
+    public const string NUMFORMAT = 'xbo';
 
-    public const MODES = 'TEXBOI';
+    public const string MODES = 'TEXBOI';
 
-    private const MODE_MAP = [
+    /** @var array<string, TokenType> */
+    private const array MODE_MAP = [
         'T' => TokenType::TREE,
         'E' => TokenType::EXPRESSION,
         'X' => TokenType::MODE_HEX,
@@ -40,7 +41,8 @@ final class Lexer
         'I' => TokenType::MODE_INTEGER,
     ];
 
-    private const OPERATOR_MAP = [
+    /** @var array<string, TokenType> */
+    private const array OPERATOR_MAP = [
         '+' => TokenType::PLUS,
         '-' => TokenType::MINUS,
         '*' => TokenType::MULTIPLY,
@@ -54,7 +56,8 @@ final class Lexer
         '^' => TokenType::XOR,
     ];
 
-    private const FORMAT_MAP = [
+    /** @var array<string, NumberType> */
+    private const array FORMAT_MAP = [
         'x' => NumberType::HEX,
         'b' => NumberType::BINARY,
         'o' => NumberType::OCTAL,

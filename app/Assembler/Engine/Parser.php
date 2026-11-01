@@ -589,7 +589,7 @@ final class Parser implements DirectiveContext, ParserCommands
     {
         preg_match_all($pattern, $candidate, $matches, PREG_SET_ORDER);
 
-        return array_map(function ($match) {
+        return array_map(function (array $match) {
             return isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2];
         }, $matches);
     }

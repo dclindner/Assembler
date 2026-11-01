@@ -124,7 +124,7 @@ final class Output
         $this->debugLog(
             fn (): string => 'Byte Funnel: '
                 .implode('|', array_map(
-                    fn ($byte): string => sprintf('0x%02x', $byte),
+                    fn (int $byte): string => sprintf('0x%02x', $byte),
                     $funnel
                 ))
                 ."\n"
@@ -179,7 +179,7 @@ final class Output
     }
 
     /** @param resource $handle */
-    private function writeGap($handle, int $startAddress, int $endAddress): void
+    private function writeGap(mixed $handle, int $startAddress, int $endAddress): void
     {
         for ($address = $startAddress; $address < $endAddress; $address += 2) {
             if ($this->config->debug) {
@@ -191,7 +191,7 @@ final class Output
     }
 
     /** @param resource $handle */
-    private function writeWord($handle, int $address, int $code): void
+    private function writeWord(mixed $handle, int $address, int $code): void
     {
         if ($this->config->debug) {
             fwrite($handle, "{$address} - ".sprintf('%04x', $code)."\n");

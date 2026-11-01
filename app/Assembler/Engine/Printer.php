@@ -8,6 +8,7 @@ use App\Assembler\Handlers\Printers\DataPrinter;
 use App\Assembler\Handlers\Printers\DirectivePrinter;
 use App\Assembler\Handlers\Printers\InstructionPrinter;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\ParseResults;
 use App\Services\LabelService;
@@ -92,7 +93,7 @@ final class Printer
             }
         }
 
-        usort($flatArray, fn ($a, $b) => $a->name <=> $b->name);
+        usort($flatArray, fn (Label $a, Label $b) => $a->name <=> $b->name);
 
         echo "; Name:                           Type:       Value:      Local Id:\n";
         echo ";------------------------------------------------------------------------------\n";
