@@ -80,3 +80,12 @@ test('Parser will ignore multiline comments', function (): void {
     expect($instruction->opcode)->toBe(Directive::ORIGIN);
     expect($instruction->operands)->toHaveCount(1);
 });
+
+test('Parser will error on unclosed multiline comments', function (): void {
+    $config = new Config;
+    $parser = new Parser($config);
+
+    $result = $parser->parse("/* This is a test\n * testing some more!\n\n.origin 0x0100");
+
+    expect($result->instructions)->toHaveCount(0);
+});

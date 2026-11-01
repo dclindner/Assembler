@@ -425,12 +425,13 @@ final class Parser implements DirectiveContext, ParserCommands
         // Skip Multiline Comments
         if (str_starts_with($this->currentLine, '/*')) {
             while (! str_contains($this->currentLine, '*/')) {
-                $this->currentRow++;
-                if ($this->currentRow > $this->lineCount) {
-                    $this->debugLog(fn () => "Unclosed multiline comment.\n");
+                if ($this->currentRow + 1 > $this->lineCount) {
+                    $this->debugLog(fn () => "Unclosed multiline comment. End of file reached.\n");
 
                     return self::PROCESSED;
                 }
+
+                $this->currentRow++;
                 $this->currentLine = $this->lines[$this->currentRow - 1];
             }
 
