@@ -23,7 +23,7 @@ use function mb_strtolower;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::SECTION)]
-final class SectionDirectiveHandler implements DirectiveHandler
+final readonly class SectionDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

@@ -24,7 +24,7 @@ use function is_null;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::DEFINE)]
-final class DefineDirectiveHandler implements DirectiveHandler
+final readonly class DefineDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

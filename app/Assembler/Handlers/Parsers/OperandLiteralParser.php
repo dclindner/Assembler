@@ -20,7 +20,7 @@ use Exception;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class OperandLiteralParser
+final readonly class OperandLiteralParser
 {
     public function __construct(
         private LabelService $labelService,
@@ -67,7 +67,7 @@ final class OperandLiteralParser
 
             $parser = new InterpreterParser($tokens);
             $node = $parser->parse();
-        } catch (Exception $e) {
+        } catch (Exception) {
             return new Operand(OperandType::Unknown, 0, AddressMode::Immediate);
         }
 
@@ -75,7 +75,7 @@ final class OperandLiteralParser
             $interpreter = new Interpreter($node, $this->labelService);
             $node->value = $interpreter->interpret()->value;
 
-        } catch (Exception $e) {
+        } catch (Exception) {
             // This means that it can't resolve the label.  Handle it anyway.
         }
 

@@ -8,7 +8,7 @@ class NumberNode extends Node
 {
     public function __construct(public int $value) {}
 
-    public function __toString()
+    public function __toString(): string
     {
         return (string) $this->value;
     }

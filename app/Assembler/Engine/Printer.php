@@ -25,7 +25,7 @@ use function ob_start;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class Printer
+final readonly class Printer
 {
     private DirectivePrinter $directivePrinter;
 

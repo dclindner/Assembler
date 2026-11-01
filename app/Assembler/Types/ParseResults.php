@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Assembler\Types;
 
+use Stringable;
+
 /**
  * ParseResults: Container for assembler action results.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class ParseResults
+final class ParseResults implements Stringable
 {
     public string $inputFile;
 

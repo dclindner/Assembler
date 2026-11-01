@@ -34,7 +34,7 @@ use function is_null;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class Interpreter
+final readonly class Interpreter
 {
     public function __construct(private Expression $expression, private ?LabelService $labelService = null, private int $localId = 1) {}
 
@@ -48,7 +48,7 @@ final class Interpreter
      */
     private function visit(Node $node): Number
     {
-        $method_name = 'visit_'.(new ReflectionClass($node))->getShortName();
+        $method_name = 'visit_'.new ReflectionClass($node)->getShortName();
 
         if (method_exists($this, $method_name)) {
             /** @var Number $result */

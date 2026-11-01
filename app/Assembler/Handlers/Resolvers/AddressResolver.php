@@ -33,10 +33,10 @@ final class AddressResolver
      * @param  Closure(int, string): void  $errorLog
      */
     public function __construct(
-        private ParseResults $parseResults,
-        private LabelService $labelService,
-        private Closure $debugLog,
-        private Closure $errorLog,
+        private readonly ParseResults $parseResults,
+        private readonly LabelService $labelService,
+        private readonly Closure $debugLog,
+        private readonly Closure $errorLog,
     ) {}
 
     public function resolve(): void

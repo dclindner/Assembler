@@ -42,15 +42,15 @@ final class Encoder
 
     private int $currentInstruction = 0;
 
-    private DataEncoder $dataEncoder;
+    private readonly DataEncoder $dataEncoder;
 
-    private LabelService $label_handler;
+    private readonly LabelService $label_handler;
 
-    private InstructionEncoder $instructionEncoder;
+    private readonly InstructionEncoder $instructionEncoder;
 
     public function __construct(
-        private ParseResults $parseResults,
-        private Config $config,
+        private readonly ParseResults $parseResults,
+        private readonly Config $config,
         ?DataEncoder $dataEncoder = null,
         ?InstructionEncoder $instructionEncoder = null
     ) {

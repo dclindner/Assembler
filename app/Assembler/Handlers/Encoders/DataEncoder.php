@@ -14,7 +14,7 @@ use App\Services\LabelService;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class DataEncoder
+final readonly class DataEncoder
 {
     public function __construct(
         private LabelService $labelService,
@@ -41,7 +41,7 @@ final class DataEncoder
 
             if ($operand->isDataString()) {
                 foreach (mb_str_split($operand->value) as $character) {
-                    $encoding[] = ord($character);
+                    $encoding[] = ord($character[0]);
                 }
 
                 continue;

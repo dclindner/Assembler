@@ -26,15 +26,15 @@ final class Resolver
 
     private bool $includeLine;
 
-    private AddressResolver $addressResolver;
+    private readonly AddressResolver $addressResolver;
 
-    private ExpressionResolver $expressionResolver;
+    private readonly ExpressionResolver $expressionResolver;
 
-    private LabelService $labelService;
+    private readonly LabelService $labelService;
 
-    private LabelResolver $labelResolver;
+    private readonly LabelResolver $labelResolver;
 
-    public function __construct(private ParseResults $parseResults, private Config $config)
+    public function __construct(private readonly ParseResults $parseResults, private readonly Config $config)
     {
         $this->currentInstruction = 0;
         $this->parseResults->state = 'Resolving';

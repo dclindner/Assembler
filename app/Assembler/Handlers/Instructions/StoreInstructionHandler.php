@@ -12,7 +12,7 @@ use App\Assembler\Types\OpCode;
 use App\Assembler\Types\OperandType;
 use App\Assembler\Types\RegisterGroupType;
 
-final class StoreInstructionHandler implements InstructionHandler
+final readonly class StoreInstructionHandler implements InstructionHandler
 {
     public function __construct(private InstructionServices $services) {}
 

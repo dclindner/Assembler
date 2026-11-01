@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Assembler\Types;
 
 use App\Interpreter\Types\Expression;
+use Stringable;
 
 /**
  * Operand -
@@ -13,7 +14,7 @@ use App\Interpreter\Types\Expression;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class Operand
+final class Operand implements Stringable
 {
     public function __construct(
         public OperandType $type,
@@ -21,7 +22,7 @@ final class Operand
         public AddressMode $mode = AddressMode::NotApplicable
     ) {}
 
-    public function __toString()
+    public function __toString(): string
     {
         $value = match (true) {
             is_string($this->value) => "'".$this->value."'",

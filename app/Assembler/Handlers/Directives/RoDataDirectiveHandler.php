@@ -18,7 +18,7 @@ use App\Assembler\Types\HandlesDirective;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::RODATA)]
-final class RoDataDirectiveHandler implements DirectiveHandler
+final readonly class RoDataDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

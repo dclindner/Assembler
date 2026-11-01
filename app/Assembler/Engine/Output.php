@@ -19,7 +19,7 @@ use Exception;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class Output
+final readonly class Output
 {
     public function __construct(private ParseResults $results, private Config $config)
     {

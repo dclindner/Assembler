@@ -6,6 +6,7 @@ namespace App\Commands;
 
 use App\Documentor\Engine\Builder;
 use LaravelZero\Framework\Commands\Command;
+use Override;
 
 /**
  * Class Doc
@@ -21,6 +22,7 @@ final class Doc extends Command
      *
      * @var string
      */
+    #[Override]
     protected $signature = 'doc';
 
     /**
@@ -28,6 +30,7 @@ final class Doc extends Command
      *
      * @var string
      */
+    #[Override]
     protected $description = 'Initiate the documentation build process';
 
     /**

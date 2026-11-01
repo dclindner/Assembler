@@ -9,7 +9,7 @@ use App\Assembler\Types\ParseResults;
 /** @param class-string $class */
 function createUninitializedObject(string $class): object
 {
-    return (new ReflectionClass($class))->newInstanceWithoutConstructor();
+    return new ReflectionClass($class)->newInstanceWithoutConstructor();
 }
 
 function setProperty(object $object, string $property, mixed $value): void

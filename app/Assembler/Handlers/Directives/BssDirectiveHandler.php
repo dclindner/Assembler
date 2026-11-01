@@ -18,7 +18,7 @@ use App\Assembler\Types\HandlesDirective;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::BSS)]
-final class BssDirectiveHandler implements DirectiveHandler
+final readonly class BssDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

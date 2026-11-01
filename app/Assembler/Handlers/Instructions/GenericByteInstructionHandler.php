@@ -15,7 +15,7 @@ use App\Assembler\Types\RegisterGroupType;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class GenericByteInstructionHandler implements InstructionHandler
+final readonly class GenericByteInstructionHandler implements InstructionHandler
 {
     public function __construct(private InstructionServices $services) {}
 

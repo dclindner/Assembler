@@ -17,7 +17,7 @@ use App\Assembler\Types\RegisterGroupType;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class IndexedInstructionHandler
+final readonly class IndexedInstructionHandler
 {
     public function __construct(private InstructionServices $services) {}
 

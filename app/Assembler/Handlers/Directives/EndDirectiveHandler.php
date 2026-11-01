@@ -18,7 +18,7 @@ use App\Assembler\Types\HandlesDirective;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::END)]
-final class EndDirectiveHandler implements DirectiveHandler
+final readonly class EndDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

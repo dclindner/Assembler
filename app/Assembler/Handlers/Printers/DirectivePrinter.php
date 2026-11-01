@@ -16,7 +16,7 @@ use function count;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class DirectivePrinter
+final readonly class DirectivePrinter
 {
     public function __construct(private LabelService $labelService) {}
 

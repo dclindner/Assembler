@@ -8,7 +8,7 @@ class PlusNode extends Node
 {
     public function __construct(public Node $node) {}
 
-    public function __toString()
+    public function __toString(): string
     {
         return "(+{$this->node})";
     }

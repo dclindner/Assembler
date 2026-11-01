@@ -7,18 +7,18 @@ use App\Interpreter\Types\Token;
 use App\Interpreter\Types\TokenType;
 
 test('Test empty string', function (): void {
-    $tokens = (new Lexer(''))->generate_tokens();
+    $tokens = new Lexer('')->generate_tokens();
     expect($tokens)->toBeEmpty();
 });
 
 test('Test whitespace handling', function (): void {
-    $tokens = (new Lexer(" \t\n  \t\t\n\n"))->generate_tokens();
+    $tokens = new Lexer(" \t\n  \t\t\n\n")->generate_tokens();
     expect($tokens)->toBeEmpty();
 
 });
 
 test('Test number handling', function (): void {
-    $tokens = (new Lexer('123 124 0xfefe 0b011'))->generate_tokens();
+    $tokens = new Lexer('123 124 0xfefe 0b011')->generate_tokens();
     expect($tokens)->toMatchArray([
         new Token(TokenType::NUMBER, 123, 1),
         new Token(TokenType::NUMBER, 124, 5),
@@ -28,7 +28,7 @@ test('Test number handling', function (): void {
 });
 
 test('Test operators', function (): void {
-    $tokens = (new Lexer('+-*/'))->generate_tokens();
+    $tokens = new Lexer('+-*/')->generate_tokens();
     expect($tokens)->toMatchArray([
         new Token(TokenType::PLUS, null, 1),
         new Token(TokenType::MINUS, null, 2),
@@ -38,7 +38,7 @@ test('Test operators', function (): void {
 });
 
 test('Test parenthesis', function (): void {
-    $tokens = (new Lexer('()'))->generate_tokens();
+    $tokens = new Lexer('()')->generate_tokens();
     expect($tokens)->toMatchArray([
         new Token(TokenType::LPAREN, null, 1),
         new Token(TokenType::RPAREN, null, 2),
@@ -46,7 +46,7 @@ test('Test parenthesis', function (): void {
 });
 
 test('Test expression', function (): void {
-    $tokens = (new Lexer('27 + (43 / 36 - 48) * 51'))->generate_tokens();
+    $tokens = new Lexer('27 + (43 / 36 - 48) * 51')->generate_tokens();
     expect($tokens)->toMatchArray([
         new Token(TokenType::NUMBER, 27, 1),
         new Token(TokenType::PLUS, null, 4),
@@ -63,7 +63,7 @@ test('Test expression', function (): void {
 });
 
 test('Test exponent and bitwise operators', function (): void {
-    $tokens = (new Lexer('2 ** 3 & 4 | 5 ^ 6'))->generate_tokens();
+    $tokens = new Lexer('2 ** 3 & 4 | 5 ^ 6')->generate_tokens();
 
     expect($tokens)->toMatchArray([
         new Token(TokenType::NUMBER, 2, 1),
@@ -79,7 +79,7 @@ test('Test exponent and bitwise operators', function (): void {
 });
 
 test('Test mode prefixes are tokenized', function (): void {
-    $tokens = (new Lexer('T E X B O I 42'))->generate_tokens();
+    $tokens = new Lexer('T E X B O I 42')->generate_tokens();
 
     expect($tokens)->toMatchArray([
         new Token(TokenType::TREE, null, 1),
@@ -93,7 +93,7 @@ test('Test mode prefixes are tokenized', function (): void {
 });
 
 test('Test identifiers', function (): void {
-    $tokens = (new Lexer('alpha beta_2'))->generate_tokens();
+    $tokens = new Lexer('alpha beta_2')->generate_tokens();
 
     expect($tokens)->toMatchArray([
         new Token(TokenType::IDENTIFIER, 'alpha', 1),
@@ -102,9 +102,9 @@ test('Test identifiers', function (): void {
 });
 
 test('Test invalid characters throw', function (): void {
-    (new Lexer('2 @ 3'))->generate_tokens();
+    new Lexer('2 @ 3')->generate_tokens();
 })->throws(Exception::class);
 
 test('Test invalid operator sequence throws', function (): void {
-    (new Lexer('2 ?? 3'))->generate_tokens();
+    new Lexer('2 ?? 3')->generate_tokens();
 })->throws(Exception::class);

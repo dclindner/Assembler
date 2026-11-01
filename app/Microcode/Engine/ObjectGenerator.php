@@ -43,7 +43,7 @@ class ObjectGenerator
      */
     private array $romMap;
 
-    public function __construct(private string $outputDirectory, private int $romSize, private int $romwidth, private bool $debug = false)
+    public function __construct(private readonly string $outputDirectory, private readonly int $romSize, private readonly int $romwidth, private readonly bool $debug = false)
     {
         $this->rawOutput = [];
         $this->romMap = [];

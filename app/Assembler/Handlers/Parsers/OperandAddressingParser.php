@@ -97,7 +97,7 @@ final class OperandAddressingParser
         }
 
         $innerToken = mb_trim($token, '[]');
-        [$regPart, $offsetPart] = array_map('trim', explode('+', $innerToken, 2));
+        [$regPart, $offsetPart] = array_map(trim(...), explode('+', $innerToken, 2));
 
         $registerOperand = $validator->parseRegister($regPart, $registerGroup);
 

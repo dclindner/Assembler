@@ -58,7 +58,7 @@ final class Parser implements DirectiveContext, ParserCommands
 
     private bool $dataState;
 
-    private bool $debug;
+    private readonly bool $debug;
 
     private bool $importActive;
 
@@ -67,28 +67,28 @@ final class Parser implements DirectiveContext, ParserCommands
     /** @var string[] */
     private array $lines;
 
-    private bool $showResults;
+    private readonly bool $showResults;
 
     /** @var array<int,int> */
     private array $scopeStack;
 
-    private bool $srcListing;
+    private readonly bool $srcListing;
 
-    private DataHandler $dataHandler;
+    private readonly DataHandler $dataHandler;
 
-    private DirectiveDispatcher $directiveDispatcher;
+    private readonly DirectiveDispatcher $directiveDispatcher;
 
-    private InstructionDispatcher $instructionDispatcher;
+    private readonly InstructionDispatcher $instructionDispatcher;
 
-    private GlobalLabelHandler $globalLabelHandler;
+    private readonly GlobalLabelHandler $globalLabelHandler;
 
-    private LabelService $labelService;
+    private readonly LabelService $labelService;
 
-    private LocalLabelHandler $localLabelHandler;
+    private readonly LocalLabelHandler $localLabelHandler;
 
-    private OperandParser $operandParser;
+    private readonly OperandParser $operandParser;
 
-    public function __construct(private Config $config)
+    public function __construct(private readonly Config $config)
     {
         $this->currentRow = 1;
         $this->lines = [];
@@ -589,9 +589,7 @@ final class Parser implements DirectiveContext, ParserCommands
     {
         preg_match_all($pattern, $candidate, $matches, PREG_SET_ORDER);
 
-        return array_map(function (array $match) {
-            return isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2];
-        }, $matches);
+        return array_map(fn (array $match) => isset($match[0]) && $match[0] !== '' ? $match[0] : $match[2], $matches);
     }
 
     /**

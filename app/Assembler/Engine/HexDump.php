@@ -15,7 +15,7 @@ use App\Assembler\Types\ParseResults;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class HexDump
+final readonly class HexDump
 {
     public function __construct(private ParseResults $results, private bool $raw = false)
     {

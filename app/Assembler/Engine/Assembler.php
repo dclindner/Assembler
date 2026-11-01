@@ -16,7 +16,7 @@ use App\Assembler\Types\Config;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final class Assembler
+final readonly class Assembler
 {
     public function __construct(
         private string $fileContents,

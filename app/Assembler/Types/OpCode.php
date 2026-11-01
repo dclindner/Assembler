@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assembler\Types;
 
+use Stringable;
+
 use function is_array;
 
 /**
@@ -25,7 +27,7 @@ use function is_array;
  * }
  * @phpstan-type opCodeDef array<string, opCodeItem>
  */
-final class OpCode
+final class OpCode implements Stringable
 {
     public const int OPCODE_SIZE_ONE = 2;
 
@@ -160,8 +162,6 @@ final class OpCode
     public const int NOP = 0x3E;
 
     public const int HALT = 0x3F;
-
-    public string $mnemonic;
 
     /** @var array<AddressMode> */
     public array $modes;
@@ -600,10 +600,8 @@ final class OpCode
         ],
     ];
 
-    public function __construct(string $mnemonic)
+    public function __construct(public string $mnemonic)
     {
-        // The mnemonic is the human-readable name of the instruction, e.g., "load", "add", etc.
-        $this->mnemonic = $mnemonic;
         $this->modes = [];
 
         // Initialize register modes
@@ -619,7 +617,7 @@ final class OpCode
         $this->code = 0;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         $srcModes = implode(', ', array_map(fn (AddressMode $mode) => $mode->name, $this->smode));
         $destModes = implode(', ', array_map(fn (AddressMode $mode) => $mode->name, $this->dmode));

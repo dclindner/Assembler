@@ -21,7 +21,7 @@ final class InstructionDispatcher
     /** @var array<string, InstructionHandler> */
     private array $handlers;
 
-    public function __construct(private InstructionServices $services)
+    public function __construct(private readonly InstructionServices $services)
     {
         $this->handlers = [
             'jmp' => new JumpInstructionHandler($services),

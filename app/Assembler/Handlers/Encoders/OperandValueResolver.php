@@ -14,7 +14,7 @@ use App\Services\LabelService;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class OperandValueResolver
+final readonly class OperandValueResolver
 {
     public function __construct(
         private LabelService $labelService,
@@ -28,13 +28,11 @@ final class OperandValueResolver
         }
 
         if ($operand->isExpression()) {
-            if ($operand->value->value === null) {
-                /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
-                $operand->value->value = new Interpreter(
-                    $operand->value,
-                    $this->labelService
-                )->interpret()->value;
-            }
+            /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
+            $operand->value->value ??= new Interpreter(
+                $operand->value,
+                $this->labelService
+            )->interpret()->value;
 
             return (int) $operand->value->value;
         }

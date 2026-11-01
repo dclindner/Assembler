@@ -18,7 +18,7 @@ use Closure;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class ExpressionResolver
+final readonly class ExpressionResolver
 {
     /**
      * @param  Closure(int, Closure(): string): void  $debugLog
@@ -62,13 +62,11 @@ final class ExpressionResolver
                 continue;
             }
 
-            if ($expressionOperand->value->value === null) {
-                /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
-                $expressionOperand->value->value = new Interpreter(
-                    $expressionOperand->value,
-                    $this->labelService
-                )->interpret()->value;
-            }
+            /** @disregard P1056 Because PHPStan conditional types confuse the LSP */
+            $expressionOperand->value->value ??= new Interpreter(
+                $expressionOperand->value,
+                $this->labelService
+            )->interpret()->value;
 
             /** @disregard P1056 */
             $labelOperand->value->value = $expressionOperand->value->value;

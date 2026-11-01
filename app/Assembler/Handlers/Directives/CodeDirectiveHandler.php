@@ -19,7 +19,7 @@ use App\Assembler\Types\Operand;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::CODE)]
-final class CodeDirectiveHandler implements DirectiveHandler
+final readonly class CodeDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

@@ -4,42 +4,24 @@ declare(strict_types=1);
 
 namespace App\Assembler\Types;
 
+use Stringable;
+
 use function mb_strlen;
 
-final class Instruction
+final class Instruction implements Stringable
 {
-    public OpCode|Directive $opcode;
-
-    public InstructionType $type;
-
-    /** @var Operand[] */
-    public array $operands = [];
-
-    public ?int $address;
-
-    public int $size;
-
     /** @var int[] */
     public array $encoding;
-
-    // Source Line
-    public int $line;
 
     /**
      * @param  Operand[]  $operands
      */
-    public function __construct(OpCode|Directive $opcode, InstructionType $type, array $operands = [], int $size = 0, int $line = 1, ?int $address = null)
+    public function __construct(public OpCode|Directive $opcode, public InstructionType $type, public array $operands = [], public int $size = 0, public int $line = 1, public ?int $address = null)
     {
-        $this->opcode = $opcode;
-        $this->type = $type;
-        $this->operands = $operands;
-        $this->address = $address;
-        $this->size = $size;
         $this->encoding = [];
-        $this->line = $line;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         if ($this->isDirective() || $this->isData()) {
             $opcode_string = "Directive('{$this->opcode->value}')";

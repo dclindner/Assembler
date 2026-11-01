@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Interpreter\Types;
 
-class Token
+use Stringable;
+
+class Token implements Stringable
 {
     public function __construct(
         public TokenType $type,

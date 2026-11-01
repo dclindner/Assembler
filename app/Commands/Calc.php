@@ -10,6 +10,7 @@ use App\Interpreter\Engine\Parser;
 use App\Interpreter\Types\NumberType;
 use Exception;
 use LaravelZero\Framework\Commands\Command;
+use Override;
 
 /**
  * Class Calc
@@ -25,6 +26,7 @@ final class Calc extends Command
      *
      * @var string
      */
+    #[Override]
     protected $signature = 'calc';
 
     /**
@@ -32,6 +34,7 @@ final class Calc extends Command
      *
      * @var string
      */
+    #[Override]
     protected $description = 'Initiate the math interpreter.';
 
     /**

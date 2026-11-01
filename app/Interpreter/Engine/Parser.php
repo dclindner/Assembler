@@ -96,7 +96,7 @@ final class Parser
     {
         $this->tokens = array_values($tokens);
         $this->pos = 0;
-        $this->current_token = isset($this->tokens[0]) ? $this->tokens[0] : null;
+        $this->current_token = $this->tokens[0] ?? null;
         $this->mode = NumberType::INT;
         $this->printTree = false;
         $this->printExpression = false;
@@ -135,7 +135,7 @@ final class Parser
     private function advance(): void
     {
         $this->pos += 1;
-        $this->current_token = isset($this->tokens[$this->pos]) ? $this->tokens[$this->pos] : null;
+        $this->current_token = $this->tokens[$this->pos] ?? null;
     }
 
     private function setModes(): void

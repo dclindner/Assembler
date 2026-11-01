@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Interpreter\Types;
 
-class Node
+use Stringable;
+
+class Node implements Stringable
 {
     public function __toString(): string
     {

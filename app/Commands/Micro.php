@@ -7,6 +7,7 @@ namespace App\Commands;
 use App\Microcode\Engine\ObjectGenerator;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
+use Override;
 
 /**
  * Class Micro
@@ -22,6 +23,7 @@ final class Micro extends Command implements PromptsForMissingInput
      *
      * @var string
      */
+    #[Override]
     protected $signature = 'micro {output} {romsize=256} {romwidth=32} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug}';
 
     /**
@@ -29,6 +31,7 @@ final class Micro extends Command implements PromptsForMissingInput
      *
      * @var string
      */
+    #[Override]
     protected $description = 'Initiate the microcode build process';
 
     /**

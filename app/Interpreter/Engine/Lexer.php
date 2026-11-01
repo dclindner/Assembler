@@ -88,7 +88,7 @@ final class Lexer
         while ($this->current_char !== null) {
             $current = $this->current_char;
 
-            if (mb_strpos(self::WHITESPACE, $current) !== false) {
+            if (str_contains(self::WHITESPACE, $current)) {
                 $this->advance();
 
                 continue;
@@ -192,7 +192,7 @@ final class Lexer
             NumberType::OCTAL => [self::OCTALDIGITS, 'octdec'],
         };
 
-        while ($this->current_char !== null && mb_strpos($digitsConstant, $this->current_char) !== false) {
+        while ($this->current_char !== null && str_contains($digitsConstant, $this->current_char)) {
             $number_str .= $this->current_char;
             $this->advance();
         }

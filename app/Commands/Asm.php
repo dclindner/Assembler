@@ -11,6 +11,7 @@ use App\Assembler\Engine\Assembler;
 use App\Assembler\Types\Config;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
+use Override;
 
 /**
  * Class Asm
@@ -26,6 +27,7 @@ final class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
+    #[Override]
     protected $signature = 'asm {filename} {--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results} {--S|source}';
 
     /**
@@ -33,6 +35,7 @@ final class Asm extends Command implements PromptsForMissingInput
      *
      * @var string
      */
+    #[Override]
     protected $description = 'Initiate the assembly process';
 
     private float $startTime;

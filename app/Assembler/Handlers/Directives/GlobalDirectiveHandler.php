@@ -19,7 +19,7 @@ use App\Assembler\Types\LabelType;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::GLOBAL)]
-final class GlobalDirectiveHandler implements DirectiveHandler
+final readonly class GlobalDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

@@ -14,7 +14,7 @@ use App\Assembler\Types\OpCode;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class GenericWordInstructionHandler implements InstructionHandler
+final readonly class GenericWordInstructionHandler implements InstructionHandler
 {
     public function __construct(private InstructionServices $services) {}
 

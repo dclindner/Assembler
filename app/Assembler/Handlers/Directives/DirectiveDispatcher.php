@@ -31,7 +31,7 @@ final class DirectiveDispatcher
     private array $handlers;
 
     public function __construct(
-        private DirectiveServices $services
+        private readonly DirectiveServices $services
     ) {
         $this->handlers = $this->discoverHandlers();
     }

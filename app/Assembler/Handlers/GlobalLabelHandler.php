@@ -20,7 +20,7 @@ use App\Assembler\Types\OperandType;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class GlobalLabelHandler implements DirectiveHandler
+final readonly class GlobalLabelHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 

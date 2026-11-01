@@ -27,7 +27,7 @@ use function str_starts_with;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
-final class DataHandler implements DirectiveHandler
+final readonly class DataHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 
@@ -109,7 +109,7 @@ final class DataHandler implements DirectiveHandler
                     return null;
                 }
 
-                $data = '0x'.dechex(ord($data));
+                $data = '0x'.dechex(ord($data[0]));
 
             } else {
                 if (! (str_starts_with($data, '(') && str_ends_with($data, ')'))) {
@@ -167,7 +167,7 @@ final class DataHandler implements DirectiveHandler
 
                 $operands[] = new Operand(OperandType::DataString, $token, AddressMode::Immediate);
                 $size += mb_strlen($token);
-                $lastByteValue = ord(mb_substr($token, -1));
+                $lastByteValue = ord(mb_substr($token, -1)[0]);
             } else {
                 $byteOperand = $this->parseDataValue($token, false);
                 $lastByteValue = $byteOperand->value;

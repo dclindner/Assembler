@@ -18,7 +18,7 @@ use App\Assembler\Types\HandlesDirective;
  * @copyright 2026 All Rights Reserved.
  */
 #[HandlesDirective(Directive::IMPORT)]
-final class ImportDirectiveHandler implements DirectiveHandler
+final readonly class ImportDirectiveHandler implements DirectiveHandler
 {
     public function __construct(private DirectiveServices $services) {}
 
