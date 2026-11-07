@@ -15,6 +15,12 @@ use function file_exists;
 use function pathinfo;
 use function unlink;
 
+/**
+ * Object Generator - Generates Microcode Files.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 class ObjectGenerator
 {
     /** @var array<int,array{
@@ -99,7 +105,6 @@ class ObjectGenerator
      */
     private function generateRaw(): void
     {
-
         foreach (ControlWords::$controlWords as $mnemonic => $opcode) {
             foreach ($opcode['modes'] as $mode => $steps) {
                 foreach ($steps['steps'] as $step => $control) {
@@ -128,7 +133,6 @@ class ObjectGenerator
      */
     private function generateRom(): void
     {
-
         $bitShifts = mb_strlen(decbin($this->romSize)) - 1;
 
         foreach ($this->rawOutput as $address => $micro) {
