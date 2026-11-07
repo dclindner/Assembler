@@ -33,7 +33,7 @@ final class Instruction implements Stringable
         mb_strlen($operandsStr) === 0 ?: $operandsStr = "\n\t\t".$operandsStr."\n\t";
         $encoding = \implode(' ', array_map(fn (int $value) => $this->type === InstructionType::DATA ? sprintf('0x%02x', $value) : sprintf('0x%04x', $value), $this->encoding));
 
-        return "Instruction(\n\ttype: {$this->type->name},\n\tline: {$this->line},\n\t{$opcode_string},\n\toperands: [{$operandsStr}],\n\taddress: ".sprintf('0x%04x', $this->address).", size: {$this->size}, encoding: {$encoding}\n)";
+        return "Instruction(\n\ttype: {$this->type->name},\n\tline: {$this->line},\n\t{$opcode_string},\n\toperands: [{$operandsStr}],\n\taddress: ".sprintf('0x%04x', $this->address).", size: {$this->size}, encoding: [{$encoding}]\n)";
     }
 
     /**
