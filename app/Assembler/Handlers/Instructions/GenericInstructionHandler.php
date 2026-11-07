@@ -116,7 +116,15 @@ final readonly class GenericInstructionHandler
 
             $source = $this->services->operandParser->parseSource($tokens[$currentToken], $opcode->smode, $registerGroup);
 
-            if ($source->type === OperandType::Unknown || ! in_array($source->mode, $opcode->smode, true)) {
+            if ($source->type === OperandType::Unknown) {
+                $this->services->context->error(
+                    "{$opcode->mnemonic} instruction source operand must be a valid ".($registerGroup === RegisterGroupType::BYTE ? 'byte' : 'word')." register or an immediate value.\n"
+                );
+
+                return;
+            }
+
+            if (! in_array($source->mode, $opcode->smode, true)) {
                 $this->services->context->error(
                     "{$opcode->mnemonic} instruction source operand has an invalid addressing mode.\n"
                 );

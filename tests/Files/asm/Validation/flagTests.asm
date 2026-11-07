@@ -24,7 +24,7 @@ testClearCarry:
 	jnc testLoadFlags
 	load Ix, testClearCarry
 	jmp error
-    
+
 testLoadFlags:
 	inc Dx
 	stc
@@ -39,7 +39,7 @@ testSetFlags:
 	inc Dx
 	clc					// Clear Carry Bit
 	load Bx, #0x20		// Set Carry Bit
-	stf Bx
+	stf Bl
 	jc testSetNFlag
 	load Ix, testSetFlags
 	jmp error
@@ -47,7 +47,7 @@ testSetFlags:
 testSetNFlag:
 	inc Dx
 	load Bx, #0x40
-	stf Bx
+	stf Bl
 	jneg flagTestsFinish
 	load Ix, testSetNFlag
 	jmp error
