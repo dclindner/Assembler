@@ -12,6 +12,8 @@
 // Considered Global
 //
 .rodata 0x0100
+
+.section .rodata
 	my-array	DW 	0x0001, 0x0002, 0x000f
 	test-data	DW 	0xfefe, 0x1111
 	my_string	DS 	"Hello, World!", 0x00
@@ -85,7 +87,7 @@ finish:
 
 error::
 	halt
-	
+
 // Subroutine to clear working registers.
 clear_registers::
 	load Ax, #0
