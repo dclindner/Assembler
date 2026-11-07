@@ -54,13 +54,13 @@ final class Parser implements DirectiveContext, ParserCommands
 
     private int $currentRow;
 
-    private int $currentScopeId;
-
     private bool $dataState;
 
-    private readonly bool $debug;
+    private readonly bool $debugFlag;
 
     private bool $importActive;
+
+    private int $lastScopeId;
 
     private int $lineCount;
 
@@ -104,12 +104,12 @@ final class Parser implements DirectiveContext, ParserCommands
         $this->results->imports[0] = '<Reserved> - Global Scope';
         $this->results->imports[1] = $this->config->inputFile;
 
-        $this->debug = $this->config->debug;
+        $this->debugFlag = $this->config->debug;
         $this->showResults = $this->config->showResults;
         $this->srcListing = $this->config->srcListing;
 
+        $this->lastScopeId = 1;
         $this->scopeStack = [1];    // Add the scope of the main assembly file.
-        $this->currentScopeId = 1;
         $this->importActive = false;
         $this->dataState = false;
 
@@ -118,29 +118,19 @@ final class Parser implements DirectiveContext, ParserCommands
 
         $this->operandParser = new OperandParser($this->labelService);
 
-        $this->directiveDispatcher = new DirectiveDispatcher(new DirectiveServices(
+        $directiveServices = new DirectiveServices(
             $this->labelService,
             $this->operandParser,
             $this
-        ));
+        );
 
-        $this->dataHandler = new DataHandler(new DirectiveServices(
-            $this->labelService,
-            $this->operandParser,
-            $this
-        ));
+        $this->directiveDispatcher = new DirectiveDispatcher($directiveServices);
 
-        $this->globalLabelHandler = new GlobalLabelHandler(new DirectiveServices(
-            $this->labelService,
-            $this->operandParser,
-            $this
-        ));
+        $this->dataHandler = new DataHandler($directiveServices);
 
-        $this->localLabelHandler = new LocalLabelHandler(new DirectiveServices(
-            $this->labelService,
-            $this->operandParser,
-            $this
-        ));
+        $this->globalLabelHandler = new GlobalLabelHandler($directiveServices);
+
+        $this->localLabelHandler = new LocalLabelHandler($directiveServices);
 
         $this->instructionDispatcher = new InstructionDispatcher(new InstructionServices(
             $this->labelService,
@@ -158,6 +148,7 @@ final class Parser implements DirectiveContext, ParserCommands
         $this->lineCount = count($this->lines);
 
         $this->debugLog(fn (): string => "File contains {$this->lineCount} lines.\n");
+        $this->debugLog(fn (): string => "Begin parsing file contents, line-by-line.\n");
 
         while ($this->currentRow <= $this->lineCount) {
 
@@ -310,7 +301,7 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function debugLog(Closure $provider): void
     {
-        if ($this->debug) {
+        if ($this->debugFlag) {
             $message = $provider();
             echo 'DEBUG: Parser: Line: '.$this->currentRow.': '.$message;
         }
@@ -468,9 +459,7 @@ final class Parser implements DirectiveContext, ParserCommands
             return self::NOTPROCESSED;
         }
 
-        // Handle Directive
-        $effect = $this->directiveDispatcher->dispatch($tokens);
-        $this->applyDirectiveEffect($effect, $line);
+        $this->applyDirectiveEffect($this->directiveDispatcher->dispatch($tokens), $line);
 
         return self::PROCESSED;
     }
@@ -627,22 +616,21 @@ final class Parser implements DirectiveContext, ParserCommands
             return;
         }
 
-        $this->currentScopeId++;
-        $this->results->imports[$this->currentScopeId] = $filename;
+        $this->lastScopeId++;
+        $this->results->imports[$this->lastScopeId] = $filename;
+        $this->debugLog(fn (): string => "Added new scope context ({$this->lastScopeId}) for file {$filename}.\n");
 
         $lines = explode("\n", $fileContents);
         $lineCount = count($lines);
 
         // Add encapsulating directives & and adjust lineCount.
-        array_unshift($lines, '.include_begin '.$this->currentScopeId);
+        array_unshift($lines, '.include_begin '.$this->lastScopeId);
         $lines[] = '.include_end';
         $lineCount += 2;
 
         $this->debugLog(fn (): string => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
         array_splice($this->lines, $this->currentRow, 0, $lines);
-
-        $this->debugLog(fn (): string => "Imported file ({$filename}) into program at line {$this->currentRow}.\n");
 
         $this->lineCount += $lineCount;
     }
@@ -696,15 +684,15 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function beginInclude(): void
     {
-        array_unshift($this->scopeStack, $this->currentScopeId);
+        array_unshift($this->scopeStack, $this->lastScopeId);
 
         $this->labelService->setContext($this->currentLocalId());
 
-        $this->debugLog(fn (): string => "Handling Include Begin Directive (scope: {$this->currentScopeId})\n");
+        $this->debugLog(fn (): string => "Handling Include Begin Directive (scope: {$this->lastScopeId})\n");
 
         $this->addInstruction(InstructionFactory::directive(
             Directive::INCLUDE_BEGIN,
-            [new Operand(OperandType::Number, $this->currentScopeId, AddressMode::Immediate)],
+            [new Operand(OperandType::Number, $this->lastScopeId, AddressMode::Immediate)],
             0,
             $this->currentRow()
         ));

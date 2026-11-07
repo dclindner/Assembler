@@ -40,7 +40,7 @@ final class Encoder
 
     public const int MODE_MEMORYDIRECT = 0b11;
 
-    private int $currentInstruction = 0;
+    private int $currentInstructionIndex = 0;
 
     private readonly DataEncoder $dataEncoder;
 
@@ -76,7 +76,7 @@ final class Encoder
     public function encode(): ParseResults
     {
         foreach ($this->parseResults->instructions as $index => $instruction) {
-            $this->currentInstruction = $index;
+            $this->currentInstructionIndex = $index;
 
             if ($instruction->isInstruction()) {
                 $instruction->encoding = $this->instructionEncoder->encode($instruction);
@@ -104,7 +104,7 @@ final class Encoder
     {
         if ($this->config->debug) {
             $message = $provider();
-            echo 'DEBUG: Encoder: Line: '.$this->parseResults->instructions[$this->currentInstruction]->line.': '.$message;
+            echo 'DEBUG: Encoder: Line: '.$this->parseResults->instructions[$this->currentInstructionIndex]->line.': '.$message;
         }
     }
 }
