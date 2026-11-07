@@ -157,6 +157,8 @@ final class Parser implements DirectiveContext, ParserCommands
         $this->lines = $this->getLines($fileContents);
         $this->lineCount = count($this->lines);
 
+        $this->debugLog(fn (): string => "File contains {$this->lineCount} lines.\n");
+
         while ($this->currentRow <= $this->lineCount) {
 
             $this->currentLine = $this->lines[$this->currentRow - 1];
@@ -185,15 +187,15 @@ final class Parser implements DirectiveContext, ParserCommands
                 continue;
             }
 
-            $this->debugLog(fn () => "{$this->currentLine}\n");
+            $this->debugLog(fn (): string => $this->currentLine."\n");
 
             $this->processInstruction($this->currentLine);
 
             $this->currentRow++;
         }
 
-        $this->debugLog(fn () => "Parsing complete.\n");
-        $this->debugLog(fn () => 'Total Valid Instructions Processed: '.count($this->results->instructions)."\n");
+        $this->debugLog(fn (): string => "Parsing complete.\n");
+        $this->debugLog(fn (): string => 'Total Valid Instructions Processed: '.count($this->results->instructions)."\n");
 
         $this->printSource();
         $this->dumpResult();
@@ -343,7 +345,7 @@ final class Parser implements DirectiveContext, ParserCommands
             return;
         }
 
-        $this->debugLog(fn () => "Printing Consolidated Source File.\n");
+        $this->debugLog(fn (): string => "Printing Consolidated Source File.\n");
 
         ob_start();
 
@@ -374,7 +376,7 @@ final class Parser implements DirectiveContext, ParserCommands
             return;
         }
 
-        $this->debugLog(fn () => "Printing Parsing Results.\n");
+        $this->debugLog(fn (): string => "Printing Parsing Results.\n");
 
         echo $this->results;
         echo "\n";
@@ -387,6 +389,8 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function getLines(string $contents): array
     {
+        $this->debugLog(fn (): string => "Exploding file contents.\n");
+
         return explode("\n", $contents);
     }
 
@@ -426,7 +430,7 @@ final class Parser implements DirectiveContext, ParserCommands
         if (str_starts_with($this->currentLine, '/*')) {
             while (! str_contains($this->currentLine, '*/')) {
                 if ($this->currentRow + 1 > $this->lineCount) {
-                    $this->debugLog(fn () => "Unclosed multiline comment. End of file reached.\n");
+                    $this->debugLog(fn (): string => "Unclosed multiline comment. End of file reached.\n");
 
                     return self::PROCESSED;
                 }
@@ -476,7 +480,7 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function processInstruction(string $line): void
     {
-        $this->debugLog(fn () => "Parsing instruction: {$line}\n");
+        $this->debugLog(fn (): string => "Parsing instruction: {$line}\n");
 
         $tokens = $this->tokenizeInstruction($line);
 
@@ -500,7 +504,7 @@ final class Parser implements DirectiveContext, ParserCommands
     {
         // Handle Global Labels
         if (str_ends_with($line, '::')) {
-            $this->debugLog(fn () => "Global Label found: {$line}\n");
+            $this->debugLog(fn (): string => "Global Label found: {$line}\n");
 
             $label = $this->labelService->parseLabel($line);
 
@@ -513,7 +517,7 @@ final class Parser implements DirectiveContext, ParserCommands
 
         // Handle Local Labels
         if (str_ends_with($line, ':')) {
-            $this->debugLog(fn () => "Local Label found: {$line}\n");
+            $this->debugLog(fn (): string => "Local Label found: {$line}\n");
 
             $label = $this->labelService->parseLabel($line);
 
@@ -613,7 +617,7 @@ final class Parser implements DirectiveContext, ParserCommands
 
         $filename = $tokens[0];
 
-        $this->debugLog(fn () => "Include file ({$filename}) located.\n");
+        $this->debugLog(fn (): string => "Include file ({$filename}) located.\n");
 
         $fileContents = file_get_contents($filename);
 
@@ -634,11 +638,11 @@ final class Parser implements DirectiveContext, ParserCommands
         $lines[] = '.include_end';
         $lineCount += 2;
 
-        $this->debugLog(fn () => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
+        $this->debugLog(fn (): string => "Merging included file of length {$lineCount} into program at line {$this->currentRow}.\n");
 
         array_splice($this->lines, $this->currentRow, 0, $lines);
 
-        $this->debugLog(fn () => "Imported file ({$filename}) into program at line {$this->currentRow}.\n");
+        $this->debugLog(fn (): string => "Imported file ({$filename}) into program at line {$this->currentRow}.\n");
 
         $this->lineCount += $lineCount;
     }
@@ -690,11 +694,20 @@ final class Parser implements DirectiveContext, ParserCommands
      * This injects the include Id onto the include stack (nest),
      * and returns the Id of the current include file.
      */
-    private function beginInclude(): int
+    private function beginInclude(): void
     {
         array_unshift($this->scopeStack, $this->currentScopeId);
 
-        return $this->currentScopeId;
+        $this->labelService->setContext($this->currentLocalId());
+
+        $this->debugLog(fn (): string => "Handling Include Begin Directive (scope: {$this->currentScopeId})\n");
+
+        $this->addInstruction(InstructionFactory::directive(
+            Directive::INCLUDE_BEGIN,
+            [new Operand(OperandType::Number, $this->currentScopeId, AddressMode::Immediate)],
+            0,
+            $this->currentRow()
+        ));
     }
 
     /**
@@ -707,6 +720,8 @@ final class Parser implements DirectiveContext, ParserCommands
         if ($this->scopeStack !== []) {
             array_shift($this->scopeStack);
         }
+
+        $this->labelService->setContext($this->currentLocalId());
     }
 
     /**
@@ -738,21 +753,11 @@ final class Parser implements DirectiveContext, ParserCommands
 
         if ($effect->includeInProcess !== null) {
             if ($effect->includeInProcess) {
-                $currentScopeId = $this->beginInclude();
-                $this->labelService->setContext($this->currentLocalId());
-
-                $this->debugLog(fn (): string => "Handling Include Begin Directive (scope: {$currentScopeId})\n");
-
-                $this->addInstruction(InstructionFactory::directive(
-                    Directive::INCLUDE_BEGIN,
-                    [new Operand(OperandType::Number, $currentScopeId, AddressMode::Immediate)],
-                    0,
-                    $this->currentRow()
-                ));
-
+                $this->beginInclude();
             } else {
                 $this->endInclude();
             }
+
             $this->setImportState(false);
         }
 
