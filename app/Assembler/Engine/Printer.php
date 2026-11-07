@@ -82,7 +82,7 @@ final readonly class Printer
 
         $flatArray = [];
         foreach ($this->results->labels as $type => $scopeIdArray) {
-            if ($type !== LabelType::Local->value) {
+            if ($type !== LabelType::Local->value && $type !== LabelType::Global->value) {
                 continue;
             }
 
@@ -97,7 +97,6 @@ final readonly class Printer
 
         echo "; Name:                           Type:       Value:      Local Id:\n";
         echo ";------------------------------------------------------------------------------\n";
-        // echo "-----------------------------   ---------   ---------   ---------\n";
 
         foreach ($flatArray as $label) {
             echo sprintf('  %-32s%-12s%-12s%-2s', $label->name, $label->type->name, sprintf('0x%04x', $label->value), $label->localId)."\n";
