@@ -8,7 +8,7 @@ use App\Assembler\Handlers\Resolvers\AddressResolver;
 use App\Assembler\Handlers\Resolvers\ExpressionResolver;
 use App\Assembler\Handlers\Resolvers\LabelResolver;
 use App\Assembler\Types\Config;
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 use Closure;
 
@@ -34,7 +34,7 @@ final class Resolver
 
     private readonly LabelResolver $labelResolver;
 
-    public function __construct(private readonly ParseResults $parseResults, private readonly Config $config)
+    public function __construct(private readonly AssemblerResults $parseResults, private readonly Config $config)
     {
         $this->currentInstruction = 0;
         $this->parseResults->state = 'Resolving';
@@ -67,7 +67,7 @@ final class Resolver
      * It resolves (Linking) addresses for each machine instruction, and resolve
      * labels to their source.
      */
-    public function resolve(): ParseResults
+    public function resolve(): AssemblerResults
     {
         $this->addressResolver->resolve();
 

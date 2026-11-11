@@ -8,7 +8,7 @@ use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 use Closure;
 
@@ -33,7 +33,7 @@ final class AddressResolver
      * @param  Closure(int, string): void  $errorLog
      */
     public function __construct(
-        private readonly ParseResults $parseResults,
+        private readonly AssemblerResults $parseResults,
         private readonly LabelService $labelService,
         private readonly Closure $debugLog,
         private readonly Closure $errorLog,

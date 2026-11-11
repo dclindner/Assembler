@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 
 /**
  * Hex Dump
@@ -17,7 +17,7 @@ use App\Assembler\Types\ParseResults;
  */
 final readonly class HexDump
 {
-    public function __construct(private ParseResults $results, private bool $raw = false)
+    public function __construct(private AssemblerResults $results, private bool $raw = false)
     {
         $this->results->state = 'Dumping';
     }

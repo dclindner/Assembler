@@ -22,7 +22,7 @@ use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionServices;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 use Closure;
 
@@ -48,7 +48,7 @@ final class Parser implements DirectiveContext, ParserCommands
 
     public const bool NOTPROCESSED = false;
 
-    public ParseResults $results;
+    public AssemblerResults $results;
 
     private string $currentLine;
 
@@ -94,7 +94,7 @@ final class Parser implements DirectiveContext, ParserCommands
         $this->lines = [];
         $this->lineCount = 0;
 
-        $this->results = new ParseResults;
+        $this->results = new AssemblerResults;
         $this->results->state = 'Parsing';
         $this->results->inputFile = $this->config->inputFile;
         $this->results->outputFileName = $this->config->outputFileName;
@@ -142,7 +142,7 @@ final class Parser implements DirectiveContext, ParserCommands
     /**
      * Primary Parsing Method - Controlling Parsing Flow
      */
-    public function parse(string $fileContents): ParseResults
+    public function parse(string $fileContents): AssemblerResults
     {
         $this->lines = $this->getLines($fileContents);
         $this->lineCount = count($this->lines);

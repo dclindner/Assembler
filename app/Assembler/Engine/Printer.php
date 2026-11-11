@@ -10,7 +10,7 @@ use App\Assembler\Handlers\Printers\InstructionPrinter;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 
 use function ob_get_clean;
@@ -29,7 +29,7 @@ final readonly class Printer
 {
     private DirectivePrinter $directivePrinter;
 
-    public function __construct(private ParseResults $results, private Config $config)
+    public function __construct(private AssemblerResults $results, private Config $config)
     {
         $this->results->state = 'Printing';
 

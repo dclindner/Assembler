@@ -7,7 +7,7 @@ namespace App\Assembler\Engine;
 use App\Assembler\Handlers\Encoders\DataEncoder;
 use App\Assembler\Handlers\Encoders\InstructionEncoder;
 use App\Assembler\Types\Config;
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 use Closure;
 
@@ -49,7 +49,7 @@ final class Encoder
     private readonly InstructionEncoder $instructionEncoder;
 
     public function __construct(
-        private readonly ParseResults $parseResults,
+        private readonly AssemblerResults $parseResults,
         private readonly Config $config,
         ?DataEncoder $dataEncoder = null,
         ?InstructionEncoder $instructionEncoder = null
@@ -73,7 +73,7 @@ final class Encoder
      * Encode - Builds the required opcode given the parsed and resolved information
      * contained in the instruction and its operands.
      */
-    public function encode(): ParseResults
+    public function encode(): AssemblerResults
     {
         foreach ($this->parseResults->instructions as $index => $instruction) {
             $this->currentInstructionIndex = $index;

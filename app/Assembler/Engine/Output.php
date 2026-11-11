@@ -6,7 +6,7 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Instruction;
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 use App\Services\IntelHex;
 use Closure;
 use Exception;
@@ -21,7 +21,7 @@ use Exception;
  */
 final readonly class Output
 {
-    public function __construct(private ParseResults $results, private Config $config)
+    public function __construct(private AssemblerResults $results, private Config $config)
     {
         $this->results->state = 'Outputting';
     }
@@ -29,7 +29,7 @@ final readonly class Output
     /**
      * Output
      */
-    public function output(): ParseResults
+    public function output(): AssemblerResults
     {
         $this->results->hexout = [];
         $this->encodeInstructions();

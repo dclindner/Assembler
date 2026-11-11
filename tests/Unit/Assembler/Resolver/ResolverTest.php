@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Assembler\Engine\Resolver;
 use App\Assembler\Types\Config;
-use App\Assembler\Types\ParseResults;
+use App\Assembler\Types\AssemblerResults;
 
 /** @param class-string $class */
 function createUninitializedObject(string $class): object
@@ -24,10 +24,10 @@ function setProperty(object $object, string $property, mixed $value): void
     $propertyReflection->setValue($object, $value);
 }
 
-function createEmptyParseResults(): ParseResults
+function createEmptyParseResults(): AssemblerResults
 {
-    /** @var ParseResults $results */
-    $results = createUninitializedObject(ParseResults::class);
+    /** @var AssemblerResults $results */
+    $results = createUninitializedObject(AssemblerResults::class);
 
     setProperty($results, 'labels', []);
     setProperty($results, 'data', []);
@@ -60,7 +60,7 @@ it('sets the parse state to Resolving during construction', function (): void {
     expect($results->state)->toBe('Resolving');
 });
 
-it('returns the same ParseResults instance after resolving', function (): void {
+it('returns the same AssemblerResults instance after resolving', function (): void {
     $results = createEmptyParseResults();
     $config = createTestConfig();
 
