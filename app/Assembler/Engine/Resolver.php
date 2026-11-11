@@ -7,8 +7,8 @@ namespace App\Assembler\Engine;
 use App\Assembler\Handlers\Resolvers\AddressResolver;
 use App\Assembler\Handlers\Resolvers\ExpressionResolver;
 use App\Assembler\Handlers\Resolvers\LabelResolver;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\AssemblerResults;
+use App\Assembler\Types\Config;
 use App\Services\LabelService;
 use Closure;
 

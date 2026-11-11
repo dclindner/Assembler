@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Assembler\Engine;
 
+use App\Assembler\Types\AssemblerResults;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Instruction;
-use App\Assembler\Types\AssemblerResults;
 use App\Services\IntelHex;
 use Closure;
 use Exception;

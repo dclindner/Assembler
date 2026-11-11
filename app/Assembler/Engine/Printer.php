@@ -7,10 +7,10 @@ namespace App\Assembler\Engine;
 use App\Assembler\Handlers\Printers\DataPrinter;
 use App\Assembler\Handlers\Printers\DirectivePrinter;
 use App\Assembler\Handlers\Printers\InstructionPrinter;
+use App\Assembler\Types\AssemblerResults;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
-use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 
 use function ob_get_clean;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Assembler\Engine;
 
-use App\Assembler\Types\Config;
 use App\Assembler\Types\AssemblerResults;
+use App\Assembler\Types\Config;
 
 /**
  * Assembler Class

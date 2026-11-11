@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Assembler\Handlers\Resolvers;
 
+use App\Assembler\Types\AssemblerResults;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Instruction;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
-use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 use Closure;
 

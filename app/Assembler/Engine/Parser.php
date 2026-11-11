@@ -14,6 +14,7 @@ use App\Assembler\Handlers\Instructions\InstructionDispatcher;
 use App\Assembler\Handlers\LocalLabelHandler;
 use App\Assembler\Handlers\Parsers\OperandParser;
 use App\Assembler\Types\AddressMode;
+use App\Assembler\Types\AssemblerResults;
 use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
@@ -22,7 +23,6 @@ use App\Assembler\Types\Instruction;
 use App\Assembler\Types\InstructionServices;
 use App\Assembler\Types\Operand;
 use App\Assembler\Types\OperandType;
-use App\Assembler\Types\AssemblerResults;
 use App\Services\LabelService;
 use Closure;
 

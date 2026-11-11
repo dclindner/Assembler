@@ -6,8 +6,8 @@ namespace App\Assembler\Engine;
 
 use App\Assembler\Handlers\Encoders\DataEncoder;
 use App\Assembler\Handlers\Encoders\InstructionEncoder;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\AssemblerResults;
+use App\Assembler\Types\Config;
 use App\Services\LabelService;
 use Closure;
 
