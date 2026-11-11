@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use App\Assembler\Engine\Resolver;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\AssemblerResults;
+use App\Assembler\Types\Config;
 
 /** @param class-string $class */
 function createUninitializedObject(string $class): object
