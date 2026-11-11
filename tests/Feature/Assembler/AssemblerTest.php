@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Assembler\Engine\Assembler;
+use App\Assembler\Types\Config;
+
+test("Can assemble a single asm file.", function (): void {
+
+    // Open the file and read its contents.
+    $workingDirectory = base_path('tests/Files/fixtures/');
+    $outputFilename = 'single.asm';
+    $workingFilename = $workingDirectory.$outputFilename;
+    $fileContents = file_get_contents($workingFilename);
+
+    if (! $fileContents) {
+        throw new Exception('Unable to locate text fixture.');
+    }
+
+    $config = new Config;
+    $config->inputFile = $workingFilename;
+    $config->outputFileName = $outputFilename;
+    $config->workingDirectory = $workingDirectory;
+
+    $assembler = new Assembler($fileContents, $config);
+    $assembler->assemble();
+
+    expect($assembler->results->errors)->toBe(0);
+    expect($assembler->results->instructions)->toHaveCount(63);
+    expect($assembler->results->data)->toHaveCount(0);
+    expect($assembler->results->directives)->toHaveCount(11);
+    expect($assembler->results->imports)->toHaveCount(2);       // 0, 1
+
+    // Label Base Validation
+    expect($assembler->results->labels)->toHaveCount(3);        // global, local, reference
+    expect($assembler->results->labels['global'][0])->toHaveCount(8);
+    expect($assembler->results->labels['local'][1])->toHaveCount(15);
+    expect($assembler->results->labels['reference'][1])->toHaveCount(12);
+});
+
+test("Can assemble an asm file with one import.", function (): void {
+
+    // Open the file and read its contents.
+    $workingDirectory = base_path('tests/Files/fixtures/');
+    $outputFilename = 'oneImport.asm';
+    $workingFilename = $workingDirectory.$outputFilename;
+    $fileContents = file_get_contents($workingFilename);
+
+    if (! $fileContents) {
+        throw new Exception('Unable to locate text fixture.');
+    }
+
+    $config = new Config;
+    $config->inputFile = $workingFilename;
+    $config->outputFileName = $outputFilename;
+    $config->workingDirectory = $workingDirectory;
+
+    $assembler = new Assembler($fileContents, $config);
+    $assembler->assemble();
+
+    expect($assembler->results->errors)->toBe(0);
+    expect($assembler->results->instructions)->toHaveCount(72);
+    expect($assembler->results->data)->toHaveCount(0);
+    expect($assembler->results->directives)->toHaveCount(21);
+    expect($assembler->results->imports)->toHaveCount(3);       // 0, 1
+
+    // Label Base Validation
+    expect($assembler->results->labels)->toHaveCount(3);        // global, local, reference
+    expect($assembler->results->labels['global'][0])->toHaveCount(14);
+    expect($assembler->results->labels['local'][1])->toHaveCount(21);
+    expect($assembler->results->labels['reference'][1])->toHaveCount(12);
+});

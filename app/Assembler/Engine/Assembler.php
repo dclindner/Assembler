@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Assembler\Engine;
 
 use App\Assembler\Types\Config;
+use App\Assembler\Types\AssemblerResults;
 
 /**
  * Assembler Class
@@ -16,8 +17,10 @@ use App\Assembler\Types\Config;
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
-final readonly class Assembler
+final class Assembler
 {
+    public AssemblerResults $results;
+
     public function __construct(
         private string $fileContents,
         private Config $config,
@@ -29,57 +32,57 @@ final readonly class Assembler
     {
         // Instantiate and Run the Parser
         $parser = new Parser($this->config);
-        $results = $parser->parse($this->fileContents);
+        $this->results = $parser->parse($this->fileContents);
 
-        echo '- Parsing process completed. '.($results->errors > 0 ? "With {$results->errors} Errors." : '')."\n";
+        echo '- Parsing process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";
 
-        if ($results->errors > 0) {
+        if ($this->results->errors > 0) {
             return;
         }
 
         // Resolve Addressing
-        $resolver = new Resolver($results, $this->config);
-        $results = $resolver->resolve();
+        $resolver = new Resolver($this->results, $this->config);
+        $this->results = $resolver->resolve();
 
-        echo '- Resolving process completed. '.($results->errors > 0 ? "With {$results->errors} Errors." : '')."\n";
+        echo '- Resolving process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";
 
-        if ($results->errors > 0) {
+        if ($this->results->errors > 0) {
             return;
         }
 
         // Encode Instructions
-        $encoder = new Encoder($results, $this->config);
-        $results = $encoder->encode();
+        $encoder = new Encoder($this->results, $this->config);
+        $this->results = $encoder->encode();
 
-        echo '- Encoding process completed. '.($results->errors > 0 ? "With {$results->errors} Errors." : '')."\n";
+        echo '- Encoding process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";
 
-        if ($results->errors > 0) {
+        if ($this->results->errors > 0) {
             return;
         }
 
         // Handle Displaying Results; a listing of parsing, resolving and encoding results.
         if ($this->config->showResults) {
-            echo $results;
+            echo $this->results;
             echo "\n";
         }
 
         // Create a listing of the fully encoded and addressed program.
         if ($this->config->printout) {
-            $printer = new Printer($results, $this->config);
+            $printer = new Printer($this->results, $this->config);
             $printer->print();
             echo "- Printing process completed. \n";
         }
 
         // Produce output object file.
         if ($this->config->output) {
-            $output = new Output($results, $this->config);
-            $results = $output->output();
+            $output = new Output($this->results, $this->config);
+            $this->results = $output->output();
             echo "- Output process completed. \n";
         }
 
         // Dump the machine code to output.
         if ($this->config->hexdump) {
-            $hexdump = new HexDump($results, $this->config->raw);
+            $hexdump = new HexDump($this->results, $this->config->raw);
             $hexdump->hexDump();
             echo "- Hex Dump process completed. \n";
         }
