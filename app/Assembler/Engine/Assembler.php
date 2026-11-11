@@ -22,8 +22,8 @@ final class Assembler
     public AssemblerResults $results;
 
     public function __construct(
-        private string $fileContents,
-        private Config $config,
+        private readonly string $fileContents,
+        private readonly Config $config,
     ) {
         // {--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}
     }
