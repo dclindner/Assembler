@@ -44,14 +44,12 @@ final class DirectiveDispatcher
 
         $this->services->context->debug(fn () => 'Directive found: '.implode(' ', $tokens)."\n");
 
-        $tokens = array_slice($tokens, 1);
-
         $handler = $this->handlers[$directive->value] ?? null;
 
         if ($handler === null) {
             throw new InvalidArgumentException("Unsupported handler for directive: {$directive->value}\n");
         }
 
-        return $handler->handle($directive, $tokens);
+        return $handler->handle($directive, array_slice($tokens, 1));
     }
 }
