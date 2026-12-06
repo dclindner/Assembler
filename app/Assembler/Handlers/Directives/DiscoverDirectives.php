@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Assembler\Factory;
+namespace App\Assembler\Handlers\Directives;
 
 use App\Assembler\Contracts\DirectiveHandler;
 use App\Assembler\Types\DirectiveServices;
@@ -13,7 +13,7 @@ use ReflectionNamedType;
 
 /**
  * Discover Directives
- * 
+ *
  * Iterate through all "DirectiveHandler" files and construct a list of handlers.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>

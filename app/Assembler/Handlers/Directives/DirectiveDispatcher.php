@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Assembler\Handlers\Directives;
 
 use App\Assembler\Contracts\DirectiveHandler;
-use App\Assembler\Factory\DiscoverDirectives;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 use App\Assembler\Types\DirectiveServices;
@@ -27,7 +26,8 @@ final class DirectiveDispatcher
     /** @var array<string, DirectiveHandler> */
     private array $handlers;
 
-    public function __construct(private readonly DirectiveServices $services) {
+    public function __construct(private readonly DirectiveServices $services)
+    {
         $this->handlers = DiscoverDirectives::discover($services);
     }
 
@@ -42,7 +42,7 @@ final class DirectiveDispatcher
             return DirectiveEffect::unchanged();
         }
 
-        $this->services->context->debug(fn () => 'Directive found: '.implode(' ', $tokens)."\n");
+        $this->services->context->debug(fn (): string => 'Directive found: '.implode(' ', $tokens)."\n");
 
         $handler = $this->handlers[$directive->value] ?? null;
 
