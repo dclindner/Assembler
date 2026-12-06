@@ -12,7 +12,7 @@ use LogicException;
 
 /**
  * Instruction Encoder
- * 
+ *
  * Creates the machine code for each instruction and their operands.
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
@@ -168,7 +168,7 @@ final readonly class InstructionEncoder
 
     /**
      * Encode Default SCODE
-     * 
+     *
      * This function handles conditions where SMODE must contain a static value,
      * and where SMODE imbeds an immediate value.
      */

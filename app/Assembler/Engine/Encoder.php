@@ -70,7 +70,9 @@ final class Encoder
     }
 
     /**
-     * Encode - Builds the required opcode given the parsed and resolved information
+     * Encode
+     *
+     * Builds the required opcodes given the parsed and resolved information
      * contained in the instruction and its operands.
      */
     public function encode(): AssemblerResults
