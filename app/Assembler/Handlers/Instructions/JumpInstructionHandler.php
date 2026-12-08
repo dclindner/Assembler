@@ -33,16 +33,19 @@ final readonly class JumpInstructionHandler implements InstructionHandler
             return;
         }
 
-        $operand = $this->services->operandParser->parseImmediate($tokens[1]);
+        $source = $this->services->operandParser->parseSource(
+            $tokens[1],
+            $opcode->smode ?? [],
+        );
 
-        if ($operand->type !== OperandType::Number && $operand->type !== OperandType::Label) {
-            if ($operand->type !== OperandType::Text) {
-                $this->services->context->error("JMP instructions require an immediate value or resolvable label as the operand.\n");
+        if ($source->type !== OperandType::Number && $source->type !== OperandType::Label) {
+            if ($source->type !== OperandType::Text) {
+                $this->services->context->error("JMP instructions require an immediate value or reference to a resolvable label as the source operand.\n");
 
                 return;
             }
         }
 
-        $this->services->context->addInstruction(InstructionFactory::opcode($opcode, [$operand], OpCode::OPCODE_SIZE_TWO, $this->services->context->currentRow()));
+        $this->services->context->addInstruction(InstructionFactory::opcode($opcode, [$source], OpCode::OPCODE_SIZE_TWO, $this->services->context->currentRow()));
     }
 }

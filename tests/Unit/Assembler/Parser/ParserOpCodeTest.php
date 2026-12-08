@@ -76,55 +76,55 @@ test('Can parse load/store instructions', function (): void {
 /** @var array<string,array<int,string>> JMP */
 const JMP = [
     'jmp' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jeq' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jne' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jlt' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jge' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jgt' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jle' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jneg' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jpos' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jovf' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jno' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jc' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jnc' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jb' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jnb' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jz' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
     'jnz' => [
-        AddressMode::Immediate->value => '0x0100',
+        AddressMode::Immediate->value => '#0x0100',
     ],
 ];
 
