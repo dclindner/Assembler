@@ -22,24 +22,22 @@ dataset('opcodes-register-immediate', function (): array {
 
         $instruction = $opcode->mnemonic;
 
-        if (in_array(AddressMode::Register, $opcode->dmode)) {
-            $instruction .= ' Ax';
-        } else {
+        if (! in_array(AddressMode::Register, $opcode->dmode)) {
             continue;
         }
 
-        if (in_array(AddressMode::Immediate, $opcode->smode)) {
-            $instruction .= ', #0x0002';
-        } else {
+        if (! in_array(AddressMode::Immediate, $opcode->smode)) {
             continue;
         }
+
+        $instruction .= ' Ax, #0x0002';
 
         $result[$instruction] = [
             'instruction' => $instruction,
             'encoded' => [
-                (($opcode->code << 8) | (0b01 << 14) | ($opcode->scode ? ($opcode->scode << 4) : 0x00)), 
+                (($opcode->code << 8) | (0b01 << 14) | ($opcode->scode ? ($opcode->scode << 4) : 0x00)),
                 0x0002,
-            ]
+            ],
         ];
     }
 
@@ -76,8 +74,8 @@ dataset('opcodes-register-register', function (): array {
         $result[$instruction] = [
             'instruction' => $instruction,
             'encoded' => [
-                (($opcode->code << 8) | ($opcode->scode ? ($opcode->scode << 4) : (0x01 << 4)) | 0x00) 
-            ]
+                (($opcode->code << 8) | ($opcode->scode ? ($opcode->scode << 4) : (0x01 << 4)) | 0x00),
+            ],
         ];
     }
 
@@ -114,8 +112,8 @@ dataset('opcodes-register-embed-immediate', function (): array {
         $result[$instruction] = [
             'instruction' => $instruction,
             'encoded' => [
-                (($opcode->code << 8) | (0b01 << 14) | (0x0003 << 4) | 0x00) 
-            ]
+                (($opcode->code << 8) | (0b01 << 14) | (0x0003 << 4) | 0x00),
+            ],
         ];
     }
 
@@ -148,8 +146,8 @@ dataset('opcodes-register-embed-implied', function (): array {
         $result[$instruction] = [
             'instruction' => $instruction,
             'encoded' => [
-                (($opcode->code << 8) | (0x0001 << 4) | 0x00) 
-            ]
+                (($opcode->code << 8) | (0x0001 << 4) | 0x00),
+            ],
         ];
     }
 
