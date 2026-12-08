@@ -65,7 +65,7 @@ final readonly class OperandParser
 
         $immediate = $this->literalParser->parseImmediate($token);
 
-        if ($immediate->type === OperandType::Label || $immediate->type === OperandType::Number) {
+        if ($immediate->type === OperandType::Label) {
             if ($this->validator->allowsMode($immediate, [AddressMode::Immediate], $validModes)) {
                 return $immediate;
             }
