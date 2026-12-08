@@ -153,3 +153,42 @@ dataset('opcodes-register-embed-implied', function (): array {
 
     return $result;
 });
+
+/** @return array<array{instruction: string, encoded: array<int>}> */
+dataset('opcodes-notApplicable-Immediate', function (): array {
+    $result = [];
+
+    foreach (OpCode::$mapping as $mnemonic => $values) {
+        $opcode = OpCode::fromMnemonic($mnemonic);
+
+        if (! $opcode) {
+            continue;
+        }
+
+        if ($opcode->scode) {
+            continue;
+        }
+
+        $instruction = $opcode->mnemonic;
+
+        if (! in_array(AddressMode::NotApplicable, $opcode->dmode)) {
+            continue;
+        }
+
+        if (! in_array(AddressMode::Immediate, $opcode->smode)) {
+            continue;
+        }
+
+        $instruction .= ' #0x0200';
+
+        $result[$instruction] = [
+            'instruction' => $instruction,
+            'encoded' => [
+                (($opcode->code << 8) | (0b01 << 14) | ($opcode->dcode ? $opcode->dcode : 0x00)),
+                0x0200,
+            ],
+        ];
+    }
+
+    return $result;
+});
