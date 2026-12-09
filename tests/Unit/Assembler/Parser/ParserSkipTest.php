@@ -2,13 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Assembler\Engine\Parser;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 
 test('Parser will ignore whitespace', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse("\n\n\t      \n.origin 0x0100");
 
@@ -22,8 +19,7 @@ test('Parser will ignore whitespace', function (): void {
 });
 
 test('Parser will ignore inline comments', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.origin 0x0100  // Testing Inline Comments');
 
@@ -37,8 +33,7 @@ test('Parser will ignore inline comments', function (): void {
 });
 
 test("Parser will ignore single line '//' comments", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse("// This is a test\n.origin 0x0100");
 
@@ -52,8 +47,7 @@ test("Parser will ignore single line '//' comments", function (): void {
 });
 
 test("Parser will ignore single line ';' comments", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse("; This is a test\n; This is another test\n\t.origin 0x0100");
 
@@ -67,8 +61,7 @@ test("Parser will ignore single line ';' comments", function (): void {
 });
 
 test('Parser will ignore multiline comments', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse("/* This is a test\n * testing some more!\n */\n.origin 0x0100");
 
@@ -82,8 +75,7 @@ test('Parser will ignore multiline comments', function (): void {
 });
 
 test('Parser will error on unclosed multiline comments', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse("/* This is a test\n * testing some more!\n \n.origin 0x0100");
 

@@ -26,12 +26,29 @@ final class Assembler
         private readonly Config $config,
     ) {
         // {--O|output} {--P|printout} {--H|hexdump} {--W|raw} {--D|debug} {--R|print_results}
+        $this->results = new AssemblerResults;
+        $this->results->state = 'Init';
+        $this->results->inputFile = $this->config->inputFile;
+        $this->results->outputFileName = $this->config->outputFileName;
+        $this->results->workingDirectory = $this->config->workingDirectory;
+
+        // Set-up the first two import spaces.
+        $this->results->imports[0] = '<Reserved> - Global Scope';
+        $this->results->imports[1] = $this->config->inputFile;
     }
 
+    /**
+     * Assemble
+     * 
+     * Instantiate the Assembly process, orchestrating it through the three
+     * foundational phases, and constructing the final output results.
+     *
+     * @return void
+     */
     public function assemble(): void
     {
         // Instantiate and Run the Parser
-        $parser = new Parser($this->config);
+        $parser = new Parser($this->results, $this->config);
         $this->results = $parser->parse($this->fileContents);
 
         echo '- Parsing process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";

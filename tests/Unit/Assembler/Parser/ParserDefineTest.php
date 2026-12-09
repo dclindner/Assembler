@@ -2,17 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 
 test("Can parse '.define' directive with hex value", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.define beginram = 0x9200');
 
@@ -44,8 +41,7 @@ test("Can parse '.define' directive with hex value", function (): void {
 });
 
 test("Can parse '.define' directive with binary value", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.define beginram = 0b1010');
 
@@ -79,8 +75,7 @@ test("Can parse '.define' directive with binary value", function (): void {
 });
 
 test("Can parse '.define' directive with octal value", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.define beginram = 0o7777');
 
@@ -114,8 +109,7 @@ test("Can parse '.define' directive with octal value", function (): void {
 });
 
 test("Can parse '.define' directive with resolvable expression", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.define beginram = (4+4/2)');
 
@@ -148,8 +142,7 @@ test("Can parse '.define' directive with resolvable expression", function (): vo
 });
 
 test("Can parse '.define' directive with unresolvable expression", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.define beginram = (ram_start+4/2)');
 
@@ -182,8 +175,7 @@ test("Can parse '.define' directive with unresolvable expression", function (): 
 });
 
 test("Will issue error when '.define' directive has an invalid value", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 
@@ -198,8 +190,7 @@ test("Will issue error when '.define' directive has an invalid value", function 
 });
 
 test("Will issue error when '.define' directive has a character value", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 
@@ -214,8 +205,7 @@ test("Will issue error when '.define' directive has a character value", function
 });
 
 test("Will issue error when '.define' directive has an invalid label", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 
@@ -230,8 +220,7 @@ test("Will issue error when '.define' directive has an invalid label", function 
 });
 
 test("Will issue error when '.define' directive has an invalid assignment", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 
@@ -246,8 +235,7 @@ test("Will issue error when '.define' directive has an invalid assignment", func
 });
 
 test("Will issue error with an empty '.define' directive", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 

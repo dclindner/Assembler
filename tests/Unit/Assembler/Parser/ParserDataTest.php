@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\LabelState;
@@ -12,8 +10,7 @@ use App\Assembler\Types\LabelType;
 use App\Assembler\Types\OperandType;
 
 test('Can parse .rodata directive with starting address', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.rodata 0x9200');
 
@@ -36,8 +33,7 @@ test('Can parse .rodata directive with starting address', function (): void {
 });
 
 test('Can parse .rodata directive without starting address (auto)', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.rodata');
 
@@ -53,8 +49,7 @@ test('Can parse .rodata directive without starting address (auto)', function ():
 });
 
 test('Can parse .data directive with string value', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\n");
 
@@ -126,8 +121,7 @@ test('Can parse .data directive with string value', function (): void {
 });
 
 test('Can parse .data directive with expression', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse(".section .rodata\ntestData	DW	(7 + 0x4123)\n");
 
@@ -174,8 +168,7 @@ test('Can parse .data directive with expression', function (): void {
 });
 
 test('Can parse multiple .data directives', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse(".section .rodata\nprompt		DS	\"> \", 0x00\nkbdOVFMsg	DS	\"Kbd Buffer Full...\", 0x0a, 0x00\n");
 
@@ -244,8 +237,7 @@ test('Can parse multiple .data directives', function (): void {
 });
 
 test('Will issue error if orphaned .data declaration encountered', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 

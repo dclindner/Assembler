@@ -2,16 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Assembler\Engine\Parser;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelState;
 use App\Assembler\Types\LabelType;
 
 test('Parser will create a local label', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('testlabel:');
 
@@ -30,8 +27,7 @@ test('Parser will create a local label', function (): void {
 });
 
 test('Parser will not duplicate a local label', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 
@@ -57,8 +53,7 @@ test('Parser will not duplicate a local label', function (): void {
 });
 
 test('Parser will create a global label', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('testlabel::');
 
@@ -81,8 +76,7 @@ test('Parser will create a global label', function (): void {
 });
 
 test('Parser will not duplicate a global label', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 

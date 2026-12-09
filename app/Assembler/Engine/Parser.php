@@ -48,8 +48,6 @@ final class Parser implements DirectiveContext, ParserCommands
 
     public const bool NOTPROCESSED = false;
 
-    public AssemblerResults $results;
-
     private string $currentLine;
 
     private int $currentRow;
@@ -88,28 +86,20 @@ final class Parser implements DirectiveContext, ParserCommands
 
     private readonly OperandParser $operandParser;
 
-    public function __construct(private readonly Config $config)
+    public function __construct(private readonly AssemblerResults $results, private readonly Config $config)
     {
+        $this->results->state = 'Parsing';
+
         $this->currentRow = 1;
         $this->lines = [];
         $this->lineCount = 0;
-
-        $this->results = new AssemblerResults;
-        $this->results->state = 'Parsing';
-        $this->results->inputFile = $this->config->inputFile;
-        $this->results->outputFileName = $this->config->outputFileName;
-        $this->results->workingDirectory = $this->config->workingDirectory;
-
-        // Set-up the first two import spaces.
-        $this->results->imports[0] = '<Reserved> - Global Scope';
-        $this->results->imports[1] = $this->config->inputFile;
 
         $this->debugFlag = $this->config->debug;
         $this->showResults = $this->config->showResults;
         $this->srcListing = $this->config->srcListing;
 
         $this->lastScopeId = 1;
-        $this->scopeStack = [1];    // Add the scope of the main assembly file.
+        $this->scopeStack[] = 1;    // Add the scope of the main assembly file.
         $this->importActive = false;
         $this->dataState = false;
 

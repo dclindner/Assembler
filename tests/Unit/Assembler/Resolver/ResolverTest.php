@@ -89,5 +89,5 @@ it('does not write debug output when debugging is disabled', function (): void {
     $resolver->resolve();
     $output = ob_get_clean();
 
-    expect($output)->toBe('');
+    expect($output)->toBeEmpty();
 });

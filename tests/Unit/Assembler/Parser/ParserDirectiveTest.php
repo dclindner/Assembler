@@ -2,12 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Assembler\Engine\Parser;
-use App\Assembler\Types\Config;
-
 test('Rejects a null directive.', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.');
 

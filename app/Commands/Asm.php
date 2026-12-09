@@ -53,6 +53,7 @@ final class Asm extends Command implements PromptsForMissingInput
 
             return 1;
         }
+        
         // If the file exists, we can proceed with the assembly process.
         $this->info("File found.\nStarting assembly:");
 

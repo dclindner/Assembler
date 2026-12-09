@@ -4,20 +4,17 @@ declare(strict_types=1);
 
 use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\OperandType;
 
 test('Can instantiate the Parser', function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     expect($parser)->toBeInstanceOf(Parser::class);
 });
 
 test("Can parse '.origin' directive with starting address", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.origin 0x0400');
 
@@ -37,8 +34,7 @@ test("Can parse '.origin' directive with starting address", function (): void {
 });
 
 test("Will issue error when parsing '.origin' directive without starting address", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 

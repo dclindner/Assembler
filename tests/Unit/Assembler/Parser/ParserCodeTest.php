@@ -2,16 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\InstructionType;
 use App\Assembler\Types\OperandType;
 
 test("Can parse '.code' directive with address", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.code 0x0100');
 
@@ -36,8 +33,7 @@ test("Can parse '.code' directive with address", function (): void {
 });
 
 test("Will parse '.code' directive without an address", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('.code');
 
@@ -46,8 +42,7 @@ test("Will parse '.code' directive without an address", function (): void {
 });
 
 test("Will issue error when parsing '.code' directive with an invalid address", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 

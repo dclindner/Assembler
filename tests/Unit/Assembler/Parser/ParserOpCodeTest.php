@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Assembler\Engine\Parser;
 use App\Assembler\Types\AddressMode;
-use App\Assembler\Types\Config;
 use App\Assembler\Types\OpCode;
 
 /** @var array<string,array<int,string>> OPCODE */
@@ -34,8 +32,7 @@ function execute(array $map): void
         }
 
         foreach ($operands as $operandString) {
-            $config = new Config;
-            $parser = new Parser($config);
+            [$parser, $config] = setupParser();
 
             $result = $parser->parse(".code\n".$instruction.' '.$operandString."\n");
 
@@ -261,8 +258,7 @@ test('Can parse CONTROL-related instructions', function (): void {
 
 test('Will issue error when encountering invalid instruction', function (): void {
 
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 
@@ -277,8 +273,7 @@ test('Will issue error when encountering invalid instruction', function (): void
 
 test('Will issue error when encountering invalid register', function (): void {
 
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 
@@ -293,8 +288,7 @@ test('Will issue error when encountering invalid register', function (): void {
 
 test('Will issue error when encountering invalid source immediate operand', function (): void {
 
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     ob_start();
 

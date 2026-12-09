@@ -3,12 +3,9 @@
 declare(strict_types=1);
 
 use App\Assembler\Engine\Encoder;
-use App\Assembler\Engine\Parser;
-use App\Assembler\Types\Config;
 
 test("Can encode a 'jmp' instruction.", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('jmp #0x0200');
 
@@ -29,8 +26,7 @@ test("Can encode a 'jmp' instruction.", function (): void {
 });
 
 test("Will not encode a 'jmp' instruction with invalid immediate operand.", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('jmp 0x0200');
 
@@ -38,8 +34,7 @@ test("Will not encode a 'jmp' instruction with invalid immediate operand.", func
 });
 
 test("Will not encode a 'jmp' instruction with an expression.", function (): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse('jmp (2+2)');
 
@@ -47,8 +42,7 @@ test("Will not encode a 'jmp' instruction with an expression.", function (): voi
 });
 
 test('Can encode Register/Immediate instructions.', function (string $instruction, array $encoded): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse($instruction);
 
@@ -69,8 +63,7 @@ test('Can encode Register/Immediate instructions.', function (string $instructio
 })->with('opcodes-register-immediate');
 
 test('Can encode Register/Register instructions.', function (string $instruction, array $encoded): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse($instruction);
 
@@ -90,8 +83,7 @@ test('Can encode Register/Register instructions.', function (string $instruction
 })->with('opcodes-register-register');
 
 test('Can encode Embedded Immediate instructions.', function (string $instruction, array $encoded): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse($instruction);
 
@@ -111,8 +103,7 @@ test('Can encode Embedded Immediate instructions.', function (string $instructio
 })->with('opcodes-register-embed-immediate');
 
 test('Can encode Embedded Implied instructions.', function (string $instruction, array $encoded): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse($instruction);
 
@@ -132,8 +123,7 @@ test('Can encode Embedded Implied instructions.', function (string $instruction,
 })->with('opcodes-register-embed-implied');
 
 test('Can encode NotApplicable/Immediate instructions.', function (string $instruction, array $encoded): void {
-    $config = new Config;
-    $parser = new Parser($config);
+    [$parser, $config] = setupParser();
 
     $result = $parser->parse($instruction);
 
