@@ -22,8 +22,12 @@ test('Can assemble a single asm file.', function (): void {
     $config->outputFileName = $outputFilename;
     $config->workingDirectory = $workingDirectory;
 
+    ob_start();
+
     $assembler = new Assembler($fileContents, $config);
     $assembler->assemble();
+
+    ob_get_clean();
 
     expect($assembler->results->errors)->toBe(0);
     expect($assembler->results->instructions)->toHaveCount(63);
@@ -55,8 +59,12 @@ test('Can assemble an asm file with one import.', function (): void {
     $config->outputFileName = $outputFilename;
     $config->workingDirectory = $workingDirectory;
 
+    ob_start();
+
     $assembler = new Assembler($fileContents, $config);
     $assembler->assemble();
+
+    ob_get_clean();
 
     expect($assembler->results->errors)->toBe(0);
     expect($assembler->results->instructions)->toHaveCount(72);
@@ -88,9 +96,13 @@ test('Can assemble an asm file with multiple imports.', function (): void {
     $config->outputFileName = $outputFilename;
     $config->workingDirectory = $workingDirectory;
 
+    ob_start();
+
     $assembler = new Assembler($fileContents, $config);
     $assembler->assemble();
 
+    ob_get_clean();
+    
     expect($assembler->results->errors)->toBe(0);
 
     expect($assembler->results->instructions)->toHaveCount(645);
