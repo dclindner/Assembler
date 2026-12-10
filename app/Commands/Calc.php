@@ -7,6 +7,7 @@ namespace App\Commands;
 use App\Interpreter\Engine\Interpreter;
 use App\Interpreter\Engine\Lexer;
 use App\Interpreter\Engine\Parser;
+use App\Interpreter\Types\Expression;
 use App\Interpreter\Types\NumberType;
 use Exception;
 use LaravelZero\Framework\Commands\Command;
@@ -69,6 +70,14 @@ final class Calc extends Command
                 
                 $expression->value = $value->value;
 
+                if ($expression->printTree) {
+                    echo $this->compact_print_r($expression);
+                }
+
+                if ($expression->printExpression) {
+                    echo $expression.' = ';
+                }
+
                 switch ($expression->mode) {
                     case NumberType::INT:
                         echo $value->__toString().PHP_EOL;
@@ -91,5 +100,15 @@ final class Calc extends Command
         }
 
         return 0;
+    }
+
+    private function compact_print_r(Expression $var): string
+    {
+        $output = print_r($var, true);
+
+        $output = preg_replace('/\R\s*\(/', ' (', $output) ?? '';
+        $output = preg_replace('/\R+/', "\n", $output) ?? '';
+
+        return $output;
     }
 }

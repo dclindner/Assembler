@@ -14,7 +14,13 @@ use Stringable;
  */
 class Expression implements Stringable
 {
-    public function __construct(public Node $node, public ?NumberType $mode = null, public ?int $value = null) {}
+    public function __construct(
+        public Node $node,
+        public ?NumberType $mode = null,
+        public ?int $value = null,
+        public ?bool $printExpression = false,
+        public ?bool $printTree = false
+    ) {}
 
     public function __toString(): string
     {

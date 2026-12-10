@@ -119,24 +119,15 @@ final class Parser
         }
 
         if ($this->printTree) {
-            echo $this->compact_print_r($result);
+            $result->printTree = true;
         }
 
         if ($this->printExpression) {
-            echo $result.' = ';
+            $result->printExpression = true;
+            // echo $result.' = ';
         }
 
         return $result;
-    }
-
-    private function compact_print_r(Expression $var): string
-    {
-        $output = print_r($var, true);
-
-        $output = preg_replace('/\R\s*\(/', ' (', $output) ?? '';
-        $output = preg_replace('/\R+/', "\n", $output) ?? '';
-
-        return $output;
     }
 
     private function raise_error(string $message = ''): never
