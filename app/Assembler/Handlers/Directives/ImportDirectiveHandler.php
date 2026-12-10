@@ -37,8 +37,6 @@ final readonly class ImportDirectiveHandler implements DirectiveHandler
             return DirectiveEffect::unchanged();
         }
 
-        // $this->services->context->setImportState(true);
-
         $this->services->context->addInstruction(InstructionFactory::directive(
             $directive,
             [],

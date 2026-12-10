@@ -26,6 +26,7 @@ use App\Assembler\Types\OperandType;
 use App\Services\LabelService;
 use Closure;
 
+use function array_last;
 use function array_shift;
 use function array_splice;
 use function array_unshift;
@@ -99,7 +100,7 @@ final class Parser implements DirectiveContext, ParserCommands
         $this->srcListing = $this->config->srcListing;
 
         $this->lastScopeId = 1;
-        $this->scopeStack[] = 1;    // Add the scope of the main assembly file.
+        $this->scopeStack = [1];    // Add the scope of the main assembly file.
         $this->importActive = false;
         $this->dataState = false;
 
@@ -582,6 +583,12 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function handleIncludeDirective(array $tokens): void
     {
+        if ($this->importActive) {
+            $this->warningLog(".include directives are not supported within a file where a .import directive is active.\n");
+
+            return;
+        }
+
         if (count($tokens) !== 1) {
             $this->errorLog(".include directives require one operand.\n");
 
@@ -700,6 +707,8 @@ final class Parser implements DirectiveContext, ParserCommands
         }
 
         $this->labelService->setContext($this->currentLocalId());
+        
+        $this->debugLog(fn (): string => "Handling Include End Directive (scope: {$this->currentLocalId()})\n");
     }
 
     /**
@@ -735,8 +744,6 @@ final class Parser implements DirectiveContext, ParserCommands
             } else {
                 $this->endInclude();
             }
-
-            $this->setImportState(false);
         }
 
         if ($effect->tokens !== null) {

@@ -6,6 +6,15 @@ namespace App\Assembler\Types;
 
 use Exception;
 
+/**
+ * Directive Effect
+ *
+ * This class handles directive state mutations following execution of the directive
+ * handler.
+ *
+ * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
+ * @copyright 2026 All Rights Reserved.
+ */
 final readonly class DirectiveEffect
 {
     /** @param string[] $tokens */
@@ -48,7 +57,7 @@ final readonly class DirectiveEffect
 
     public static function includeEnd(): self
     {
-        return new self(includeInProcess: false);
+        return new self(includeInProcess: false, importState: false);
     }
 
     public static function processInclude(): self
