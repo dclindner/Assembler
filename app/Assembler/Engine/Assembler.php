@@ -39,11 +39,9 @@ final class Assembler
 
     /**
      * Assemble
-     * 
+     *
      * Instantiate the Assembly process, orchestrating it through the three
      * foundational phases, and constructing the final output results.
-     *
-     * @return void
      */
     public function assemble(): void
     {

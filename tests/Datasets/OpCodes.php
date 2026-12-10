@@ -184,7 +184,7 @@ dataset('opcodes-notApplicable-Immediate', function (): array {
         $result[$instruction] = [
             'instruction' => $instruction,
             'encoded' => [
-                (($opcode->code << 8) | (0b01 << 14) | ($opcode->dcode ? $opcode->dcode : 0x00)),
+                (($opcode->code << 8) | (0b01 << 14) | ($opcode->dcode ?: 0x00)),
                 0x0200,
             ],
         ];
