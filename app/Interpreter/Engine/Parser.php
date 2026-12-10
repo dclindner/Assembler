@@ -24,8 +24,6 @@ use App\Interpreter\Types\TokenType;
 use App\Interpreter\Types\XorNode;
 use Exception;
 
-use function print_r;
-
 /**
  * Parser - Constructs Recursive Descent Tree
  *
@@ -124,7 +122,6 @@ final class Parser
 
         if ($this->printExpression) {
             $result->printExpression = true;
-            // echo $result.' = ';
         }
 
         return $result;
