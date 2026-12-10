@@ -26,7 +26,6 @@ use App\Assembler\Types\OperandType;
 use App\Services\LabelService;
 use Closure;
 
-use function array_last;
 use function array_shift;
 use function array_splice;
 use function array_unshift;
@@ -707,7 +706,7 @@ final class Parser implements DirectiveContext, ParserCommands
         }
 
         $this->labelService->setContext($this->currentLocalId());
-        
+
         $this->debugLog(fn (): string => "Handling Include End Directive (scope: {$this->currentLocalId()})\n");
     }
 
