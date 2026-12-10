@@ -28,16 +28,26 @@ test("Can encode a 'jmp' instruction.", function (): void {
 test("Will not encode a 'jmp' instruction with invalid immediate operand.", function (): void {
     [$parser, $config] = setupParser();
 
+    ob_start();
+
     $result = $parser->parse('jmp 0x0200');
 
+    $output = ob_get_clean();
+
+    expect($output)->toBe("ERROR: Line: 1: JMP instructions require an immediate value or reference to a resolvable label as the source operand.\n");
     expect($result->instructions)->toHaveCount(0);
 });
 
 test("Will not encode a 'jmp' instruction with an expression.", function (): void {
     [$parser, $config] = setupParser();
 
+    ob_start();
+
     $result = $parser->parse('jmp (2+2)');
 
+    $output = ob_get_clean();
+
+    expect($output)->toBe("ERROR: Line: 1: JMP instructions require an immediate value or reference to a resolvable label as the source operand.\n");
     expect($result->instructions)->toHaveCount(0);
 });
 
