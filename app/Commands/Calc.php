@@ -66,6 +66,8 @@ final class Calc extends Command
 
                 $interpreter = new Interpreter($expression);
                 $value = $interpreter->interpret();
+                
+                $expression->value = $value->value;
 
                 switch ($expression->mode) {
                     case NumberType::INT:

@@ -213,6 +213,8 @@ test('Test parser mode prefixes', function (): void {
 });
 
 test('Test output mode flags are accepted', function (): void {
+    ob_start();
+    
     $node = new Parser([
         new Token(TokenType::TREE),
         new Token(TokenType::EXPRESSION),
@@ -220,6 +222,8 @@ test('Test output mode flags are accepted', function (): void {
         new Token(TokenType::PLUS),
         new Token(TokenType::NUMBER, 3),
     ])->parse();
+
+    $output = ob_end_clean();
 
     expect($node)->toEqual(new Expression(
         new AddNode(
