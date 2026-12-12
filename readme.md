@@ -1,8 +1,6 @@
-# DASM Custom CPU Tool Set
+# DASM Custom CPU Assembler Tool Set
 
-<p align="center">
-  <strong>A PHP-based assembler, expression calculator, microcode generator, and documentation tool for custom CPU architectures.</strong>
-</p>
+<strong>A PHP-based assembler, built primarily for use with a custom CPU developed in hneeman/Digital.  It provides an expression calculator, microcode generator, and documentation tool for this custom CPU architecture.</strong>
 
 DASM processes custom assembly source files, resolves labels and addressing modes, generates encoded machine code, and produces binary, Intel HEX, and listing files.
 
@@ -17,7 +15,7 @@ DASM processes custom assembly source files, resolves labels and addressing mode
 - Interactive math expression interpreter
 - Microcode generation
 - VS Code syntax and hover extensions
-- Digital Logic `.dig` project fixtures
+- Digital Logic `.dig` project fixtures - github/hneemann/Digital
 
 ## Requirements
 
@@ -98,21 +96,79 @@ php assembler asm --help
 ## Assembly Example
 
 ```asm
-.origin 0x0000
-.rodata auto
-.code 0x0000
+//
+// DMON - Basic Monitor
+//
+.extern irq0Service, outStr
+.extern processCommandInput, clearKbdBuffer, getChar, clearComBuffer, clearScreen
 
+.origin 0x0000					// Sets base address for origin of program section.
+
+.rodata auto						// Sets base address for READ ONLY DATA section.
+
+.code 0x0000						// Sets address for this code block. The CPU default PC address.
+	jmp init
+
+
+// Boot Base Registers
+.code 0x0020						// Sets address for this code block.
+init:
+	load SP, stack					// Set-up Stack Pointers
+	load SBP, stack
+	load Cx, irq0Service			// Set Interrupt Service Routine for IRQ0
+	store [irq0], Cx
+	jsr clearKbdBuffer
+	jsr clearComBuffer
+	jsr clearRegisters
+	jsr clearScreen
+	scr #0x0001						// Enable GIE
+	jmp start
+
+// Program Begins Here
+.code 0x0200						// Sets address for this code block.
 start:
-    load Ax, message
-    jsr printMessage
-    halt
+	load Ax, bootMsg
+	jsr outStr
 
-printMessage:
-    load Ex, Ax
-    rsr
+outPrompt:
+	load Ax, prompt
+	jsr outStr
 
-.section .rodata
-    message DS "Hello, world!", 0x0a, 0x00
+waitForKbdInput:
+	jsr getChar
+	cmp Ax, #0						// 0 = no character, otherwise character available
+	jeq waitForKbdInput
+
+gotKbdData:
+	jsr processCommandInput
+	cmp Ax, #1						// Command Processed
+	jeq outPrompt
+	jmp waitForKbdInput
+
+error::
+	halt
+
+clearRegisters:
+	xor Ax, Ax
+	load Bx, Ax
+	load Cx, Bx
+	load Dx, Cx
+	load Ex, Dx
+	load Fx, Ex
+	load TD, Fx
+	load Ix, TD
+	rsr
+
+.include ./tests/Files/asm/Dmon/keyboard.asm
+.include ./tests/Files/asm/Dmon/tty.asm
+.include ./tests/Files/asm/Dmon/command.asm
+.include ./tests/Files/asm/Dmon/definitions.asm
+
+.section .rodata					// The following block is placed in .rodata.
+	bootMsg		DS	"*----------------", 0x0a, "* DMON v0.0.1", 0x0a, "*----------------", 0x0a, 0x00
+	prompt		DS	"> ", 0x00
+	kbdOVFMsg	DS	"Kbd Buffer Full...", 0x0a, 0x00
+	comProMsg	DS	0x0a, "Executing Command: ", 0x00
 .end
 ```
 
@@ -125,6 +181,7 @@ Depending on the selected options, assembly may produce:
 | `*.bin` | 16-bit little-endian binary image |
 | `*.hex` | Intel HEX representation |
 | `*.lst` | Assembly listing and symbol table |
+| `*.src` | Assembly Source listing |
 | Console output | Parsing, resolving, encoding, and hex information |
 
 Output files are written beside the source file.
@@ -140,8 +197,8 @@ php assembler calc
 The calculator supports integer, hexadecimal, octal, and binary expression modes. Enter `q` to exit.
 
 ```text
-calc> 0x100 + 32
-0x0120
+calc> B(0x100 + 32) / 16
+0b00010010
 ```
 
 ## Microcode Generation
@@ -226,4 +283,4 @@ The project includes configuration for:
 
 ## License
 
-No license is currently specified in `composer.json`. Add a license when publishing or distributing the project.
+This project is open-source software licensed under the [MIT License](LICENSE).
