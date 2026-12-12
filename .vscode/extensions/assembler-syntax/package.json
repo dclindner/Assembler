@@ -35,6 +35,14 @@
         "language": "asm",
         "scopeName": "source.asm",
         "path": "./syntaxes/assembler.tmLanguage.json"
+      },
+      {
+        "scopeName": "text.html.markdown.asm",
+        "path": "./syntaxes/markdown-asm.tmLanguage.json",
+        "injectTo": ["text.html.markdown"],
+        "embeddedLanguages": {
+          "meta.embedded.block.asm": "asm"
+        }
       }
     ]
   },
