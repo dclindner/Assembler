@@ -9,8 +9,9 @@ use Exception;
 /**
  * Directive Effect
  *
- * This class handles directive state mutations following execution of the directive
- * handler.
+ * This class supports directive state mutations following execution of the directive
+ * handler.  It conveys mutation intent which is then handled by a calling process
+ * (i.e. Parser).
  *
  * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
