@@ -723,7 +723,8 @@ final class Parser implements DirectiveContext, ParserCommands
     /**
      * Apply Directive Effect
      *
-     * This processes the return effect object from the Directive Handlers.
+     * This processes the return effect object from the Directive Handlers, mutating
+     * state as required.
      */
     private function applyDirectiveEffect(DirectiveEffect $effect, string $line = ''): void
     {
