@@ -1,0 +1,24 @@
+{
+    "chmod": "0755",
+    "directories": [
+        "app",
+        "bootstrap",
+        "config"
+    ],
+    "files": [
+        "composer.json"
+    ],
+    "force-autodiscovery": true,
+    "exclude-composer-files": false,
+    "exclude-dev-files": true,
+    "dump-autoload": true,
+    "blacklist": [
+        "vendor/**/{test,tests,Test,Tests,doc,docs,Doc,Docs,example,examples,Examples}/**",
+        "vendor/**/*.{md,markdown,rst,txt,xml,yml,yaml,neon,dist,lock}"
+    ],
+    "compression": "GZ",
+    "compactors": [
+        "KevinGH\\Box\\Compactor\\Php",
+        "KevinGH\\Box\\Compactor\\Json"
+    ]
+}
