@@ -1,5 +1,7 @@
 /vendor
+/.box_dump
 /.idea
+/.phpunit.cache
 /.vscode/extensions/assembler-syntax/node_modules
 /.vagrant
 /.coverage_reports
@@ -14,3 +16,4 @@
 *.aout
 *.vsix
 /.VSCodeCounter
+/builds
