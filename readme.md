@@ -1,13 +1,13 @@
 # DASM Custom CPU Assembler Tool Set
 
-<strong>A PHP-based assembler, built primarily for use with a custom CPU developed in hneeman/Digital.  It provides an expression calculator, microcode generator, and documentation tool for this custom CPU architecture.</strong>
+<strong>A PHP-based assembler, built primarily for use with a custom processor architecture developed in hneeman/Digital.  It provides includes an expression evaluator, microcode generator, and documentation tool.</strong>
 
 DASM processes custom assembly source files, resolves labels and addressing modes, generates encoded machine code, and produces binary, Intel HEX, and listing files.
 
 ## Features
 
 - Custom assembly language parsing
-- Labels, local labels, imports, sections, and directives
+- Global labels, local labels, imports, sections, and directives
 - 16-bit and 32-bit ROM support
 - Intel HEX and raw binary output
 - Assembly listing and symbol table generation
@@ -199,11 +199,14 @@ The calculator supports integer, hexadecimal, octal, and binary expression modes
 ```text
 calc> B(0x100 + 32) / 16
 0b00010010
+
+calc> EX0x0100 | 0x002f
+(256 | 47) = 0x012f
 ```
 
 ## Microcode Generation
 
-Generate microcode into an existing output directory:
+Generate microcode into an existing output directory in a format that can be easily uploaded into Digital (i.e. ROM memory):
 
 ```bash
 php assembler micro tests/Files/roms 256 32
@@ -214,6 +217,7 @@ Supported ROM widths are `16` and `32` bits. The ROM block size must be a multip
 ```bash
 php assembler micro tests/Files/roms 256 32 --P --H --D
 ```
+The microcode is built off of an instruction definition file, identifying CPU actions during each processor step of execution. 
 
 ## Building the Executable
 
@@ -238,8 +242,8 @@ composer test
 Run individual checks:
 
 ```bash
-composer test:unit
 composer test:lint
+composer test:unit
 composer test:types
 composer test:type-coverage
 composer test:refactor
@@ -256,7 +260,7 @@ app/
   Interpreter/     Expression lexer, parser, and interpreter
   Microcode/       ROM and control-word generation
   Documentor/      Documentation builder
-  Services/        Intel HEX and label helpers
+  Services/        Service helpers
 tests/
   Files/           Assembly fixtures and Digital Logic projects
   Feature/         End-to-end assembler tests
@@ -280,6 +284,25 @@ The project includes configuration for:
 - VS Code assembly syntax support
 - VS Code `.aout` syntax support
 - Custom assembly hover information
+
+
+*NOTE:  Any file ending with .aout from this project will go through a custom extension to enable vscode's syntax highlighting.*
+
+
+Run the assembler with debug tracing:\
+*(This will create a file that contains all debug messages that occur during assembly.)*
+
+```bash
+php assembler asm ./tests/Files/asm/Dmon/dmon_main.asm -O -P -D | tee ./tests/Files/asm/Dmon/assembly.aout
+```
+
+Output results tracing:\
+*(This will create a file that conveys detailed results of each phase of assembly.)*
+
+```bash
+php assembler asm ./tests/Files/asm/Dmon/dmon_main.asm -O -P -R | tee ./tests/Files/asm/Dmon/assembly.aout
+```
+
 
 ## License
 
