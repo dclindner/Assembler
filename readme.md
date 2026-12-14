@@ -172,6 +172,23 @@ clearRegisters:
 .end
 ```
 
+## Instruction Set
+The current instruction set includes the following 53 mnemonics:
+
+| Group | Instructions |
+|---|---|
+| `Jump` | jmp, jeq, jne, jlt, jge, jgt, jle, jneg, jpos, jovf, jno, jc, jnc, jb, jnb, jz, jnz |
+| `Load/store` | load, loadi, store, storei |
+| `Data movement` | swap |
+| `Arithmetic` | add, sub, mul, div, inc, dec, adc, sbb |
+| `Logic and shifts` | and, or, xor, not, rol, ror, shl, shr |
+| `Comparison` | cmp |
+| `Flags` | clc, stc, ldf, stf |
+| `Control registers` | lcr, scr |
+| `Stack and calls` | push, pop, jsr, rsr |
+| `Interrupts` | int, rti |
+| `System` | nop, halt |
+
 ## Generated Files
 
 Depending on the selected options, assembly may produce:
