@@ -6,6 +6,11 @@ namespace App\Assembler\Contracts;
 
 use App\Assembler\Types\OpCode;
 
+/**
+ * Instruction Handler Interface
+ *
+ * @copyright 2026 All Rights Reserved.
+ */
 interface InstructionHandler
 {
     /** @param string[] $tokens */
