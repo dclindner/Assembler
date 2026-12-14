@@ -18,7 +18,6 @@ use function unlink;
 /**
  * Object Generator - Generates Microcode Files.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 class ObjectGenerator

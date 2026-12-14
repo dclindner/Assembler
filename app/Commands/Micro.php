@@ -13,7 +13,6 @@ use Override;
  * Class Micro
  * This class is the CLI command to build the microcode.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Micro extends Command implements PromptsForMissingInput

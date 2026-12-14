@@ -22,7 +22,6 @@ use function ob_start;
  * This class will printout the resolved and encoded instructions and
  * store results to a *.lst file.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final readonly class Printer

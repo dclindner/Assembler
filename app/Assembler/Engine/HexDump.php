@@ -12,7 +12,6 @@ use App\Assembler\Types\AssemblerResults;
  * This class is responsible for creating the hex dump of the code created during the assembly process
  * and dumping it to the console.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final readonly class HexDump

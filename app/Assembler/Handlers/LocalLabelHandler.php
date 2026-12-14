@@ -17,7 +17,6 @@ use App\Assembler\Types\OperandType;
 /**
  * Local Label Handler
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 final readonly class LocalLabelHandler implements DirectiveHandler

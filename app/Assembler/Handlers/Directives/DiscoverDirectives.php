@@ -16,7 +16,6 @@ use ReflectionNamedType;
  *
  * Iterate through all "DirectiveHandler" files and construct a list of handlers.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 final class DiscoverDirectives

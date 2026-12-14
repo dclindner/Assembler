@@ -14,7 +14,6 @@ use App\Assembler\Types\Config;
  *
  * This assembler splits responsibilities across the Parser, Resolver and Encoder.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Assembler

@@ -13,7 +13,6 @@ use Exception;
  * handler.  It conveys mutation intent which is then handled by a calling process
  * (i.e. Parser).
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 final readonly class DirectiveEffect

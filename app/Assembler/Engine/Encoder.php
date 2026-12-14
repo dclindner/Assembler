@@ -17,7 +17,6 @@ use Closure;
  * This class is responsible for encoding the resultant instructions with their machine code
  * equivalents.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Encoder

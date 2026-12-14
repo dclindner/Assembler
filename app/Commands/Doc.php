@@ -12,7 +12,6 @@ use Override;
  * Class Doc
  * This class is builds the Document Definitions.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Doc extends Command

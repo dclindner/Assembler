@@ -39,7 +39,6 @@ use function ob_start;
  * (with their respective operands), Data, and Labels with their references.  It
  * orchestrates the parsing process with explicit handlers.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Parser implements DirectiveContext, ParserCommands

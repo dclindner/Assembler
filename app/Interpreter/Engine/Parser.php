@@ -63,7 +63,6 @@ use Exception;
  * expression      = bitwise_or ;
  *                 // The lowest priority expression rule.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 final class Parser

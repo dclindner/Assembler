@@ -17,7 +17,6 @@ use Override;
  * Class Asm
  * This class is the CLI command to instantiate the assembler.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Asm extends Command implements PromptsForMissingInput

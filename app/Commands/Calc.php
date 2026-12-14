@@ -17,7 +17,6 @@ use Override;
  * Class Calc
  * This class is the CLI command to interpret math expressions.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Calc extends Command

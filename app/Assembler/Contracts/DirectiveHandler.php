@@ -7,6 +7,11 @@ namespace App\Assembler\Contracts;
 use App\Assembler\Types\Directive;
 use App\Assembler\Types\DirectiveEffect;
 
+/**
+ * Directive Handler Interface
+ *
+ * @copyright 2026 All Rights Reserved.
+ */
 interface DirectiveHandler
 {
     /** @param string[] $tokens */

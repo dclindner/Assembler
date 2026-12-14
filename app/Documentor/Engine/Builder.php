@@ -32,7 +32,6 @@ use function json_encode;
  *      - Number of Steps Required for each address Mode
  *      - Microcode Base Address
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  *
  * @phpstan-import-type opCodeItem from OpCode

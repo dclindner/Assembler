@@ -24,7 +24,6 @@ use function str_starts_with;
 /**
  * Data Handler
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 final readonly class DataHandler implements DirectiveHandler

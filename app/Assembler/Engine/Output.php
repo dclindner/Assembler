@@ -16,7 +16,6 @@ use Exception;
  *
  * This class is responsible for creating an Intel Hex file for the code created during the assembly process.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final readonly class Output

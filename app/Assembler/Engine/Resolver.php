@@ -17,7 +17,6 @@ use Closure;
  *
  * This class is responsible for the resolution of addressing each instruction, directives and, in particular, labels.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.>
  */
 final class Resolver

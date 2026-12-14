@@ -15,7 +15,6 @@ use App\Assembler\Types\Operand;
  * Standardized helpers to create instructions for various directive, data and
  * instruction handlers.
  *
- * @author Douglas C. Lindner <13243373+dclindner@users.noreply.github.com>
  * @copyright 2026 All Rights Reserved.
  */
 final class InstructionFactory
