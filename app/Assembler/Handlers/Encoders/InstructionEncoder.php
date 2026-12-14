@@ -83,6 +83,12 @@ final readonly class InstructionEncoder
 
         if ($operand->isRegister()) {
             $opcode |= $operand->value->id();
+            return $opcode;
+        }
+
+        if ($operand->isRegisterIndirect()) {
+            $opcode |= Encoder::MODE_REGISTERINDIRECT << Encoder::MODE;
+            return $opcode;
         }
 
         if ($operand->isImmediate()) {
@@ -91,10 +97,6 @@ final readonly class InstructionEncoder
 
         if ($operand->isMemoryDirect()) {
             $opcode |= Encoder::MODE_MEMORYDIRECT << Encoder::MODE;
-        }
-
-        if ($operand->isRegisterIndirect()) {
-            $opcode |= Encoder::MODE_REGISTERINDIRECT << Encoder::MODE;
         }
 
         if ($operand->isImmediate() || $operand->isMemoryDirect()) {
