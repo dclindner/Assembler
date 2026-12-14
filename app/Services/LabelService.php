@@ -13,52 +13,78 @@ use function preg_match;
 use function preg_replace;
 
 /**
- * LabelService
+ * Label Service
  *
  * Labels are managed as follows:
- * - All labels except Global Labels are considered local to the file they are defined in, and are stored in a multi-dimensional array with the following structure:
+ * - A local label is any label that demarks a local code block or local jump
+ *   point.  These labels are not dependent on the resolution of other labels.
+ *   However, they must be resolved to an address, assigned by the resolver.
+ * - All labels except Global Labels are considered local to the file they are
+ *   defined in, and are stored in a multi-dimensional array with the following
+ *   structure:
  *
  *   [LabelType] =>
  *       [scopeId] =>
- *            [labelName] => Label
+ *            [labelName] => <Label>
  *
  * - Global labels are stored with a scopeId of 0, and are accessible from any
- *   file.  The localId is set to the file that the Global Label is defined in.
- * - For every Global label defined, there is a Local label with the same name,
- *   but with a localId and scopeId of the current file. Specific cases are defined below:
- *      1) When a Global Label is created by a .define directive,
- *         it will be handled as any other Global Label.
- *      2) When a .define directive is "imported" (by a .import directive), then
- *         it checks to see if a global label has already been created, and if so,
- *         an Extern label is created (rather than a local Label) with the same
- *         scopeId of the file that is importing it.  Imports are ideal for
- *         definition files, files that contain standard constant definitions with
- *         global scope.
- *      3) When a .define directive is encountered in a file through a .include directive,
- *         the Local label created will be scoped to the included file.
- * - Extern definitions (.extern) must be used in any file where there is a need
- *   to access a Global label that is defined in another file.
+ *   file.  As such, scopeId of 0 means it's a global label.
+ * - The localId of a global lable is set to the file id that the Global Label
+ *   is defined in.
+ * - For every Global label defined, there is a corresponding Local label with
+ *   the same name.
+ *   This local label has a localId and scopeId of the file in which the global
+ *   was created.
+ * - Specific global cases are defined below:
+ *      1) When a Global Label is created by a .define directive, it will be
+ *         handled as any other Global Label. A global and corresponding local
+ *         label are created.
+ *      2) For include files, when a .define directive is "imported" (where a
+ *         .import directive is defined in the included file), then it checks,
+ *         first, to see if a global label has already been created with the
+ *         same name. If so, than rather than creating a local label as the
+ *         anchor for the global, an Extern label is created instead with the
+ *         same scopeId of the parent file that is importing it.  Imports are
+ *         ideal for definition files, files that contain constants or other
+ *         definitions that should have global scope.
+ *      3) When a .define directive is encountered in a file through a .include
+ *         directive, the Local label created will be scoped to the included
+ *         file.
+ * - Extern definitions (.extern) must be used in any file where there is a
+ *   need to access a Global label that is defined in another file.
+ * - Extern labels must be resolvable to a global label.
  * - When a Label is referenced (i.e., used in an instruction to reference a
  *   storage location), a Label Reference is created.
- * - Label References must be resolvable through either a local label in the same
- *   file (scopeId) or through an Extern definition in the same file.
+ * - Label References must be resolvable through either a local label in the
+ *   same file (having the same scopeId) or through an Extern definition in the
+ *   same file.
  * - A reference label is not resolveable to a Global label, directly.
  * - Local labels are stored with a scopeId of the file they are defined in,
- *   and are only accessible from that file. As such, any label name only needs
- *   to be unique within the file it is defined in -- label names have local scope,
- *   only.
- * - Label references that are made to labels that are not defined in the current
- *   file, or through an Extern definition, will be marked as Unresolved. This includes
- *   forward references to labels that are defined later in the same file.
- * - Unresolved labels will/must be resolved during the second pass of the assembler.
+ *   and are only accessible (i.e. in scope) from that file. As such, any label
+ *   name only needs to be unique within the file it is defined in -- label
+ *   names have local scope, only.
+ * - Label references that are made to labels that are not defined in the
+ *   current file, or through an Extern definition, will be marked as
+ *   Unresolved. This includes forward references to labels that are defined
+ *   later in the same file.
+ * - Unresolved labels will/must be resolved during the second pass of the
+ *   assembler.
  *
  * DEPENDENCY RESOLUTION
+ * ---------------------
  * LOCAL LABELS - No Dependencies
- * GLOBAL LABELS - Local Labels
- * EXTERN LABELS - Global Labels
- * REFERENCES - Local | Extern Labels
+ * GLOBAL LABELS --> Local Labels
+ * EXTERN LABELS --> Global Labels
+ * REFERENCES --> Local | Extern Labels
  *
- * @copyright 2026 All Rights Reserved.>
+ * Expressions may be used within a .define statement, and these must be
+ * resolved prior to resolving the corresponding label.  This will cause
+ * two overall passes for these dependent labels.  However, this is not
+ * the responsibility of this service.
+ *
+ * Label scope resolution occurs as the second phase of assembly.
+ *
+ * @copyright 2026 All Rights Reserved.
  */
 final class LabelService
 {
@@ -199,7 +225,6 @@ final class LabelService
      */
     public function makeCurrentLabelReference(string $name): Label
     {
-
         if ($this->contextId === 0) {
             throw new Exception('Context Id === 0');
         }
@@ -223,6 +248,7 @@ final class LabelService
 
     /**
      * Find Label By String
+     *
      * This function will find a label by its string value and type.
      *
      * @param  LabelType|LabelType[]  $type
@@ -244,6 +270,7 @@ final class LabelService
 
     /**
      * Set Value for Label
+     *
      * This function will set the value for a given label.
      */
     public function setValueForLabel(Label $label): ?Label
@@ -259,6 +286,7 @@ final class LabelService
 
     /**
      * Get Labels By Type
+     *
      * This function will return all labels of a given type.
      *
      * @return array<Label>
@@ -277,6 +305,7 @@ final class LabelService
 
     /**
      * Update Label
+     *
      * This function will update a label ($destLabel) with the values of another label ($srcLabel).
      */
     public function updateLabel(Label $destLabel, Label $srcLabel): ?Label
@@ -293,6 +322,7 @@ final class LabelService
 
     /**
      * Is Global Label
+     *
      * Returns true when a global label with the same name is present.
      */
     public function isGlobalLabel(string $name): bool
@@ -302,6 +332,7 @@ final class LabelService
 
     /**
      * Make New Label
+     *
      * This function will create a new label.
      */
     private function makeNewLabel(string $name, int $value, LabelType $type, LabelState $state, int $scopeId = 1, int $localId = 1): Label
