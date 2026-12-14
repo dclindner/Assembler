@@ -78,16 +78,19 @@ final readonly class InstructionEncoder
         $operand = $instruction->operands[0] ?? null;
 
         if ($operand === null) {
+
             return $opcode;
         }
 
         if ($operand->isRegister()) {
             $opcode |= $operand->value->id();
+
             return $opcode;
         }
 
         if ($operand->isRegisterIndirect()) {
             $opcode |= Encoder::MODE_REGISTERINDIRECT << Encoder::MODE;
+
             return $opcode;
         }
 
