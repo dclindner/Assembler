@@ -1,4 +1,5 @@
-/vendor
+vendor/
+node_modules/
 /.box_dump
 /.idea
 /.phpunit.cache
