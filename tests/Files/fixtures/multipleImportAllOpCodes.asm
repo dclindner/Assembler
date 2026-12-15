@@ -40,19 +40,19 @@ init:
 .code 0x0200
 start:
 
-.include ./tests/Files/fixtures/addTests.asm
+.include ./addTests.asm
 
-.include ./tests/Files/fixtures/subTests.asm
+.include ./subTests.asm
 
-.include ./tests/Files/fixtures/loadStoreTests.asm
+.include ./loadStoreTests.asm
 
-.include ./tests/Files/fixtures/logicTests.asm
+.include ./logicTests.asm
 
-.include ./tests/Files/fixtures/jmpTests.asm
+.include ./jmpTests.asm
 
-.include ./tests/Files/fixtures/flagTests.asm
+.include ./flagTests.asm
 
-.include ./tests/Files/fixtures/multdivTests.asm
+.include ./multdivTests.asm
 
 // Push a Register, Pop to a Register
 testPushPop:

@@ -2,7 +2,7 @@
 // BASE: Base program to validate Virtual CPU Operation
 // *---------------------------------------------------*
 
-.include ./tests/Files/fixtures/simpleDefinition.asm
+.include ./simpleDefinition.asm
 
 .origin 0x0000
 
