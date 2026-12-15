@@ -10,6 +10,17 @@ class DigitalClient {
         return new Promise((resolve, reject) => {
             const client = new net.Socket();
             let recvBuffer = Buffer.alloc(0);
+            let settled = false;
+
+            const finish = (err, result) => {
+                if (settled) return;
+                settled = true;
+                client.destroy();
+                if (err) reject(err);
+                else resolve(result);
+            };
+
+            client.setTimeout(2000);
 
             client.connect(this.port, this.host, () => {
                 const payload = Buffer.from(command, 'utf8');
@@ -24,19 +35,20 @@ class DigitalClient {
                     const expectedLen = recvBuffer.readUInt16BE(0);
                     if (recvBuffer.length >= 2 + expectedLen) {
                         const response = recvBuffer.subarray(2, 2 + expectedLen).toString('utf8');
-                        client.destroy();
                         if (response.startsWith('ok')) {
                             const parts = response.split(':');
                             const pc = parts[1] ? parseInt(parts[1], 16) : null;
-                            resolve({ ok: true, pc, raw: response });
+                            finish(null, { ok: true, pc, raw: response });
                         } else {
-                            reject(new Error(`Digital error: ${response}`));
+                            finish(new Error(`Digital error: ${response}`));
                         }
                     }
                 }
             });
 
-            client.on('error', (err) => reject(err));
+            client.on('timeout', () => finish(new Error(`Timeout waiting for reply to "${command}"`)));
+            client.on('close', () => finish(new Error(`Socket closed without reply for "${command}"`)));
+            client.on('error', (err) => finish(err));
         });
     }
 

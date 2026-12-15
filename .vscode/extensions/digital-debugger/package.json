@@ -32,6 +32,10 @@
                 "description": "Working directory used to resolve relative paths in the listing file",
                 "default": "${fileDirname}"
               },
+              "workspaceFolder": {
+                "type": "string",
+                "default": "${workspaceFolder}"
+              },
               "program": {
                 "type": "string",
                 "description": "Entry .asm source file",

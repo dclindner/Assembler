@@ -3,6 +3,7 @@ const {
     InitializedEvent,
     StoppedEvent,
     TerminatedEvent,
+    OutputEvent,
     Thread,
     StackFrame,
     Scope,
@@ -37,7 +38,7 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     async launchRequest(response, args) {
         const cwd = args.cwd || (args.program ? path.dirname(args.program) : process.cwd());
-        this.sourceMap.parse(args.listingFile, cwd);
+        this.sourceMap.parse(args.listingFile, cwd, args.workspaceFolder || null);
 
         this.digital = new DigitalClient(args.digitalHost || '127.0.0.1', args.digitalPort || 41114);
         this.probe = new ProbeClient(args.digitalHost || '127.0.0.1', args.probePort || 41115);
@@ -141,8 +142,23 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     async nextRequest(response, _args) {
         this.sendResponse(response);
-        const res = await this.digital.step();
-        if (res.pc !== null) this.currentPc = res.pc;
+        const startPc = this.currentPc;
+
+        try {
+            // Each Digital 'step' is one half-clock (edge). Step until PC advances to the next instruction.
+            for (let i = 0; i < 32; i++) {
+                const res = await this.digital.step();
+                this.sendEvent(new OutputEvent(`[Digital] step -> "${res.raw}" (parsed pc: ${res.pc})\n`, 'console'));
+                
+                if (res.pc !== null && res.pc !== startPc) {
+                    this.currentPc = res.pc;
+                    break;
+                }
+            }
+        } catch (err) {
+            this.sendEvent(new OutputEvent(`[Digital] Step error: ${err.message}\n`, 'console'));
+        }
+
         this.sendEvent(new StoppedEvent('step', 1));
     }
 
