@@ -12,6 +12,7 @@ use App\Assembler\Types\Operand;
 
 /**
  * Instruction Factory
+ * 
  * Standardized helpers to create instructions for various directive, data and
  * instruction handlers.
  *

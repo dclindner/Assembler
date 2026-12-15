@@ -111,8 +111,6 @@ final class Asm extends Command implements PromptsForMissingInput
             $config->raw = $this->option('raw');
             $config->srcListing = $this->option('source');
 
-            dump($config);
-
             $assembler = new Assembler($fileContents, $config);
             $assembler->assemble();
         } else {

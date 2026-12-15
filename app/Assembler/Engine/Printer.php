@@ -7,11 +7,14 @@ namespace App\Assembler\Engine;
 use App\Assembler\Handlers\Printers\DataPrinter;
 use App\Assembler\Handlers\Printers\DirectivePrinter;
 use App\Assembler\Handlers\Printers\InstructionPrinter;
+use App\Assembler\Handlers\Printers\SourceLocationResolver;
 use App\Assembler\Types\AssemblerResults;
 use App\Assembler\Types\Config;
+use App\Assembler\Types\Instruction;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
 use App\Services\LabelService;
+use PHPUnit\TextUI\Configuration\Source;
 
 use function ob_get_clean;
 use function ob_start;
@@ -28,11 +31,15 @@ final readonly class Printer
 {
     private DirectivePrinter $directivePrinter;
 
+    private SourceLocationResolver $sourceLocationResolver;
+
     public function __construct(private AssemblerResults $results, private Config $config)
     {
         $this->results->state = 'Printing';
 
         $this->directivePrinter = new DirectivePrinter(new LabelService($this->results->labels));
+
+        $this->sourceLocationResolver = new SourceLocationResolver($this->results->fileLineMap);
     }
 
     /**
@@ -114,8 +121,17 @@ final readonly class Printer
                 $this->directivePrinter->handle($instruction);
             } elseif ($instruction->isInstruction()) {
                 InstructionPrinter::handle($instruction);
+                echo $this->printTag($instruction);
+                echo "\n";
             }
         }
+    }
+
+    private function printTag(Instruction $instruction): string
+    {
+        $tag = $this->sourceLocationResolver->resolve($instruction->line);
+
+        return '    ['.$tag[0].':'.$tag[1].']';
     }
 
     /**

@@ -19,9 +19,6 @@ final class AssemblerResults implements Stringable
 
     public string $workingDirectory;
 
-    /** @var array<string> */
-    public array $listing;
-
     public string $state;
 
     /** @var array<string,array<int,array<string,Label>>> */
@@ -39,6 +36,9 @@ final class AssemblerResults implements Stringable
     /** @var array<int,string> */
     public array $imports;
 
+    /** @var array<int,array{id: int, count: int, extra: int, index: int}> */
+    public array $fileLineMap;
+
     /** @var array<int,int> */
     public array $hexout;
 
@@ -49,11 +49,11 @@ final class AssemblerResults implements Stringable
         $this->data = [];
         $this->directives = [];
         $this->errors = 0;
+        $this->fileLineMap = [];
         $this->imports = [];
         $this->inputFile = '';
         $this->instructions = [];
         $this->labels = [];
-        $this->listing = [];
         $this->outputFileName = '';
         $this->state = '';
         $this->workingDirectory = '';
@@ -77,6 +77,11 @@ final class AssemblerResults implements Stringable
         $output .= "\nImport Files:\n";
         foreach ($this->imports as $localId => $import) {
             $output .= '- '.$import.' (Local Id: '.$localId.")\n";
+        }
+
+        $output .= "\nFile Line Map:\n";
+        foreach ($this->fileLineMap as $localId => $map) {
+            $output .= '- Local Id: '.$map['id'].' - Count: '.$map['count'].', Extra: '.$map['extra'].', Index: '.$map['index']."\n";
         }
 
         $flatArray = [];

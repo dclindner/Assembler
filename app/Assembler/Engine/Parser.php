@@ -39,7 +39,7 @@ use function ob_start;
  * (with their respective operands), Data, and Labels with their references.  It
  * orchestrates the parsing process with explicit handlers.
  *
- * @copyright 2026 All Rights Reserved.>
+ * @copyright 2026 All Rights Reserved.
  */
 final class Parser implements DirectiveContext, ParserCommands
 {
@@ -135,6 +135,7 @@ final class Parser implements DirectiveContext, ParserCommands
     {
         $this->lines = $this->getLines($fileContents);
         $this->lineCount = count($this->lines);
+        $this->results->fileLineMap[1] = ['id' => 1, 'count' => $this->lineCount, 'extra' => 0, 'index' => 1];
 
         $this->debugLog(fn (): string => "File contains {$this->lineCount} lines.\n");
         $this->debugLog(fn (): string => "Begin parsing file contents, line-by-line.\n");
@@ -617,6 +618,8 @@ final class Parser implements DirectiveContext, ParserCommands
 
         $lines = explode("\n", $fileContents);
         $lineCount = count($lines);
+
+        $this->results->fileLineMap[$this->lastScopeId] = ['id' => $this->lastScopeId, 'count' => $lineCount, 'extra' => 2, 'index' => $this->currentRow + 1];
 
         // Add encapsulating directives & and adjust lineCount.
         array_unshift($lines, '.include_begin '.$this->lastScopeId);

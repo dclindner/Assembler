@@ -16,7 +16,14 @@ final class Instruction implements Stringable
     /**
      * @param  Operand[]  $operands
      */
-    public function __construct(public OpCode|Directive $opcode, public InstructionType $type, public array $operands = [], public int $size = 0, public int $line = 1, public ?int $address = null)
+    public function __construct(
+        public OpCode|Directive $opcode,
+        public InstructionType $type,
+        public array $operands = [],
+        public int $size = 0,
+        public int $line = 1,
+        public ?int $address = null,
+    )
     {
         $this->encoding = [];
     }

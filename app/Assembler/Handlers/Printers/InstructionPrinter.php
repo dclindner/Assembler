@@ -30,7 +30,6 @@ final class InstructionPrinter
         if ($instruction->isInstruction()) {
             echo "    {$instruction->opcode->mnemonic} ";
             OperandPrinter::handle($instruction);
-            echo "\n";
         }
     }
 }
