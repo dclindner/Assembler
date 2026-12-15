@@ -3,7 +3,7 @@
 // *------------------
 .extern wrtty, outStr, outChar
 .extern kbdOVFMsg
-.include ./tests/Files/asm/Dmon/definitions.asm
+.include ./definitions.asm
 
 //
 // IRQ SERVICE - Handle keyboard input.

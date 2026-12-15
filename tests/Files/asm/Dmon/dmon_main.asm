@@ -61,10 +61,10 @@ clearRegisters:
 	load Ix, TD
 	rsr
 
-.include ./tests/Files/asm/Dmon/keyboard.asm
-.include ./tests/Files/asm/Dmon/tty.asm
-.include ./tests/Files/asm/Dmon/command.asm
-.include ./tests/Files/asm/Dmon/definitions.asm
+.include ./../Dmon/keyboard.asm
+.include ./tty.asm
+.include ./command.asm
+.include ./definitions.asm
 
 .section .rodata					// The following block is placed in .rodata.
 	bootMsg		DS	"*----------------", 0x0a, "* DMON v0.0.1", 0x0a, "*----------------", 0x0a, 0x00

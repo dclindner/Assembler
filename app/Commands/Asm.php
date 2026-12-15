@@ -13,6 +13,8 @@ use Illuminate\Contracts\Console\PromptsForMissingInput;
 use LaravelZero\Framework\Commands\Command;
 use Override;
 
+use function getcwd;
+
 /**
  * Class Asm
  * This class is the CLI command to instantiate the assembler.
@@ -45,6 +47,18 @@ final class Asm extends Command implements PromptsForMissingInput
     public function handle(): int
     {
         $this->startTime = microtime(true);
+
+        $outputFilename = '';
+
+        $workingDirectory = pathinfo($this->argument('filename'), PATHINFO_DIRNAME);
+
+        if ($workingDirectory === '.') {
+            if (($tempDir = getcwd()) !== false) {
+                $workingDirectory = $tempDir;
+            }
+        }
+
+        $outputFilename = pathinfo($this->argument('filename'), PATHINFO_FILENAME);
 
         // Test for file existence.
         if (! file_exists($this->argument('filename'))) {
@@ -84,9 +98,6 @@ final class Asm extends Command implements PromptsForMissingInput
         $fileContents = file_get_contents($this->argument('filename'));
 
         if ($fileContents) {
-            $outputFilename = '';
-            $workingDirectory = pathinfo($this->argument('filename'), PATHINFO_DIRNAME);
-            $outputFilename = pathinfo($this->argument('filename'), PATHINFO_FILENAME);
 
             $config = new Config;
             $config->inputFile = $this->argument('filename');
@@ -99,6 +110,8 @@ final class Asm extends Command implements PromptsForMissingInput
             $config->printout = $this->option('printout');
             $config->raw = $this->option('raw');
             $config->srcListing = $this->option('source');
+
+            dump($config);
 
             $assembler = new Assembler($fileContents, $config);
             $assembler->assemble();

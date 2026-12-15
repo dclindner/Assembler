@@ -4,7 +4,7 @@
 .extern comProMsg, outStr, outChar, printWord, printByte
 .extern clearKbdBuffer
 
-.include ./tests/Files/asm/Dmon/definitions.asm
+.include ./definitions.asm
 
 // Function Process Command Input
 // PARAM: Ax contains character to process.

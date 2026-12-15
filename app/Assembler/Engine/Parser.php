@@ -593,13 +593,13 @@ final class Parser implements DirectiveContext, ParserCommands
             return;
         }
 
-        if (! file_exists($tokens[0])) {
-            $this->errorLog("File not found.\n");
+        $filename = $this->config->workingDirectory.'/'.$tokens[0];
+
+        if (! file_exists($filename)) {
+            $this->errorLog(".include file not found ({$filename}).\n");
 
             return;
         }
-
-        $filename = $tokens[0];
 
         $this->debugLog(fn (): string => "Include file ({$filename}) located.\n");
 
