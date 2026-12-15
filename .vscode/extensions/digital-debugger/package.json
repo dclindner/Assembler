@@ -1,0 +1,87 @@
+{
+  "name": "digital-debugger",
+  "displayName": "Digital CPU Debugger",
+  "description": "Debug custom assembly programs in hneemann/Digital via TCP",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Debuggers"],
+  "activationEvents": [
+    "onLanguage:asm",
+    "onDebug"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "breakpoints": [
+      {
+        "language": "asm"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "digital-asm",
+        "label": "Digital CPU Debugger",
+        "languages": ["asm"],
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program", "hexFile", "listingFile"],
+            "properties": {
+              "cwd": {
+                "type": "string",
+                "description": "Working directory used to resolve relative paths in the listing file",
+                "default": "${fileDirname}"
+              },
+              "program": {
+                "type": "string",
+                "description": "Entry .asm source file",
+                "default": "${file}"
+              },
+              "hexFile": {
+                "type": "string",
+                "description": "Compiled .hex file loaded into Digital",
+                "default": "${workspaceFolder}/build/out.hex"
+              },
+              "listingFile": {
+                "type": "string",
+                "description": "Assembler result listing (.lst) file",
+                "default": "${workspaceFolder}/build/out.lst"
+              },
+              "digitalHost": {
+                "type": "string",
+                "default": "127.0.0.1"
+              },
+              "digitalPort": {
+                "type": "number",
+                "default": 41114
+              },
+              "probePort": {
+                "type": "number",
+                "default": 41115
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "digital-asm",
+            "request": "launch",
+            "name": "Debug in Digital",
+            "program": "${file}",
+            "cwd": "${fileDirname}",
+            "hexFile": "${fileDirname}/build/out.hex",
+            "listingFile": "${fileDirname}/build/out.lst"
+          }
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@vscode/debugadapter": "^1.65.0",
+    "@vscode/debugprotocol": "^1.65.0"
+  }
+}
