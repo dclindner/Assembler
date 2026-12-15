@@ -6,7 +6,6 @@ use App\Assembler\Engine\Assembler;
 use App\Assembler\Types\Config;
 
 test('Can assemble a single asm file.', function (): void {
-
     // Open the file and read its contents.
     $workingDirectory = base_path('tests/Files/fixtures/');
     $outputFilename = 'single.asm';
@@ -43,7 +42,6 @@ test('Can assemble a single asm file.', function (): void {
 });
 
 test('Can assemble an asm file with one import.', function (): void {
-
     // Open the file and read its contents.
     $workingDirectory = base_path('tests/Files/fixtures/');
     $outputFilename = 'oneImport.asm';
@@ -80,7 +78,6 @@ test('Can assemble an asm file with one import.', function (): void {
 });
 
 test('Can assemble an asm file with multiple imports.', function (): void {
-
     // Open the file and read its contents.
     $workingDirectory = base_path('tests/Files/fixtures/');
     $outputFilename = 'multipleImportAllOpCodes.asm';
@@ -102,7 +99,7 @@ test('Can assemble an asm file with multiple imports.', function (): void {
     $assembler->assemble();
 
     ob_get_clean();
-    
+
     expect($assembler->results->errors)->toBe(0);
 
     expect($assembler->results->instructions)->toHaveCount(645);

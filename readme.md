@@ -1,4 +1,4 @@
-# DASM Custom CPU Assembler Tool Set
+# DASM - Custom CPU Assembler Tool Set
 
 <strong>A PHP-based assembler, built primarily for use with a custom processor architecture developed in hneeman/Digital.  It includes an expression evaluator, microcode generator, and documentation tool.</strong>
 
@@ -234,7 +234,7 @@ Supported ROM widths are `16` and `32` bits. The ROM block size must be a multip
 ```bash
 php assembler micro tests/Files/roms 256 32 --P --H --D
 ```
-The microcode is built off of an instruction definition file, identifying CPU actions during each processor step of execution. 
+The microcode is built off of an instruction definition file, identifying CPU actions during each processor step of execution.
 
 ## Building the Executable
 
