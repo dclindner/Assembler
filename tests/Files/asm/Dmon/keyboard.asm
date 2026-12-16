@@ -83,12 +83,10 @@ bufferEmpty:
 	rsr
 
 clearKbdBuffer::
-	push Ax
     xor Ax, Ax					// Clear Read, Write and Count Variables
     store [kbdWrIndex], Ax
     store [kbdRdIndex], Ax
 	store [kbdCount], Ax
-	pop Ax
 	rsr
 
 .section .rodata

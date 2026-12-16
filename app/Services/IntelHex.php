@@ -65,7 +65,7 @@ class IntelHex
                 break;
             }
 
-            $byteCount = mb_strlen($chunk);
+            $byteCount = strlen($chunk);
             $bytes = unpack('C*', $chunk);
 
             if ($bytes === false) {

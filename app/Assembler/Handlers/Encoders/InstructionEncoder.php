@@ -47,6 +47,7 @@ final readonly class InstructionEncoder
 
         if ($instruction->opcode->dcode !== null) {
             $opcode |= $instruction->opcode->dcode;
+            echo "Encoding (with dcode) {$opcode}\n";
         }
 
         $opcode = $this->encodeSecondOperand(
@@ -56,6 +57,7 @@ final readonly class InstructionEncoder
         );
 
         if ($secondOperand === null) {
+            echo "Encoding DefaultSCode\n";
             $opcode = $this->encodeDefaultSCode(
                 $opcode,
                 $instruction->opcode
@@ -120,6 +122,11 @@ final readonly class InstructionEncoder
         $operand = $instruction->operands[1] ?? null;
 
         if ($operand === null) {
+            if ($instruction->opcode instanceof OpCode) {
+                $opcode |= $instruction->opcode->scode << Encoder::SMODE;
+                echo "Encoding (with scode from encodeSecondOperand - Operand null) {$opcode}\n";
+            }
+            
             return $opcode;
         }
 
@@ -154,6 +161,7 @@ final readonly class InstructionEncoder
                 && $instruction->opcode->scode !== null
             ) {
                 $opcode |= $instruction->opcode->scode << Encoder::SMODE;
+                echo "Encoding (with scode from encodeSecondOperand) {$opcode}\n";
             }
 
             if (
@@ -182,6 +190,7 @@ final readonly class InstructionEncoder
     ): int {
         if ($opCode->scode !== null) {
             $opcode |= $opCode->scode << Encoder::SMODE;
+            echo "Encoding (with scode) {$opcode}\n";
         }
 
         if ($opCode->embed) {

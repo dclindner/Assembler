@@ -7,6 +7,7 @@ class SourceMapParser {
         this.fileLineToAddr = new Map(); // "normalizedPath:line" -> addr (number)
         this.symbols = new Map();        // name -> { value, type, localId }
         this.importFiles = new Map();    // localId -> resolvedFilePath
+        this.breakpointLinesByFile = new Map(); // filePath -> number[]
     }
 
     parse(listingPath, cwd, workspaceRoot = null) {
