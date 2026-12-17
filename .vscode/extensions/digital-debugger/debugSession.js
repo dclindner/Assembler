@@ -30,6 +30,7 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.currentPc = 0x0000;
         this.breakpointsByFile = new Map();
         this.breakpointLinesByFile = new Map();
+        this.memLayout = null;
     }
 
     initializeRequest(response, _args) {
@@ -61,7 +62,7 @@ class DigitalDebugSession extends LoggingDebugSession {
 
         try {
             await this.digital.debug(resolvedHex);
-
+            this.memLayout = await this.probe.send({ cmd: 'getMemoryLayout' }).catch(() => null);
             this.sendResponse(response);
 
             await this._syncAllBreakpoints();
@@ -173,39 +174,55 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     scopesRequest(response, _args) {
         response.body = {
-            scopes: [new Scope('CPU Registers', 1001, false)]
+            scopes: [
+                new Scope('CPU Registers', 1001, false),
+                new Scope('Memory Map', 1002, false)
+            ]
         };
-
         this.sendResponse(response);
     }
 
-    async variablesRequest(response, _args) {
+    async variablesRequest(response, args) {
+        // Scope 1002: Memory Map regions (anchored at 0x0000 so left gutter shows true CPU addresses)
+        if (args.variablesReference === 1002) {
+            response.body = {
+                variables: [
+                    { name: 'ROM (0x0000-0x6FFF)', value: '28 KB', memoryReference: '0x0000', variablesReference: 0 },
+                    { name: 'I/O (0x7000-0x7FFF)', value: '4 KB',  memoryReference: '0x0000', variablesReference: 0 },
+                    { name: 'RAM (0x8000-0xFFFF)', value: '32 KB', memoryReference: '0x0000', variablesReference: 0 }
+                ]
+            };
+            this.sendResponse(response);
+            return;
+        }
+
+        // Scope 1001: CPU Registers
         const regs = await this._refreshPcFromProbe();
         const variables = [];
 
         if (regs && Object.keys(regs).length > 0) {
             for (const [name, val] of Object.entries(regs)) {
                 if (name === 'FETCH') continue;
+                const isEightBit = EIGHT_BIT_REGS.has(name);
+                const padWidth = isEightBit ? 2 : 4;
+                const hexStr = typeof val === 'number' ? `0x${val.toString(16).padStart(padWidth, '0')}` : String(val);
 
-                const padWidth = EIGHT_BIT_REGS.has(name) ? 2 : 4;
-                variables.push({
+                const variable = {
                     name,
-                    value: typeof val === 'number'
-                        ? `0x${val.toString(16).padStart(padWidth, '0')} (${val})`
-                        : String(val),
+                    value: typeof val === 'number' ? `${hexStr} (${val})` : hexStr,
                     variablesReference: 0
-                });
+                };
+
+                // Open Hex Editor directly at the register's current address
+                if (!isEightBit && typeof val === 'number') {
+                    variable.memoryReference = hexStr;
+                }
+
+                variables.push(variable);
             }
-        } else {
-            variables.push({
-                name: 'PC',
-                value: `0x${this.currentPc.toString(16).padStart(4, '0')}`,
-                variablesReference: 0
-            });
         }
 
         response.body = { variables };
-        
         this.sendResponse(response);
     }
 
@@ -256,22 +273,31 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     async readMemoryRequest(response, args) {
         const baseAddr = parseInt(args.memoryReference, 16) || 0;
-        const offset = baseAddr + (args.offset || 0);
-        const bytes = await this.probe.readMemory(offset, args.count);
+        const startAddr = baseAddr + (args.offset || 0);
+        const endAddr = startAddr + args.count;
 
-        response.body = {
-            address: `0x${offset.toString(16)}`,
-            data: bytes ? Buffer.from(bytes).toString('base64') : ''
-        };
-
-        this.sendResponse(response);
-    }
-
-    async disconnectRequest(response, _args) {
-        if (this.digital) {
-            try { await this.digital.stop(); } catch {}
+        if (endAddr <= 0x0000 || startAddr > 0xFFFF) {
+            response.body = {
+                address: `0x${Math.max(0, startAddr).toString(16)}`,
+                unreadableBytes: args.count,
+                data: ''
+            };
+            this.sendResponse(response);
+            return;
         }
 
+        const unreadablePrefix = startAddr < 0x0000 ? (0 - startAddr) : 0;
+        const clampedStart = Math.max(0x0000, startAddr);
+        const clampedEnd = Math.min(0x10000, endAddr);
+        const readableCount = Math.max(0, clampedEnd - clampedStart);
+
+        const bytes = readableCount > 0 ? await this.probe.readMemory(clampedStart, readableCount) : [];
+
+        response.body = {
+            address: `0x${Math.max(0, startAddr).toString(16)}`,
+            unreadableBytes: unreadablePrefix,
+            data: bytes ? Buffer.from(bytes).toString('base64') : ''
+        };
         this.sendResponse(response);
     }
 }
