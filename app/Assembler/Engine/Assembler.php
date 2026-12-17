@@ -58,7 +58,7 @@ final class Assembler
         $resolver = new Resolver($this->results, $this->config);
         $this->results = $resolver->resolve();
 
-        echo '- Resolving process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";
+        echo ' - Resolving process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";
 
         if ($this->results->errors > 0) {
             return;
@@ -68,7 +68,7 @@ final class Assembler
         $encoder = new Encoder($this->results, $this->config);
         $this->results = $encoder->encode();
 
-        echo '- Encoding process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";
+        echo ' - Encoding process completed. '.($this->results->errors > 0 ? "With {$this->results->errors} Errors." : '')."\n";
 
         if ($this->results->errors > 0) {
             return;
@@ -84,21 +84,21 @@ final class Assembler
         if ($this->config->printout) {
             $printer = new Printer($this->results, $this->config);
             $printer->print();
-            echo "- Printing process completed. \n";
+            echo " - Printing process completed. \n";
         }
 
         // Produce output object file.
         if ($this->config->output) {
             $output = new Output($this->results, $this->config);
             $this->results = $output->output();
-            echo "- Output process completed. \n";
+            echo " - Output file generation completed. \n";
         }
 
         // Dump the machine code to output.
         if ($this->config->hexdump) {
             $hexdump = new HexDump($this->results, $this->config->raw);
             $hexdump->hexDump();
-            echo "- Hex Dump process completed. \n";
+            echo " - Hex Dump completed. \n";
         }
     }
 }
