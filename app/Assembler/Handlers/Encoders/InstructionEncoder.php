@@ -55,7 +55,7 @@ final readonly class InstructionEncoder
             $secondOperand
         );
 
-        if ($secondOperand === null) {
+        if ($secondOperand === null && ! isset($instruction->operands[1])) {
             $opcode = $this->encodeDefaultSCode(
                 $opcode,
                 $instruction->opcode
@@ -104,6 +104,10 @@ final readonly class InstructionEncoder
 
         if ($operand->isImmediate() || $operand->isMemoryDirect()) {
             $secondOperand = $this->valueResolver->resolve($operand);
+            
+            if ($instruction->opcode instanceof OpCode) {
+                $opcode |= $instruction->opcode->scode << Encoder::SMODE;
+            }
         }
 
         return $opcode;
@@ -120,10 +124,7 @@ final readonly class InstructionEncoder
         $operand = $instruction->operands[1] ?? null;
 
         if ($operand === null) {
-            if ($instruction->opcode instanceof OpCode) {
-                $opcode |= $instruction->opcode->scode << Encoder::SMODE;
-            }
-            
+
             return $opcode;
         }
 

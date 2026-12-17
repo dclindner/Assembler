@@ -104,7 +104,7 @@ testStoreByteIndex:
 	load Ax, #0x2211
 	load Bx, ram_start
 	load Ix, #0
-	storei [Bx + Ix] , Al
+	storei [Bx + Ix], Al
 	load Cx, [0x9200]
 	cmp Cx, #0x0011
 	jeq testStoreByteIndex2

@@ -226,13 +226,13 @@ calc> EX0x0100 | 0x002f
 Generate microcode into an existing output directory in a format that can be easily uploaded into Digital (i.e. ROM memory):
 
 ```bash
-php assembler micro tests/Files/roms 256 32
+php assembler micro tests/Files/roms 2048 32
 ```
 
 Supported ROM widths are `16` and `32` bits. The ROM block size must be a multiple of `256`.
 
 ```bash
-php assembler micro tests/Files/roms 256 32 --P --H --D
+php assembler micro tests/Files/roms 2048 32 --P --H --D
 ```
 The microcode is built off of an instruction definition file, identifying CPU actions during each processor step of execution.
 
