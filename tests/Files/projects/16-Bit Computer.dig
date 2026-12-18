@@ -3264,6 +3264,10 @@
       <elementName>LED</elementName>
       <elementAttributes>
         <entry>
+          <string>Size</string>
+          <int>2</int>
+        </entry>
+        <entry>
           <string>rotation</string>
           <rotation rotation="1"/>
         </entry>
@@ -5073,11 +5077,6 @@
       <pos x="-100" y="-640"/>
     </visualElement>
     <visualElement>
-      <elementName>In</elementName>
-      <elementAttributes/>
-      <pos x="-1340" y="60"/>
-    </visualElement>
-    <visualElement>
       <elementName>DebugProbe</elementName>
       <elementAttributes/>
       <pos x="-180" y="-160"/>
@@ -5607,10 +5606,6 @@
       <p2 x="-760" y="20"/>
     </wire>
     <wire>
-      <p1 x="-1260" y="20"/>
-      <p2 x="-1240" y="20"/>
-    </wire>
-    <wire>
       <p1 x="-200" y="20"/>
       <p2 x="-180" y="20"/>
     </wire>
@@ -5985,10 +5980,6 @@
     <wire>
       <p1 x="920" y="60"/>
       <p2 x="1060" y="60"/>
-    </wire>
-    <wire>
-      <p1 x="-1340" y="60"/>
-      <p2 x="-1260" y="60"/>
     </wire>
     <wire>
       <p1 x="-200" y="60"/>
@@ -7113,10 +7104,6 @@
     <wire>
       <p1 x="360" y="-580"/>
       <p2 x="360" y="-560"/>
-    </wire>
-    <wire>
-      <p1 x="-1260" y="20"/>
-      <p2 x="-1260" y="60"/>
     </wire>
     <wire>
       <p1 x="-880" y="200"/>

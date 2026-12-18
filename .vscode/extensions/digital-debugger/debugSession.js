@@ -33,6 +33,8 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.memLayout = null;
         this.tempBreakpoint = null;
         this.isRunning = false;
+        
+        this._resetSessionState();
     }
 
     initializeRequest(response, _args) {
@@ -56,6 +58,7 @@ class DigitalDebugSession extends LoggingDebugSession {
 
         this.sourceMap.parse(resolvedListing, cwd, args.workspaceFolder || null);
 
+        // Re-resolve any breakpoints that arrived before sourceMap was parsed
         for (const [filePath, clientLines] of this.breakpointLinesByFile.entries()) {
             this._resolveBreakpointsForFile(filePath, clientLines);
         }
@@ -64,11 +67,20 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.probe = new ProbeClient(args.digitalHost || '127.0.0.1', args.probePort || 41115);
 
         try {
-            // Ensure any previous simulation/error state in Digital is completely stopped first
+            // Clear BRK output on any active probe and stop Digital cleanly before starting fresh
+            await this.probe.send({ cmd: 'reset' }).catch(() => {});
             try { await this.digital.stop(); } catch {}
+            await new Promise(r => setTimeout(r, 100));
 
             await this.digital.debug(resolvedHex);
             this.sendResponse(response);
+
+            // Wait until the new DebugProbe instance in Digital is initialized and responding on port 41115
+            for (let attempt = 0; attempt < 15; attempt++) {
+                const regs = await this.probe.getRegisters();
+                if (regs && typeof regs.PC === 'number') break;
+                await new Promise(r => setTimeout(r, 50));
+            }
 
             await this._syncAllBreakpoints();
 
@@ -87,9 +99,6 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.isRunning = false;
         this.tempBreakpoint = null;
 
-        if (this.probe) {
-            try { await this.probe.setBreakpoints([]); } catch {}
-        }
         if (this.digital) {
             try { await this.digital.stop(); } catch {}
         }
@@ -126,11 +135,23 @@ class DigitalDebugSession extends LoggingDebugSession {
         response.body = { breakpoints: actualBreakpoints };
         this.sendResponse(response);
     }
-    
+
+    _handleHaltedState() {
+        this.isHalted = true;
+        // Fetch already incremented PC by 2 when loading the 1-word `halt` opcode; snap back so the `halt` line highlights
+        const prevAddr = (this.currentPc - 2) & 0xFFFF;
+        const prevLoc = this.sourceMap.getLocationForAddress(prevAddr);
+        if (prevLoc && /^halt\b/i.test(prevLoc.instruction)) {
+            this.currentPc = prevAddr;
+        }
+        this.sendEvent(new OutputEvent(`[CPU] Processor halted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
+    }
+
     _resetSessionState() {
         this.currentPc = 0x0000;
         this.tempBreakpoint = null;
         this.isRunning = false;
+        this.isHalted = false;
         this.memLayout = null;
     }
 
@@ -252,25 +273,28 @@ class DigitalDebugSession extends LoggingDebugSession {
     }
 
     async _stepSingleInstruction() {
-        const loc = this.sourceMap.getLocationForAddress(this.currentPc);
-        if (loc && /^halt\b/i.test(loc.instruction)) {
-            await this.digital.step();
-            await this.digital.step();
-            await this._refreshPcFromProbe();
-            this.sendEvent(new OutputEvent(`[CPU] Processor halted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
+        if (this.isHalted) {
+            this.sendEvent(new OutputEvent(`[CPU] Already halted — click Stop or Restart (Ctrl+Shift+F5).\n`, 'stdout'));
             return;
         }
 
         let prevRegs = await this._refreshPcFromProbe();
-        let prevFetch = prevRegs ? prevRegs.FETCH : 1;
+        if (prevRegs && prevRegs.HALT === 1) {
+            this._handleHaltedState();
+            return;
+        }
 
+        let prevFetch = prevRegs ? prevRegs.FETCH : 1;
         for (let i = 0; i < 32; i++) {
             await this.digital.step();
             const regs = await this._refreshPcFromProbe();
             if (!regs) continue;
 
-            // Rising edge into Step 0 (FETCH transitions 0 -> 1)
-            if (regs.HALT === 1 || (prevFetch === 0 && regs.FETCH === 1)) {
+            if (regs.HALT === 1) {
+                this._handleHaltedState();
+                break;
+            }
+            if (prevFetch === 0 && regs.FETCH === 1) {
                 break;
             }
             prevFetch = regs.FETCH;
@@ -279,6 +303,11 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     // Step Into (F11)
     async stepInRequest(response, _args) {
+        if (this.isHalted) {
+            this.sendResponse(response);
+            this.sendEvent(new StoppedEvent('pause', 1));
+            return;
+        }
         try {
             await this._stepSingleInstruction();
         } catch (err) {
@@ -290,6 +319,11 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     // Step Over (F10)
     async nextRequest(response, _args) {
+        if (this.isHalted) {
+            this.sendResponse(response);
+            this.sendEvent(new StoppedEvent('pause', 1));
+            return;
+        }
         const loc = this.sourceMap.getLocationForAddress(this.currentPc);
         const isCall = loc && /^jsr\b/i.test(loc.instruction);
         const returnAddr = isCall ? this.sourceMap.getNextInstructionAddress(this.currentPc) : null;
@@ -311,9 +345,13 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     // Step Out (Shift+F11)
     async stepOutRequest(response, _args) {
+        if (this.isHalted) {
+            this.sendResponse(response);
+            this.sendEvent(new StoppedEvent('pause', 1));
+            return;
+        }
         const regs = await this._refreshPcFromProbe();
         if (regs && typeof regs.SP === 'number') {
-            // JSR post-decrements SP, so the 16-bit return address sits at SP + 2
             const retSlotAddr = (regs.SP + 2) & 0xFFFF;
             const bytes = await this.probe.readMemory(retSlotAddr, 2);
             if (bytes && bytes.length === 2) {
@@ -324,7 +362,6 @@ class DigitalDebugSession extends LoggingDebugSession {
             }
         }
 
-        // Fallback to single instruction step if stack cannot be read
         await this._stepSingleInstruction();
         this.sendResponse(response);
         this.sendEvent(new StoppedEvent('step', 1));
@@ -337,6 +374,11 @@ class DigitalDebugSession extends LoggingDebugSession {
     }
 
     async continueRequest(response, _args) {
+        if (this.isHalted) {
+            this.sendResponse(response);
+            this.sendEvent(new StoppedEvent('pause', 1));
+            return;
+        }
         this.sendResponse(response);
         await this._continueExecution('breakpoint');
     }
@@ -348,7 +390,14 @@ class DigitalDebugSession extends LoggingDebugSession {
     }
 
     async _continueExecution(defaultReason = 'breakpoint') {
+        if (this.isHalted) {
+            this.sendEvent(new OutputEvent(`[CPU] Already halted — click Stop or Restart (Ctrl+Shift+F5).\n`, 'stdout'));
+            this.sendEvent(new StoppedEvent('pause', 1));
+            return;
+        }
+
         this.isRunning = true;
+
         try {
             await this.probe.send({ cmd: 'skipBreak', addr: this.currentPc }).catch(() => {});
 
@@ -357,9 +406,10 @@ class DigitalDebugSession extends LoggingDebugSession {
 
                 try {
                     await this.digital.run();
+                    
                     const regs = await this._refreshPcFromProbe();
                     if (regs && regs.HALT === 1) {
-                        this.sendEvent(new OutputEvent(`[CPU] Hardware HALT asserted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
+                        this._handleHaltedState();
                         this.sendEvent(new StoppedEvent('pause', 1));
                         return;
                     }
