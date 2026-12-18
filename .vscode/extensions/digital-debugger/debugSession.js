@@ -109,11 +109,16 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     async _refreshPcFromProbe() {
         const regs = await this.probe.getRegisters();
-
+        if (this.isHalted && this.haltedAtPc !== null) {
+            this.currentPc = this.haltedAtPc;
+            return regs;
+        }
         if (regs && typeof regs.PC === 'number') {
             this.currentPc = regs.PC;
         }
-
+        if (regs && regs.HALT === 1) {
+            this._handleHaltedState();
+        }
         return regs;
     }
 
@@ -136,14 +141,23 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.sendResponse(response);
     }
 
-    _handleHaltedState() {
+    _handleHaltedState(haltInstructionAddr = null) {
         this.isHalted = true;
-        // Fetch already incremented PC by 2 when loading the 1-word `halt` opcode; snap back so the `halt` line highlights
-        const prevAddr = (this.currentPc - 2) & 0xFFFF;
-        const prevLoc = this.sourceMap.getLocationForAddress(prevAddr);
-        if (prevLoc && /^halt\b/i.test(prevLoc.instruction)) {
-            this.currentPc = prevAddr;
+        if (haltInstructionAddr !== null) {
+            this.haltedAtPc = haltInstructionAddr;
+        } else if (this.haltedAtPc === null) {
+            let resolved = this.currentPc;
+            for (const delta of [2, 4]) {
+                const candidateAddr = (this.currentPc - delta) & 0xFFFF;
+                const loc = this.sourceMap.getLocationForAddress(candidateAddr);
+                if (loc && /\bhalt\b/i.test(loc.instruction)) {
+                    resolved = candidateAddr;
+                    break;
+                }
+            }
+            this.haltedAtPc = resolved;
         }
+        this.currentPc = this.haltedAtPc;
         this.sendEvent(new OutputEvent(`[CPU] Processor halted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
     }
 
@@ -152,6 +166,7 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.tempBreakpoint = null;
         this.isRunning = false;
         this.isHalted = false;
+        this.haltedAtPc = null;
         this.memLayout = null;
     }
 
@@ -301,13 +316,31 @@ class DigitalDebugSession extends LoggingDebugSession {
         }
     }
 
-    // Step Into (F11)
-    async stepInRequest(response, _args) {
+    async _checkAndExecuteIfStandingOnHalt(response) {
         if (this.isHalted) {
             this.sendResponse(response);
             this.sendEvent(new StoppedEvent('pause', 1));
-            return;
+            return true;
         }
+        const loc = this.sourceMap.getLocationForAddress(this.currentPc);
+        if (loc && /\bhalt\b/i.test(loc.instruction)) {
+            const haltAddr = this.currentPc;
+            try {
+                await this.digital.step();
+                await this.digital.step();
+            } catch {}
+            this._handleHaltedState(haltAddr);
+            this.sendResponse(response);
+            this.sendEvent(new StoppedEvent('pause', 1));
+            return true;
+        }
+        return false;
+    }
+
+    // Step Into (F11)
+    async stepInRequest(response, _args) {
+        if (await this._checkAndExecuteIfStandingOnHalt(response)) return;
+
         try {
             await this._stepSingleInstruction();
         } catch (err) {
@@ -319,11 +352,8 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     // Step Over (F10)
     async nextRequest(response, _args) {
-        if (this.isHalted) {
-            this.sendResponse(response);
-            this.sendEvent(new StoppedEvent('pause', 1));
-            return;
-        }
+        if (await this._checkAndExecuteIfStandingOnHalt(response)) return;
+
         const loc = this.sourceMap.getLocationForAddress(this.currentPc);
         const isCall = loc && /^jsr\b/i.test(loc.instruction);
         const returnAddr = isCall ? this.sourceMap.getNextInstructionAddress(this.currentPc) : null;
@@ -345,11 +375,8 @@ class DigitalDebugSession extends LoggingDebugSession {
 
     // Step Out (Shift+F11)
     async stepOutRequest(response, _args) {
-        if (this.isHalted) {
-            this.sendResponse(response);
-            this.sendEvent(new StoppedEvent('pause', 1));
-            return;
-        }
+        if (await this._checkAndExecuteIfStandingOnHalt(response)) return;
+        
         const regs = await this._refreshPcFromProbe();
         if (regs && typeof regs.SP === 'number') {
             const retSlotAddr = (regs.SP + 2) & 0xFFFF;
@@ -379,6 +406,22 @@ class DigitalDebugSession extends LoggingDebugSession {
             this.sendEvent(new StoppedEvent('pause', 1));
             return;
         }
+
+        // If currently paused right on a `halt` instruction, execute it and lock onto that line
+        const loc = this.sourceMap.getLocationForAddress(this.currentPc);
+        if (loc && /halt/i.test(loc.instruction)) {
+            const haltAddr = this.currentPc;
+            try {
+                await this.digital.step();
+                await this.digital.step();
+                await this._refreshPcFromProbe();
+            } catch {}
+            this._handleHaltedState(haltAddr);
+            this.sendResponse(response);
+            this.sendEvent(new StoppedEvent('pause', 1));
+            return;
+        }
+
         this.sendResponse(response);
         await this._continueExecution('breakpoint');
     }
@@ -406,8 +449,8 @@ class DigitalDebugSession extends LoggingDebugSession {
 
                 try {
                     await this.digital.run();
-                    
                     const regs = await this._refreshPcFromProbe();
+
                     if (regs && regs.HALT === 1) {
                         this._handleHaltedState();
                         this.sendEvent(new StoppedEvent('pause', 1));
