@@ -8,6 +8,7 @@ class SourceMapParser {
         this.symbols = new Map();        // name -> { value, type, localId }
         this.importFiles = new Map();    // localId -> resolvedFilePath
         this.breakpointLinesByFile = new Map(); // filePath -> number[]
+        this.sortedAddresses = [];
     }
 
     parse(listingPath, cwd, workspaceRoot = null) {
@@ -76,6 +77,18 @@ class SourceMapParser {
             });
             this.fileLineToAddr.set(`${this._norm(filePath)}:${item.line}`, item.addr);
         }
+
+        this.sortedAddresses = Array.from(this.addrToLocation.keys()).sort((a, b) => a - b);
+    }
+
+    getNextInstructionAddress(addr) {
+        const idx = this.sortedAddresses.indexOf(addr);
+
+        if (idx !== -1 && idx + 1 < this.sortedAddresses.length) {
+            return this.sortedAddresses[idx + 1];
+        }
+        
+        return null;
     }
 
     _resolveImportPath(rawImportPath, cwd, workspaceRoot) {

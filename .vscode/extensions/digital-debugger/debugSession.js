@@ -31,6 +31,8 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.breakpointsByFile = new Map();
         this.breakpointLinesByFile = new Map();
         this.memLayout = null;
+        this.tempBreakpoint = null;
+        this.isRunning = false;
     }
 
     initializeRequest(response, _args) {
@@ -46,13 +48,14 @@ class DigitalDebugSession extends LoggingDebugSession {
     }
 
     async launchRequest(response, args) {
+        this._resetSessionState();
+
         const cwd = args.cwd || (args.program ? path.dirname(args.program) : process.cwd());
         const resolvedHex = path.resolve(cwd, args.hexFile);
         const resolvedListing = path.resolve(cwd, args.listingFile);
 
         this.sourceMap.parse(resolvedListing, cwd, args.workspaceFolder || null);
 
-        // Re-resolve any breakpoints that arrived before sourceMap was parsed
         for (const [filePath, clientLines] of this.breakpointLinesByFile.entries()) {
             this._resolveBreakpointsForFile(filePath, clientLines);
         }
@@ -61,8 +64,10 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.probe = new ProbeClient(args.digitalHost || '127.0.0.1', args.probePort || 41115);
 
         try {
+            // Ensure any previous simulation/error state in Digital is completely stopped first
+            try { await this.digital.stop(); } catch {}
+
             await this.digital.debug(resolvedHex);
-            this.memLayout = await this.probe.send({ cmd: 'getMemoryLayout' }).catch(() => null);
             this.sendResponse(response);
 
             await this._syncAllBreakpoints();
@@ -71,11 +76,26 @@ class DigitalDebugSession extends LoggingDebugSession {
                 await this._refreshPcFromProbe();
                 this.sendEvent(new StoppedEvent('entry', 1));
             } else {
-                await this._continueExecution();
+                await this._continueExecution('breakpoint');
             }
         } catch (err) {
             this.sendErrorResponse(response, 1, `Failed to connect to Digital: ${err.message}`);
         }
+    }
+
+    async disconnectRequest(response, _args) {
+        this.isRunning = false;
+        this.tempBreakpoint = null;
+
+        if (this.probe) {
+            try { await this.probe.setBreakpoints([]); } catch {}
+        }
+        if (this.digital) {
+            try { await this.digital.stop(); } catch {}
+        }
+
+        this._resetSessionState();
+        this.sendResponse(response);
     }
 
     async _refreshPcFromProbe() {
@@ -106,6 +126,13 @@ class DigitalDebugSession extends LoggingDebugSession {
         response.body = { breakpoints: actualBreakpoints };
         this.sendResponse(response);
     }
+    
+    _resetSessionState() {
+        this.currentPc = 0x0000;
+        this.tempBreakpoint = null;
+        this.isRunning = false;
+        this.memLayout = null;
+    }
 
     _resolveBreakpointsForFile(filePath, clientLines) {
         const actualBreakpoints = [];
@@ -130,26 +157,22 @@ class DigitalDebugSession extends LoggingDebugSession {
     async _syncAllBreakpoints() {
         if (!this.probe) return;
 
-        const allAddrs = [];
+        const allAddrs = new Set();
 
         for (const list of this.breakpointsByFile.values()) {
-            allAddrs.push(...list);
+            for (const addr of list) allAddrs.add(addr);
         }
 
+        if (this.tempBreakpoint !== null) {
+            allAddrs.add(this.tempBreakpoint);
+        }
+
+        const addrArray = Array.from(allAddrs);
         for (let attempt = 0; attempt < 10; attempt++) {
-            const res = await this.probe.setBreakpoints(allAddrs);
-
-            if (res && res.ok) {
-                const hexList = allAddrs.map(a => `0x${a.toString(16).padStart(4, '0')}`).join(', ');
-                this.sendEvent(new OutputEvent(`[Probe] Synced breakpoints: [${hexList}]\n`, 'stdout'));
-
-                return;
-            }
-
+            const res = await this.probe.setBreakpoints(addrArray);
+            if (res && res.ok) return;
             await new Promise(r => setTimeout(r, 50));
         }
-
-        this.sendEvent(new OutputEvent(`[Probe] Warning: Could not sync breakpoints to port 41115\n`, 'stdout'));
     }
 
     threadsRequest(response) {
@@ -202,7 +225,7 @@ class DigitalDebugSession extends LoggingDebugSession {
 
         if (regs && Object.keys(regs).length > 0) {
             for (const [name, val] of Object.entries(regs)) {
-                if (name === 'FETCH') continue;
+                if (name === 'FETCH' || name === 'HALT') continue;
                 const isEightBit = EIGHT_BIT_REGS.has(name);
                 const padWidth = isEightBit ? 2 : 4;
                 const hexStr = typeof val === 'number' ? `0x${val.toString(16).padStart(padWidth, '0')}` : String(val);
@@ -226,48 +249,153 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.sendResponse(response);
     }
 
-    async nextRequest(response, _args) {
-        const startPc = this.currentPc;
-
-        try {
-            let prevRegs = await this._refreshPcFromProbe();
-            let prevFetch = prevRegs ? prevRegs.FETCH : 1;
-
-            for (let i = 0; i < 32; i++) {
-                await this.digital.step();
-                const regs = await this._refreshPcFromProbe();
-
-                if (!regs) continue;
-
-                // Rising edge into Step 0 (FETCH transitions 0 -> 1)
-                if (prevFetch === 0 && regs.FETCH === 1) {
-                    break;
-                }
-
-                prevFetch = regs.FETCH;
-            }
-        } catch (err) {
-            this.sendEvent(new OutputEvent(`[Digital] Step error: ${err.message}\n`, 'stdout'));
+    async _stepSingleInstruction() {
+        const loc = this.sourceMap.getLocationForAddress(this.currentPc);
+        if (loc && /^halt\b/i.test(loc.instruction)) {
+            await this.digital.step();
+            await this.digital.step();
+            await this._refreshPcFromProbe();
+            this.sendEvent(new OutputEvent(`[CPU] Processor halted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
+            return;
         }
 
+        let prevRegs = await this._refreshPcFromProbe();
+        let prevFetch = prevRegs ? prevRegs.FETCH : 1;
+
+        for (let i = 0; i < 32; i++) {
+            await this.digital.step();
+            const regs = await this._refreshPcFromProbe();
+            if (!regs) continue;
+
+            // Rising edge into Step 0 (FETCH transitions 0 -> 1)
+            if (regs.HALT === 1 || (prevFetch === 0 && regs.FETCH === 1)) {
+                break;
+            }
+            prevFetch = regs.FETCH;
+        }
+    }
+
+    // Step Into (F11)
+    async stepInRequest(response, _args) {
+        try {
+            await this._stepSingleInstruction();
+        } catch (err) {
+            this.sendEvent(new OutputEvent(`[Digital] Step Into error: ${err.message}\n`, 'stdout'));
+        }
         this.sendResponse(response);
         this.sendEvent(new StoppedEvent('step', 1));
     }
 
-    async continueRequest(response, _args) {
+    // Step Over (F10)
+    async nextRequest(response, _args) {
+        const loc = this.sourceMap.getLocationForAddress(this.currentPc);
+        const isCall = loc && /^jsr\b/i.test(loc.instruction);
+        const returnAddr = isCall ? this.sourceMap.getNextInstructionAddress(this.currentPc) : null;
+
+        if (isCall && returnAddr !== null) {
+            this.sendResponse(response);
+            await this._runUntilAddress(returnAddr, 'step');
+            return;
+        }
+
+        try {
+            await this._stepSingleInstruction();
+        } catch (err) {
+            this.sendEvent(new OutputEvent(`[Digital] Step Over error: ${err.message}\n`, 'stdout'));
+        }
         this.sendResponse(response);
-        await this._continueExecution();
+        this.sendEvent(new StoppedEvent('step', 1));
     }
 
-    async _continueExecution() {
+    // Step Out (Shift+F11)
+    async stepOutRequest(response, _args) {
+        const regs = await this._refreshPcFromProbe();
+        if (regs && typeof regs.SP === 'number') {
+            // JSR post-decrements SP, so the 16-bit return address sits at SP + 2
+            const retSlotAddr = (regs.SP + 2) & 0xFFFF;
+            const bytes = await this.probe.readMemory(retSlotAddr, 2);
+            if (bytes && bytes.length === 2) {
+                const returnAddr = bytes[0] | (bytes[1] << 8);
+                this.sendResponse(response);
+                await this._runUntilAddress(returnAddr, 'step');
+                return;
+            }
+        }
+
+        // Fallback to single instruction step if stack cannot be read
+        await this._stepSingleInstruction();
+        this.sendResponse(response);
+        this.sendEvent(new StoppedEvent('step', 1));
+    }
+
+    // Pause button in VS Code debug toolbar
+    async pauseRequest(response, _args) {
+        this.isRunning = false;
+        this.sendResponse(response);
+    }
+
+    async continueRequest(response, _args) {
+        this.sendResponse(response);
+        await this._continueExecution('breakpoint');
+    }
+
+    async _runUntilAddress(targetAddr, stopReason) {
+        this.tempBreakpoint = targetAddr;
+        await this._syncAllBreakpoints();
+        await this._continueExecution(stopReason);
+    }
+
+    async _continueExecution(defaultReason = 'breakpoint') {
+        this.isRunning = true;
         try {
             await this.probe.send({ cmd: 'skipBreak', addr: this.currentPc }).catch(() => {});
-            await this.digital.run();
-            await this._refreshPcFromProbe();
-            this.sendEvent(new StoppedEvent('breakpoint', 1));
+
+            while (this.isRunning) {
+                const pcBeforeSlice = this.currentPc;
+
+                try {
+                    await this.digital.run();
+                    const regs = await this._refreshPcFromProbe();
+                    if (regs && regs.HALT === 1) {
+                        this.sendEvent(new OutputEvent(`[CPU] Hardware HALT asserted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
+                        this.sendEvent(new StoppedEvent('pause', 1));
+                        return;
+                    }
+                    break; // Hit a breakpoint (BRK asserted)
+                } catch (err) {
+                    if (err.message && err.message.includes('200,000')) {
+                        await this._refreshPcFromProbe();
+                        const loc = this.sourceMap.getLocationForAddress(this.currentPc);
+                        const isHalted = (this.currentPc === pcBeforeSlice) && loc && /^halt\b/i.test(loc.instruction);
+                        if (isHalted) {
+                            this.sendEvent(new OutputEvent(`[CPU] Processor halted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
+                            this.sendEvent(new StoppedEvent('pause', 1));
+                            return;
+                        }
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+
+            // If user clicked Pause while looping, stop cleanly on the next Step 0
+            if (!this.isRunning) {
+                await this._stepSingleInstruction();
+            } else {
+                await this._refreshPcFromProbe();
+            }
+
+            if (this.tempBreakpoint !== null) {
+                this.tempBreakpoint = null;
+                await this._syncAllBreakpoints();
+            }
+
+            this.sendEvent(new StoppedEvent(this.isRunning ? defaultReason : 'pause', 1));
         } catch (err) {
             this.sendEvent(new OutputEvent(`[Digital] Run error: ${err.message}\n`, 'stdout'));
             this.sendEvent(new TerminatedEvent());
+        } finally {
+            this.isRunning = false;
         }
     }
 
