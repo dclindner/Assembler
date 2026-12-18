@@ -226,6 +226,7 @@ class DigitalDebugSession extends LoggingDebugSession {
         if (regs && Object.keys(regs).length > 0) {
             for (const [name, val] of Object.entries(regs)) {
                 if (name === 'FETCH' || name === 'HALT') continue;
+
                 const isEightBit = EIGHT_BIT_REGS.has(name);
                 const padWidth = isEightBit ? 2 : 4;
                 const hexStr = typeof val === 'number' ? `0x${val.toString(16).padStart(padWidth, '0')}` : String(val);
@@ -236,8 +237,9 @@ class DigitalDebugSession extends LoggingDebugSession {
                     variablesReference: 0
                 };
 
-                // Open Hex Editor directly at the register's current address
-                if (!isEightBit && typeof val === 'number') {
+                if (name === 'IR') {
+                    variable.value = `${hexStr} (${val}) [last opcode]`;
+                } else if (!isEightBit && typeof val === 'number') {
                     variable.memoryReference = hexStr;
                 }
 
