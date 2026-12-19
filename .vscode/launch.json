@@ -5,56 +5,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Listen for Xdebug",
-            "type": "php",
-            "request": "launch",
-            "port": 9003
-        },
-        {
-            "name": "Launch currently open script",
-            "type": "php",
+            "name": "Debug Active Assembly File (Digital)",
+            "type": "digital-cpu",
             "request": "launch",
             "program": "${file}",
-            "cwd": "${fileDirname}",
-            "port": 0,
-            "runtimeArgs": [
-                "-dxdebug.start_with_request=yes"
-            ],
-            "env": {
-                "XDEBUG_MODE": "debug,develop",
-                "XDEBUG_CONFIG": "client_port=${port}"
-            }
-        },
-        {
-            "name": "Launch Built-in web server",
-            "type": "php",
-            "request": "launch",
-            "runtimeArgs": [
-                "-dxdebug.mode=debug",
-                "-dxdebug.start_with_request=yes",
-                "-S",
-                "localhost:0"
-            ],
-            "program": "",
-            "cwd": "${workspaceRoot}",
-            "port": 9003,
-            "serverReadyAction": {
-                "pattern": "Development Server \\(http://localhost:([0-9]+)\\) started",
-                "uriFormat": "http://localhost:%s",
-                "action": "openExternally"
-            }
-        },
-        {
-            "type": "digital-asm",
-            "request": "launch",
-            "name": "Debug in Digital",
-            "program": "${file}",
-            "cwd": "${fileDirname}",
-            "workspaceFolder": "${workspaceFolder}",
-            "hexFile": "${workspaceFolder}/tests/Files/asm/Validation/cputests_16.hex",
-            "listingFile": "${workspaceFolder}/tests/Files/asm/Validation/cputests.lst",
-            "digitalHost": "127.0.0.1",
-            "digitalPort": 41114,
             "stopOnEntry": true
         }
     ]
