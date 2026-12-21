@@ -44,6 +44,7 @@ class DigitalDebugSession extends LoggingDebugSession {
         response.body.supportsConfigurationDoneRequest = true;
         response.body.supportsReadMemoryRequest = true;
         response.body.supportsStepBack = false;
+        response.body.supportsEvaluateForHovers = true;
 
         this.sendResponse(response);
         this.sendEvent(new InitializedEvent());
@@ -57,6 +58,10 @@ class DigitalDebugSession extends LoggingDebugSession {
         const resolvedListing = path.resolve(cwd, args.listingFile);
 
         this.sourceMap.parse(resolvedListing, cwd, args.workspaceFolder || null);
+        this.sendEvent(new OutputEvent(
+            `[SourceMap] Loaded ${this.sourceMap.addrToLocation.size} instructions, ${this.sourceMap.symbols.size} symbols\n`,
+            'stdout'
+        ));
 
         // Re-resolve any breakpoints that arrived before sourceMap was parsed
         for (const [filePath, clientLines] of this.breakpointLinesByFile.entries()) {
@@ -327,7 +332,7 @@ class DigitalDebugSession extends LoggingDebugSession {
 
         if (regs && Object.keys(regs).length > 0) {
             for (const [name, val] of Object.entries(regs)) {
-                if (name === 'FETCH' || name === 'HALT') continue;
+                if (name === 'FETCH' || name === 'HALT' || name === 'AUTO_YIELD') continue;
 
                 const isEightBit = EIGHT_BIT_REGS.has(name);
                 const padWidth = isEightBit ? 2 : 4;
@@ -498,7 +503,7 @@ class DigitalDebugSession extends LoggingDebugSession {
         await this._continueExecution(stopReason);
     }
 
-    async _continueExecution(defaultReason = 'breakpoint') {
+        async _continueExecution(defaultReason = 'breakpoint') {
         if (this.isHalted) {
             this.sendEvent(new OutputEvent(`[CPU] Already halted — click Stop or Restart (Ctrl+Shift+F5).\n`, 'stdout'));
             this.sendEvent(new StoppedEvent('pause', 1));
@@ -508,28 +513,38 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.isRunning = true;
 
         try {
-            await this.probe.send({ cmd: 'skipBreak', addr: this.currentPc }).catch(() => {});
-
             while (this.isRunning) {
                 const pcBeforeSlice = this.currentPc;
 
                 try {
+                    await this.probe.send({ cmd: 'skipBreak', addr: this.currentPc }).catch(() => {});
                     await this.digital.run();
+
                     const regs = await this._refreshPcFromProbe();
+                    this.sendEvent(new OutputEvent(`[Probe] AUTO_YIELD=${regs ? regs.AUTO_YIELD : 'missing'}, PC=0x${this.currentPc.toString(16)}\n`, 'stdout'));
 
                     if (regs && regs.HALT === 1) {
                         this._handleHaltedState();
                         this.sendEvent(new StoppedEvent('pause', 1));
                         return;
                     }
-                    break; // Hit a breakpoint (BRK asserted)
+
+                    if (regs && regs.AUTO_YIELD === 1 && !this.isHalted) {
+                        // Clear AUTO_YIELD and propagate one half-clock so BRK drops 1 -> 0 before the next run()
+                        await this.probe.send({ cmd: 'skipBreak', addr: -1 }).catch(() => {});
+                        await this.digital.step();
+                        continue;
+                    }
+
+                    break; // Hit a real breakpoint (BRK asserted)
                 } catch (err) {
-                    if (err.message && err.message.includes('200,000')) {
+                    const msg = err && err.message ? err.message : '';
+                    if (/no break detected|200[.,]?000/i.test(msg)) {
                         await this._refreshPcFromProbe();
                         const loc = this.sourceMap.getLocationForAddress(this.currentPc);
-                        const isHalted = (this.currentPc === pcBeforeSlice) && loc && /^halt\b/i.test(loc.instruction);
+                        const isHalted = (this.currentPc === pcBeforeSlice) && loc && /\bhalt\b/i.test(loc.instruction);
                         if (isHalted) {
-                            this.sendEvent(new OutputEvent(`[CPU] Processor halted at 0x${this.currentPc.toString(16).padStart(4, '0')}\n`, 'stdout'));
+                            this._handleHaltedState();
                             this.sendEvent(new StoppedEvent('pause', 1));
                             return;
                         }
@@ -588,6 +603,106 @@ class DigitalDebugSession extends LoggingDebugSession {
             data: bytes ? Buffer.from(bytes).toString('base64') : ''
         };
         this.sendResponse(response);
+    }
+
+    async evaluateRequest(response, args) {
+        // Strip trailing colon when hovering on label definitions like `init:` or `error::`
+        const rawExpr = (args.expression || '').trim().replace(/:+$/, '');
+        if (!rawExpr) {
+            this.sendErrorResponse(response, 1, 'Empty expression');
+            return;
+        }
+
+        const regs = await this._refreshPcFromProbe();
+        if (!regs) {
+            this.sendErrorResponse(response, 1, 'CPU state unavailable');
+            return;
+        }
+
+        try {
+            // 1. Check for memory dereference: [expr] or byte[expr] / b[expr]
+            const memMatch = rawExpr.match(/^(?:(byte|b)\s*)?\[(.+)\]$/i);
+            if (memMatch) {
+                const isByte = Boolean(memMatch[1]);
+                const addr = this._evalNumericExpr(memMatch[2], regs) & 0xFFFF;
+                const readLen = isByte ? 1 : 2;
+                const bytes = await this.probe.readMemory(addr, readLen);
+
+                if (!bytes || bytes.length < readLen) {
+                    this.sendErrorResponse(response, 1, `Unreadable memory at 0x${addr.toString(16).padStart(4, '0')}`);
+                    return;
+                }
+
+                const val = isByte ? bytes[0] : (bytes[0] | (bytes[1] << 8));
+                const pad = isByte ? 2 : 4;
+                const hexAddr = `0x${addr.toString(16).padStart(4, '0')}`;
+                const hexVal = `0x${val.toString(16).padStart(pad, '0')}`;
+
+                response.body = {
+                    result: `${hexVal} (${val}) @ ${hexAddr}`,
+                    variablesReference: 0,
+                    memoryReference: hexAddr
+                };
+                this.sendResponse(response);
+                return;
+            }
+
+            // 2. Evaluate register, symbol, or arithmetic/bitwise expression
+            const val = this._evalNumericExpr(rawExpr, regs);
+            const isEightBitReg = EIGHT_BIT_REGS.has(rawExpr) || /^(al|ah|bl|bh|sr)$/i.test(rawExpr);
+            const pad = isEightBitReg ? 2 : 4;
+            const masked = isEightBitReg ? (val & 0xFF) : (val & 0xFFFF);
+            const hexVal = `0x${masked.toString(16).padStart(pad, '0')}`;
+
+            response.body = {
+                result: `${hexVal} (${masked})`,
+                variablesReference: 0,
+                memoryReference: !isEightBitReg ? hexVal : undefined
+            };
+            this.sendResponse(response);
+        } catch (err) {
+            // For hover requests on comments/keywords, fail quietly so VS Code doesn't show error popups
+            if (args.context === 'hover') {
+                response.body = { result: '', variablesReference: 0 };
+                this.sendResponse(response);
+            } else {
+                this.sendErrorResponse(response, 1, err.message);
+            }
+        }
+    }
+
+    _evalNumericExpr(expr, regs) {
+        // Build case-insensitive register lookup map
+        const regLookup = new Map();
+        for (const [k, v] of Object.entries(regs)) {
+            if (typeof v === 'number') {
+                regLookup.set(k.toLowerCase(), v);
+            }
+        }
+
+        // Replace identifiers (registers or .lst symbols) with their numeric values
+        const substituted = expr.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (match) => {
+            const lower = match.toLowerCase();
+            if (regLookup.has(lower)) {
+                return String(regLookup.get(lower));
+            }
+            const symVal = this.sourceMap.getSymbolValue(match);
+            if (symVal !== null) {
+                return String(symVal);
+            }
+            throw new Error(`Unknown symbol: ${match}`);
+        });
+
+        // Allow only numbers, hex literals, whitespace, parentheses, and safe math/bitwise operators
+        if (!/^[0-9a-fA-FxX\s+\-*/%&|^~<>()]+$/.test(substituted)) {
+            throw new Error(`Invalid expression: ${expr}`);
+        }
+
+        const result = Function(`"use strict"; return (${substituted});`)();
+        if (typeof result !== 'number' || !Number.isFinite(result)) {
+            throw new Error(`Evaluation failed: ${expr}`);
+        }
+        return Math.trunc(result);
     }
 }
 

@@ -45,11 +45,27 @@ class SourceMapParser {
                     });
                 }
                 
-                const labelMatch = line.match(/^0x([0-9a-fA-F]+):\s+([A-Za-z_][A-Za-z0-9_]*):{1,2}\b/);
-                if (labelMatch) {
-                    const addr = parseInt(labelMatch[1], 16);
-                    const name = labelMatch[2];
+                // Strip // comments before scanning for labels/symbols
+                const codePart = line.split('//')[0];
+
+                // 1. Match `0xXXXX:   labelName:` or `0xXXXX:   labelName   DS/DB/DW`
+                const addrLabelMatch = codePart.match(/^0x([0-9a-fA-F]+):\s+([A-Za-z_][A-Za-z0-9_]*)(?::{1,2}|\s+(?:DS|DB|DW)\b)/i);
+                if (addrLabelMatch) {
+                    const addr = parseInt(addrLabelMatch[1], 16);
+                    const name = addrLabelMatch[2];
                     this.sortedLabels.push({ addr, name });
+                    this.symbols.set(name, addr);
+                }
+
+                // 2. Match symbol table lines at bottom of .lst (e.g., "bootMsg: 0x05d2" or "irq0 = 0xfff0")
+                if (!codePart.trim().startsWith('0x')) {
+                    const symRowMatch = codePart.match(/\b([A-Za-z_][A-Za-z0-9_]*)\b\s*(?:=|:|\|)\s*(?:0x)?([0-9a-fA-F]{1,4})\b/);
+                    if (symRowMatch) {
+                        const name = symRowMatch[1];
+                        if (!/^(symbol|label|name|address|addr|section|type|value)$/i.test(name)) {
+                            this.symbols.set(name, parseInt(symRowMatch[2], 16));
+                        }
+                    }
                 }
             } else if (section === 'imports') {
                 // Match: ./tests/Files/asm/Dmon/dmon_main.asm (Local Id: 1)
@@ -169,6 +185,42 @@ class SourceMapParser {
         }
         return false;
     }
+
+    getSymbolValue(name) {
+        let entry = null;
+        if (this.symbols.has(name)) {
+            entry = this.symbols.get(name);
+        } else {
+            const lower = name.toLowerCase();
+            for (const [k, v] of this.symbols.entries()) {
+                if (k.toLowerCase() === lower) {
+                    entry = v;
+                    break;
+                }
+            }
+        }
+
+        if (entry === null || entry === undefined) return null;
+        if (typeof entry === 'number' && Number.isFinite(entry)) return entry;
+        if (typeof entry === 'string') {
+            const parsed = entry.startsWith('0x') || entry.startsWith('0X')
+                ? parseInt(entry, 16)
+                : parseInt(entry, 10);
+            return Number.isFinite(parsed) ? parsed : null;
+        }
+        if (typeof entry === 'object') {
+            const raw = entry.address ?? entry.addr ?? entry.value ?? null;
+            if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+            if (typeof raw === 'string') {
+                const parsed = raw.startsWith('0x') || raw.startsWith('0X')
+                    ? parseInt(raw, 16)
+                    : parseInt(raw, 10);
+                return Number.isFinite(parsed) ? parsed : null;
+            }
+        }
+        return null;
+    }
+
 }
 
 module.exports = { SourceMapParser };

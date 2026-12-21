@@ -46,7 +46,7 @@ class DigitalDebugConfigurationProvider {
     /**
      * Resolves missing program, hexFile, listingFile, and cwd dynamically from the active editor
      */
-        resolveDebugConfiguration(folder, config) {
+    resolveDebugConfiguration(folder, config) {
         if (!config.type && !config.request && !config.name) {
             const editor = vscode.window.activeTextEditor;
             if (editor && editor.document.languageId === 'asm') {
@@ -140,6 +140,30 @@ function activate(context) {
     };
     context.subscriptions.push(
         vscode.debug.registerDebugAdapterDescriptorFactory('digital-cpu', factory)
+    );
+
+    const MNEMONICS = new Set([
+        'jmp','jeq','jne','jlt','jge','jgt','jle','jneg','jpos','jovf','jno','jc','jnc','jb','jnb','jz','jnz',
+        'load','loadi','store','storei','swap','add','sub','mul','div','inc','dec','adc','sbb',
+        'and','or','xor','not','rol','ror','shl','shr','cmp','clc','stc','ldf','stf',
+        'lcr','scr','push','pop','jsr','rsr','int','rti','nop','halt','ds','db','dw'
+    ]);
+
+    context.subscriptions.push(
+        vscode.languages.registerEvaluatableExpressionProvider('asm', {
+            provideEvaluatableExpression(document, position) {
+                const range = document.getWordRangeAtPosition(
+                    position,
+                    /(?:\b(?:byte|b)\s*)?\[[^\]]+\]|\b[A-Za-z_][A-Za-z0-9_]*\b/i
+                );
+                if (!range) return undefined;
+                const text = document.getText(range).trim();
+                if (MNEMONICS.has(text.toLowerCase())) {
+                    return undefined;
+                }
+                return new vscode.EvaluatableExpression(range);
+            }
+        })
     );
 }
 

@@ -284,7 +284,11 @@ function createHoverWindow(word, data, originFile = null) {
         markdown.appendMarkdown(`**Data ${typeName} Definition:**${sourceLabel}\n\n`);
         markdown.appendCodeblock(`${word} ${data.directive} ${data.value}`, 'asm');
     }
-
+    
+    if (!markdown || !markdown.value || markdown.value.trim() === '') {
+        return null;
+    }
+    
     return new vscode.Hover(markdown);
 }
 
