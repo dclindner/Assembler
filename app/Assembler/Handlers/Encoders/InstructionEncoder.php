@@ -84,8 +84,6 @@ final readonly class InstructionEncoder
 
         if ($operand->isRegister()) {
             $opcode |= $operand->value->id();
-
-            return $opcode;
         }
 
         if ($operand->isRegisterIndirect()) {
