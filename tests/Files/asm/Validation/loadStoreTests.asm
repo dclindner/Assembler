@@ -74,7 +74,7 @@ testSwapRegistersNext:
 // Test Store Index Addressing
 testStoreIndex:
 	inc Dx
-	load Ax, #0x1111
+	load Ax, #0x1212
 	load Bx, ram_start
 	load Ix, #0
 	storei [Bx + Ix] , Ax
