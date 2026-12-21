@@ -80,7 +80,7 @@ final class AssemblerResults implements Stringable
         }
 
         $output .= "\nFile Line Map:\n";
-        foreach ($this->fileLineMap as $localId => $map) {
+        foreach ($this->fileLineMap as $map) {
             $output .= '- Local Id: '.$map['id'].' - Count: '.$map['count'].', Extra: '.$map['extra'].', Index: '.$map['index']."\n";
         }
 
