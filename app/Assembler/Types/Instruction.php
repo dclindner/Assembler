@@ -8,6 +8,11 @@ use Stringable;
 
 use function mb_strlen;
 
+/**
+ * Instruction
+ *
+ * @copyright 2026 All Rights Reserved.
+ */
 final class Instruction implements Stringable
 {
     /** @var int[] */
@@ -22,9 +27,8 @@ final class Instruction implements Stringable
         public array $operands = [],
         public int $size = 0,
         public int $line = 1,
-        public ?int $address = null,
-    )
-    {
+        public ?int $address = null
+    ) {
         $this->encoding = [];
     }
 
@@ -38,7 +42,7 @@ final class Instruction implements Stringable
 
         $operandsStr = implode(",\n\t\t", array_map(fn (Operand $op) => (string) $op, $this->operands));
         mb_strlen($operandsStr) === 0 ?: $operandsStr = "\n\t\t".$operandsStr."\n\t";
-        $encoding = \implode(' ', array_map(fn (int $value) => $this->type === InstructionType::DATA ? sprintf('0x%02x', $value) : sprintf('0x%04x', $value), $this->encoding));
+        $encoding = \implode(' ', array_map(fn (int $value): string => $this->type === InstructionType::DATA ? sprintf('0x%02x', $value) : sprintf('0x%04x', $value), $this->encoding));
 
         return "Instruction(\n\ttype: {$this->type->name},\n\tline: {$this->line},\n\t{$opcode_string},\n\toperands: [{$operandsStr}],\n\taddress: ".sprintf('0x%04x', $this->address).", size: {$this->size}, encoding: [{$encoding}]\n)";
     }

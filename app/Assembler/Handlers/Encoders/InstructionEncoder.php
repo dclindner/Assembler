@@ -102,7 +102,7 @@ final readonly class InstructionEncoder
 
         if ($operand->isImmediate() || $operand->isMemoryDirect()) {
             $secondOperand = $this->valueResolver->resolve($operand);
-            
+
             if ($instruction->opcode instanceof OpCode) {
                 $opcode |= $instruction->opcode->scode << Encoder::SMODE;
             }

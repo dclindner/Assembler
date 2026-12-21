@@ -14,7 +14,6 @@ use App\Assembler\Types\Instruction;
 use App\Assembler\Types\Label;
 use App\Assembler\Types\LabelType;
 use App\Services\LabelService;
-use PHPUnit\TextUI\Configuration\Source;
 
 use function ob_get_clean;
 use function ob_start;

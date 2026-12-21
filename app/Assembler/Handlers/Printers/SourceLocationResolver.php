@@ -6,7 +6,7 @@ namespace App\Assembler\Handlers\Printers;
 
 /**
  * Source Location Resolver
- * 
+ *
  * This class takes the $fileMap and resolves any given aggregated line number
  * into a tag that identifies the fileId and line number.
  *
@@ -14,31 +14,29 @@ namespace App\Assembler\Handlers\Printers;
  */
 final class SourceLocationResolver
 {
-    /** @var array<int, array{id: int, count: int, extra: int, index: int, end: int, span: int, children: int[]}>  $nodes*/
+    /** @var array<int, array{id: int, count: int, extra: int, index: int, end: int, span: int, children: int[]}> */
     private array $nodes = [];
 
-    /**
-     * @param array<int, array{id: int, count: int, extra: int, index: int}> $fileMap
-     */
+    /** @param  array<int, array{id: int, count: int, extra: int, index: int}>  $fileMap */
     public function __construct(array $fileMap)
     {
         // Sort by Index ascending so parents always precede their nested children
-        usort($fileMap, static fn(array $a, array $b): int => $a['index'] <=> $b['index']);
+        usort($fileMap, static fn (array $a, array $b): int => $a['index'] <=> $b['index']);
 
         foreach ($fileMap as $entry) {
             $this->nodes[$entry['id']] = [
-                'id'       => $entry['id'],
-                'count'    => $entry['count'],
-                'extra'    => $entry['extra'],
-                'index'    => $entry['index'],
-                'span'     => $entry['count'] + $entry['extra'],
-                'end'      => $entry['index'] + $entry['count'] + $entry['extra'] - 1,
+                'id' => $entry['id'],
+                'count' => $entry['count'],
+                'extra' => $entry['extra'],
+                'index' => $entry['index'],
+                'span' => $entry['count'] + $entry['extra'],
+                'end' => $entry['index'] + $entry['count'] + $entry['extra'] - 1,
                 'children' => [],
             ];
         }
 
         // Attach nested children to their immediate parent and expand parent spans
-        /** @var int[]  $stack */
+        /** @var int[] $stack */
         $stack = [];
 
         foreach ($this->nodes as $id => &$node) {
@@ -55,7 +53,7 @@ final class SourceLocationResolver
                     foreach ($stack as $ancestorId) {
                         if (isset($this->nodes[$ancestorId])) {
                             $this->nodes[$ancestorId]['span'] += $node['span'];
-                            $this->nodes[$ancestorId]['end']  += $node['span'];
+                            $this->nodes[$ancestorId]['end'] += $node['span'];
                         }
                     }
                 }
@@ -76,6 +74,7 @@ final class SourceLocationResolver
     {
         // Find the innermost (last/deepest) node whose [index, end] covers $aggregatedLine
         $target = null;
+
         foreach ($this->nodes as $node) {
             if ($aggregatedLine >= $node['index'] && $aggregatedLine <= $node['end']) {
                 $target = $node;
@@ -83,13 +82,16 @@ final class SourceLocationResolver
         }
 
         if ($target === null) {
+
             return [0, $aggregatedLine];
         }
 
         // Sum spans of direct children that finished before $aggregatedLine
         $precedingChildLines = 0;
+
         foreach ($target['children'] as $childId) {
             $child = $this->nodes[$childId];
+
             if ($child['end'] < $aggregatedLine) {
                 $precedingChildLines += $child['span'];
             }
