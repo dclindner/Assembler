@@ -4,18 +4,20 @@ const path = require('path');
 class SourceMapParser {
     constructor() {
         this.addrToLocation = new Map(); // addr (number) -> { file, line, instruction }
-        this.fileLineToAddr = new Map(); // "normalizedPath:line" -> addr (number)
-        this.symbols = new Map();        // name -> { value, type, localId }
-        this.importFiles = new Map();    // localId -> resolvedFilePath
         this.breakpointLinesByFile = new Map(); // filePath -> number[]
+        this.fileLineToAddr = new Map(); // "normalizedPath:line" -> addr (number)
+        this.importFiles = new Map();    // localId -> resolvedFilePath
         this.sortedAddresses = [];
+        this.sortedLabels = [];          // [{ addr, name }]
+        this.symbols = new Map();        // name -> { value, type, localId }
     }
 
     parse(listingPath, cwd, workspaceRoot = null) {
         this.addrToLocation.clear();
         this.fileLineToAddr.clear();
-        this.symbols.clear();
         this.importFiles.clear();
+        this.sortedLabels = [];
+        this.symbols.clear();
 
         const content = fs.readFileSync(listingPath, 'utf8');
         const lines = content.split(/\r?\n/);
@@ -41,6 +43,13 @@ class SourceMapParser {
                         fileId: parseInt(instMatch[3], 10),
                         line: parseInt(instMatch[4], 10)
                     });
+                }
+                
+                const labelMatch = line.match(/^0x([0-9a-fA-F]+):\s+([A-Za-z_][A-Za-z0-9_]*):{1,2}\b/);
+                if (labelMatch) {
+                    const addr = parseInt(labelMatch[1], 16);
+                    const name = labelMatch[2];
+                    this.sortedLabels.push({ addr, name });
                 }
             } else if (section === 'imports') {
                 // Match: ./tests/Files/asm/Dmon/dmon_main.asm (Local Id: 1)
@@ -79,6 +88,7 @@ class SourceMapParser {
         }
 
         this.sortedAddresses = Array.from(this.addrToLocation.keys()).sort((a, b) => a - b);
+        this.sortedLabels.sort((a, b) => a.addr - b.addr);
     }
 
     getNextInstructionAddress(addr) {
@@ -117,6 +127,47 @@ class SourceMapParser {
 
     getAddressForLine(filePath, line) {
         return this.fileLineToAddr.get(`${this._norm(filePath)}:${line}`) ?? null;
+    }
+
+    /**
+     * Finds the nearest preceding label name for a given code address (e.g., "clearKbdBuffer").
+     */
+    getFunctionNameForAddress(addr) {
+        let best = null;
+        for (const entry of this.sortedLabels) {
+            if (entry.addr <= addr) {
+                best = entry.name;
+            } else {
+                break;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Given a return address popped by RSR, finds the JSR instruction address immediately before it.
+     */
+    getCallSiteForReturnAddress(returnAddr) {
+        const idx = this.sortedAddresses.indexOf(returnAddr);
+        if (idx > 0) {
+            const prevAddr = this.sortedAddresses[idx - 1];
+            const prevLoc = this.addrToLocation.get(prevAddr);
+            if (prevLoc && /^jsr\b/i.test(prevLoc.instruction)) {
+                return prevAddr;
+            }
+        }
+        return null;
+    }
+    
+    hasFile(filePath) {
+        if (!filePath || this.addrToLocation.size === 0) return false;
+        const normalizedTarget = path.normalize(filePath).toLowerCase();
+        for (const loc of this.addrToLocation.values()) {
+            if (loc.file && path.normalize(loc.file).toLowerCase() === normalizedTarget) {
+                return true;
+            }
+        }
+        return false;
     }
 }
 

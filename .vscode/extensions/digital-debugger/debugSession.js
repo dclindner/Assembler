@@ -174,29 +174,44 @@ class DigitalDebugSession extends LoggingDebugSession {
         const actualBreakpoints = [];
         const addrs = [];
 
+        // Before sourceMap is parsed (pre-launch), mark provisionally verified; launchRequest will re-resolve
+        if (this.sourceMap.addrToLocation.size === 0) {
+            this.breakpointsByFile.set(filePath, []);
+            return clientLines.map(line => ({ verified: true, line }));
+        }
+
+        // Ignore breakpoints belonging to other .asm projects not included in the active .lst
+        if (!this.sourceMap.hasFile(filePath)) {
+            this.breakpointsByFile.set(filePath, []);
+            return clientLines.map(line => ({
+                verified: false,
+                line,
+                message: 'File is not part of the active debug program'
+            }));
+        }
+
         for (const line of clientLines) {
             const addr = this.sourceMap.getAddressForLine(filePath, line);
-
             if (addr !== null) {
                 addrs.push(addr);
                 actualBreakpoints.push({ verified: true, line });
             } else {
-                actualBreakpoints.push({ verified: this.sourceMap.addrToLocation.size === 0, line });
+                actualBreakpoints.push({ verified: false, line, message: 'No instruction at line' });
             }
         }
 
         this.breakpointsByFile.set(filePath, addrs);
-
         return actualBreakpoints;
     }
 
     async _syncAllBreakpoints() {
         if (!this.probe) return;
-
         const allAddrs = new Set();
 
-        for (const list of this.breakpointsByFile.values()) {
-            for (const addr of list) allAddrs.add(addr);
+        for (const [filePath, list] of this.breakpointsByFile.entries()) {
+            if (this.sourceMap.addrToLocation.size === 0 || this.sourceMap.hasFile(filePath)) {
+                for (const addr of list) allAddrs.add(addr);
+            }
         }
 
         if (this.tempBreakpoint !== null) {
@@ -216,18 +231,69 @@ class DigitalDebugSession extends LoggingDebugSession {
         this.sendResponse(response);
     }
 
-    stackTraceRequest(response, _args) {
-        const loc = this.sourceMap.getLocationForAddress(this.currentPc);
-        const hexPc = `0x${this.currentPc.toString(16).padStart(4, '0')}`;
-        const frameName = loc ? `${loc.instruction} (${hexPc})` : `PC: ${hexPc}`;
-        const source = loc ? new Source(path.basename(loc.file), loc.file) : undefined;
-        const line = loc ? loc.line : 1;
+    async stackTraceRequest(response, _args) {
+        const regs = await this._refreshPcFromProbe();
+        const frames = [];
+
+        // Frame 0: Current execution point
+        const topLoc = this.sourceMap.getLocationForAddress(this.currentPc);
+        const topFunc = this.sourceMap.getFunctionNameForAddress(this.currentPc);
+        const topHex = `0x${this.currentPc.toString(16).padStart(4, '0')}`;
+        const topLabel = topFunc
+            ? `${topFunc} (${topHex})`
+            : (topLoc ? `${topLoc.instruction} (${topHex})` : `PC: ${topHex}`);
+
+        frames.push(new StackFrame(
+            1,
+            topLabel,
+            topLoc ? new Source(path.basename(topLoc.file), topLoc.file) : undefined,
+            topLoc ? topLoc.line : 1,
+            1
+        ));
+
+        // Unwind caller frames from stack memory between (SP + 2) and SBP
+        if (regs && typeof regs.SP === 'number' && typeof regs.SBP === 'number') {
+            const stackStart = (regs.SP + 2) & 0xFFFF;
+            const stackBase = regs.SBP & 0xFFFF;
+
+            // Sanity bound: only unwind if SP < SBP and stack depth <= 256 bytes (128 words)
+            if (stackStart <= stackBase && (stackBase - stackStart) <= 256) {
+                const byteCount = (stackBase - stackStart) + 2;
+                const stackBytes = await this.probe.readMemory(stackStart, byteCount);
+
+                if (stackBytes && stackBytes.length >= 2) {
+                    let frameId = 2;
+                    for (let offset = 0; offset + 1 < stackBytes.length; offset += 2) {
+                        const retAddr = stackBytes[offset] | (stackBytes[offset + 1] << 8);
+                        const callAddr = this.sourceMap.getCallSiteForReturnAddress(retAddr);
+
+                        // Only include stack words that are valid return addresses following a `jsr`
+                        // (automatically skips any intermediate `push`/`pop` register values on the stack)
+                        if (callAddr !== null) {
+                            const callLoc = this.sourceMap.getLocationForAddress(callAddr);
+                            const callerFunc = this.sourceMap.getFunctionNameForAddress(callAddr);
+                            const callHex = `0x${callAddr.toString(16).padStart(4, '0')}`;
+                            const frameName = callerFunc
+                                ? `${callerFunc} [${callLoc ? callLoc.instruction : callHex}] (${callHex})`
+                                : `${callLoc ? callLoc.instruction : 'jsr'} (${callHex})`;
+
+                            frames.push(new StackFrame(
+                                frameId++,
+                                frameName,
+                                callLoc ? new Source(path.basename(callLoc.file), callLoc.file) : undefined,
+                                callLoc ? callLoc.line : 1,
+                                1
+                            ));
+                        }
+                    }
+                }
+            }
+        }
 
         response.body = {
-            stackFrames: [new StackFrame(1, frameName, source, line, 1)],
-            totalFrames: 1
+            stackFrames: frames,
+            totalFrames: frames.length
         };
-        
         this.sendResponse(response);
     }
 

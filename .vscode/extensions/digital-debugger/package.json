@@ -12,6 +12,11 @@
   ],
   "main": "./extension.js",
   "contributes": {
+    "breakpoints": [
+      {
+        "language": "asm"
+      }
+    ],
     "debuggers": [
       {
         "type": "digital-cpu",
