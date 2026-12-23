@@ -328,9 +328,9 @@ final class OpCode implements Stringable
         ],
         'loadi' => [
             'code' => self::LOADI,
-            'modes' => [AddressMode::RegisterIndirect],
+            'modes' => [AddressMode::RegisterIndirect, AddressMode::Immediate],
             'dmode' => [AddressMode::Register],
-            'smode' => [AddressMode::RegisterIndirect],
+            'smode' => [AddressMode::RegisterIndirect, AddressMode::Immediate],
             'requiredOperands' => 3,
         ],
         'store' => [
