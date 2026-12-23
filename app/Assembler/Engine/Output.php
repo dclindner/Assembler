@@ -182,10 +182,10 @@ final readonly class Output
     {
         for ($address = $startAddress; $address < $endAddress; $address += 2) {
             if ($this->config->debug) {
-                fwrite($handle, "{$address} - 0000\n");
-            } else {
-                fwrite($handle, "\x00\x00");
+                $this->debugLog(fn (): string => "Address: {$address} - 0000\n");
             }
+
+            fwrite($handle, "\x00\x00");
         }
     }
 
@@ -193,9 +193,7 @@ final readonly class Output
     private function writeWord(mixed $handle, int $address, int $code): void
     {
         if ($this->config->debug) {
-            fwrite($handle, "{$address} - ".sprintf('%04x', $code)."\n");
-
-            return;
+            $this->debugLog(fn (): string => "Address: {$address} - ".sprintf('%04x', $code)."\n");
         }
 
         // Output words in little-endian order.
