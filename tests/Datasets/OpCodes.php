@@ -16,6 +16,10 @@ dataset('opcodes-register-immediate', function (): array {
             continue;
         }
 
+        if ($opcode->requiredOperands > 2) {
+            continue;
+        }
+
         if ($opcode->embed) {
             continue;
         }
