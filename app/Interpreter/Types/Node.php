@@ -6,10 +6,4 @@ namespace App\Interpreter\Types;
 
 use Stringable;
 
-class Node implements Stringable
-{
-    public function __toString(): string
-    {
-        return '';
-    }
-}
+abstract class Node implements Stringable {}
