@@ -52,6 +52,10 @@ class ObjectGenerator
     {
         $this->rawOutput = [];
         $this->romMap = [];
+
+        if ($this->debug) {
+            echo "Debugging Microcode Generator.\n";
+        }
     }
 
     /**
@@ -154,7 +158,7 @@ class ObjectGenerator
     {
         foreach ($this->romMap as $rom => $map) {
             // Open ROM output file and truncate it.
-            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_L.o", 'w');
+            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_L.o", 'wb');
 
             if (! $romFile) {
                 throw new Exception("File (rom_{$rom}_L.o) could not be created.");
@@ -168,7 +172,7 @@ class ObjectGenerator
 
             // Create High File
 
-            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_H.o", 'w');
+            $romFile = fopen("{$this->outputDirectory}/rom_{$rom}_H.o", 'wb');
 
             if (! $romFile) {
                 throw new Exception("File (rom_{$rom}_H.o) could not be created.");
@@ -224,30 +228,18 @@ class ObjectGenerator
         $numBytes = $romwidth / 8;
 
         foreach ($map as $address => $code) {
-            if ($this->debug) {
-                // Check for address gaps
-                if ($address > $nextAddress) {
-                    // Fill with Zero's
-                    for ($i = $nextAddress; $i < $address; $i++) {
-                        fwrite($romFile, "{$i} - ".($romwidth === 16 ? '0000' : '00000000')."\n");
-                    }
+            // Check for address gaps
+            if ($address > $nextAddress) {
+                // Fill with Zero's
+                for ($i = $nextAddress; $i < $address; $i++) {
+                    fwrite($romFile, (string) hex2bin($romwidth === 16 ? '0000' : '00000000'));
                 }
+            }
 
-                fwrite($romFile, "{$address} - ".sprintf($romwidth === 16 ? '%04x' : '%08x', $code[$word])."\n");
-            } else {
-                // Check for address gaps
-                if ($address > $nextAddress) {
-                    // Fill with Zero's
-                    for ($i = $nextAddress; $i < $address; $i++) {
-                        fwrite($romFile, (string) hex2bin($romwidth === 16 ? '0000' : '00000000'));
-                    }
-                }
+            $rawOutput = (string) hex2bin(sprintf($romwidth === 16 ? '%04x' : '%08x', $code[$word]));
 
-                $rawOutput = (string) hex2bin(sprintf('%08x', $code[$word]));
-
-                for ($i = $numBytes - 1; $i >= 0; $i--) {
-                    fwrite($romFile, $rawOutput[$i]);
-                }
+            for ($i = $numBytes - 1; $i >= 0; $i--) {
+                fwrite($romFile, $rawOutput[$i]);
             }
 
             $nextAddress = $address + 1;
