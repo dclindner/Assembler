@@ -3637,10 +3637,6 @@
           <string>Label</string>
           <string>Enable</string>
         </entry>
-        <entry>
-          <string>InDefault</string>
-          <value v="1" z="false"/>
-        </entry>
       </elementAttributes>
       <pos x="-1380" y="-60"/>
     </visualElement>
@@ -3675,7 +3671,7 @@
         </entry>
         <entry>
           <string>Frequency</string>
-          <int>2147483647</int>
+          <int>5000</int>
         </entry>
       </elementAttributes>
       <pos x="-1360" y="-300"/>
