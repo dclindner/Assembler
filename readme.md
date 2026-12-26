@@ -14,6 +14,7 @@ DASM processes custom assembly source files, resolves labels and addressing mode
 - Console hex dumps
 - Interactive math expression interpreter
 - Microcode generation
+- Custom CPU Emulator - Test Fixture
 - VS Code syntax and hover extensions
 - Digital Logic `.dig` project fixtures - github/hneemann/Digital
 
@@ -189,6 +190,8 @@ The current instruction set includes the following 53 mnemonics:
 | `Interrupts` | int, rti |
 | `System` | nop, halt |
 
+This instruction set is also supported by the CPU Emulator, provided as a test fixture.
+
 ## Generated Files
 
 Depending on the selected options, assembly may produce:
@@ -279,8 +282,10 @@ app/
   Documentor/      Documentation builder
   Services/        Service helpers
 tests/
-  Files/           Assembly fixtures and Digital Logic projects
+  Datasets/        Validated Test Data
   Feature/         End-to-end assembler tests
+  Files/           Assembly fixtures and Digital Logic projects
+  Helpers/         Test Fixtures
   Unit/            Component tests
 .vscode/
   extensions/      Local VS Code language extensions
@@ -301,6 +306,7 @@ The project includes configuration for:
 - VS Code assembly syntax support
 - VS Code `.aout` syntax support
 - Custom assembly hover information
+- VS Code debugger support
 
 
 *NOTE:  Any file ending with .aout from this project will go through a custom extension to enable vscode's syntax highlighting.*
