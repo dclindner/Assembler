@@ -14,6 +14,8 @@ use RuntimeException;
  * Digital. It matches values from InstructionEncoder / RegisterType / OpCode
  * encodings and supports DMON/DBASIC memory-mapped I/O (rdkbd=0x7000,
  * rdkbdst=0x7001, wrtty=0x7002).
+ *
+ * @copyright 2026 All Rights Reserved.
  */
 final class CpuEmulator
 {
