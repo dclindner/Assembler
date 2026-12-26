@@ -1,6 +1,7 @@
 # DASM - Custom CPU Assembler Tool Set
 
-<strong>A PHP-based assembler, built primarily for use with a custom processor architecture developed in hneemann/Digital.  It includes an expression evaluator, microcode generator, and documentation tool.</strong>
+<strong>A PHP-based assembler, built primarily for use with a custom processor architecture developed in hneemann/Digital.  It includes an expression evaluator, microcode generator, and documentation tool, along with
+a software-based CPU emulator.</strong>
 
 DASM processes custom assembly source files, resolves labels and addressing modes, generates encoded machine code, and produces the binary, Intel HEX, and listing files that can be used within Digital.
 
@@ -17,6 +18,7 @@ DASM processes custom assembly source files, resolves labels and addressing mode
 - Custom CPU Emulator - Test Fixture
 - VS Code syntax and hover extensions
 - Digital Logic `.dig` project fixtures - github/hneemann/Digital
+- ASM Example Files - including a BASIC Interpreter and instruction set validation
 
 ## Requirements
 
