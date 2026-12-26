@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Helpers;
 
+use App\Assembler\Types\OpCode;
 use RuntimeException;
 
 /**
- * Lightweight software emulator for the custom 16-bit CPU.
- * Matches InstructionEncoder / RegisterType / OpCode encodings and
- * DMON/DBASIC memory-mapped I/O (rdkbd=0x7000, rdkbdst=0x7001, wrtty=0x7002).
+ * CpuEmulator
+ *
+ * A Lightweight software emulator for the custom 16-bit CPU created in
+ * Digital. It matches values from InstructionEncoder / RegisterType / OpCode
+ * encodings and supports DMON/DBASIC memory-mapped I/O (rdkbd=0x7000,
+ * rdkbdst=0x7001, wrtty=0x7002).
  */
 final class CpuEmulator
 {
@@ -67,6 +71,12 @@ final class CpuEmulator
 
     private bool $flagO = false;
 
+    private bool $flagEq = false;
+
+    private bool $flagGt = false;
+
+    private bool $flagLt = false;
+
     /** @var list<int> */
     private array $inputQueue = [];
 
@@ -74,6 +84,13 @@ final class CpuEmulator
 
     private int $idleSteps = 0;
 
+    /**
+     * Constructor
+     *
+     * kbdCountAddress must be set to the corresponding count label of the
+     * assembled program.  It is used to determine if there is input available
+     * within a kbdBuffer.  If input is not required, set to null.
+     */
     public function __construct(
         private readonly ?int $kbdCountAddress = null,
     ) {
@@ -81,6 +98,12 @@ final class CpuEmulator
         $this->regs = array_fill(0, 16, 0);
     }
 
+    /**
+     * loadBinaryFile
+     *
+     * This function loads a .bin file located at $path, and places it in
+     * memory beginning at the $baseAddress.
+     */
     public function loadBinaryFile(string $path, int $baseAddress = 0): void
     {
         $rom = file_get_contents($path);
@@ -132,6 +155,8 @@ final class CpuEmulator
             $queueBefore = count($this->inputQueue);
 
             if ($this->step()) {
+                // echo "HALT Executed.\n";
+
                 return;
             }
 
@@ -145,6 +170,7 @@ final class CpuEmulator
                 $this->idleSteps++;
 
                 if ($this->idleSteps >= 400) {
+
                     return;
                 }
             }
@@ -188,6 +214,17 @@ final class CpuEmulator
         return $this->mem[$a] | ($this->mem[($a + 1) & 0xFFFF] << 8);
     }
 
+    public function readRegister(int $id): int
+    {
+        return match ($id) {
+            self::REG_AH => ($this->regs[self::REG_AX] >> 8) & 0xFF,
+            self::REG_AL => $this->regs[self::REG_AX] & 0xFF,
+            self::REG_BH => ($this->regs[self::REG_BX] >> 8) & 0xFF,
+            self::REG_BL => $this->regs[self::REG_BX] & 0xFF,
+            default => $this->regs[$id] & 0xFFFF,
+        };
+    }
+
     private function shouldTriggerIrq0(): bool
     {
         if (($this->ctrl & 1) === 0 || $this->inputQueue === []) {
@@ -208,11 +245,7 @@ final class CpuEmulator
         $sp = $this->regs[self::REG_SP];
         $this->writeWord($sp, $this->regs[self::REG_PC]);
         $sp = ($sp - 2) & 0xFFFF;
-        $flags = ($this->flagZ ? 0x80 : 0)
-            | ($this->flagN ? 0x40 : 0)
-            | ($this->flagC ? 0x20 : 0)
-            | ($this->flagO ? 0x10 : 0);
-        $this->writeWord($sp, $flags);
+        $this->writeWord($sp, $this->getFlags());
         $this->regs[self::REG_SP] = ($sp - 2) & 0xFFFF;
         $this->regs[self::REG_PC] = $this->readWord(self::IRQ0_VECTOR);
         $this->idleSteps = 0;
@@ -232,6 +265,8 @@ final class CpuEmulator
     }
 
     /**
+     * Step
+     *
      * Execute a single instruction.
      * Returns true when HALT is executed.
      */
@@ -240,236 +275,308 @@ final class CpuEmulator
         $pc = $this->regs[self::REG_PC];
         $ir = $this->fetchWord();
 
-        $mode = ($ir >> 14) & 0x3;
-        $op = ($ir >> 8) & 0x3F;
+        $addressMode = ($ir >> 14) & 0x3;
+        $opcode = ($ir >> 8) & 0x3F;
         $smode = ($ir >> 4) & 0xF;
         $dmode = $ir & 0xF;
 
-        switch ($op) {
-            case 0x00: // JMP
+        switch ($opcode) {
+            case OpCode::JMP:
                 $this->regs[self::REG_PC] = $this->readWord($this->regs[self::REG_PC]);
                 break;
 
-            case 0x01: // JEQ / JNE
-            case 0x07: // JZ / JNZ
+            case OpCode::JEQ: // JEQ, JNE
+            case OpCode::JZ: // JZ, JNZ
                 $this->jumpIf($dmode === 0 ? $this->flagZ : ! $this->flagZ);
                 break;
 
-            case 0x02: // JLT / JGE
-            case 0x06: // JC / JNC / JB / JNB
+            case OpCode::JLT: // JLT, JGE
+            case OpCode::JC: // JC, JNC, JB, JNB
                 $this->jumpIf($dmode === 0 ? $this->flagC : ! $this->flagC);
                 break;
 
-            case 0x03: // JGT / JLE
+            case OpCode::JGT: // JGT, JLE
                 $this->jumpIf($dmode === 0 ? (! $this->flagC && ! $this->flagZ) : ($this->flagC || $this->flagZ));
                 break;
 
-            case 0x04: // JNEG / JPOS
+            case OpCode::JNEG: // JNEG, JPOS
                 $this->jumpIf($dmode === 0 ? $this->flagN : ! $this->flagN);
                 break;
 
-            case 0x05: // JOVF / JNO
+            case OpCode::JOVF: // JOVF, JNO
                 $this->jumpIf($dmode === 0 ? $this->flagO : ! $this->flagO);
                 break;
 
-            case 0x08: // LOAD
-                $val = match ($mode) {
-                    0 => $this->readReg($smode),
+            case OpCode::LOAD:
+                $val = match ($addressMode) {
+                    // AddressMode::Register
+                    0 => $this->readRegister($smode),
+                    // AddressMode::Immediate
                     1 => $this->fetchWord(),
-                    2 => $this->isByteReg($dmode)
-                        ? $this->readByte($this->readReg($smode))
-                        : $this->readWord($this->readReg($smode)),
-                    default => $this->isByteReg($dmode)
+                    // AddressMode::RegisterIndirect
+                    2 => $this->isByteRegister($dmode)
+                        ? $this->readByte($this->readRegister($smode))
+                        : $this->readWord($this->readRegister($smode)),
+                    // AddressMode::MemoryDirect
+                    default => $this->isByteRegister($dmode)
                         ? $this->readByte($this->fetchWord())
                         : $this->readWord($this->fetchWord()),
                 };
-                $this->writeReg($dmode, $val);
+
+                $this->writeRegister($dmode, $val);
                 break;
 
-            case 0x09: // LOADI
-                $addr = ($this->readReg($smode) + $this->regs[self::REG_IX]) & 0xFFFF;
-                $val = $this->isByteReg($dmode) ? $this->readByte($addr) : $this->readWord($addr);
-                $this->writeReg($dmode, $val);
+            case OpCode::LOADI:
+                $addr = ($this->readRegister($smode) + $this->regs[self::REG_IX]) & 0xFFFF;
+                $val = $this->isByteRegister($dmode) ? $this->readByte($addr) : $this->readWord($addr);
+                $this->writeRegister($dmode, $val);
                 break;
 
-            case 0x0A: // STORE
-                $val = $this->readReg($smode);
-                $addr = $mode === 2 ? $this->readReg($dmode) : $this->fetchWord();
+            case OpCode::STORE:
+                $val = $this->readRegister($smode);
+                $addr = $addressMode === 2 ? $this->readRegister($dmode) : $this->fetchWord();
 
-                if ($this->isByteReg($smode)) {
+                if ($this->isByteRegister($smode)) {
                     $this->writeByte($addr, $val);
                 } else {
                     $this->writeWord($addr, $val);
                 }
+
                 break;
 
-            case 0x0B: // STOREI
-                $addr = ($this->readReg($dmode) + $this->regs[self::REG_IX]) & 0xFFFF;
-                $val = $this->readReg($smode);
+            case OpCode::STOREI:
+                $addr = ($this->readRegister($dmode) + $this->regs[self::REG_IX]) & 0xFFFF;
+                $val = $this->readRegister($smode);
 
-                if ($this->isByteReg($smode)) {
+                if ($this->isByteRegister($smode)) {
                     $this->writeByte($addr, $val);
                 } else {
                     $this->writeWord($addr, $val);
                 }
+
                 break;
 
-            case 0x0C: // SWAP
-                $a = $this->readReg($dmode);
-                $b = $this->readReg($smode);
-                $this->writeReg($dmode, $b);
-                $this->writeReg($smode, $a);
+            case OpCode::SWAP:
+                $a = $this->readRegister($dmode);
+                $b = $this->readRegister($smode);
+                $this->writeRegister($dmode, $b);
+                $this->writeRegister($smode, $a);
                 break;
 
-            case 0x0D: // ADD
-                $a = $this->readReg($dmode);
-                $b = $this->readSourceOperand($mode, $smode);
+            case OpCode::ADD:
+                $a = $this->readRegister($dmode);
+                $b = $this->readSourceOperand($addressMode, $smode);
                 $sum = $a + $b;
                 $this->flagC = $sum > 0xFFFF;
                 $this->flagO = ((~($a ^ $b) & ($a ^ $sum)) & 0x8000) !== 0;
-                $this->writeReg($dmode, $sum);
+                $this->writeRegister($dmode, $sum);
                 $this->updateFlags($sum);
                 break;
 
-            case 0x0E: // SUB
-                $a = $this->readReg($dmode);
-                $b = $this->readSourceOperand($mode, $smode);
-                $diff = $a - $b;
-                $this->flagC = $a < $b;
+            case OpCode::ADC:
+                $a = $this->readRegister($dmode);
+                $b = $this->readSourceOperand($addressMode, $smode);
+                $sum = $a + $b + ($this->flagC ? 1 : 0);
+                $this->flagC = $sum > 0xFFFF;
+                $this->flagO = ((~($a ^ $b) & ($a ^ $sum)) & 0x8000) !== 0;
+                $this->writeRegister($dmode, $sum);
+                $this->updateFlags($sum);
+                break;
+
+            case OpCode::SBB:
+                $a = $this->readRegister($dmode);
+                $b = $this->readSourceOperand($addressMode, $smode);
+                $borrow = $this->flagC ? 1 : 0;
+                $diff = $a - $b - $borrow;
+                $this->flagC = $a < ($b + $borrow);
                 $this->flagO = ((($a ^ $b) & ($a ^ $diff)) & 0x8000) !== 0;
-                $this->writeReg($dmode, $diff);
+                $this->writeRegister($dmode, $diff);
                 $this->updateFlags($diff);
                 break;
 
-            case 0x0F: // MUL (unsigned 16x16 -> TD:dst)
-                $prod = $this->readReg($dmode) * $this->readReg($smode);
+            case OpCode::SUB:
+                $a = $this->readRegister($dmode);
+                $b = $this->readSourceOperand($addressMode, $smode);
+                $diff = $a - $b;
+                $this->flagC = $a < $b;
+                $this->flagO = ((($a ^ $b) & ($a ^ $diff)) & 0x8000) !== 0;
+                $this->writeRegister($dmode, $diff);
+                $this->updateFlags($diff);
+                break;
+
+            case OpCode::MUL:
+                $prod = $this->readRegister($dmode) * $this->readRegister($smode);
                 $this->regs[self::REG_TD] = ($prod >> 16) & 0xFFFF;
-                $this->writeReg($dmode, $prod & 0xFFFF);
+                $this->writeRegister($dmode, $prod & 0xFFFF);
                 $this->updateFlags($prod);
                 break;
 
-            case 0x10: // DIV (unsigned 16/16 -> dst=quot, TD=rem)
-                $a = $this->readReg($dmode);
-                $b = $this->readReg($smode);
+            case OpCode::DIV:
+                $a = $this->readRegister($dmode);
+                $b = $this->readRegister($smode);
 
                 if ($b === 0) {
                     $this->regs[self::REG_TD] = 0;
-                    $this->writeReg($dmode, 0xFFFF);
+                    $this->writeRegister($dmode, 0xFFFF);
                 } else {
                     $this->regs[self::REG_TD] = $a % $b;
-                    $this->writeReg($dmode, intdiv($a, $b));
+                    $this->writeRegister($dmode, intdiv($a, $b));
                 }
 
-                $this->updateFlags($this->readReg($dmode));
+                $this->updateFlags($this->readRegister($dmode));
                 break;
 
-            case 0x11: // INC
-                $res = $this->readReg($dmode) + 1;
-                $this->flagC = $res > 0xFFFF;
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+            case OpCode::INC:
+                $result = $this->readRegister($dmode) + $smode;
+                $this->flagC = $result > 0xFFFF;
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x12: // DEC
-                $a = $this->readReg($dmode);
-                $res = $a - 1;
+            case OpCode::DEC:
+                $a = $this->readRegister($dmode);
+                $result = $a - $smode;
                 $this->flagC = $a === 0;
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x13: // AND
-                $res = $this->readReg($dmode) & ($mode === 1 ? $this->fetchWord() : $this->readReg($smode));
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+            case OpCode::AND:
+                $result = $this->readRegister($dmode) & ($addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode));
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x14: // OR
-                $res = $this->readReg($dmode) | ($mode === 1 ? $this->fetchWord() : $this->readReg($smode));
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+            case OpCode::OR:
+                $result = $this->readRegister($dmode) | ($addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode));
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x15: // XOR
-                $res = $this->readReg($dmode) ^ ($mode === 1 ? $this->fetchWord() : $this->readReg($smode));
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+            case OpCode::XOR:
+                $result = $this->readRegister($dmode) ^ ($addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode));
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x16: // NOT
-                $res = (~$this->readReg($dmode)) & 0xFFFF;
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+            case OpCode::NOT:
+                $result = (~$this->readRegister($dmode)) & 0xFFFF;
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x19: // SHL
-                $res = ($this->readReg($dmode) << $smode) & 0xFFFF;
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+            case OpCode::ROL:
+                $result = $this->rotateLeft($this->readRegister($dmode), $smode, 16);
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x1A: // SHR
-                $res = ($this->readReg($dmode) >> $smode) & 0xFFFF;
-                $this->writeReg($dmode, $res);
-                $this->updateFlags($res);
+            case OpCode::ROR:
+                $result = $this->rotateRight($this->readRegister($dmode), $smode, 16);
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
                 break;
 
-            case 0x1B: // CMP
-                $a = $this->readReg($dmode);
-                $b = $mode === 1 ? $this->fetchWord() : $this->readReg($smode);
+            case OpCode::SHL:
+                $result = ($this->readRegister($dmode) << $smode) & 0xFFFF;
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
+                break;
+
+            case OpCode::SHR:
+                $result = ($this->readRegister($dmode) >> $smode) & 0xFFFF;
+                $this->writeRegister($dmode, $result);
+                $this->updateFlags($result);
+                break;
+
+            case OpCode::CMP:
+                $a = $this->readRegister($dmode);
+                $b = $addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode);
                 $diff = $a - $b;
                 $this->flagC = $a < $b;
+                $this->flagLt = $a < $b;
+                $this->flagGt = (! $this->flagLt) && $diff !== 0;
                 $this->flagO = ((($a ^ $b) & ($a ^ $diff)) & 0x8000) !== 0;
                 $this->updateFlags($diff);
                 break;
 
-            case 0x30: // PUSH
-                $val = $mode === 1 ? $this->fetchWord() : $this->readReg($dmode);
+            case OpCode::CLC:
+                $this->flagC = false;
+                break;
+
+            case OpCode::STC:
+                $this->flagC = true;
+                break;
+
+            case OpCode::LDF: // Load Flags to Register
+                if (! $this->isByteRegister($dmode)) {
+                    throw new RuntimeException(sprintf(
+                        'Invalid Byte Register 0x%02X for LDF (IR=0x%04X) at PC=0x%04X.',
+                        $dmode,
+                        $ir,
+                        $pc
+                    ));
+                }
+
+                $this->writeRegister($dmode, $this->getFlags());
+                break;
+
+            case OpCode::STF: // Set Flags
+                if (! $this->isByteRegister($dmode)) {
+                    throw new RuntimeException(sprintf(
+                        'Invalid Byte Register 0x%02X for STF (IR=0x%04X) at PC=0x%04X.',
+                        $dmode,
+                        $ir,
+                        $pc
+                    ));
+                }
+
+                $this->setFlags($this->readRegister($dmode));
+                break;
+
+            case OpCode::PUSH:
+                $val = $addressMode === 1 ? $this->fetchWord() : $this->readRegister($dmode);
                 $this->writeWord($this->regs[self::REG_SP], $val);
                 $this->regs[self::REG_SP] = ($this->regs[self::REG_SP] - 2) & 0xFFFF;
                 break;
 
-            case 0x31: // POP
+            case OpCode::POP:
                 $this->regs[self::REG_SP] = ($this->regs[self::REG_SP] + 2) & 0xFFFF;
-                $this->writeReg($dmode, $this->readWord($this->regs[self::REG_SP]));
+                $this->writeRegister($dmode, $this->readWord($this->regs[self::REG_SP]));
                 break;
 
-            case 0x32: // JSR
+            case OpCode::JSR:
                 $target = $this->fetchWord();
                 $this->writeWord($this->regs[self::REG_SP], $this->regs[self::REG_PC]);
                 $this->regs[self::REG_SP] = ($this->regs[self::REG_SP] - 2) & 0xFFFF;
                 $this->regs[self::REG_PC] = $target;
                 break;
 
-            case 0x33: // RSR
+            case OpCode::RSR:
                 $this->regs[self::REG_SP] = ($this->regs[self::REG_SP] + 2) & 0xFFFF;
                 $this->regs[self::REG_PC] = $this->readWord($this->regs[self::REG_SP]);
                 break;
 
-            case 0x34: // LCR
-                $this->writeReg($dmode, $this->ctrl);
+            case OpCode::LCR:
+                $this->writeRegister($dmode, $this->ctrl);
                 break;
 
-            case 0x35: // SCR
-                $this->ctrl = $mode === 1 ? $this->fetchWord() : $this->readReg($dmode);
+            case OpCode::SCR:
+                $this->ctrl = $addressMode === 1 ? $this->fetchWord() : $this->readRegister($dmode);
                 break;
 
-            case 0x37: // RTI
+            case OpCode::RTI:
                 $sp = ($this->regs[self::REG_SP] + 2) & 0xFFFF;
-                $flags = $this->readWord($sp);
-                $this->flagZ = ($flags & 0x80) !== 0;
-                $this->flagN = ($flags & 0x40) !== 0;
-                $this->flagC = ($flags & 0x20) !== 0;
-                $this->flagO = ($flags & 0x10) !== 0;
+                $this->setFlags($this->readWord($sp));
                 $sp = ($sp + 2) & 0xFFFF;
                 $this->regs[self::REG_PC] = $this->readWord($sp);
                 $this->regs[self::REG_SP] = $sp;
                 break;
 
-            case 0x3E: // NOP
+            case OpCode::NOP:
                 break;
 
-            case 0x3F: // HALT
+            case OpCode::HALT:
                 $this->regs[self::REG_PC] = $pc;
 
                 return true;
@@ -477,7 +584,7 @@ final class CpuEmulator
             default:
                 throw new RuntimeException(sprintf(
                     'Unhandled opcode 0x%02X (IR=0x%04X) at PC=0x%04X.',
-                    $op,
+                    $opcode,
                     $ir,
                     $pc
                 ));
@@ -503,28 +610,21 @@ final class CpuEmulator
         }
     }
 
-    private function readSourceOperand(int $mode, int $smode): int
+    private function readSourceOperand(int $addressMode, int $smode): int
     {
-        return match ($mode) {
-            0 => $this->readReg($smode),
+        return match ($addressMode) {
+            // AddressMode::Register
+            0 => $this->readRegister($smode),
+            // AddressMode::Immediate
             1 => $this->fetchWord(),
-            2 => $this->readWord($this->readReg($smode)),
+            // AddressMode::RegisterIndirect
+            2 => $this->readWord($this->readRegister($smode)),
+            // AddressMode::MemoryDirect
             default => $this->readWord($this->fetchWord()),
         };
     }
 
-    private function readReg(int $id): int
-    {
-        return match ($id) {
-            self::REG_AH => ($this->regs[self::REG_AX] >> 8) & 0xFF,
-            self::REG_AL => $this->regs[self::REG_AX] & 0xFF,
-            self::REG_BH => ($this->regs[self::REG_BX] >> 8) & 0xFF,
-            self::REG_BL => $this->regs[self::REG_BX] & 0xFF,
-            default => $this->regs[$id] & 0xFFFF,
-        };
-    }
-
-    private function writeReg(int $id, int $val): void
+    private function writeRegister(int $id, int $val): void
     {
         switch ($id) {
             case self::REG_AH:
@@ -544,7 +644,7 @@ final class CpuEmulator
         }
     }
 
-    private function isByteReg(int $id): bool
+    private function isByteRegister(int $id): bool
     {
         return $id >= self::REG_AH && $id <= self::REG_BL;
     }
@@ -582,6 +682,51 @@ final class CpuEmulator
     {
         $r = $result & 0xFFFF;
         $this->flagZ = $r === 0;
+        $this->flagEq = $this->flagZ;
         $this->flagN = ($r & 0x8000) !== 0;
+    }
+
+    private function setFlags(int $value): void
+    {
+        $this->flagN = ($value & 0x40) !== 0;
+        $this->flagC = ($value & 0x20) !== 0;
+        $this->flagLt = ($value & 0x10) !== 0;
+        $this->flagGt = ($value & 0x08) !== 0;
+        $this->flagEq = ($value & 0x04) !== 0;
+        $this->flagO = ($value & 0x02) !== 0;
+        $this->flagZ = ($value & 0x01) !== 0;
+    }
+
+    private function getFlags(): int
+    {
+        $flags = 0;
+
+        $flags |= $this->flagZ ? 0x01 : 0;
+        $flags |= $this->flagO ? 0x02 : 0;
+        $flags |= $this->flagEq ? 0x04 : 0;
+        $flags |= $this->flagGt ? 0x08 : 0;
+        $flags |= $this->flagLt ? 0x10 : 0;
+        $flags |= $this->flagC ? 0x20 : 0;
+        $flags |= $this->flagN ? 0x40 : 0;
+
+        return $flags;
+    }
+
+    private function rotateLeft(int $value, int $shift, int $bits = 32): int
+    {
+        $shift %= $bits;
+        $mask = (1 << $bits) - 1;
+        $value &= $mask;
+
+        return (($value << $shift) | ($value >> ($bits - $shift))) & $mask;
+    }
+
+    private function rotateRight(int $value, int $shift, int $bits = 32): int
+    {
+        $shift %= $bits;
+        $mask = (1 << $bits) - 1;
+        $value &= $mask;
+
+        return (($value >> $shift) | ($value << ($bits - $shift))) & $mask;
     }
 }
