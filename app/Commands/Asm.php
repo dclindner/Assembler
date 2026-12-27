@@ -64,7 +64,7 @@ final class Asm extends Command implements PromptsForMissingInput
         if (! file_exists($this->argument('filename'))) {
             $this->error('File not found.');
 
-            return 1;
+            return Command::INVALID;
         }
 
         // If the file exists, we can proceed with the assembly process.
@@ -97,30 +97,31 @@ final class Asm extends Command implements PromptsForMissingInput
         // Open the file and read its contents.
         $fileContents = file_get_contents($this->argument('filename'));
 
-        if ($fileContents) {
-
-            $config = new Config;
-            $config->inputFile = $this->argument('filename');
-            $config->outputFileName = $outputFilename;
-            $config->workingDirectory = $workingDirectory;
-            $config->debug = $this->option('debug');
-            $config->hexdump = $this->option('hexdump');
-            $config->output = $this->option('output');
-            $config->showResults = $this->option('print_results');
-            $config->printout = $this->option('printout');
-            $config->raw = $this->option('raw');
-            $config->srcListing = $this->option('source');
-
-            $assembler = new Assembler($fileContents, $config);
-            $assembler->assemble();
-        } else {
+        if (! $fileContents) {
             $this->error("Unable to retrieve the contents of file {$this->argument('filename')}.");
+
+            return Command::FAILURE;
         }
+
+        $config = new Config;
+        $config->inputFile = $this->argument('filename');
+        $config->outputFileName = $outputFilename;
+        $config->workingDirectory = $workingDirectory;
+        $config->debug = $this->option('debug');
+        $config->hexdump = $this->option('hexdump');
+        $config->output = $this->option('output');
+        $config->showResults = $this->option('print_results');
+        $config->printout = $this->option('printout');
+        $config->raw = $this->option('raw');
+        $config->srcListing = $this->option('source');
+
+        $assembler = new Assembler($fileContents, $config);
+        $assembler->assemble();
 
         $this->info('Assembly completed.');
         $this->info('Total assembly time: '.round(microtime(true) - $this->startTime, 4).' seconds.');
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     /**

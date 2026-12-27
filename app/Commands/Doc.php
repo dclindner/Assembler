@@ -42,6 +42,6 @@ final class Doc extends Command
 
         $this->info('Build completed.');
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

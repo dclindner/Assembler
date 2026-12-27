@@ -44,19 +44,19 @@ final class Micro extends Command implements PromptsForMissingInput
         if (! is_dir($this->argument('output'))) {
             $this->error('The output directory does not exist.');
 
-            return 1;
+            return Command::FAILURE;
         }
 
         if (($romSize % 256) !== 0) {
             $this->error('The ROM block size must be a multiple of 256.');
 
-            return 1;
+            return Command::INVALID;
         }
 
         if (($romWidth !== 16) && ($romWidth !== 32)) {
             $this->error("The ROM block width must be either 16 or 32. Found {$this->argument('romwidth')}");
 
-            return 1;
+            return Command::INVALID;
         }
 
         $this->info("Directory located [{$this->argument('output')}]");
@@ -85,7 +85,7 @@ final class Micro extends Command implements PromptsForMissingInput
 
         $this->info('Build completed.');
 
-        return 0;
+        return Command::SUCCESS;
     }
 
     /**

@@ -255,14 +255,14 @@ final class LabelService
      */
     public function findLabelByName(string $name, LabelType|array $type, int $scopeId = 0): ?Label
     {
-        if (is_array($type)) {
-            foreach ($type as $t) {
-                if ($foundLabel = $this->findLabelByName($name, $t, $scopeId)) {
-                    return $foundLabel;
-                }
-            }
-        } else {
+        if (! is_array($type)) {
             return $this->labels[$type->value][$scopeId][$name] ?? null;
+        }
+
+        foreach ($type as $t) {
+            if ($foundLabel = $this->findLabelByName($name, $t, $scopeId)) {
+                return $foundLabel;
+            }
         }
 
         return null;
@@ -294,6 +294,7 @@ final class LabelService
     public function getLabelsByType(LabelType $type): array
     {
         $flatArray = [];
+
         foreach ($this->labels[$type->value] ?? [] as $labels) {
             foreach ($labels as $label) {
                 $flatArray[] = $label;
@@ -333,13 +334,15 @@ final class LabelService
     /**
      * Make New Label
      *
-     * This function will create a new label.
+     * This function will create a new label if an existing label is not located.
      */
     private function makeNewLabel(string $name, int $value, LabelType $type, LabelState $state, int $scopeId = 1, int $localId = 1): Label
     {
         if ($foundLabel = $this->findLabelByName($name, $type, $scopeId)) {
             return $foundLabel;
         }
+        
+        $newLabel = new Label($name, $value, $type, $state, $scopeId, $localId);
 
         /**
          * ARRAY STRUCTURE
@@ -347,8 +350,6 @@ final class LabelService
          *      [scopeId] =>
          *           [labelName] => Label
          */
-        $newLabel = new Label($name, $value, $type, $state, $scopeId, $localId);
-
         $this->labels[$type->value][$scopeId][$name] = $newLabel;
 
         return $newLabel;
