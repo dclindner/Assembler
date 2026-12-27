@@ -341,7 +341,7 @@ final class LabelService
         if ($foundLabel = $this->findLabelByName($name, $type, $scopeId)) {
             return $foundLabel;
         }
-        
+
         $newLabel = new Label($name, $value, $type, $state, $scopeId, $localId);
 
         /**
