@@ -121,6 +121,11 @@ final class CpuEmulator
         }
     }
 
+    /**
+     * boot
+     *
+     * This function kicks off execution, yielding on input.
+     */
     public function boot(int $maxSteps = 500000): string
     {
         $this->output = '';
@@ -129,6 +134,13 @@ final class CpuEmulator
         return $this->output;
     }
 
+    /**
+     * sendLine
+     *
+     * This function queues input for processing.  Similar to boot(), this
+     * function yields once the input has been processes and awaits for 
+     * additional input.
+     */
     public function sendLine(string $line, int $maxSteps = 500000): string
     {
         $this->output = '';
@@ -144,6 +156,13 @@ final class CpuEmulator
         return $this->output;
     }
 
+    /**
+     * runUntilIdle
+     *
+     * This function continues execution at the current PC, and
+     * yields when $maxSteps is reached, $idleSteps exceeds 400 or 
+     * a HALT instruction occurs.
+     */
     public function runUntilIdle(int $maxSteps = 500000): void
     {
         $this->idleSteps = 0;
@@ -186,6 +205,11 @@ final class CpuEmulator
         ));
     }
 
+    /**
+     * readByte
+     *
+     * Read a single byte from memory at the address given
+     */
     public function readByte(int $addr): int
     {
         $a = $addr & 0xFFFF;
@@ -201,6 +225,11 @@ final class CpuEmulator
         return $this->mem[$a];
     }
 
+    /**
+     * readWord
+     *
+     * Read a full word from memory at the address given.
+     */
     public function readWord(int $addr): int
     {
         $a = $addr & 0xFFFF;
@@ -216,6 +245,11 @@ final class CpuEmulator
         return $this->mem[$a] | ($this->mem[($a + 1) & 0xFFFF] << 8);
     }
 
+    /**
+     * readRegister
+     *
+     * Return the value of a given register.
+     */
     public function readRegister(int $id): int
     {
         return match ($id) {
@@ -227,6 +261,12 @@ final class CpuEmulator
         };
     }
 
+    /**
+     * shouldTriggerIrg0
+     *
+     * This returns true if interrupts (GIE) are enabled and 
+     * where keyboard input has been received.  
+     */
     private function shouldTriggerIrq0(): bool
     {
         if (($this->ctrl & 1) === 0 || $this->inputQueue === []) {
@@ -275,7 +315,7 @@ final class CpuEmulator
     private function step(): bool
     {
         $pc = $this->regs[self::REG_PC];
-        $ir = $this->fetchWord();
+        $ir = $this->fetchImmediateWord();
 
         $addressMode = ($ir >> 14) & 0x3;
         $opcode = ($ir >> 8) & 0x3F;
@@ -314,15 +354,15 @@ final class CpuEmulator
                     // AddressMode::Register
                     0 => $this->readRegister($smode),
                     // AddressMode::Immediate
-                    1 => $this->fetchWord(),
+                    1 => $this->fetchImmediateWord(),
                     // AddressMode::RegisterIndirect
                     2 => $this->isByteRegister($dmode)
                         ? $this->readByte($this->readRegister($smode))
                         : $this->readWord($this->readRegister($smode)),
                     // AddressMode::MemoryDirect
                     default => $this->isByteRegister($dmode)
-                        ? $this->readByte($this->fetchWord())
-                        : $this->readWord($this->fetchWord()),
+                        ? $this->readByte($this->fetchImmediateWord())
+                        : $this->readWord($this->fetchImmediateWord()),
                 };
 
                 $this->writeRegister($dmode, $val);
@@ -336,7 +376,7 @@ final class CpuEmulator
 
             case OpCode::STORE:
                 $val = $this->readRegister($smode);
-                $addr = $addressMode === 2 ? $this->readRegister($dmode) : $this->fetchWord();
+                $addr = $addressMode === 2 ? $this->readRegister($dmode) : $this->fetchImmediateWord();
 
                 if ($this->isByteRegister($smode)) {
                     $this->writeByte($addr, $val);
@@ -421,6 +461,7 @@ final class CpuEmulator
                     $this->regs[self::REG_TD] = 0;
                     $this->writeRegister($dmode, 0xFFFF);
                 } else {
+                    // TD holds the remainder.
                     $this->regs[self::REG_TD] = $a % $b;
                     $this->writeRegister($dmode, intdiv($a, $b));
                 }
@@ -444,19 +485,19 @@ final class CpuEmulator
                 break;
 
             case OpCode::AND:
-                $result = $this->readRegister($dmode) & ($addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode));
+                $result = $this->readRegister($dmode) & ($addressMode === 1 ? $this->fetchImmediateWord() : $this->readRegister($smode));
                 $this->writeRegister($dmode, $result);
                 $this->updateFlags($result);
                 break;
 
             case OpCode::OR:
-                $result = $this->readRegister($dmode) | ($addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode));
+                $result = $this->readRegister($dmode) | ($addressMode === 1 ? $this->fetchImmediateWord() : $this->readRegister($smode));
                 $this->writeRegister($dmode, $result);
                 $this->updateFlags($result);
                 break;
 
             case OpCode::XOR:
-                $result = $this->readRegister($dmode) ^ ($addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode));
+                $result = $this->readRegister($dmode) ^ ($addressMode === 1 ? $this->fetchImmediateWord() : $this->readRegister($smode));
                 $this->writeRegister($dmode, $result);
                 $this->updateFlags($result);
                 break;
@@ -493,7 +534,7 @@ final class CpuEmulator
 
             case OpCode::CMP:
                 $a = $this->readRegister($dmode);
-                $b = $addressMode === 1 ? $this->fetchWord() : $this->readRegister($smode);
+                $b = $addressMode === 1 ? $this->fetchImmediateWord() : $this->readRegister($smode);
                 $diff = $a - $b;
                 $this->flagC = $a < $b;
                 $this->flagLt = $a < $b;
@@ -537,7 +578,7 @@ final class CpuEmulator
                 break;
 
             case OpCode::PUSH:
-                $val = $addressMode === 1 ? $this->fetchWord() : $this->readRegister($dmode);
+                $val = $addressMode === 1 ? $this->fetchImmediateWord() : $this->readRegister($dmode);
                 $this->writeWord($this->regs[self::REG_SP], $val);
                 $this->regs[self::REG_SP] = ($this->regs[self::REG_SP] - 2) & 0xFFFF;
                 break;
@@ -548,7 +589,7 @@ final class CpuEmulator
                 break;
 
             case OpCode::JSR:
-                $target = $this->fetchWord();
+                $target = $this->fetchImmediateWord();
                 $this->writeWord($this->regs[self::REG_SP], $this->regs[self::REG_PC]);
                 $this->regs[self::REG_SP] = ($this->regs[self::REG_SP] - 2) & 0xFFFF;
                 $this->regs[self::REG_PC] = $target;
@@ -564,7 +605,7 @@ final class CpuEmulator
                 break;
 
             case OpCode::SCR:
-                $this->ctrl = $addressMode === 1 ? $this->fetchWord() : $this->readRegister($dmode);
+                $this->ctrl = $addressMode === 1 ? $this->fetchImmediateWord() : $this->readRegister($dmode);
                 break;
 
             case OpCode::RTI:
@@ -595,7 +636,7 @@ final class CpuEmulator
         return false;
     }
 
-    private function fetchWord(): int
+    private function fetchImmediateWord(): int
     {
         $word = $this->readWord($this->regs[self::REG_PC]);
         $this->regs[self::REG_PC] = ($this->regs[self::REG_PC] + 2) & 0xFFFF;
@@ -605,7 +646,7 @@ final class CpuEmulator
 
     private function jumpIf(bool $condition): void
     {
-        $target = $this->fetchWord();
+        $target = $this->fetchImmediateWord();
 
         if ($condition) {
             $this->regs[self::REG_PC] = $target;
@@ -618,11 +659,11 @@ final class CpuEmulator
             // AddressMode::Register
             0 => $this->readRegister($smode),
             // AddressMode::Immediate
-            1 => $this->fetchWord(),
+            1 => $this->fetchImmediateWord(),
             // AddressMode::RegisterIndirect
             2 => $this->readWord($this->readRegister($smode)),
             // AddressMode::MemoryDirect
-            default => $this->readWord($this->fetchWord()),
+            default => $this->readWord($this->fetchImmediateWord()),
         };
     }
 
@@ -690,13 +731,13 @@ final class CpuEmulator
 
     private function setFlags(int $value): void
     {
-        $this->flagN = ($value & 0x40) !== 0;
-        $this->flagC = ($value & 0x20) !== 0;
-        $this->flagLt = ($value & 0x10) !== 0;
-        $this->flagGt = ($value & 0x08) !== 0;
-        $this->flagEq = ($value & 0x04) !== 0;
-        $this->flagO = ($value & 0x02) !== 0;
         $this->flagZ = ($value & 0x01) !== 0;
+        $this->flagO = ($value & 0x02) !== 0;
+        $this->flagEq = ($value & 0x04) !== 0;
+        $this->flagGt = ($value & 0x08) !== 0;
+        $this->flagLt = ($value & 0x10) !== 0;
+        $this->flagC = ($value & 0x20) !== 0;
+        $this->flagN = ($value & 0x40) !== 0;
     }
 
     private function getFlags(): int
