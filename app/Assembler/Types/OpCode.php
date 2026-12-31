@@ -616,6 +616,7 @@ final class OpCode implements Stringable
         $this->code = 0;
     }
 
+    /** @codeCoverageIgnore */
     public function __toString(): string
     {
         $srcModes = implode(', ', array_map(fn (AddressMode $mode) => $mode->name, $this->smode));

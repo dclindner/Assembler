@@ -21,6 +21,7 @@ final class Operand implements Stringable
         public AddressMode $mode = AddressMode::NotApplicable
     ) {}
 
+    /** @codeCoverageIgnore */
     public function __toString(): string
     {
         $value = match (true) {

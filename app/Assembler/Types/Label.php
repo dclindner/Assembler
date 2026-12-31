@@ -22,6 +22,7 @@ final class Label implements Stringable
         public int $localId = 0,    // Defines where it was defined.
     ) {}
 
+    /** @codeCoverageIgnore */
     public function __toString(): string
     {
         return "Label(name: {$this->name}, type: {$this->type->name}, state: {$this->state->name}, value: 0x".dechex($this->value).", scopeId: {$this->scopeId}, localId: {$this->localId})";

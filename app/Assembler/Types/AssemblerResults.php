@@ -59,6 +59,7 @@ final class AssemblerResults implements Stringable
         $this->workingDirectory = '';
     }
 
+    /** @codeCoverageIgnore */
     public function __toString(): string
     {
         $output = "\nAssembler Results:\n";

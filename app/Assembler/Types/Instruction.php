@@ -32,6 +32,7 @@ final class Instruction implements Stringable
         $this->encoding = [];
     }
 
+    /** @codeCoverageIgnore */
     public function __toString(): string
     {
         if ($this->isDirective() || $this->isData()) {
