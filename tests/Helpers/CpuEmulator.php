@@ -138,7 +138,7 @@ final class CpuEmulator
      * sendLine
      *
      * This function queues input for processing.  Similar to boot(), this
-     * function yields once the input has been processes and awaits for 
+     * function yields once the input has been processes and awaits for
      * additional input.
      */
     public function sendLine(string $line, int $maxSteps = 500000): string
@@ -160,7 +160,7 @@ final class CpuEmulator
      * runUntilIdle
      *
      * This function continues execution at the current PC, and
-     * yields when $maxSteps is reached, $idleSteps exceeds 400 or 
+     * yields when $maxSteps is reached, $idleSteps exceeds 400 or
      * a HALT instruction occurs.
      */
     public function runUntilIdle(int $maxSteps = 500000): void
@@ -264,8 +264,8 @@ final class CpuEmulator
     /**
      * shouldTriggerIrg0
      *
-     * This returns true if interrupts (GIE) are enabled and 
-     * where keyboard input has been received.  
+     * This returns true if interrupts (GIE) are enabled and
+     * where keyboard input has been received.
      */
     private function shouldTriggerIrq0(): bool
     {

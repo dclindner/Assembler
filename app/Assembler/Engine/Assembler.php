@@ -84,21 +84,21 @@ final class Assembler
         if ($this->config->printout) {
             $printer = new Printer($this->results, $this->config);
             $printer->print();
-            echo " - Printing process completed. \n";
+            echo " - Printing process completed.\n";
         }
 
         // Produce output object file.
         if ($this->config->output) {
             $output = new Output($this->results, $this->config);
             $this->results = $output->output();
-            echo " - Output file generation completed. \n";
+            echo " - Output file generation completed.\n";
         }
 
         // Dump the machine code to output.
         if ($this->config->hexdump) {
             $hexdump = new HexDump($this->results, $this->config->raw);
             $hexdump->hexDump();
-            echo " - Hex Dump completed. \n";
+            echo " - Hex Dump completed.\n";
         }
     }
 }
