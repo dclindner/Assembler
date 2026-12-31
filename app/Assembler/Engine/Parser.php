@@ -285,6 +285,10 @@ final class Parser implements DirectiveContext, ParserCommands
     }
 
     /**
+     * End of Context API
+     */
+
+    /**
      * Debug Log
      *
      * @param  Closure(): string  $provider
@@ -578,6 +582,11 @@ final class Parser implements DirectiveContext, ParserCommands
     /**
      * Handle Include Directive
      *
+     * This function processes an include directive.
+     *
+     * This directive handler is managed within the parser since it mutates the source
+     * state directly.
+     *
      * @param  array<string>  $tokens
      */
     private function handleIncludeDirective(array $tokens): void
@@ -675,6 +684,40 @@ final class Parser implements DirectiveContext, ParserCommands
     }
 
     /**
+     * Add Scope Id
+     *
+     * Inserts a new Scope ID onto the top of the scopeStack.
+     */
+    private function addScopeId(int $newScope): void
+    {
+        array_unshift($this->scopeStack, $newScope);
+    }
+
+    /**
+     * Pop Scope Id
+     *
+     * This function removes the top element, if present, off of the
+     * scopeStack.
+     */
+    private function popScopeId(): void
+    {
+        if ($this->scopeStack !== []) {
+            array_shift($this->scopeStack);
+        }
+    }
+
+    /**
+     * Set Import State
+     *
+     * When active, include file definitions will be considered external, if a current
+     * label already exists in another scope.
+     */
+    private function setImportState(bool $active): void
+    {
+        $this->importActive = $active;
+    }
+
+    /**
      * Begin Include
      *
      * This injects the include Id onto the include stack (nest),
@@ -682,7 +725,7 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function beginInclude(): void
     {
-        array_unshift($this->scopeStack, $this->lastScopeId);
+        $this->addScopeId($this->lastScopeId);
 
         $this->labelService->setContext($this->currentLocalId());
 
@@ -703,19 +746,18 @@ final class Parser implements DirectiveContext, ParserCommands
      */
     private function endInclude(): void
     {
-        if ($this->scopeStack !== []) {
-            array_shift($this->scopeStack);
-        }
+        $this->popScopeId();
 
         $this->labelService->setContext($this->currentLocalId());
 
-        $this->debugLog(fn (): string => "Handling Include End Directive (scope: {$this->currentLocalId()})\n");
+        $this->debugLog(fn (): string => "Handled Include End Directive (scope: {$this->currentLocalId()})\n");
     }
 
     /**
      * Set Data State
      *
-     * This flag determines if the parser should expect data to be processed or instructions.
+     * This flag determines if the parser should expect data to be the next processed or
+     * further instructions.
      */
     private function setDataState(bool $active): void
     {
@@ -755,15 +797,5 @@ final class Parser implements DirectiveContext, ParserCommands
         if (! empty($line)) {
             $this->results->directives[] = $line;
         }
-    }
-
-    /**
-     * Set Import State
-     * When active, include file definitions will be considered external, if a current
-     * label already exists in another scope.
-     */
-    private function setImportState(bool $active): void
-    {
-        $this->importActive = $active;
     }
 }
