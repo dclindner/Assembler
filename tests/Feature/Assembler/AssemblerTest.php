@@ -31,7 +31,7 @@ test('Can assemble a single asm file.', function (): void {
     expect($assembler->results->errors)->toBe(0);
     expect($assembler->results->instructions)->toHaveCount(63);
     expect($assembler->results->data)->toHaveCount(0);
-    expect($assembler->results->directives)->toHaveCount(11);
+    expect($assembler->results->directives)->toHaveCount(12);
     expect($assembler->results->imports)->toHaveCount(2);       // 0, 1
 
     // Label Base Validation

@@ -17,6 +17,8 @@
 .define		rdkbdst		= 0x7001
 .define		wrtty		= 0x7002
 
+.global error
+
 // Boot Base Registers
 .code 0x0020
 init:
@@ -75,7 +77,7 @@ skipRead:
 	pop Ax
 	rti
 
-error::
+error:
 	halt
 
 // Subroutine to clear working registers.
